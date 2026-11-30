@@ -150,6 +150,7 @@ import { hostEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { cn } from "../lib/utils";
 import { resolveRemoteOpenState, useRemoteOpenResolution } from "../remoteOpen";
 import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
+import { studioSetPathForFile } from "@t3tools/client-runtime/studio";
 import { useOpenIssueLink } from "../lib/openIssueLink";
 import { issueTrackerEnvironment } from "../state/issueTrackers";
 import { useEnvironmentQuery } from "../state/query";
@@ -961,7 +962,12 @@ function useChatMarkdownState(
       projects.find(
         (project) => project.environmentId === environmentId && project.id === shell?.projectId,
       )?.workspaceRoot;
-    const openAt = (path: string) =>
+    const openAt = (path: string) => {
+      const studioSet = studioSetPathForFile(path, cwd);
+      if (studioSet !== null) {
+        useRightPanelStore.getState().openStudio(threadRef, studioSet);
+        return;
+      }
       useRightPanelStore
         .getState()
         .openFile(
@@ -971,6 +977,7 @@ function useChatMarkdownState(
             : path,
           fileLinkMeta.line,
         );
+    };
     if (
       fileLinkMeta.workspaceLookupPath === null ||
       !cwd ||

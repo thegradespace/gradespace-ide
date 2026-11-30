@@ -9,7 +9,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
-import { collectStudioTurnSets } from "./studioTurnSets.logic";
+import { collectStudioTurnSets, latestStudioSetForRun } from "./studioTurnSets.logic";
 
 const threadId = ThreadId.make("thread-studio-sets");
 
@@ -80,14 +80,20 @@ describe("collectStudioTurnSets", () => {
         setPath: ".gradespace/studio/2026-11-03-hero",
         name: "2026-11-03-hero",
         revision: "2026-11-04T10:03:00.000Z",
+        runId: "run-1",
       },
       {
         setPath: ".gradespace/studio/2026-11-04-deck",
         name: "2026-11-04-deck",
         revision: "2026-11-04T10:03:00.000Z",
+        runId: "run-1",
       },
     ]);
     expect(sets.get("m-second")?.map((set) => set.revision)).toEqual(["2026-11-04T10:06:00.000Z"]);
+    expect(latestStudioSetForRun(sets, "run-2")?.setPath).toBe(
+      ".gradespace/studio/2026-11-03-hero",
+    );
+    expect(latestStudioSetForRun(sets, "run-3")).toBeNull();
   });
 
   it("skips files outside a set, inherited rows, turns without a reply, and deleted sets", () => {
