@@ -155,6 +155,11 @@ const layerMobileTelemetryOff = MobileTelemetry.layerApi.pipe(
   ),
 );
 
+// Account deletion is driven by Clerk; one owner has no account to delete, so the route is absent.
+const layerAccountWebhooksOff = HttpApiBuilder.group(RelayApi, "accountWebhooks", (handlers) =>
+  handlers.handleRaw("clerk", () => Effect.succeed(HttpServerResponse.empty({ status: 404 }))),
+);
+
 const layerFcmOff = Layer.succeed(FcmDeliveryQueueSender.FcmDeliveryQueueSender, {
   send: Effect.fn("FcmDeliveryQueueSender.send")(function () {
     return Effect.void;
@@ -299,6 +304,7 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
     RelayHttpApi.layerServerApi,
     layerHooksOff,
     layerMobileTelemetryOff,
+    layerAccountWebhooksOff,
   ).pipe(
     Layer.provideMerge(RelayHttpApi.layerClientAuth),
     Layer.provideMerge(RelayHttpApi.layerDpopClientAuth),

@@ -2,6 +2,7 @@ import { useGT } from "gt-react-native";
 import {
   WorkspaceColumnsRendererContext,
   WorkspacePresentationHostContext,
+  WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +18,12 @@ import { uuidv4 } from "../../lib/uuid";
 import { openWorkspaceScratchProject } from "../gs-workspaces/workspaceScratchProject";
 import { EnvironmentId, ThreadId, type SidebarProjectGroupingMode } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { NavigationContext, NavigationRouteContext, useNavigation } from "@react-navigation/native";
+import {
+  CommonActions,
+  NavigationContext,
+  NavigationRouteContext,
+  useNavigation,
+} from "@react-navigation/native";
 import {
   use,
   useEffect,
@@ -46,6 +52,7 @@ import Animated, {
 import { AsyncResult } from "effect/reactivity";
 
 import {
+  constrainAuxiliaryPaneWidth,
   deriveFileInspectorPaneLayout,
   alignListPaneToHinge,
   deriveLayout,
@@ -85,7 +92,10 @@ import {
   type WorkspaceDetailSheet,
 } from "./workspace/workspace-detail-selection";
 import { startOpeningDetail } from "./workspace/useSelectWorkspaceDetail";
-import { useWorkspaceTabs } from "./workspace/WorkspaceTabsContext";
+import {
+  useWorkspaceTabControls,
+  useWorkspaceTabsSelector,
+} from "./workspace/WorkspaceTabsContext";
 import { HomeListOptionsProvider } from "../home/home-list-options";
 import { buildHomeProjectScopes, resolveHomeProjectFilterScope } from "../home/homeThreadList";
 import { newTaskDestination, newTaskFilteredProject } from "../threads/new-task-project-selection";
@@ -140,6 +150,7 @@ export function Inspector(props: {
   const { registerWorkspaceInspector } = useAdaptiveWorkspaceLayout();
   const navigation = use(NavigationContext);
   const route = use(NavigationRouteContext);
+  const visibleWorkspaceRoute = use(WorkspaceVisibleRouteContext);
   const content: InspectorContent = {
     ...props.content,
     resetKeys: [route?.key, ...(props.content.resetKeys ?? [])],
@@ -164,6 +175,13 @@ export function Inspector(props: {
     }
     deactivateRef.current = registerWorkspaceInspector(content, route?.key, props.revealKey);
   });
+  // An overlay (a maximized thread, a sheet) blurs the route but leaves it the visible workspace
+  // page, so the column stays registered and the sidebar doesn't shift behind the overlay.
+  const handleBlur = useEffectEvent(() => {
+    if (route !== undefined && visibleWorkspaceRoute === route.key) return;
+    focusedRef.current = false;
+    syncRegistration();
+  });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Navigation focus events own the inspector registration lifetime.
   useEffect(() => {
@@ -173,13 +191,9 @@ export function Inspector(props: {
       focusedRef.current = true;
       syncRegistration();
     };
-    const blur = () => {
-      focusedRef.current = false;
-      syncRegistration();
-    };
     if (navigation.isFocused()) focus();
     const unsubscribeFocus = navigation.addListener("focus", focus);
-    const unsubscribeBlur = navigation.addListener("blur", blur);
+    const unsubscribeBlur = navigation.addListener("blur", handleBlur);
     return () => {
       unsubscribeFocus();
       unsubscribeBlur();
@@ -272,16 +286,15 @@ function AdaptiveWorkspaceLayoutContent(
   const nativeMetrics = useNativeLayoutMetrics();
   const { width: viewportWidth, height } = nativeMetrics ?? windowDimensions;
   const pathname = props.pathname;
-  const workspace = useWorkspaceTabs();
+  const workspace = useWorkspaceTabControls();
+  const selectedTabUsesColumns = useWorkspaceTabsSelector((state) =>
+    workspaceUsesColumns(state.selectedTab),
+  );
   // Settings and Usage occupy the workspace rather than a list/detail pair.
   const androidSettingsOpen = useAndroidWorkspaceRoot()?.settingsOpen ?? false;
   const safeAreaInsets = useSafeAreaInsets();
   const workspacePage =
-    Platform.OS === "android" &&
-    (androidSettingsOpen ||
-      (workspace !== null &&
-        workspace !== undefined &&
-        !workspaceUsesColumns(workspace.state.selectedTab)));
+    Platform.OS === "android" && (androidSettingsOpen || selectedTabUsesColumns === false);
   const navigation = useNavigation();
   const [primarySidebarPreferredVisible, setPrimarySidebarPreferredVisible] = useState(true);
   const [fileInspectorPreferredVisible, setFileInspectorPreferredVisible] = useState(true);
@@ -386,20 +399,13 @@ function AdaptiveWorkspaceLayoutContent(
         layout,
         viewportWidth: width,
         preferredWidth: fileInspectorPreferredWidth ?? undefined,
-        reservedLeadingWidth:
-          shouldRenderPrimarySidebar && showPrimarySidebar && !sidebarFloats
-            ? (layout.listPaneWidth ?? 0) + (layout.listPaneGap ?? 0)
-            : 0,
       }),
-    [
-      fileInspectorPreferredWidth,
-      layout,
-      showPrimarySidebar,
-      shouldRenderPrimarySidebar,
-      sidebarFloats,
-      width,
-    ],
+    [fileInspectorPreferredWidth, layout, width],
   );
+  const setInspectorWidth = (preferredWidth: number) =>
+    setFileInspectorPreferredWidth(
+      constrainAuxiliaryPaneWidth({ preferredWidth, viewportWidth: width }),
+    );
   const [workspaceInspector, setWorkspaceInspector] = useState<{
     readonly content: InspectorContent;
     readonly active: boolean;
@@ -639,33 +645,39 @@ function AdaptiveWorkspaceLayoutContent(
         .map((environment) => environment.environmentId),
     );
     const requestId = uuidv4();
-    void openWorkspaceScratchProject(environmentId).then((scratch) =>
-      handleSelectThreadRoute(
-        scratch
-          ? {
-              draft: {
-                requestId,
-                environmentId: String(scratch.environmentId),
-                projectId: String(scratch.id),
-              },
-            }
-          : newTaskDestination({
-              projects,
-              requestId,
-              useLastProject: saved?.useLastProjectForNewThreads,
-              currentProject: environmentId && projectId ? { environmentId, projectId } : undefined,
-              filteredProject: filteredScope
-                ? newTaskFilteredProject(
-                    filteredScope,
-                    listEnvironmentId,
-                    connectedEnvironmentIds,
-                    saved?.lastThreadProject,
-                  )
-                : undefined,
-              lastProject: saved?.lastThreadProject,
-            }),
-      ),
-    );
+    void openWorkspaceScratchProject(environmentId).then((scratch) => {
+      if (scratch) {
+        handleSelectThreadRoute({
+          draft: {
+            requestId,
+            environmentId: String(scratch.environmentId),
+            projectId: String(scratch.id),
+          },
+        });
+        return;
+      }
+      const destination = newTaskDestination({
+        projects,
+        requestId,
+        useLastProject: saved?.useLastProjectForNewThreads,
+        currentProject: environmentId && projectId ? { environmentId, projectId } : undefined,
+        filteredProject: filteredScope
+          ? newTaskFilteredProject(
+              filteredScope,
+              listEnvironmentId,
+              connectedEnvironmentIds,
+              saved?.lastThreadProject,
+            )
+          : undefined,
+        lastProject: saved?.lastThreadProject,
+      });
+      // Without a project the draft would only push the picker over itself a frame later; open it directly.
+      if (destination.draft.projectId === undefined) {
+        navigation.dispatch(CommonActions.navigate("NewTaskProject"));
+        return;
+      }
+      handleSelectThreadRoute(destination);
+    });
   };
 
   useHardwareKeyboardCommand("newTask", () => {
@@ -967,7 +979,7 @@ function AdaptiveWorkspaceLayoutContent(
     revealPrimarySidebar,
     setPrimarySidebarVisible,
     openWorkspaceTab,
-    setAuxiliaryPaneWidth: setFileInspectorPreferredWidth,
+    setAuxiliaryPaneWidth: setInspectorWidth,
     setNativeInspectorWidth: (width: number) =>
       setNativeInspectorWidthFraction(inspectorWidthFor(width / viewportWidth) / viewportWidth),
   });
@@ -1163,7 +1175,7 @@ function AdaptiveWorkspaceLayoutContent(
           active={workspaceInspector?.active ?? false}
           panes={panes}
           content={workspaceInspector?.content}
-          setAuxiliaryPaneWidth={setFileInspectorPreferredWidth}
+          setAuxiliaryPaneWidth={setInspectorWidth}
           onClose={() => setFileInspectorPreferredVisible(false)}
           onClosed={handleWorkspaceInspectorClosed}
         />

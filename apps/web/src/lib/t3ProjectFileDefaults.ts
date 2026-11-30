@@ -34,12 +34,13 @@ function toT3ProjectFile(
 export async function readT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
+  signal?: AbortSignal,
 ): Promise<T3ProjectFile | null> {
   const read = async (name: ProjectFileName) => {
     const result = await executeAtomQuery(
       appAtomRegistry,
       getProjectFileQueryAtom(environmentId, workspaceRoot, name),
-      { reportDefect: false, reportFailure: false },
+      { reportDefect: false, reportFailure: false, signal },
     );
     return result._tag === "Success" ? result.value : null;
   };

@@ -56,7 +56,7 @@ Docs live in [docs/](./docs). Some pages still describe T3 Code's install method
 
 [All docs](./docs/README.md) has the full list.
 
-Building from source? Start at [docs/internals/overview.md](./docs/internals/overview.md).
+Building from source? Start at [docs/internals/01_architecture.md](./docs/internals/01_architecture.md).
 
 ## Contributing
 

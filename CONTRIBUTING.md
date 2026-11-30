@@ -10,6 +10,6 @@ Found a bug? Open an issue. Found a security problem? Email
 
 ## Developer setup
 
-See the [development runbook](docs/operations/development.md#first-checkout) for the first
+See the [development runbook](docs/operations/00_development.md#first-checkout) for the first
 checkout, development commands, tests and desktop packaging. Collaborators should also read
 [AGENTS.md](./AGENTS.md).

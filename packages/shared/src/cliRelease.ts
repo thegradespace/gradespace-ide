@@ -57,8 +57,8 @@ function releaseAssetUrl(baseUrl: string, ...segments: ReadonlyArray<string>): s
 }
 
 /** Gradespace releases carry the Linux x64 server runtime only; other machines find no archive there. */
-const GRADESPACE_RUNTIME_RELEASE_BASE_URL =
-  "https://github.com/johnkoko/gradespace-ide-releases/releases/download";
+const CLI_RELEASE_REPOSITORY = "johnkoko/gradespace-ide-releases";
+const GRADESPACE_RUNTIME_RELEASE_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
 
 /** A file of release `version`, from `baseUrl` (default Gradespace releases) laid out as GitHub's release downloads. */
 export function cliReleaseAssetUrl(
@@ -115,6 +115,29 @@ export function acceptsTrackSwitchRelease(
     cliReleaseChannelOf(found) === (channel === "nightly" ? "nightly" : "stable") &&
     compareSemverVersions(found, checked) >= 0
   );
+}
+
+/** Page until the channel matches; nightlies can push preview/stable releases past the first page. */
+export function cliReleaseIndexPageUrl(page: number): string {
+  return `https://api.github.com/repos/${CLI_RELEASE_REPOSITORY}/releases?per_page=100&page=${page}`;
+}
+
+/** Draft assets are not publicly downloadable; include them only when authenticated. */
+export function newestCliReleaseVersion(
+  releases: ReadonlyArray<{
+    readonly tag_name: string;
+    readonly draft?: boolean | undefined;
+  }>,
+  channel: CliReleaseChannel,
+  options?: { readonly includeDrafts?: boolean },
+): string | undefined {
+  for (const release of releases) {
+    if (release.draft && options?.includeDrafts !== true) continue;
+    const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
+    if (version === undefined) continue;
+    if (cliReleaseChannelOf(version) === channel) return version;
+  }
+  return undefined;
 }
 
 const NpmReleaseMigrationManifest = Schema.Struct({
