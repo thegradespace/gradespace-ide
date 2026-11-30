@@ -123,12 +123,12 @@ export const findWindowsShim = Effect.fn("cli.update.find_windows_shim")(functio
 });
 
 const CLI_UPDATE_UNAVAILABLE_MESSAGE =
-  "Gradespace IDE does not publish CLI builds, so `gs update` has nothing to install. Update Gradespace IDE through the Mac app, or download the latest version from https://thegradespace.com/ide.";
+  "`gs update` is not available in Gradespace IDE. Update through the desktop app, whose update button also updates connected servers, or download the latest version from https://thegradespace.com/ide.";
 
 export const updateCommand = Command.make("update", {
   args: Argument.String("args").pipe(Argument.variadic),
 }).pipe(
-  Command.withDescription("Not available: Gradespace IDE updates through the Mac app."),
+  Command.withDescription("Not available: Gradespace IDE updates through its desktop app."),
   Command.withHandler(() =>
     Effect.fail(new CliUpdateError({ reason: CLI_UPDATE_UNAVAILABLE_MESSAGE })),
   ),

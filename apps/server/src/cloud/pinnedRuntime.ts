@@ -15,6 +15,7 @@ import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } fr
 import {
   CLI_RELEASE_CHECKSUMS_FILE,
   cliArchiveFileName,
+  legacyCliArchiveFileName,
   cliArchivePlatformKey,
   cliArchiveTarCommand,
   cliReleaseAssetUrl,
@@ -489,13 +490,16 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
           ),
         );
   const checksums = parseChecksums(new TextDecoder().decode(checksumsBytes));
-  const expected = checksums.get(fileName);
-  if (expected === undefined) {
+  // Releases up to 0.1.22 publish the archive under upstream's `t3-` name only.
+  const found = [fileName, legacyCliArchiveFileName(input.version, platformKey)].find((name) =>
+    checksums.has(name),
+  );
+  if (found === undefined) {
     return yield* new PinnedRuntimeInstallError({
       step: `finding ${fileName} in the t3 release checksums`,
     });
   }
-  return { fileName, expected, releaseAssets };
+  return { fileName: found, expected: checksums.get(found)!, releaseAssets };
 });
 
 const isPinnedRuntimeInstallError = Schema.is(PinnedRuntimeInstallError);

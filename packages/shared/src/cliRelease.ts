@@ -37,7 +37,15 @@ export function cliArchiveTarCommand(
 }
 
 export function cliArchiveFileName(version: string, platformKey: CliArchivePlatformKey): string {
-  return `t3-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
+  return `gs-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
+}
+
+/** Releases up to 0.1.22 named the archive `t3-…`, and later releases also carry that copy. */
+export function legacyCliArchiveFileName(
+  version: string,
+  platformKey: CliArchivePlatformKey,
+): string {
+  return cliArchiveFileName(version, platformKey).replace(/^gs-/, "t3-");
 }
 
 /** The SSH runner's release source: undefined unless a mirror is configured. */
