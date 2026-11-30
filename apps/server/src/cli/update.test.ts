@@ -36,12 +36,12 @@ const unrelatedLsof = ProcessRunner.ProcessRunner.of({
     }),
 });
 
-it.effect("refuses to update because Gradespace publishes no CLI builds", () =>
+it.effect("refuses to update and points at the desktop app", () =>
   Effect.gen(function* () {
     const error = yield* Command.runWith(updateCommand, { version: "0.0.0" })(["0.0.42"]).pipe(
       Effect.flip,
     );
-    assert.include(error.message, "Mac app");
+    assert.include(error.message, "desktop app");
     assert.include(error.message, "https://thegradespace.com/ide");
   }).pipe(Effect.provide(NodeServices.layer)),
 );

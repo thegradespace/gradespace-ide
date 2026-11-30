@@ -18,7 +18,7 @@ export class NpmRelease extends Context.Service<
 
 /** Gradespace publishes no npm package, so release lookups are never answered from a registry. */
 export const NPM_RELEASE_UNAVAILABLE_REASON =
-  "Release lookups are not available: Gradespace IDE updates through the Mac app from https://thegradespace.com/ide.";
+  "Release lookups are not available: Gradespace IDE updates through its desktop app from https://thegradespace.com/ide.";
 
 export const make = Effect.fn("NpmRelease.make")(function* () {
   return NpmRelease.of({
