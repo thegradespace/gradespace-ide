@@ -19,6 +19,10 @@ on:
         description: "Build the Windows x64 installer"
         type: boolean
         default: true
+      include_linux:
+        description: "Build the Linux x64 AppImage and .deb"
+        type: boolean
+        default: true
       publish:
         description: "Publish when the builds finish; off leaves a draft for testing"
         type: boolean
@@ -121,8 +125,9 @@ jobs:
           gh release upload "$TAG" --repo "$RELEASE_REPO" --clobber \
             release/*.dmg release/*.zip release/*.blockmap "release/latest-mac-$ARCH.yml"
 
-  # Unsigned for now: SmartScreen warns on first install, and the updater skips the
-  # signature check because no publisherName is configured.
+  # Signed with Azure Trusted Signing when its secrets are set (docs/operations/release.md).
+  # Unsigned otherwise: SmartScreen warns on first install. A signed build also writes
+  # publisherName into app-update.yml, so later updates must stay signed.
   build-windows:
     needs: prepare
     if: github.event_name != 'workflow_dispatch' || inputs.include_windows
@@ -131,6 +136,8 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      WINDOWS_SIGNED: ${{ secrets.AZURE_CLIENT_SECRET != '' && secrets.AZURE_TRUSTED_SIGNING_PUBLISHER_NAME != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -153,9 +160,32 @@ jobs:
       - name: Build the installer
         env:
           T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ env.RELEASE_REPO }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
+          AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME }}
+          AZURE_TRUSTED_SIGNING_PUBLISHER_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_PUBLISHER_NAME }}
         run: |
-          vp run dist:desktop:artifact --platform win --target nsis --arch x64 --build-version "${{ needs.prepare.outputs.version }}" --verbose
+          args=(--platform win --target nsis --arch x64 --build-version "${{ needs.prepare.outputs.version }}" --verbose)
+          if [[ -n "$AZURE_TENANT_ID" && -n "$AZURE_CLIENT_ID" && -n "$AZURE_CLIENT_SECRET" && -n "$AZURE_TRUSTED_SIGNING_ENDPOINT" && -n "$AZURE_TRUSTED_SIGNING_ACCOUNT_NAME" && -n "$AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME" && -n "$AZURE_TRUSTED_SIGNING_PUBLISHER_NAME" ]]; then
+            args+=(--signed)
+            echo "Signing with Azure Trusted Signing."
+          else
+            echo "::warning::Azure Trusted Signing secrets are missing, so the Windows installer is unsigned."
+          fi
+          vp run dist:desktop:artifact "${args[@]}"
           ls -la release
+
+      - name: Check the installer signature
+        if: env.WINDOWS_SIGNED == 'true'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter "Gradespace-IDE-*-x64.exe" | Select-Object -First 1
+          $signature = Get-AuthenticodeSignature $installer.FullName
+          $signature | Format-List Status, SignerCertificate
+          if ($signature.Status -ne "Valid") { throw "Installer signature is $($signature.Status)" }
 
       - name: Upload to the draft release
         if: needs.prepare.outputs.can_publish == 'true'
@@ -204,7 +234,9 @@ jobs:
           node scripts/build-cli-archive.ts --platform linux --arch x64 --version "$VERSION" \
             --resource-monitor-dir "$RUNNER_TEMP/rm" --output-dir cli-release
           cd cli-release
-          sha256sum t3-*.tar.gz > SHA256SUMS
+          # Servers on 0.1.22 and older look for the t3- name when they update.
+          cp "gs-$VERSION-linux-x64.tar.gz" "t3-$VERSION-linux-x64.tar.gz"
+          sha256sum gs-*.tar.gz t3-*.tar.gz > SHA256SUMS
           cat SHA256SUMS
 
       - name: Smoke-test the CLI
@@ -213,8 +245,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/smoke"
-          tar -xzf "cli-release/t3-$VERSION-linux-x64.tar.gz" -C "$RUNNER_TEMP/smoke"
-          reported="$("$RUNNER_TEMP/smoke/t3-$VERSION-linux-x64/t3" --version)"
+          tar -xzf "cli-release/gs-$VERSION-linux-x64.tar.gz" -C "$RUNNER_TEMP/smoke"
+          reported="$("$RUNNER_TEMP/smoke/gs-$VERSION-linux-x64/t3" --version)"
           echo "$reported"
           [[ "$reported" == *"$VERSION"* ]]
 
@@ -223,16 +255,78 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           TAG: v${{ needs.prepare.outputs.version }}
-        run: gh release upload "$TAG" --repo "$RELEASE_REPO" --clobber cli-release/t3-*.tar.gz cli-release/SHA256SUMS
+        run: gh release upload "$TAG" --repo "$RELEASE_REPO" --clobber cli-release/gs-*.tar.gz cli-release/t3-*.tar.gz cli-release/SHA256SUMS
+
+  # Unsigned: Linux has no OS signature check. The AppImage and the .deb both update
+  # themselves from latest-linux.yml.
+  build-linux:
+    needs: prepare
+    if: github.event_name != 'workflow_dispatch' || inputs.include_linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/setup-ci-deps
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential imagemagick libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1 xvfb
+
+      - name: Align package versions to the release version
+        run: node scripts/update-release-package-versions.ts "${{ needs.prepare.outputs.version }}"
+
+      - name: Build the AppImage and .deb
+        env:
+          T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ env.RELEASE_REPO }}
+        run: |
+          vp run dist:desktop:artifact --platform linux --target AppImage --arch x64 --build-version "${{ needs.prepare.outputs.version }}" --verbose
+          ls -la release
+
+      # A build can package fine and still not open; this opens a thread in the shipped AppImage.
+      - name: Launch check
+        run: |
+          set -euo pipefail
+          appimage=$(ls release/*.AppImage)
+          chmod +x "$appimage"
+          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
+          xvfb-run -a node scripts/smoke-desktop-app.ts --artifacts-dir "$RUNNER_TEMP/desktop-launch-check" \
+            --executable "$RUNNER_TEMP/squashfs-root/t3code"
+
+      - name: Upload launch check output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-launch-check-linux-x64
+          path: ${{ runner.temp }}/desktop-launch-check
+          if-no-files-found: ignore
+
+      - name: Upload to the draft release
+        if: needs.prepare.outputs.can_publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: v${{ needs.prepare.outputs.version }}
+        run: |
+          # The AppImage (Gradespace-IDE-x86_64.AppImage) has no version in its name; give the .deb a fixed one too.
+          cp release/*.deb release/Gradespace-IDE-amd64.deb
+          gh release upload "$TAG" --repo "$RELEASE_REPO" --clobber \
+            release/*.AppImage release/*.deb release/latest-linux.yml
 
   publish:
-    needs: [prepare, build, build-windows, build-linux-cli]
-    # Windows is optional, so a skipped Windows job must not block publishing.
+    needs: [prepare, build, build-windows, build-linux-cli, build-linux]
+    # Windows and Linux are optional, so a skipped job must not block publishing.
     if: >-
       !cancelled() &&
       needs.prepare.outputs.can_publish == 'true' &&
       needs.build.result == 'success' &&
       (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') &&
+      (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped') &&
       needs.build-linux-cli.result == 'success' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish)
     runs-on: ubuntu-24.04
@@ -245,7 +339,7 @@ jobs:
       - name: Stop if unsigned
         run: |
           if [[ "$SIGNED" != "true" ]]; then
-            # Only Mac signing gates publishing; the Windows build is unsigned by design for now.
+            # Only Mac signing gates publishing; Windows signs when its Azure secrets are set.
             echo "::warning::Leaving $TAG as a draft: macOS refuses updates to unsigned apps."
           fi
 
