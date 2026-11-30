@@ -8,8 +8,7 @@ desktop, web, or mobile app. Set up the machine where the agents will work first
 - **Mac:** signed and notarized.
 - **Windows:** the installer is not signed yet. Windows SmartScreen warns on
   first install; choose **More info**, then **Run anyway**.
-- **Linux:** no desktop app. Run a server and connect to it from another
-  device ([remote access](./remote-access.md)).
+- **Linux:** x64 AppImage and `.deb`, not signed. Both update themselves.
 
 ## Requirements
 
@@ -18,9 +17,12 @@ launch Gradespace IDE and configure providers afterwards.
 
 ## Desktop app
 
-Download Gradespace IDE for Mac or Windows from [thegradespace.com/ide](https://thegradespace.com/ide),
-or take the Mac `.dmg` or the Windows `.exe` installer from the
+Download Gradespace IDE from [thegradespace.com/ide](https://thegradespace.com/ide),
+or take the Mac `.dmg`, the Windows `.exe` installer, or the Linux `.AppImage` or
+`.deb` from the
 [latest release](https://github.com/johnkoko/gradespace-ide-releases/releases/latest).
+On Linux, make the AppImage executable (`chmod +x Gradespace-IDE-x86_64.AppImage`)
+and run it, or install the `.deb` with `sudo apt install ./Gradespace-IDE-amd64.deb`.
 The app updates itself from its GitHub releases; see [Updating](./updating.md).
 
 ### The `gs` command
