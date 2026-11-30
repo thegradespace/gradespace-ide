@@ -1,4 +1,5 @@
 import * as NodeNet from "node:net";
+import * as NodeOS from "node:os";
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -182,6 +183,17 @@ export const make = () => {
     return yield* canListenOnHost(port, host);
   });
 
+  // macOS and BSD let a wildcard bind succeed while one address already holds the port; that
+  // listener keeps its traffic. Linux refuses the bind, so there this never finds anything.
+  const hasListenerOnLanAddress = (port: number): Effect.Effect<boolean> =>
+    Effect.forEach(
+      Object.values(NodeOS.networkInterfaces()).flatMap((addresses) =>
+        (addresses ?? []).filter((a) => a.family === "IPv4" && !a.internal).map((a) => a.address),
+      ),
+      (address) => hasListenerOnHost(port, address),
+      { concurrency: "unbounded" },
+    ).pipe(Effect.map((held) => held.includes(true)));
+
   const reserveLoopbackPort = (host = "127.0.0.1"): Effect.Effect<number, NetError> =>
     Effect.callback<number, NetError>((resume) => {
       const probe = NodeNet.createServer();
@@ -228,7 +240,9 @@ export const make = () => {
       if (
         preferred > 0 &&
         (yield* isPortAvailableForHost(preferred, host)) &&
-        (wildcardHost === undefined || (yield* canListenOnHost(preferred, wildcardHost)))
+        (wildcardHost === undefined ||
+          ((yield* canListenOnHost(preferred, wildcardHost)) &&
+            !(yield* hasListenerOnLanAddress(preferred))))
       ) {
         return preferred;
       }
