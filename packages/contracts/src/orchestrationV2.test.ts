@@ -731,7 +731,7 @@ describe("user message devices", () => {
       storedUserMessage({ device: { id: "device-1", name: "Watch", kind: "watch" } }),
     );
     expect(item).toMatchObject({ type: "user_message", text: "hello" });
-    expect(item).toHaveProperty("device", undefined);
+    expect(item).not.toHaveProperty("device");
   });
 });
 

@@ -2,7 +2,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ThreadId, type ComposerContextId } from "@t3tools/contracts";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { parseNewThreadLink } from "@t3tools/shared/promptLinks";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
 
@@ -17,6 +17,9 @@ describe("composerPromptLink", () => {
       label: "screenshot.png",
     });
     useComposerDraftStore.getState().setPrompt(target, `Why does ${image} look wrong?`);
+    // Gradespace has no hosted app, so a link exists only where one is configured.
+    vi.stubEnv("VITE_HOSTED_APP_URL", "https://app.example.test");
+    using _env = { [Symbol.dispose]: () => vi.unstubAllEnvs() };
 
     const link = composerPromptLink({
       target,
