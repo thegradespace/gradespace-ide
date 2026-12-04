@@ -241,6 +241,50 @@ describe("BrowserSession", () => {
     }).pipe(Effect.provide(layer)),
   );
 
+  it.effect("sends Google sign-in the app's own User-Agent so it gets past the email step", () =>
+    Effect.gen(function* () {
+      const nativeUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) GradespaceIDE/0.1.23 Chrome/152.0.7977.169 Electron/44.10.1 Safari/537.36";
+      const chromeUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.169 Safari/537.36";
+      const onBeforeSendHeaders = vi.fn();
+      fromPartition.mockReset();
+      fromPartition.mockImplementation((partition: string) => {
+        let userAgent = nativeUserAgent;
+        const browserSession = {
+          clearCache: vi.fn(() => Promise.resolve()),
+          clearStorageData: vi.fn(() => Promise.resolve()),
+          closeAllConnections: vi.fn(() => Promise.resolve()),
+          storagePath: null,
+          getUserAgent: vi.fn(() => userAgent),
+          setPermissionRequestHandler: vi.fn(),
+          setPermissionCheckHandler: vi.fn(),
+          setUserAgent: vi.fn((next: string) => {
+            userAgent = next;
+          }),
+          webRequest: { onBeforeSendHeaders },
+        };
+        sessions.set(partition, browserSession);
+        return browserSession;
+      });
+
+      const browserSessions = yield* BrowserSession.BrowserSession;
+      yield* browserSessions.getSession("scope-a");
+
+      assert.strictEqual(onBeforeSendHeaders.mock.calls.length, 1);
+      const [filter, listener] = onBeforeSendHeaders.mock.calls[0]!;
+      assert.deepStrictEqual(filter, { urls: [BrowserSession.GOOGLE_SIGN_IN_URLS] });
+      const callback = vi.fn();
+      listener(
+        { requestHeaders: { "User-Agent": chromeUserAgent, Accept: "text/html" } },
+        callback,
+      );
+      assert.deepStrictEqual(callback.mock.calls[0]![0], {
+        requestHeaders: { "User-Agent": nativeUserAgent, Accept: "text/html" },
+      });
+    }).pipe(Effect.provide(layer)),
+  );
+
   it.effect("grants preview permissions through both the request and check handlers", () =>
     Effect.gen(function* () {
       const browserSessions = yield* BrowserSession.BrowserSession;

@@ -69,6 +69,8 @@ export const chromeUserAgent = (userAgent: string): string =>
     .replace(/ Electron\/\S+/, "")
     .replace(/(\(KHTML, like Gecko\)) .*? (Chrome\/)/, "$1 $2");
 
+export const GOOGLE_SIGN_IN_URLS = "https://accounts.google.com/*";
+
 const MAX_PROMPT_URL_LENGTH = 300;
 
 const truncateForPrompt = (text: string): string =>
@@ -683,7 +685,23 @@ export const make = Effect.gen(function* BrowserSessionMake() {
                 true
               : ALLOWED_PREVIEW_PERMISSIONS.has(permission),
           );
-          browserSession.setUserAgent(chromeUserAgent(browserSession.getUserAgent()));
+          const nativeUserAgent = browserSession.getUserAgent();
+          browserSession.setUserAgent(chromeUserAgent(nativeUserAgent));
+          // A Chrome User-Agent without Chrome's client-hint brands gets Google's full sign-in flow, which
+          // rejects this browser as insecure after the email step. The app's own User-Agent gets the lite flow.
+          browserSession.webRequest.onBeforeSendHeaders(
+            { urls: [GOOGLE_SIGN_IN_URLS] },
+            ({ requestHeaders }, callback) => {
+              const name = Object.keys(requestHeaders).find(
+                (key) => key.toLowerCase() === "user-agent",
+              );
+              callback(
+                name === undefined
+                  ? {}
+                  : { requestHeaders: { ...requestHeaders, [name]: nativeUserAgent } },
+              );
+            },
+          );
           return browserSession;
         },
         catch: (cause) =>
