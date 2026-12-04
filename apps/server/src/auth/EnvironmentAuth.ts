@@ -86,9 +86,10 @@ export interface IssuedBearerSession {
 // MCP client tokens are restricted to /mcp; HTTP API and WebSocket RPC would bypass their access cap.
 const MCP_CLIENT_SUBJECT = "mcp-client";
 const MCP_CLIENT_SESSION_TTL = Duration.days(30);
-// A peer link's session moves back out to its full lifetime when a call finds it this far
-// short, so a used link never expires and a busy one writes at most once per step.
-const PEER_LINK_RENEWAL_STEP = Duration.days(1);
+// A session that renews on use moves back out to its full lifetime when a call finds it this
+// far short, so a used one never expires and a busy one writes at most once per step.
+const USE_RENEWAL_STEP = Duration.days(1);
+const USE_RENEWAL_LIFETIME = Duration.days(30);
 
 // A device pairing with its DPoP key renews the session itself, so the token can be short and
 // the device stays signed in while used. One idle for the whole window pairs again.
@@ -119,6 +120,7 @@ export interface AuthenticatedSession {
   readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly proofKeyThumbprint?: string;
   readonly expiresAt?: DateTime.DateTime;
+  readonly renewsOnUse?: true;
 }
 
 const serverAuthInternalErrorContext = {
@@ -855,6 +857,7 @@ export const make = Effect.gen(function* () {
         scopes: session.scopes,
         ...(session.proofKeyThumbprint ? { proofKeyThumbprint: session.proofKeyThumbprint } : {}),
         ...(session.expiresAt ? { expiresAt: session.expiresAt } : {}),
+        ...(session.renewsOnUse ? { renewsOnUse: session.renewsOnUse } : {}),
       })),
     );
 
@@ -926,6 +929,11 @@ export const make = Effect.gen(function* () {
               diagnostic: "DPoP authorization requires a proof-bound access token.",
               dpopFailureReason: "invalid_proof",
             }),
+          );
+        }
+        if (session.renewsOnUse && session.expiresAt !== undefined) {
+          return renewUsedSession(session.sessionId, session.expiresAt).pipe(
+            Effect.map((expiresAt) => ({ ...session, expiresAt })),
           );
         }
         return Effect.succeed(session);
@@ -1635,25 +1643,25 @@ export const make = Effect.gen(function* () {
       return yield* authenticateRequest(request);
     });
 
-  /** The expiry of a verified peer link session, moved out when this use finds it a step short. */
-  const renewPeerLinkSession = Effect.fnUntraced(function* (
+  /** The expiry of a verified session that renews on use, moved out when this use finds it a step short. */
+  const renewUsedSession = Effect.fnUntraced(function* (
     sessionId: AuthSessionId,
     expiresAt: DateTime.DateTime,
   ) {
     const now = yield* DateTime.now;
     const renewed = DateTime.add(now, {
-      milliseconds: Duration.toMillis(MCP_CLIENT_SESSION_TTL),
+      milliseconds: Duration.toMillis(USE_RENEWAL_LIFETIME),
     });
-    if (DateTime.distance(expiresAt, renewed).pipe(Duration.isLessThan(PEER_LINK_RENEWAL_STEP))) {
+    if (DateTime.distance(expiresAt, renewed).pipe(Duration.isLessThan(USE_RENEWAL_STEP))) {
       return DateTime.toUtc(expiresAt);
     }
     const current = yield* sessions
-      .extend(sessionId, renewed, PEER_LINK_RENEWAL_STEP)
+      .extend(sessionId, renewed, USE_RENEWAL_STEP)
       .pipe(mapSessionVerificationErrors);
     // A revoke can land between the verification and the update.
     if (Option.isNone(current)) {
       return yield* new ServerAuthInvalidCredentialError({
-        diagnostic: "The peer link session ended before it could be renewed.",
+        diagnostic: "The session ended before it could be renewed.",
       });
     }
     return current.value;
@@ -1682,7 +1690,7 @@ export const make = Effect.gen(function* () {
           if (session.peerLink !== true || session.expiresAt === undefined) return client;
           return {
             ...client,
-            linkExpiresAt: yield* renewPeerLinkSession(session.sessionId, session.expiresAt),
+            linkExpiresAt: yield* renewUsedSession(session.sessionId, session.expiresAt),
           } satisfies McpClientSession;
         }),
       ),
