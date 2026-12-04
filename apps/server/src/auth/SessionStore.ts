@@ -65,6 +65,8 @@ export interface VerifiedSession {
   readonly runtimeModeCeiling?: RuntimeMode;
   /** An MCP client that is another T3 Code environment's peer link. */
   readonly peerLink?: true;
+  /** Its row holds the deadline, which the caller moves out while the session is used. */
+  readonly renewsOnUse?: true;
 }
 
 export interface VerifiedWebSocketTicket extends VerifiedSession {
@@ -510,6 +512,12 @@ const SessionClaims = Schema.Struct({
 });
 type SessionClaims = typeof SessionClaims.Type;
 
+// Devices paired before pairing links took a DPoP key hold these, and nothing reissues them.
+const isBearerPairingLinkClaims = (claims: SessionClaims) =>
+  claims.method === "bearer-access-token" &&
+  claims.sub === "one-time-token" &&
+  claims.jkt === undefined;
+
 const WebSocketClaims = Schema.Struct({
   v: Schema.Literal(1),
   kind: Schema.Literal("websocket"),
@@ -882,9 +890,9 @@ const make = Effect.gen(function* () {
           expirationClaim: claims.exp,
         });
       }
-      // A peer link's session renews while it is used and its token is never
-      // reissued, so the session row holds its deadline, not the token.
-      const rowHoldsDeadline = claims.plk === 1;
+      // Peer links and plain bearer pairing-link sessions renew while used and their tokens
+      // are never reissued, so the session row holds their deadline, not the token.
+      const rowHoldsDeadline = claims.plk === 1 || isBearerPairingLinkClaims(claims);
       if (!rowHoldsDeadline && claims.exp <= observedAt.epochMilliseconds) {
         return yield* new SessionTokenExpiredError({
           sessionId: claims.sid,
@@ -931,6 +939,7 @@ const make = Effect.gen(function* () {
         ...(claims.jkt ? { proofKeyThumbprint: claims.jkt } : {}),
         ...(claims.rtc ? { runtimeModeCeiling: claims.rtc } : {}),
         ...(claims.plk === 1 ? { peerLink: true as const } : {}),
+        ...(rowHoldsDeadline ? { renewsOnUse: true as const } : {}),
       } satisfies VerifiedSession;
     },
   );
