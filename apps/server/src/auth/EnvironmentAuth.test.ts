@@ -591,6 +591,54 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
       }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", host: "192.168.1.50" }))),
     );
 
+    it.effect("renews a plain bearer pairing-link session while it is used", () =>
+      Effect.gen(function* () {
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const sessions = yield* SessionStore.SessionStore;
+        const day = 24 * 60 * 60 * 1000;
+        const pair = Effect.gen(function* () {
+          const link = yield* serverAuth.issuePairingCredential({
+            scopes: ["orchestration:read"],
+          });
+          return (yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
+            link.credential,
+            undefined,
+            requestMetadata,
+          )).access_token;
+        });
+        const use = (token: string) =>
+          serverAuth.authenticateHttpRequest(makeBearerRequest(token)).pipe(
+            Effect.map((session) => session.expiresAt?.epochMilliseconds ?? null),
+            Effect.catchTags({
+              ServerAuthInvalidCredentialError: () => Effect.succeed("refused" as const),
+            }),
+          );
+        const issuedAt = (yield* DateTime.now).epochMilliseconds;
+        const used = yield* pair;
+        const idle = yield* pair;
+        const desktop = (yield* sessions.issue({
+          subject: "desktop-bootstrap",
+          method: "bearer-access-token",
+        })).token;
+
+        yield* TestClock.adjust("12 hours");
+        expect(yield* use(used)).toBe(issuedAt + 30 * day);
+
+        yield* TestClock.adjust("468 hours");
+        expect(yield* use(used)).toBe(issuedAt + 50 * day);
+        expect(yield* use(desktop)).toBe(issuedAt + 30 * day);
+
+        // Day 40: past the token's own 30 days, so only the renewal keeps the used device in.
+        yield* TestClock.adjust("20 days");
+        expect(yield* use(used)).toBe(issuedAt + 70 * day);
+        expect(yield* use(idle)).toBe("refused");
+        expect(yield* use(desktop)).toBe("refused");
+
+        yield* TestClock.adjust("30 days");
+        expect(yield* use(used)).toBe("refused");
+      }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", host: "192.168.1.50" }))),
+    );
+
     it.effect("preserves pairing grants after rejecting scopes they do not grant", () =>
       Effect.gen(function* () {
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
