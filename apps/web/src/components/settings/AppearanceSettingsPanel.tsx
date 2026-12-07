@@ -88,31 +88,31 @@ const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
   full: msg({ context: "chat width" })`Full`,
 };
 
-const PANEL_SIDE_LABELS: Record<PanelSide, string> = {
-  right: "Right",
-  left: "Left",
+const PANEL_SIDE_LABELS: Record<PanelSide, string | Msg> = {
+  right: msg`Right`,
+  left: msg`Left`,
 };
 
 const isSidebarStyle = Schema.is(SidebarStyle);
 
-const SIDEBAR_STYLE_LABELS: Record<SidebarStyle, string> = {
-  dock: "Live dock",
-  rail: "Status rail",
-  compact: "Compact with filters",
+const SIDEBAR_STYLE_LABELS: Record<SidebarStyle, string | Msg> = {
+  dock: msg`Live dock`,
+  rail: msg`Status rail`,
+  compact: msg`Compact with filters`,
 };
 
 const isSidebarCollapsedStyle = Schema.is(SidebarCollapsedStyle);
 
-const SIDEBAR_COLLAPSED_STYLE_LABELS: Record<SidebarCollapsedStyle, string> = {
-  "project-dock": "Project dock",
-  "slim-rail": "Slim rail",
-  "thread-tabs": "Thread tabs",
-  "edge-peek": "Edge peek",
+const SIDEBAR_COLLAPSED_STYLE_LABELS: Record<SidebarCollapsedStyle, string | Msg> = {
+  "project-dock": msg`Project dock`,
+  "slim-rail": msg`Slim rail`,
+  "thread-tabs": msg`Thread tabs`,
+  "edge-peek": msg`Edge peek`,
 };
 
-const TERMINAL_PLACEMENT_LABELS: Record<TerminalPlacement, string> = {
-  chat: "Under chat",
-  panel: "Under panel",
+const TERMINAL_PLACEMENT_LABELS: Record<TerminalPlacement, string | Msg> = {
+  chat: msg`Under chat`,
+  panel: msg`Under panel`,
 };
 
 const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string | Msg> = {
@@ -395,7 +395,7 @@ export function AppearanceSettingsPanel() {
                 }}
               >
                 <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Panel position`}>
-                  <SelectValue>{PANEL_SIDE_LABELS[settings.panelSide]}</SelectValue>
+                  <SelectValue>{m(PANEL_SIDE_LABELS[settings.panelSide])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
                   <SelectItem value="right">{gt`Right (default)`}</SelectItem>
@@ -427,7 +427,7 @@ export function AppearanceSettingsPanel() {
                 }}
               >
                 <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Sidebar style`}>
-                  <SelectValue>{SIDEBAR_STYLE_LABELS[settings.sidebarStyle]}</SelectValue>
+                  <SelectValue>{m(SIDEBAR_STYLE_LABELS[settings.sidebarStyle])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
                   <SelectItem value="dock">{gt`Live dock (default)`}</SelectItem>
@@ -493,7 +493,7 @@ export function AppearanceSettingsPanel() {
                   aria-label={gt`Collapsed sidebar`}
                 >
                   <SelectValue>
-                    {SIDEBAR_COLLAPSED_STYLE_LABELS[settings.sidebarCollapsedStyle]}
+                    {m(SIDEBAR_COLLAPSED_STYLE_LABELS[settings.sidebarCollapsedStyle])}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -533,7 +533,9 @@ export function AppearanceSettingsPanel() {
                   className="w-full min-w-0"
                   aria-label={gt`Terminal position`}
                 >
-                  <SelectValue>{TERMINAL_PLACEMENT_LABELS[settings.terminalPlacement]}</SelectValue>
+                  <SelectValue>
+                    {m(TERMINAL_PLACEMENT_LABELS[settings.terminalPlacement])}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
                   <SelectItem value="chat">{gt`Under chat (default)`}</SelectItem>

@@ -4221,7 +4221,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 className="px-2 py-6 text-center text-xs text-sidebar-muted-foreground"
               >
                 {compactFilter === "working"
-                  ? gt`Nothing is working`
+                  ? gt`No threads running`
                   : compactFilter === "needs-you"
                     ? gt`Nothing needs you`
                     : gt`No finished threads to read`}
