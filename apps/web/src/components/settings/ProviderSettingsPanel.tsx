@@ -1428,6 +1428,8 @@ function ProviderInstanceRow({
           liveProvider?.setup?.canInstall === true ? (
           <ProviderSetupSection
             displayName="Claude Code"
+            // GS downloads Claude Code itself, so it can update and remove that copy.
+            managedRuntime
             environmentId={environmentId}
             environmentLabel={environmentLabel}
             instanceId={instanceId}

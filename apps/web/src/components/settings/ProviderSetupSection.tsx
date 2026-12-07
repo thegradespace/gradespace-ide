@@ -204,7 +204,7 @@ function ProviderSetupActions({
 
   async function removeRuntime() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      gt`Remove the downloaded Antigravity runtime from ${{ environment: environmentLabel }}? Google sign-in and thread history are kept.`,
+      gt`Remove the downloaded ${{ name }} runtime from ${{ environment: environmentLabel }}? ${{ account: provider.driver === "claudeAgent" ? "Claude" : "Google" }} sign-in and thread history are kept.`,
     );
     if (confirmed) {
       await runCommand(gt`Removing runtime`, () => removeInstall(target));
@@ -302,8 +302,10 @@ function ProviderSetupActions({
                     }
                   >
                     {installation?.installedVersion
-                      ? installation.version &&
-                        installation.version !== installation.installedVersion
+                      ? (installation.version &&
+                          installation.version !== installation.installedVersion) ||
+                        // Claude installs resolve the newest release when they start.
+                        (provider.driver === "claudeAgent" && installation.source === "managed")
                         ? gt`Update ${{ name }}`
                         : gt`Reinstall ${{ name }}`
                       : installation?.phase === "failed" || installation?.phase === "cancelled"

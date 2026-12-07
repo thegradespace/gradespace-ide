@@ -18240,10 +18240,14 @@
   "a910641d182b4244": "Not installed.",
   "cd5668bfc4cbc581": "Provider setup failed. Try again.",
   "5eea4fa67809479c": "Provider setup failed.",
-  "fb5a760be0ab6e2c": [
-    "Remove the downloaded Antigravity runtime from ",
+  "c8bf1b900a52a887": [
+    "Remove the downloaded ",
+    ["name"],
+    " runtime from ",
     ["environment"],
-    "? Google sign-in and thread history are kept."
+    "? ",
+    ["account"],
+    " sign-in and thread history are kept."
   ],
   "f4bdaf05eef27e2a": "Removing runtime",
   "5238c68d252eb7bf": ["Install and manage ", ["name"], "."],

@@ -18559,10 +18559,14 @@
   "a910641d182b4244": "Non installé.",
   "cd5668bfc4cbc581": "La configuration du fournisseur a échoué. Réessayez.",
   "5eea4fa67809479c": "La configuration du fournisseur a échoué.",
-  "fb5a760be0ab6e2c": [
-    "Supprimer l’environnement d’exécution Antigravity téléchargé de ",
+  "c8bf1b900a52a887": [
+    "Supprimer l’environnement d’exécution ",
+    ["name"],
+    " téléchargé de ",
     ["environment"],
-    " ? La connexion Google et l’historique des fils sont conservés."
+    " ? La connexion ",
+    ["account"],
+    " et l’historique des fils sont conservés."
   ],
   "f4bdaf05eef27e2a": "Suppression de l’environnement d’exécution",
   "5238c68d252eb7bf": ["Installez et gérez ", ["name"], "."],

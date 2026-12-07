@@ -18546,10 +18546,14 @@
   "a910641d182b4244": "Nicht installiert.",
   "cd5668bfc4cbc581": "Anbietereinrichtung fehlgeschlagen. Versuch es erneut.",
   "5eea4fa67809479c": "Anbietereinrichtung fehlgeschlagen.",
-  "fb5a760be0ab6e2c": [
-    "Die heruntergeladene Antigravity-Laufzeit von ",
+  "c8bf1b900a52a887": [
+    "Die heruntergeladene ",
+    ["name"],
+    "-Laufzeit von ",
     ["environment"],
-    " entfernen? Google-Anmeldung und Thread-Verlauf bleiben erhalten."
+    " entfernen? ",
+    ["account"],
+    "-Anmeldung und Thread-Verlauf bleiben erhalten."
   ],
   "f4bdaf05eef27e2a": "Laufzeit wird entfernt",
   "5238c68d252eb7bf": [["name"], " installieren und verwalten."],

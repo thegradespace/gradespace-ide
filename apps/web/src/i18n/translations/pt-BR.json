@@ -18491,10 +18491,14 @@
   "a910641d182b4244": "Não instalado.",
   "cd5668bfc4cbc581": "A configuração do provedor falhou. Tente novamente.",
   "5eea4fa67809479c": "A configuração do provedor falhou.",
-  "fb5a760be0ab6e2c": [
-    "Remover o runtime do Antigravity baixado de ",
+  "c8bf1b900a52a887": [
+    "Remover o runtime do ",
+    ["name"],
+    " baixado de ",
     ["environment"],
-    "? O login do Google e o histórico das threads são mantidos."
+    "? O login do ",
+    ["account"],
+    " e o histórico das threads são mantidos."
   ],
   "f4bdaf05eef27e2a": "Removendo runtime",
   "5238c68d252eb7bf": ["Instale e gerencie o ", ["name"], "."],

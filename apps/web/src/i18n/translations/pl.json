@@ -19882,10 +19882,14 @@
   "a910641d182b4244": "Nie zainstalowano.",
   "cd5668bfc4cbc581": "Konfiguracja dostawcy nie powiodła się. Spróbuj ponownie.",
   "5eea4fa67809479c": "Konfiguracja dostawcy nie powiodła się.",
-  "fb5a760be0ab6e2c": [
-    "Usunąć pobrane środowisko uruchomieniowe Antigravity z ",
+  "c8bf1b900a52a887": [
+    "Usunąć pobrane środowisko uruchomieniowe ",
+    ["name"],
+    " z ",
     ["environment"],
-    "? Logowanie Google i historia wątków zostaną zachowane."
+    "? Logowanie ",
+    ["account"],
+    " i historia wątków zostaną zachowane."
   ],
   "f4bdaf05eef27e2a": "Usuwanie środowiska uruchomieniowego",
   "5238c68d252eb7bf": ["Instaluj i zarządzaj ", ["name"], "."],
