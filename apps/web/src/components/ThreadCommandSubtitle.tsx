@@ -83,7 +83,7 @@ export function ThreadCommandSubtitle(props: {
             <WorkspaceGlyph className={COMMAND_PALETTE_META_ICON_CLASS} aria-hidden />
             {workspaceDefinition(workspace).label}
           </span>
-          {projectLabel || branchLabel || showHarness || props.isCurrent ? (
+          {projectLabel || environmentLabel || branchLabel || showHarness || props.isCurrent ? (
             <CommandPaletteMetaDot />
           ) : null}
         </>

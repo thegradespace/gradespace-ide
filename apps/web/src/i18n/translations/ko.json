@@ -6052,7 +6052,7 @@
   "d3a1b1f242b3cb78": [["machine"], "의 ", ["path"], "에서 파일을 찾을 수 없습니다."],
   "fbeef3b406bf39c9": "미디어를 사용할 수 없음",
   "4d4e2fa1517a8cca": "이 연결로는 이 환경의 파일 위치를 표시할 수 없습니다.",
-  "abbc562488fc69e4": "This connection cannot open files on this environment.",
+  "abbc562488fc69e4": "이 연결로는 이 환경의 파일을 열 수 없습니다.",
   "e466d85b01957916": "브라우저에서 열 수 없습니다",
   "c00775d498d71156": "이 클라이언트에서는 미리 보기 액세스를 사용할 수 없습니다.",
   "054ca52ab294553c": "브라우저에서 링크를 열 수 없습니다",
@@ -6225,7 +6225,7 @@
   "a9d175e987c826db": "스레드에 풀 리퀘스트 연결",
   "521642b9445bb6f1": "연결된 항목 표시",
   "ee6c5844f9bfa854": "게스트와 공유",
-  "c28bf84fdce72aa2": "Show files made in this thread",
+  "c28bf84fdce72aa2": "이 스레드에서 만든 파일 표시",
   "2d3d7b18b952105e": "에이전트 세션 다시 시작",
   "9f8126ae246984b2": "에이전트 세션이 다시 시작됩니다",
   "d9bbb9ad8b910a4f": "다음 메시지를 보내면 에이전트가 다시 시작됩니다. 이 대화는 유지됩니다.",
@@ -6237,8 +6237,8 @@
   "fb0c94a002aa3027": "다른 앱에서 GS 사용(MCP)",
   "c4a57796810f295b": "워크플로 열기",
   "cb786d50180baabf": "사용량 열기",
-  "23be6875d6936cca": "Quick actions…",
-  "1e6469c8098d26e7": "Untitled action",
+  "23be6875d6936cca": "빠른 작업…",
+  "1e6469c8098d26e7": "제목 없는 작업",
   "43bf8f748f083289": "다음 작업 영역으로 포커스 이동",
   "b67bb846c01caafa": "이전 작업 영역으로 포커스 이동",
   "534ca1f3a56c84db": "설정 열기",
@@ -6967,16 +6967,16 @@
   "6df768015a79947c": "프로젝트 작업",
   "6eca3de3fc47c4cc": "프로젝트 작업 선택",
   "a5dc2c52e8d31b27": [
-    "From ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " 또는 ",
     {
       "i": 2,
       "v": "v"
-    }
+    },
+    "에서"
   ],
   "ca25a5a511f44f1f": [
     {
@@ -7209,8 +7209,8 @@
   "8bd90cda18ebade3": "이 스레드의 브랜치에 아직 풀 리퀘스트가 없습니다.",
   "a6eca6c52b605d23": "이 스레드에 연결된 항목이 없습니다.",
   "7c0ef22b4d86d3b2": "기기는 스레드에서만 사용할 수 있습니다.",
-  "e80cb9c02cf33a3d": "Studio is only available when a project is open.",
-  "22e5fded80e681a4": "Thread files are only available from a project thread.",
+  "e80cb9c02cf33a3d": "Studio는 프로젝트가 열려 있을 때만 사용할 수 있습니다.",
+  "22e5fded80e681a4": "스레드 파일은 프로젝트 스레드에서만 사용할 수 있습니다.",
   "55c60f20f43cc38d": "데스크톱 앱에서만 사용할 수 있습니다.",
   "867cd06c54968cc5": "프로젝트가 열려 있을 때 사용할 수 있습니다.",
   "087a6522627d7159": "Git 저장소에서 사용할 수 있습니다.",
@@ -7218,7 +7218,7 @@
   "e5fd2e5bc474f6f6": "연결된 항목이 없습니다.",
   "386a6a7a91f8971f": "스레드에서 사용할 수 있습니다.",
   "a431afada3e32d25": "첫 메시지 후에 사용할 수 있습니다.",
-  "e635221e22a7109e": "Available from a project thread.",
+  "e635221e22a7109e": "프로젝트 스레드에서 사용할 수 있습니다.",
   "e16e8202786b7d0a": "탭 음소거 해제",
   "b9a80f392159f169": "탭 음소거",
   "4aade0e144617518": "브라우저",
@@ -7229,8 +7229,8 @@
   "1764defd1d3b1deb": "기기",
   "c3117cc485d775d5": "iOS 시뮬레이터나 Android 에뮬레이터를 봅니다.",
   "6b47af1a28de0642": "Studio",
-  "4ba340e679c8dcb7": "Thread files",
-  "95e65d234c682be4": "Files the agent created or edited here.",
+  "4ba340e679c8dcb7": "스레드 파일",
+  "95e65d234c682be4": "에이전트가 여기서 만들거나 편집한 파일입니다.",
   "e00d3a5841d2ccdc": "이 스레드가 계속 작업하는 동안 곁가지 질문을 하세요.",
   "39727ba5f67a4a40": [["label"], "의 스레드"],
   "f95dc5670367329e": "승인 필요",
@@ -7332,18 +7332,16 @@
   "fcd997c4fbc229c5": "업데이트 명령 복사됨",
   "8b21f11b7c0996f8": "다시 실행 명령 복사됨",
   "c0740f1815430d27": [
-    "Run `",
-    ["command"],
-    "` on ",
     ["serverLabel"],
-    ", then restart the GS server with your usual options."
+    "에서 `",
+    ["command"],
+    "`을(를) 실행한 다음 평소 옵션으로 GS 서버를 다시 시작하세요."
   ],
   "74eac7996afc400c": [
-    "Stop the GS server on ",
     ["serverLabel"],
-    ", then relaunch with `",
+    "의 GS 서버를 중지한 다음 같은 하위 명령과 옵션으로 `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed gs command."
+    "`을(를) 사용해 다시 실행하세요. 설치된 gs 명령은 업데이트되지 않습니다."
   ],
   "bb3c0629dd10fa7b": "업데이트 명령을 복사할 수 없습니다",
   "ba84bf84767d0d42": [
@@ -7432,7 +7430,7 @@
   "90ed733a01d81862": [["project"], "에 활성 스레드가 없습니다"],
   "88ebc386a522f422": "이 프로젝트들에 아직 스레드가 없습니다",
   "cbe7b2d6bc34a814": [["project"], "에 아직 스레드가 없습니다"],
-  "8a029222cfc8743a": ["No ", ["workspace"], " chats yet"],
+  "8a029222cfc8743a": [["workspace"], " 채팅이 아직 없습니다"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -7446,14 +7444,14 @@
   "1c8202dc72ed807c": "고정됨",
   "3b9253caa570fffe": "활성",
   "abfca5724188e907": "작업 중",
-  "ac29b0467dc525e8": "Recent",
+  "ac29b0467dc525e8": "최근",
   "738ac7479292dfc6": "다시 알림 설정됨",
   "663f4b255cfd45d7": "정리됨",
   "3fa8f2db539948b2": "불러오는 중",
   "b655b62eded46c1a": "이전 스레드를 불러올 수 없습니다. 다시 시도",
-  "e9d1368149cbf4b6": "Nothing is working",
-  "2a1adc374948a52f": "Nothing needs you",
-  "c3caa78c1bf51284": "No finished threads to read",
+  "e9d1368149cbf4b6": "작업 중인 항목이 없습니다",
+  "2a1adc374948a52f": "응답이 필요한 항목이 없습니다",
+  "c3caa78c1bf51284": "읽을 완료된 스레드가 없습니다",
   "08ff4b5e32bc46b8": "일치하는 프로젝트가 없습니다.",
   "6392f9e0f61ae70c": "아직 프로젝트가 없습니다",
   "19df05d390e2c3ae": "모든 프로젝트 표시",
@@ -9382,7 +9380,7 @@
   "b0f0eb1ac68d5dc8": "클립보드 API를 사용할 수 없습니다.",
   "c0da2587fc795ced": "미디어 미리 보기",
   "ca22903258f8a238": "통합 브라우저에서 열기",
-  "f6bed254558d0a81": "Open in default app",
+  "f6bed254558d0a81": "기본 앱에서 열기",
   "46377bad527326ed": "다운로드",
   "ca2745d6d9c14356": [["label"], " 파일 옵션"],
   "d69220a359d235f6": "다이어그램 표시",
@@ -10261,11 +10259,11 @@
   "afe99176d9110617": "이 응답에서 포크",
   "11fc20f20336b19a": "이 응답에 답장",
   "66503eb2e1b5bc8d": [
-    "Reply to ",
     {
       "i": 1,
       "v": "v"
-    }
+    },
+    "에게 답장"
   ],
   "f6958f38dc87c712": "이 응답에서 포크",
   "72f8e14b1246d224": "이 응답에 답장",
@@ -11044,12 +11042,12 @@
   ],
   "e4881cc289fa945c": "이 기기에 저장된 페어링, 자격 증명, 캐시된 스레드를 삭제합니다.",
   "4f7be92ffdf2cb2a": [
-    "It stays on your Gradespace Connect account and keeps its host space. Deregister it in ",
+    "Gradespace Connect 계정에 남아 호스트 자리를 계속 차지합니다. 자리를 비우려면 ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free it."
+    "에서 등록을 해제하세요."
   ],
   "bc233a1af7e3c1a3": [
     "Gradespace Connect 계정은 변경되지 않습니다. 계정에서 등록 해제하려면",
@@ -12505,12 +12503,12 @@
   "b340d6989edb709d": "Gradespace Connect 확인",
   "e96331f81d66afa7": "Gradespace Connect가 켜져 있지만 앱이 이 컴퓨터에 연결할 수 없습니다.",
   "2a87380f9cfca8b4": "로그인했습니다. 앱이 연결할 수 있도록 이 컴퓨터를 공유하세요.",
-  "fa6fa9d174a6b1da": "Installation failed. Try again.",
+  "fa6fa9d174a6b1da": "설치에 실패했습니다. 다시 시도하세요.",
   "ec53e7669c2028c5": ["다운로드 중 ", ["percent"], "%"],
   "99e00c68ff416064": "설치 중...",
-  "0e5580a0e6ac137a": ["Retry install: ", ["name"]],
-  "e9f9e55a5158cd15": ["Install: ", ["name"]],
-  "69cfc8a51c550e89": "Retry install",
+  "0e5580a0e6ac137a": ["설치 다시 시도: ", ["name"]],
+  "e9f9e55a5158cd15": ["설치: ", ["name"]],
+  "69cfc8a51c550e89": "설치 다시 시도",
   "90c7864c93bd2c84": "설치",
   "cbd74fb932556cd7": "명령을 검토한 후 Enter를 눌러 실행하세요.",
   "e0d076c5eb27f9e9": "설정 터미널을 열 수 없습니다.",
@@ -12559,24 +12557,22 @@
   "e91952ce5869d80c": "지금",
   "216ab7514aea1d61": "에이전트 없이 시작",
   "bf918c964e3cd55a": [
-    "GS sends no usage data unless an analytics service is configured and you turn on Share usage data in Settings. Read the",
+    "GS는 분석 서비스가 구성되어 있고 설정에서 사용 데이터 공유를 켜지 않는 한 사용 데이터를 보내지 않습니다.",
     " ",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "개인정보 처리방침"
     },
-    "."
+    "을 읽어 보세요."
   ],
   "37971339f318385a": [
-    "Read the",
-    " ",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "개인정보 처리방침"
     },
-    "."
+    "을 읽어 보세요."
   ],
   "f77d000c0710f066": "켜기",
   "867aad9fa51d58df": "모두 설정",
@@ -12636,13 +12632,11 @@
   ],
   "9d9b9624c7bd95df": "기타 폴더",
   "cb592bc192bb067a": [
-    "Added to ",
     {
       "i": 1,
       "v": "v"
     },
-    ". Open a new terminal to use",
-    " ",
+    "에 추가했습니다. ",
     {
       "t": "code",
       "i": 2,
@@ -12651,11 +12645,10 @@
         "v": "v"
       }
     },
-    "."
+    "을(를) 사용하려면 새 터미널을 여세요."
   ],
   "9d1fd2e9419d2d04": [
-    "Use",
-    " ",
+    "어느 터미널에서나 ",
     {
       "t": "code",
       "i": 1,
@@ -12664,13 +12657,12 @@
         "v": "v"
       }
     },
-    " ",
-    "from any terminal. Adds one line to ",
+    "을(를) 사용할 수 있습니다. ",
     {
       "i": 3,
       "v": "v"
     },
-    "."
+    "에 한 줄을 추가합니다."
   ],
   "f5d986fad54b4670": "PATH에 추가",
   "7f5a37821edc1814": "허용됨",
@@ -14804,7 +14796,7 @@
   "20f3cb39c1f669d7": "ACP 제공자를 사용 중지할 수 없습니다",
   "47d6ece51d3ebbb2": "ACP 에이전트에서 로그아웃할 수 없습니다",
   "d625821545e3ae43": "네이티브 세션",
-  "ccf3e481dbadce06": "Resume agent-owned conversations as GS threads.",
+  "ccf3e481dbadce06": "에이전트가 소유한 대화를 GS 스레드로 이어서 진행합니다.",
   "e516960215bf709e": "세션을 가져오기 전에 프로젝트를 추가하세요.",
   "8b3cdd5bc557db66": "로그아웃하는 중",
   "5271f62a8c9e39ef": "로그아웃",
@@ -14991,31 +14983,31 @@
   "1c8dbd99150e8f2e": "HTML 미리 보기 너비 기본값으로 재설정",
   "42f01328ce4aba60": "HTML 미리 보기 너비",
   "c940675f5257fa3a": "채팅에 맞춤(기본값)",
-  "16f6a6e770a13b2f": "Choose which side of the chat the files, diff, and browser panel opens on.",
-  "55a48d6356d7cb41": "Reset panel position to default",
-  "b602454035750776": "Panel position",
-  "a1f7f71efc8404ef": "Right (default)",
-  "670f80df9cf938f8": "Choose how working threads and threads that need you stand out in the sidebar.",
-  "011e782cfa59fe41": "Reset sidebar style to default",
-  "d11c40f8fa6f73e5": "Sidebar style",
-  "b21ee61bf7bef470": "Live dock (default)",
-  "f1845b6f702cfed2": "Status rail",
-  "017d344e20d6ef9b": "Compact with filters",
-  "ea31704315433a39": "Show the icons left of the sidebar for Code, Present, Studio, Research, Write, Mail and QA. Hiding it shows every chat as Code.",
-  "1f8e53f496de160b": "Reset workspace rail to default",
-  "2df95abc2c039734": "Show workspace rail",
-  "993adfa88ed69908": "Choose what stays on screen when the sidebar is collapsed.",
-  "04ef4ae9e741a2be": "Reset collapsed sidebar to default",
-  "38960bce504e711b": "Collapsed sidebar",
-  "4ce3bb1755d24b56": "Project dock (default)",
-  "b808e267ed1919cc": "Slim rail",
-  "9de2b94a5f70750e": "Thread tabs",
-  "439ff148fb6bb6dc": "Edge peek",
-  "14a196c4dc3a7e0d": "Open the terminal drawer under the chat, or under the panel while it is open.",
-  "99c5977fca46c61a": "Reset terminal position to default",
-  "23090ea5c170b136": "Terminal position",
-  "24e1c838d77c4342": "Under chat (default)",
-  "65027af3779f9a25": "Under panel",
+  "16f6a6e770a13b2f": "파일, diff, 브라우저 패널이 채팅의 어느 쪽에 열릴지 선택합니다.",
+  "55a48d6356d7cb41": "패널 위치 기본값으로 재설정",
+  "b602454035750776": "패널 위치",
+  "a1f7f71efc8404ef": "오른쪽(기본값)",
+  "670f80df9cf938f8": "작업 중인 스레드와 응답이 필요한 스레드가 사이드바에서 어떻게 눈에 띌지 선택합니다.",
+  "011e782cfa59fe41": "사이드바 스타일 기본값으로 재설정",
+  "d11c40f8fa6f73e5": "사이드바 스타일",
+  "b21ee61bf7bef470": "라이브 도크(기본값)",
+  "f1845b6f702cfed2": "상태 레일",
+  "017d344e20d6ef9b": "필터가 있는 컴팩트",
+  "ea31704315433a39": "사이드바 왼쪽에 Code, Present, Studio, Research, Write, Mail, QA 아이콘을 표시합니다. 숨기면 모든 채팅이 Code로 표시됩니다.",
+  "1f8e53f496de160b": "작업 영역 레일 기본값으로 재설정",
+  "2df95abc2c039734": "작업 영역 레일 표시",
+  "993adfa88ed69908": "사이드바를 접었을 때 화면에 남길 항목을 선택합니다.",
+  "04ef4ae9e741a2be": "접힌 사이드바 기본값으로 재설정",
+  "38960bce504e711b": "접힌 사이드바",
+  "4ce3bb1755d24b56": "프로젝트 도크(기본값)",
+  "b808e267ed1919cc": "슬림 레일",
+  "9de2b94a5f70750e": "스레드 탭",
+  "439ff148fb6bb6dc": "가장자리 미리보기",
+  "14a196c4dc3a7e0d": "터미널 서랍을 채팅 아래에, 또는 패널이 열려 있으면 패널 아래에 엽니다.",
+  "99c5977fca46c61a": "터미널 위치 기본값으로 재설정",
+  "23090ea5c170b136": "터미널 위치",
+  "24e1c838d77c4342": "채팅 아래(기본값)",
+  "65027af3779f9a25": "패널 아래",
   "00364d9cedf7c909": "입력창에서 추론 수준을 High 같은 이름 또는 막대로 표시합니다.",
   "8945d4f46f6f548f": "추론 수준 표시 기본값으로 재설정",
   "ed11c79aa6b8865d": "추론 수준 표시",
@@ -15352,12 +15344,12 @@
   "efa55bbb1d3aa45e": "변경 사항 검토",
   "3e02b74615e20d82": "수동 설정",
   "bfda1598c4e753c4": [
-    "Turn capture off in GS to stop it. Remove the shortcut from ",
+    "중지하려면 GS에서 캡처를 끄세요. 키를 비우려면 ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free up the keys."
+    "에서 단축키를 제거하세요."
   ],
   "4bf700ad94c0c486": "단축키를 추가했습니다",
   "cfbbe439fd61d6dd": "연결할 ChatGPT 계정",
@@ -15380,19 +15372,23 @@
     },
     ")"
   ],
-  "8e6c8c07eba842cb": ["Could not install ", ["name"]],
-  "bba3252b2b943b5d": ["Could not remove ", ["name"]],
-  "98e1ec8c183f02a4": ["Could not add ", ["name"], " to PATH"],
-  "199aaaa2db531811": "Ghostscript or another program already uses gs, so the command is installed as t3.",
-  "5a680989ab254935": "Ghostscript or another program already uses gs, so the command installs as t3.",
+  "8e6c8c07eba842cb": [["name"], "을(를) 설치할 수 없습니다"],
+  "bba3252b2b943b5d": [["name"], "을(를) 제거할 수 없습니다"],
+  "98e1ec8c183f02a4": [["name"], "을(를) PATH에 추가할 수 없습니다"],
+  "199aaaa2db531811": "Ghostscript 또는 다른 프로그램이 이미 gs를 사용하고 있어 명령이 t3로 설치되어 있습니다.",
+  "5a680989ab254935": "Ghostscript 또는 다른 프로그램이 이미 gs를 사용하고 있어 명령이 t3로 설치됩니다.",
   "0e73be6c36ed1e9f": [
-    "Another ",
-    ["name"],
-    " at ",
+    "새 터미널에서는 ",
     ["path"],
-    " runs first in a new terminal. Remove it to use Gradespace IDE's."
+    "에 있는 다른 ",
+    ["name"],
+    "이(가) 먼저 실행됩니다. Gradespace IDE의 명령을 사용하려면 그것을 제거하세요."
   ],
-  "7e712c404937f333": ["Run Gradespace IDE's CLI as `", ["name"], "` from any terminal."],
+  "7e712c404937f333": [
+    "어느 터미널에서나 Gradespace IDE의 CLI를 `",
+    ["name"],
+    "`(으)로 실행하세요."
+  ],
   "497204e7b2dfae2d": [["path"], "에 설치되었습니다. 사용하려면 새 터미널을 여세요."],
   "08a21c563e58a6e1": [
     ["path"],
@@ -15402,11 +15398,10 @@
   ],
   "0f4950bf5da43e32": [["path"], "에 설치되었지만 아직 PATH에 없습니다."],
   "b8b0a4d455418ba4": [
-    "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `",
+    "에 설치되었지만 아직 PATH에 없습니다. `",
     ["name"],
-    "`."
+    "`을(를) 실행하려면 해당 폴더를 PATH에 추가하세요."
   ],
   "9fcba6ab75be131d": "제거",
   "5a7141d30e272792": "설치",
@@ -15930,7 +15925,7 @@
   "e2ac02a6e1c73828": [["signal"], "을(를) 보내지 못했습니다."],
   "ce6972cd8f367f64": [["signal"], "을(를) 보낼 수 없습니다"],
   "ffdd21efa04271ce": "프로세스가 이미 종료되었습니다",
-  "2719748d77e7dfa8": "The process is not a child of the GS server. It might already have exited.",
+  "2719748d77e7dfa8": "이 프로세스는 GS 서버의 하위 프로세스가 아닙니다. 이미 종료되었을 수 있습니다.",
   "ed33043f6024489c": "진단을 보려면 환경을 연결하세요.",
   "09dcfad3da6317c4": "진단 액세스 확인 중…",
   "3eb589386105b027": "실행 중인 프로세스",
@@ -16574,12 +16569,12 @@
   "503511783615a85c": "사용량: 기간: 90일",
   "b9dfc7a0e0eda610": "닫은 탭 다시 열기",
   "e18fd44f484b3828": "미리 보기: URL에 포커스",
-  "36feba1ec997b069": "Studio: Zoom to Fit",
-  "2861a0e5210ca9ba": "Studio: Zoom In",
-  "dbbe2f59df4d8575": "Studio: Zoom Out",
-  "5f9ab20f9e9ce878": "Quick Actions: Open",
+  "36feba1ec997b069": "Studio: 화면에 맞추기",
+  "2861a0e5210ca9ba": "Studio: 확대",
+  "dbbe2f59df4d8575": "Studio: 축소",
+  "5f9ab20f9e9ce878": "빠른 작업: 열기",
   "12d674360d35e41c": "미리 보기: 페이지에서 찾기",
-  "7320cf4b863ff9f5": ["Workspace: ", ["workspace"]],
+  "7320cf4b863ff9f5": ["작업 영역: ", ["workspace"]],
   "1ff0e38c0910f5b9": ["스레드: 이동: ", ["n"]],
   "e4578896f73e2944": ["모델 선택기: 이동: ", ["n"]],
   "c173c8bbc749f2b9": ["스크립트 실행: ", ["name"]],
@@ -16661,14 +16656,14 @@
   "c883c4e2a030429c": "선택한 컴퓨터의 에이전트 피드백 모드가 서로 다릅니다.",
   "81db114dcfa23e26": "에이전트 피드백",
   "c1a1489ff9f41ff7": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Gradespace Connect: link this machine in",
+    "게스트가 브라우저에서 실시간으로 보고 내가 승인한 메시지를 보낼 수 있도록 스레드를 공유합니다. Gradespace Connect가 필요합니다.",
     " ",
     {
       "t": "Link",
       "i": 1,
-      "c": "Sharing & access"
+      "c": "공유 및 액세스"
     },
-    ". Turning it off stops every guest link."
+    "에서 이 머신을 연결하세요. 끄면 모든 게스트 링크가 중지됩니다."
   ],
   "bff0033ea41eb38e": [
     "이곳의 에이전트가 다른 머신에서, 다른 머신의 에이전트가 이곳에서 작업하도록 허용합니다. 머신마다 켠 뒤",
@@ -16992,20 +16987,20 @@
   "1b183aaa62d2de13": "이 프로젝트의 체크아웃 또는 워크트리에서 실행되는 명령입니다. 단축키를 지정할 수 있습니다.",
   "ad1f1aefc728e522": "체크아웃마다 작업이 다릅니다",
   "05cca2c86b13b183": "목록을 편집하려면 위에서 체크아웃을 하나만 선택하세요. 여기에서 작업을 추가하면 선택한 모든 체크아웃에 추가됩니다.",
-  "987ad50ca8c32654": "Project file is invalid",
-  "086e73609929e688": "A gs.json or t3.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
+  "987ad50ca8c32654": "프로젝트 파일이 잘못되었습니다",
+  "086e73609929e688": "이 체크아웃에 gs.json 또는 t3.json이 있지만 구문 분석에 실패해 그 안에 선언된 모든 작업과 아이콘이 무시됩니다. JSON 구문과 아이콘 값을 확인하세요.",
   "df4cf566c6d08a4b": "스크립트 가져오기",
   "13e8ec94f57ed2c4": [
-    "Import from ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " 또는 ",
     {
       "i": 2,
       "v": "v"
-    }
+    },
+    "에서 가져오기"
   ],
   "84f1752d64c3152e": "이 체크아웃에 선언된 작업을 편집하지 않고 바로 추가합니다.",
   "3b893da0373ab50e": "작업 추가",
@@ -17023,7 +17018,7 @@
   "0f9de8001f153304": "자동(혼합)",
   "3ce0179b0a9e5c69": "사용 가능한 제공자가 없습니다",
   "aee9e20e0eff89be": "이 프로젝트의 새 스레드가 시작되는 위치입니다.",
-  "6f569d569a4dd724": "Where new threads start. Projects and their gs.json or t3.json can override it.",
+  "6f569d569a4dd724": "새 스레드가 시작되는 위치입니다. 프로젝트와 해당 gs.json 또는 t3.json에서 재정의할 수 있습니다.",
   "7e8a1d4610743a59": "기본 작업 영역 기본값으로 재설정",
   "8a0d63098b57730b": "기본 작업 영역",
   "8c7ad7f810c97e18": "사용할 수 없음",
@@ -17054,7 +17049,7 @@
   "2d16a9e7dc76fa4f": "기본 풀 리퀘스트 병합 방법",
   "6654edf7c3238f59": "마지막 선택",
   "79f4de2e5f7f5a95": "이 프로젝트의 새 워크트리에서 Git 하위 모듈을 채우는 방법입니다.",
-  "7ed66ba5f8e16639": "How new worktrees populate git submodules. Projects and their gs.json or t3.json can override it.",
+  "7ed66ba5f8e16639": "새 워크트리가 git 서브모듈을 채우는 방식입니다. 프로젝트와 해당 gs.json 또는 t3.json에서 재정의할 수 있습니다.",
   "cd0d6666e9f8a577": "워크트리 하위 모듈 기본값으로 재설정",
   "c6cf90f7bf8cd51f": "워크트리 하위 모듈",
   "2c2b437431e4cd1d": "사용 가능한 제공자가 없습니다",
@@ -18306,7 +18301,7 @@
   "0acdabe0cc54abe7": "시스템 설정 따르기",
   "a0e2f0f6d62630a3": "테마 혼합",
   "7be755d463d8e89c": "변경 사항 색상",
-  "03325836a6d68773": "Workspace rail",
+  "03325836a6d68773": "작업 영역 레일",
   "8093a166374c3111": "패널 애니메이션",
   "4289aa2fe13992f5": "언어",
   "3ac964c639e5b2de": "시간 형식",
@@ -18320,7 +18315,7 @@
   "0b9bf3c26e587da8": "사용량 한도 후 재개",
   "f969738f6417c716": "한도가 초기화될 때까지 다시 알림",
   "d5110e041bd41b25": "다시 알림 옵션",
-  "1a07514ec58e293b": "Quick actions",
+  "1a07514ec58e293b": "빠른 작업",
   "ce4c1599719b5fd0": "자동 줄 바꿈",
   "673b22de7085348a": "편집기 AI 제안",
   "50ae4184e50fc9f0": "입력창 컨텍스트",
@@ -18464,13 +18459,13 @@
   "05747a6c1e5a21d8": "텍스트 생성 모델이 저장되지 않았습니다",
   "cd3bbca43f9ed096": "선택한 대상의 스트리밍 모드가 서로 다릅니다.",
   "8875da1dd20012e8": "응답 스트리밍 기본값으로 재설정",
-  "499860ca38e0c4e4": "Privacy",
-  "a17eb4a5c268d748": "Send anonymous usage events, such as which features and providers you use, to this server's analytics service. None is configured by default. Prompts, code and files are never sent.",
-  "e6a8a3896cc990ac": "Reset share usage data to default",
-  "9d1e52b823aa4e61": "Share usage data",
-  "f7b7ba7a9e0a07ac": "Stop background downloads: provider version checks, model catalog and prices, analytics and the desktop app's automatic update checks. Prices use the last saved copy and new models may not appear.",
-  "1b7c20e64f9f9ddc": "Reset offline mode to default",
-  "c9b3a4ac4f7d278e": "Offline mode",
+  "499860ca38e0c4e4": "개인정보 보호",
+  "a17eb4a5c268d748": "사용하는 기능과 제공자 같은 익명 사용 이벤트를 이 서버의 분석 서비스로 보냅니다. 기본적으로 구성된 서비스는 없습니다. 프롬프트, 코드, 파일은 절대 전송되지 않습니다.",
+  "e6a8a3896cc990ac": "사용 데이터 공유 기본값으로 재설정",
+  "9d1e52b823aa4e61": "사용 데이터 공유",
+  "f7b7ba7a9e0a07ac": "백그라운드 다운로드를 중지합니다: 제공자 버전 확인, 모델 카탈로그 및 가격, 분석, 데스크톱 앱의 자동 업데이트 확인. 가격은 마지막으로 저장된 사본을 사용하며 새 모델이 표시되지 않을 수 있습니다.",
+  "1b7c20e64f9f9ddc": "오프라인 모드 기본값으로 재설정",
+  "c9b3a4ac4f7d278e": "오프라인 모드",
   "474db3fce8eb73f9": "업데이트",
   "c509b1f3f867965e": "설치된 제공자 CLI의 새 버전을 확인하고 모델 카탈로그 업데이트를 가져옵니다. 끄면 새 모델이 표시되지 않을 수 있습니다.",
   "0f07e21a024523ec": "제공자 업데이트 확인 기본값으로 재설정",
@@ -18489,12 +18484,12 @@
     ["organization"],
     "에서 관리합니다. 일부 설정과 기능은 해당 정책을 따릅니다."
   ],
-  "cb5ba010820d6302": "Gradespace IDE, built on the open source T3 Code.",
-  "797e1de9bb2deae5": "See your agents and import projects.",
+  "cb5ba010820d6302": "오픈 소스 T3 Code를 기반으로 만든 Gradespace IDE.",
+  "797e1de9bb2deae5": "에이전트를 확인하고 프로젝트를 가져옵니다.",
   "4caaafb5bd6e5556": "법적 고지",
-  "91856ffa09db107f": "Gradespace IDE sends no usage data unless an analytics service is configured and you turn on Share usage data.",
+  "91856ffa09db107f": "Gradespace IDE는 분석 서비스가 구성되어 있고 사용 데이터 공유를 켜지 않는 한 사용 데이터를 보내지 않습니다.",
   "839480a750be0623": ["데이터를 처리하는 방법입니다. ", ["telemetryOff"]],
-  "dfaf6df0acadb97c": "Notices for T3 Code and the dependencies, assets, and optional tools Gradespace IDE uses.",
+  "dfaf6df0acadb97c": "T3 Code와 Gradespace IDE가 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -18521,7 +18516,7 @@
   "126a28a1ad4b2d57": "텍스트 생성 모델을 선택하려면 환경을 연결하세요.",
   "5fe5a45199fa9c07": "사용 가능한 텍스트 생성 제공자가 없습니다.",
   "99ceba64591c9257": "진단 보기",
-  "64dfe5a3a9379943": "Privacy settings",
+  "64dfe5a3a9379943": "개인정보 보호 설정",
   "8777e3eb534f546e": "개인정보 처리방침",
   "6d59e1e516e53d17": "라이선스 보기",
   "717fd012104018c8": "보관됨",
@@ -19362,7 +19357,7 @@
   "4d6851557ad60082": "커밋되지 않은 변경 사항",
   "768b9a26068535b1": "편집된 추적 파일",
   "80efb3b748eec039": ["모든 머신에서 ", ["counts"]],
-  "ea4fc8d769ee8010": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the GS home folder.",
+  "ea4fc8d769ee8010": "새 워크트리를 만들 폴더로, D:\\worktrees나 ~/worktrees처럼 어느 드라이브든 지정할 수 있습니다. 기존 워크트리는 그대로 유지됩니다. 비워 두면 GS 홈 폴더를 사용합니다.",
   "d8db23c37e3b4683": "워크트리 위치 기본값으로 재설정",
   "06488e13efb35ebc": "워크트리 위치",
   "95e2dbc011342486": [["label"], " 줄이기"],
@@ -20234,7 +20229,7 @@
   "ef28651b439c7ef2": "이 기기에 저장됩니다. 변경하려면 모든 프로젝트를 선택하세요.",
   "4bec371d2bc40155": "선택한 환경마다 다름",
   "3e5dfaef8d5cc08a": "이 프로젝트에서 재정의됨",
-  "f88c52a2e7269fff": "Inherited from the repository's gs.json or t3.json",
+  "f88c52a2e7269fff": "저장소의 gs.json 또는 t3.json에서 상속됨",
   "c4477849dc0359c1": "환경에서 상속됨",
   "84fa83b8efce4497": [["environment"], "에서 상속됨"],
   "c57cf74f4032f4ac": "환경에서 설정됨",
@@ -20267,8 +20262,8 @@
   "867dca6444e71536": [["label"], " 자격 증명"],
   "02c2801b9dccd002": "모든 로컬 파일 커밋하지 않은 변경 사항 편집된 추적 파일 무시된 env 빌드 출력 정리",
   "12c1de79bb31a6e0": "저장 공간 정리 지금 실행 결과 보고서 제거됨 유지됨 실패",
-  "a7fe06c7cc8384b0": "Backups",
-  "e872a671a9e9a9c2": "Share links",
+  "a7fe06c7cc8384b0": "백업",
+  "e872a671a9e9a9c2": "공유 링크",
   "97338960aeefa5d8": "워크트리 정리",
   "28bd74dbcf420b82": "디스크 저장 공간 자동 삭제 삭제됨 보관된 스레드 오래된 비활성 병합됨 정리됨 변경 없음 워크트리 보존 기간 일 프로젝트 상속 끔 사용자 지정",
   "f144f369ccedfeb3": "워크트리 위치 폴더 디렉터리 경로 드라이브 외장 디스크",
@@ -20289,9 +20284,9 @@
   "b6ed2aab885b4c44": "투명 투명도 불투명 메뉴 대화 상자 입력창",
   "621bd3cfb98d4ac9": "빨간색 녹색 파란색 주황색 추가 삭제 변경 개수 팔레트 색맹",
   "a85e5014889a9732": "넓게 전체 너비 열 레이아웃 메시지 입력창 모니터",
-  "fc0160d6c20404b3": "Show sending device",
-  "f99f23bcd0fc8a4f": "Message device style",
-  "abc9baac8b07e338": "Message devices",
+  "fc0160d6c20404b3": "보낸 기기 표시",
+  "f99f23bcd0fc8a4f": "메시지 기기 스타일",
+  "abc9baac8b07e338": "메시지 기기",
   "43641551d79f7e37": "넓게 전체 너비 인라인 페이지 렌더링 차트 대시보드 아티팩트 가운데",
   "817c75fd131771b6": "사용자 지정 표시 숨기기 패널 카드 환경 편집기 스크립트 브랜치 풀 리퀘스트 git 변경 사항 서버 자동화 계보 사용량 한도 5시간 주간 할당량 토큰 컨텍스트 창",
   "b5c67211f1634ede": "사용자 지정 레이아웃 사이드바 스레드 행 카드 줄 브랜치 워크트리 환경 머신 프로젝트 풀 리퀘스트 이슈 터미널 에이전트 숨기기 이동",
@@ -20371,7 +20366,7 @@
   "97da9f198299a802": "균형 성능 배터리 절약 고급 git 가져오기 제공자 상태 새로 고침 호스트 전원 모니터 유휴 정책",
   "2daed4667c7dad3b": "기본 작업 영역 모드 초안 로컬 워크트리",
   "bc2c491bd598d957": "하위 모듈",
-  "fbbd08f5b369cf1d": "git submodule init recursive top-level none worktree gs.json t3.json",
+  "fbbd08f5b369cf1d": "git submodule 서브모듈 init 초기화 recursive 재귀 top-level 최상위 none 없음 worktree 워크트리 gs.json t3.json",
   "1e665270ce85b8a5": "원격에서 시작",
   "67470327cb21eb7f": "새 워크트리 원격 시작 origin 최신 가져온 브랜치 로컬",
   "00c6864b8b2efc98": "프로젝트 추가 시작 위치",
@@ -20386,7 +20381,7 @@
   "4a586e2689f2d497": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
   "44d8a71d6a8af6ff": "릴리스 채널 안정 latest nightly 사전 릴리스",
   "be631b93caff006c": "gs 명령",
-  "6b60b6c696c5ece0": "cli terminal shell path install command line gs t3",
+  "6b60b6c696c5ece0": "cli 터미널 terminal 셸 shell path 경로 설치 install 명령줄 gs t3",
   "85f5f7c3376675f8": "시작 페이지",
   "52cc0414cbdbfbcf": "온보딩 설정 첫 실행 시작하기 에이전트 프로젝트 가져오기",
   "0c46d104588a93ed": "원격 분석 분석 사용 데이터 추적 법적 옵트아웃",
@@ -20394,7 +20389,7 @@
   "ed563ada609c0b4a": "로그 추적 프로세스 리소스 기록 실패 스팬 cpu 메모리",
   "6d39b0ef101b8992": "보고 버그 문제 t3 팀 보내기 피드백 에이전트 도구 자동 내가 요청할 때",
   "5201b8c26ff58c79": "키보드 단축키 핫키 명령 바인딩 json",
-  "0ea881f8abfd3c39": "New quick action",
+  "0ea881f8abfd3c39": "새 빠른 작업",
   "fd99201d73f2bd1d": "창 캡처 스크린샷",
   "e3a45cb8f4591ace": "앱 텍스트 포함",
   "ef7d949a7115d9aa": "캡처 접근성 데이터 텍스트 UI 구조 요소 개인정보 제외 에이전트 컨텍스트",
@@ -20403,8 +20398,8 @@
   "6cd876a197a18762": "캡처 깜박임",
   "5984818f07f6decd": "캡처 애니메이션",
   "7d8c4fc69eb08bd8": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개",
-  "9d41bb43b03cef43": "Gradespace skills",
-  "391380e57767519e": "Keep skills up to date",
+  "9d41bb43b03cef43": "Gradespace 스킬",
+  "391380e57767519e": "스킬을 최신 상태로 유지",
   "c7d523a8080278d1": "사용량 제공자",
   "5adabd515ad931c3": "사용량 소스 CLIProxyAPI CLI 프록시 허브 할당량 구독 한도 관리 키 추가 제거",
   "9064800223f7e641": "텍스트 생성기",
@@ -20445,7 +20440,7 @@
   "6dcb9d27a381bc78": "풀 리퀘스트 PR 안내 검토 가이드 둘러보기 베타 실험적",
   "e8e2f9a0ecbe0493": "풀 리퀘스트 PR 안내 검토 가이드 요약 관리자",
   "2188f8c4a49df39f": "풀 리퀘스트 PR 안내 검토 가이드 기본 설정 취향 프롬프트 사용자 지정",
-  "b6fe07caeb1afe87": "commands scripts setup run dev server checkout worktree gs.json t3.json import",
+  "b6fe07caeb1afe87": "commands 명령 scripts 스크립트 setup 설정 run 실행 dev server 서버 checkout 체크아웃 worktree 워크트리 gs.json t3.json import 가져오기",
   "fa837fdbe5649031": "추적 폴더 멀티 저장소 작업 영역 code-workspace 다시 스캔 폴더 추가",
   "56530cce23d87a06": "환경 아이콘",
   "1101a5eddb2993e3": "머신 아이콘 사이드바 mac mini studio 노트북 데스크톱 서버 클라우드 vm",
@@ -20526,7 +20521,7 @@
   "5d79960ab601b701": "단축키 선택",
   "2fbd421139ce3c29": "뒤로",
   "c4828c33d09ed09c": "앞으로",
-  "b1a47eea22bddad7": "Gradespace home",
+  "b1a47eea22bddad7": "Gradespace 홈",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20894,7 +20889,7 @@
     "을(를) 유지하세요."
   ],
   "95e8a42009e3e264": "이 앱은 전환할 수 없습니다. 서버가 연결되어 있지 않아 데이터베이스를 확인할 수 없습니다.",
-  "0c4d8edbb3c0775c": "reinstall the older Gradespace IDE version there",
+  "0c4d8edbb3c0775c": "해당 머신에 이전 버전의 Gradespace IDE 재설치 필요",
   "57b3e781016d3dff": "미리 보기 빌드를 실행 중",
   "c046472a4d7893f5": "해당 기기에서 업데이트 트랙을 변경하세요",
   "a939bb5278f574b8": "해당 Mac에서 Mac 앱을 전환하세요",

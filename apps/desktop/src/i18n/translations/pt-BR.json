@@ -39,7 +39,7 @@
   "0ce0ff8d04e433d9": "O GS vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "e3d490617389e80d": "Usando o backend do Windows para que o Gradespace IDE possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "f4d9250870d07511": "Another GS server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server, or run `gs service uninstall` and optionally reinstall with `gs service install`, passing `--base-dir` with the service's Gradespace home to each command. Then reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "f4d9250870d07511": "Outro servidor do GS, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor, ou execute `gs service uninstall` e, se quiser, reinstale com `gs service install`, passando `--base-dir` com a pasta Gradespace home do serviço para cada comando. Depois, abra o Gradespace IDE novamente. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
   "4deefc51bd3c3b08": [
     "O serviço em segundo plano do GS está usando este Gradespace home (PID ",
     ["pid"],

@@ -10275,7 +10275,7 @@
   "950eea5fcee22343": "重新加载页面",
   "1198db7616284396": "最大化页面",
   "f85063dff043ecce": ["地址 ", ["url"], "。显示浏览器控件"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "无法打开浏览器标签页",
   "c2e9b932ea44799a": "退出画中画",
   "ae2afe28c1d8d481": "画中画",
   "b19b81fb6a8203e5": ["请更新 ", ["environment"], " 上的 GS"],
@@ -10313,7 +10313,7 @@
     }
   },
   "380cc129d048f94c": ["登录你的 Gradespace 账户以设置 ", ["product"], "。"],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "帮助 GS 团队修复连接问题。追踪数据包含耗时、错误类型、本次应用会话的 ID 和应用版本，绝不包含你的会话、提示词或代码。你可以在“设置 > 关于 > 诊断”中更改此项。",
   "53d86c6c1d6bd54c": "仅当机器显示此代码时才添加。",
   "ed5a32eddd489a9d": "正在等待机器连接",
   "60886391b6fa0380": "此请求的密钥不匹配。请拒绝它。",
@@ -10352,41 +10352,47 @@
   "91ca3ba7b2f9d6b6": "没有其他关联的云环境。",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    " 已通过 ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    " 连接。如果不是你本人操作，请在",
+    "该电脑上",
+    "的 GS 中前往“设置 → 访问权限”将其移除。"
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": [["count"], " 台设备"]
       }
     ],
-    " connected through ",
+    "已通过 ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    " 连接。如果不是你本人操作，请在",
+    "该电脑上",
+    "的 GS 中前往“设置 → 访问权限”将其移除。"
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    " 已通过 ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    " 连接。如果不是你本人操作，请在",
+    "各台电脑上",
+    "的 GS 中前往“设置 → 访问权限”将其移除。"
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": [["count"], " 台设备"]
       }
     ],
-    " connected through ",
+    "已通过 ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    " 连接。如果不是你本人操作，请在",
+    "各台电脑上",
+    "的 GS 中前往“设置 → 访问权限”将其移除。"
   ],
   "30da3cd3e5597bc9": "可以尝试",
   "561f8e3097bf9636": ["折叠 ", ["environment"], " 的详情"],
@@ -10600,13 +10606,14 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "设备",
   "ef828d970029674c": "其他",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "你在这里发起的对话（无论使用哪台设备）都会显示在此工作区中。",
   "da26d922c7e1895b": ["强制停止 ", ["name"]],
   "dae7dc4d0d455944": [
+    "GS 存放数据和工作树的位置仅剩 ",
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    "。空间用尽后智能体将无法运行。请移除不再需要的工作树。"
   ],
   "c4664e872a13bbbb": "按环境筛选会话",
   "52df2c66071357de": "按项目筛选会话",
@@ -10663,9 +10670,9 @@
   "6fe4f3dc8564a2e4": "正在加载更多 issue",
   "916ef61df1b2381a": "重试加载更多 issue",
   "ceb3277ddbff1866": "加载更多 issue",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "请更新该环境的 GS 服务器以浏览 issue。",
   "c0a2d58ea50122a3": "跟踪器拒绝了操作。",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "打开浏览器",
   "f101ed3586e8039c": "关闭命令面板",
   "fc080539514cc277": "搜索命令、项目和会话",
   "dbc0288da29ce1d4": "正在搜索消息…",
@@ -10837,7 +10844,7 @@
   "6abedddab8d0c2ae": "分支已更改。请返回当前差异并重新选择该行。",
   "7766a956419c9155": "关闭标签",
   "4c2d1fc98c26cca8": "此仓库的标签比此处列出的更多。其余标签请在提供方上应用。",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "与我相关",
   "966ec889649149e8": "检查通过",
   "00fc5b2c45e1e66c": "检查失败",
   "02a2c1ebc7233b0e": "检查通过",
@@ -11413,7 +11420,7 @@
     "。"
   ],
   "b10ae6065e6c2f3f": "此平台不可用",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Gradespace 账户",
   "2c4a1f91841daf05": "同一会话，同一对话",
   "f6073c3a3b8a7b7a": "同一会话，全新上下文",
   "767c5d67fe1a1da5": [["label"], "，", ["value"]],
@@ -11462,8 +11469,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "使用仓库的 gs.json 或 t3.json，或递归初始化。",
+  "35da0fef2a4c66ea": "使用仓库的 gs.json 或 t3.json，或当前检出。",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "使用上方的筛选选择一个已连接的环境。",
   "5debd2174f396089": "所选项目工作副本使用的值不同",
@@ -11549,11 +11556,7 @@
     },
     "%）"
   ],
-  "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
-    ["url"],
-    "."
-  ],
+  "7672a26978db9f46": ["无法检查更新。Gradespace IDE 通过来自 ", ["url"], " 的 Mac 应用进行更新。"],
   "fd5639b545281ae6": "无法检查更新。",
   "caa740edef55246a": "检查更新超时。请重试。",
   "843add799b088347": "字号",
@@ -12080,7 +12083,7 @@
   "a87c05459518cd4a": "此设备上还有一条消息等待发送。请先发送或丢弃它。",
   "7fa8a4d836b4d075": "这台机器没有已关联的机器。请在桌面端或网页端的设置中关联一台。",
   "195408eb265c7db4": "关闭文件",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "打开 Studio 设计",
   "895fa5806e9d7771": ["音频 · ", ["size"]],
   "b25c8e5689b78802": "音频",
   "86fd51626c947328": "暂停音频",

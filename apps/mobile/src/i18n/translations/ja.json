@@ -10651,7 +10651,7 @@
   "950eea5fcee22343": "ページを再読み込み",
   "1198db7616284396": "ページを最大化",
   "f85063dff043ecce": ["アドレス ", ["url"], "。ブラウザのコントロールを表示"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "ブラウザーのタブを開けませんでした",
   "c2e9b932ea44799a": "ピクチャ・イン・ピクチャを終了",
   "ae2afe28c1d8d481": "ピクチャ・イン・ピクチャ",
   "b19b81fb6a8203e5": [["environment"], " の GS を更新してください"],
@@ -10691,7 +10691,7 @@
     ["product"],
     " をセットアップするには Gradespace アカウントにサインインしてください。"
   ],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "GS チームが接続の問題を解決するのに役立ちます。トレースに含まれるのは、所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンで、スレッド、プロンプト、コードは含まれません。これは 設定 > 情報 > 診断 で変更できます。",
   "53d86c6c1d6bd54c": "マシンにこのコードが表示されている場合のみ追加してください。",
   "ed5a32eddd489a9d": "マシンの接続を待っています",
   "60886391b6fa0380": "このリクエストのキーが一致しません。拒否してください。",
@@ -10734,41 +10734,47 @@
   "91ca3ba7b2f9d6b6": "他にリンクされたクラウド環境はありません。",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    " が ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    " 経由で接続しました。心当たりがない場合は、",
+    "そのコンピューター",
+    "の GS で 設定 → アクセス から削除してください。"
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": [["count"], " 台のデバイス"]
       }
     ],
-    " connected through ",
+    "が ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    " 経由で接続しました。心当たりがない場合は、",
+    "そのコンピューター",
+    "の GS で 設定 → アクセス から削除してください。"
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    " が ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    " 経由で接続しました。心当たりがない場合は、",
+    "各コンピューター",
+    "の GS で 設定 → アクセス から削除してください。"
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": [["count"], " 台のデバイス"]
       }
     ],
-    " connected through ",
+    "が ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    " 経由で接続しました。心当たりがない場合は、",
+    "各コンピューター",
+    "の GS で 設定 → アクセス から削除してください。"
   ],
   "30da3cd3e5597bc9": "試すこと",
   "561f8e3097bf9636": [["environment"], " の詳細を折りたたむ"],
@@ -10985,13 +10991,14 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "デバイス",
   "ef828d970029674c": "その他",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "どのデバイスでも、ここで開始したチャットはこのワークスペースに表示されます。",
   "da26d922c7e1895b": [["name"], " を強制停止"],
   "dae7dc4d0d455944": [
+    "GS がデータとワークツリーを保存している場所の空き容量は残り ",
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " です。いっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。"
   ],
   "c4664e872a13bbbb": "環境でスレッドを絞り込む",
   "52df2c66071357de": "プロジェクトでスレッドを絞り込み",
@@ -11048,9 +11055,9 @@
   "6fe4f3dc8564a2e4": "さらに Issue を読み込んでいます",
   "916ef61df1b2381a": "Issue の追加読み込みを再試行",
   "ceb3277ddbff1866": "さらに Issue を読み込む",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "Issue を閲覧するには、環境の GS サーバーを更新してください。",
   "c0a2d58ea50122a3": "トラッカーが拒否しました。",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "ブラウザーを開く",
   "f101ed3586e8039c": "コマンドパレットを閉じる",
   "fc080539514cc277": "コマンド、プロジェクト、スレッドを検索",
   "dbc0288da29ce1d4": "メッセージを検索しています…",
@@ -11216,7 +11223,7 @@
   "6abedddab8d0c2ae": "ブランチが変更されました。現在の差分に戻り、もう一度行を選択してください。",
   "7766a956419c9155": "ラベルを閉じる",
   "4c2d1fc98c26cca8": "このリポジトリには、ここに表示されている以上のラベルがあります。残りはプロバイダーで適用してください。",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "自分が関係",
   "966ec889649149e8": "チェック成功",
   "00fc5b2c45e1e66c": "チェック失敗",
   "02a2c1ebc7233b0e": "チェック成功",
@@ -11787,7 +11794,7 @@
     " を入力してください。"
   ],
   "b10ae6065e6c2f3f": "このプラットフォームでは利用できません",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Gradespace アカウント",
   "2c4a1f91841daf05": "1 つのスレッド、同じ会話",
   "f6073c3a3b8a7b7a": "1 つのスレッド、新しいセッション",
   "767c5d67fe1a1da5": [["label"], "、", ["value"]],
@@ -11836,8 +11843,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "リポジトリの gs.json または t3.json を使うか、再帰的に初期化します。",
+  "35da0fef2a4c66ea": "リポジトリの gs.json または t3.json か、現在のチェックアウトを使います。",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "上のフィルターで接続済みの環境を選択してください。",
   "5debd2174f396089": "選択したプロジェクトのチェックアウトで値が異なります",
@@ -11929,9 +11936,9 @@
     "%)"
   ],
   "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
+    "更新の確認は利用できません。Gradespace IDE は ",
     ["url"],
-    "."
+    " の Mac アプリを通じて更新されます。"
   ],
   "fd5639b545281ae6": "更新を確認できませんでした。",
   "caa740edef55246a": "更新の確認がタイムアウトしました。もう一度お試しください。",
@@ -12460,7 +12467,7 @@
   "a87c05459518cd4a": "このデバイスに送信待ちのメッセージがあります。先に送信するか破棄してください。",
   "7fa8a4d836b4d075": "このマシンにはリンクされたマシンがありません。デスクトップまたは Web の設定でリンクしてください。",
   "195408eb265c7db4": "ファイルを閉じる",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "Studio のデザインを開く",
   "895fa5806e9d7771": ["音声 · ", ["size"]],
   "b25c8e5689b78802": "音声",
   "86fd51626c947328": "音声を一時停止",

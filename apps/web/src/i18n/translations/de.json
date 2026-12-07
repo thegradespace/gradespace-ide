@@ -6579,7 +6579,7 @@
   ],
   "fbeef3b406bf39c9": "Medien nicht verfügbar",
   "4d4e2fa1517a8cca": "Diese Verbindung kann in dieser Umgebung keine Dateien anzeigen.",
-  "abbc562488fc69e4": "This connection cannot open files on this environment.",
+  "abbc562488fc69e4": "Diese Verbindung kann keine Dateien in dieser Umgebung öffnen.",
   "e466d85b01957916": "Kann nicht im Browser geöffnet werden",
   "c00775d498d71156": "Vorschauzugriff ist für diesen Client nicht verfügbar.",
   "054ca52ab294553c": "Link kann nicht im Browser geöffnet werden",
@@ -6754,7 +6754,7 @@
   "a9d175e987c826db": "Pull Request mit Thread verknüpfen",
   "521642b9445bb6f1": "Verknüpfte Elemente anzeigen",
   "ee6c5844f9bfa854": "Mit Gast teilen",
-  "c28bf84fdce72aa2": "Show files made in this thread",
+  "c28bf84fdce72aa2": "In diesem Thread erstellte Dateien anzeigen",
   "2d3d7b18b952105e": "Agentensitzung neu starten",
   "9f8126ae246984b2": "Die Agentensitzung wird neu gestartet",
   "d9bbb9ad8b910a4f": "Deine nächste Nachricht startet den Agenten neu. Diese Unterhaltung bleibt erhalten.",
@@ -6766,8 +6766,8 @@
   "fb0c94a002aa3027": "GS in einer anderen App verwenden (MCP)",
   "c4a57796810f295b": "Workflows öffnen",
   "cb786d50180baabf": "Nutzung öffnen",
-  "23be6875d6936cca": "Quick actions…",
-  "1e6469c8098d26e7": "Untitled action",
+  "23be6875d6936cca": "Schnellaktionen…",
+  "1e6469c8098d26e7": "Unbenannte Aktion",
   "43bf8f748f083289": "Nächsten Arbeitsbereich fokussieren",
   "b67bb846c01caafa": "Vorherigen Arbeitsbereich fokussieren",
   "534ca1f3a56c84db": "Einstellungen öffnen",
@@ -7499,12 +7499,12 @@
   "6df768015a79947c": "Projektaktionen",
   "6eca3de3fc47c4cc": "Projektaktion wählen",
   "a5dc2c52e8d31b27": [
-    "From ",
+    "Aus ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " oder ",
     {
       "i": 2,
       "v": "v"
@@ -7748,8 +7748,8 @@
   "8bd90cda18ebade3": "Der Branch dieses Threads hat noch keinen Pull Request.",
   "a6eca6c52b605d23": "Dieser Thread hat keine verknüpften Elemente.",
   "7c0ef22b4d86d3b2": "Geräte sind nur aus einem Thread verfügbar.",
-  "e80cb9c02cf33a3d": "Studio is only available when a project is open.",
-  "22e5fded80e681a4": "Thread files are only available from a project thread.",
+  "e80cb9c02cf33a3d": "Studio ist nur verfügbar, wenn ein Projekt geöffnet ist.",
+  "22e5fded80e681a4": "Thread-Dateien sind nur in einem Projekt-Thread verfügbar.",
   "55c60f20f43cc38d": "Nur in der Desktop-App verfügbar.",
   "867cd06c54968cc5": "Verfügbar, wenn ein Projekt geöffnet ist.",
   "087a6522627d7159": "Verfügbar für Git-Repositorys.",
@@ -7757,7 +7757,7 @@
   "e5fd2e5bc474f6f6": "Keine verknüpften Elemente verfügbar.",
   "386a6a7a91f8971f": "Aus einem Thread verfügbar.",
   "a431afada3e32d25": "Nach der ersten Nachricht verfügbar.",
-  "e635221e22a7109e": "Available from a project thread.",
+  "e635221e22a7109e": "In einem Projekt-Thread verfügbar.",
   "e16e8202786b7d0a": "Tab-Ton einschalten",
   "b9a80f392159f169": "Tab stummschalten",
   "4aade0e144617518": "Browser",
@@ -7768,8 +7768,8 @@
   "1764defd1d3b1deb": "Gerät",
   "c3117cc485d775d5": "Einen iOS-Simulator oder Android-Emulator ansehen.",
   "6b47af1a28de0642": "Studio",
-  "4ba340e679c8dcb7": "Thread files",
-  "95e65d234c682be4": "Files the agent created or edited here.",
+  "4ba340e679c8dcb7": "Thread-Dateien",
+  "95e65d234c682be4": "Dateien, die der Agent hier erstellt oder bearbeitet hat.",
   "e00d3a5841d2ccdc": "Stelle eine Nebenfrage, während dieser Thread weiterarbeitet.",
   "39727ba5f67a4a40": ["Thread auf ", ["label"]],
   "f95dc5670367329e": "Genehmigung nötig",
@@ -7872,18 +7872,18 @@
   "fcd997c4fbc229c5": "Update-Befehl kopiert",
   "8b21f11b7c0996f8": "Neustart-Befehl kopiert",
   "c0740f1815430d27": [
-    "Run `",
+    "Führe `",
     ["command"],
-    "` on ",
+    "` auf ",
     ["serverLabel"],
-    ", then restart the GS server with your usual options."
+    " aus und starte dann den GS-Server mit deinen üblichen Optionen neu."
   ],
   "74eac7996afc400c": [
-    "Stop the GS server on ",
+    "Stoppe den GS-Server auf ",
     ["serverLabel"],
-    ", then relaunch with `",
+    " und starte ihn dann mit `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed gs command."
+    "` und demselben Unterbefehl und denselben Optionen neu. Ein installierter gs-Befehl wird dadurch nicht aktualisiert."
   ],
   "bb3c0629dd10fa7b": "Update-Befehl konnte nicht kopiert werden",
   "ba84bf84767d0d42": [
@@ -7975,7 +7975,7 @@
   "90ed733a01d81862": ["Keine aktiven Threads in ", ["project"]],
   "88ebc386a522f422": "Noch keine Threads in diesen Projekten",
   "cbe7b2d6bc34a814": ["Noch keine Threads in ", ["project"]],
-  "8a029222cfc8743a": ["No ", ["workspace"], " chats yet"],
+  "8a029222cfc8743a": ["Noch keine ", ["workspace"], "-Chats"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -7990,14 +7990,14 @@
   "1c8202dc72ed807c": "Angeheftet",
   "3b9253caa570fffe": "Aktiv",
   "abfca5724188e907": "In Arbeit",
-  "ac29b0467dc525e8": "Recent",
+  "ac29b0467dc525e8": "Zuletzt",
   "738ac7479292dfc6": "Zurückgestellt",
   "663f4b255cfd45d7": "Erledigt",
   "3fa8f2db539948b2": "Wird geladen",
   "b655b62eded46c1a": "Ältere Threads konnten nicht geladen werden. Erneut versuchen",
-  "e9d1368149cbf4b6": "Nothing is working",
-  "2a1adc374948a52f": "Nothing needs you",
-  "c3caa78c1bf51284": "No finished threads to read",
+  "e9d1368149cbf4b6": "Gerade läuft nichts",
+  "2a1adc374948a52f": "Nichts braucht dich",
+  "c3caa78c1bf51284": "Keine abgeschlossenen Threads zum Lesen",
   "08ff4b5e32bc46b8": "Keine passenden Projekte.",
   "6392f9e0f61ae70c": "Noch keine Projekte",
   "19df05d390e2c3ae": "Alle Projekte anzeigen",
@@ -10074,7 +10074,7 @@
   "b0f0eb1ac68d5dc8": "Zwischenablage-API nicht verfügbar.",
   "c0da2587fc795ced": "Medienvorschau",
   "ca22903258f8a238": "Im integrierten Browser öffnen",
-  "f6bed254558d0a81": "Open in default app",
+  "f6bed254558d0a81": "In Standard-App öffnen",
   "46377bad527326ed": "Herunterladen",
   "ca2745d6d9c14356": ["Dateioptionen für ", ["label"]],
   "d69220a359d235f6": "Diagramm anzeigen",
@@ -11037,7 +11037,7 @@
   "afe99176d9110617": "Ab dieser Antwort forken",
   "11fc20f20336b19a": "Auf diese Antwort antworten",
   "66503eb2e1b5bc8d": [
-    "Reply to ",
+    "Antworten an ",
     {
       "i": 1,
       "v": "v"
@@ -11849,12 +11849,12 @@
   ],
   "e4881cc289fa945c": "Dadurch werden Kopplung, Anmeldedaten und zwischengespeicherte Threads hier vergessen.",
   "4f7be92ffdf2cb2a": [
-    "It stays on your Gradespace Connect account and keeps its host space. Deregister it in ",
+    "Es bleibt in deinem Gradespace Connect-Konto und belegt weiter seinen Host-Platz. Melde es unter ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free it."
+    " ab, um ihn freizugeben."
   ],
   "bc233a1af7e3c1a3": [
     "Dein Gradespace-Connect-Konto bleibt unverändert. Um es dort abzumelden, verwende",
@@ -13365,12 +13365,12 @@
   "b340d6989edb709d": "Gradespace Connect prüfen",
   "e96331f81d66afa7": "Gradespace Connect ist aktiv, aber die App kann diesen Computer nicht erreichen.",
   "2a87380f9cfca8b4": "Angemeldet. Gib diesen Computer frei, damit die App ihn erreichen kann.",
-  "fa6fa9d174a6b1da": "Installation failed. Try again.",
+  "fa6fa9d174a6b1da": "Installation fehlgeschlagen. Versuche es erneut.",
   "ec53e7669c2028c5": ["Wird heruntergeladen ", ["percent"], " %"],
   "99e00c68ff416064": "Wird installiert...",
-  "0e5580a0e6ac137a": ["Retry install: ", ["name"]],
-  "e9f9e55a5158cd15": ["Install: ", ["name"]],
-  "69cfc8a51c550e89": "Retry install",
+  "0e5580a0e6ac137a": ["Installation wiederholen: ", ["name"]],
+  "e9f9e55a5158cd15": ["Installieren: ", ["name"]],
+  "69cfc8a51c550e89": "Installation wiederholen",
   "90c7864c93bd2c84": "Installieren",
   "cbd74fb932556cd7": "Prüfe den Befehl und drücke dann Enter, um ihn auszuführen.",
   "e0d076c5eb27f9e9": "Das Einrichtungsterminal konnte nicht geöffnet werden.",
@@ -13425,22 +13425,22 @@
   "e91952ce5869d80c": "jetzt",
   "216ab7514aea1d61": "Ohne Agenten starten",
   "bf918c964e3cd55a": [
-    "GS sends no usage data unless an analytics service is configured and you turn on Share usage data in Settings. Read the",
+    "GS sendet keine Nutzungsdaten, sofern kein Analysedienst konfiguriert ist und du in den Einstellungen nicht „Nutzungsdaten teilen“ einschaltest. Lies die",
     " ",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "Datenschutzerklärung"
     },
     "."
   ],
   "37971339f318385a": [
-    "Read the",
+    "Lies die",
     " ",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "Datenschutzerklärung"
     },
     "."
   ],
@@ -13505,12 +13505,12 @@
   ],
   "9d9b9624c7bd95df": "Andere Ordner",
   "cb592bc192bb067a": [
-    "Added to ",
+    "Zu ",
     {
       "i": 1,
       "v": "v"
     },
-    ". Open a new terminal to use",
+    " hinzugefügt. Öffne ein neues Terminal, um",
     " ",
     {
       "t": "code",
@@ -13520,10 +13520,10 @@
         "v": "v"
       }
     },
-    "."
+    " zu verwenden."
   ],
   "9d1fd2e9419d2d04": [
-    "Use",
+    "Verwende",
     " ",
     {
       "t": "code",
@@ -13533,13 +13533,12 @@
         "v": "v"
       }
     },
-    " ",
-    "from any terminal. Adds one line to ",
+    " in jedem Terminal. Fügt ",
     {
       "i": 3,
       "v": "v"
     },
-    "."
+    " eine Zeile hinzu."
   ],
   "f5d986fad54b4670": "Zu PATH hinzufügen",
   "7f5a37821edc1814": "Erlaubt",
@@ -15757,7 +15756,7 @@
   "20f3cb39c1f669d7": "ACP-Anbieter konnte nicht deaktiviert werden",
   "47d6ece51d3ebbb2": "Abmelden vom ACP-Agenten fehlgeschlagen",
   "d625821545e3ae43": "Native Sitzungen",
-  "ccf3e481dbadce06": "Resume agent-owned conversations as GS threads.",
+  "ccf3e481dbadce06": "Vom Agenten verwaltete Unterhaltungen als GS-Threads fortsetzen.",
   "e516960215bf709e": "Füge ein Projekt hinzu, bevor du Sitzungen importierst.",
   "8b3cdd5bc557db66": "Wird abgemeldet",
   "5271f62a8c9e39ef": "Abmelden",
@@ -15942,31 +15941,31 @@
   "1c8dbd99150e8f2e": "Breite der HTML-Vorschau auf Standard zurücksetzen",
   "42f01328ce4aba60": "Breite der HTML-Vorschau",
   "c940675f5257fa3a": "Wie Chat (Standard)",
-  "16f6a6e770a13b2f": "Choose which side of the chat the files, diff, and browser panel opens on.",
-  "55a48d6356d7cb41": "Reset panel position to default",
-  "b602454035750776": "Panel position",
-  "a1f7f71efc8404ef": "Right (default)",
-  "670f80df9cf938f8": "Choose how working threads and threads that need you stand out in the sidebar.",
-  "011e782cfa59fe41": "Reset sidebar style to default",
-  "d11c40f8fa6f73e5": "Sidebar style",
-  "b21ee61bf7bef470": "Live dock (default)",
-  "f1845b6f702cfed2": "Status rail",
-  "017d344e20d6ef9b": "Compact with filters",
-  "ea31704315433a39": "Show the icons left of the sidebar for Code, Present, Studio, Research, Write, Mail and QA. Hiding it shows every chat as Code.",
-  "1f8e53f496de160b": "Reset workspace rail to default",
-  "2df95abc2c039734": "Show workspace rail",
-  "993adfa88ed69908": "Choose what stays on screen when the sidebar is collapsed.",
-  "04ef4ae9e741a2be": "Reset collapsed sidebar to default",
-  "38960bce504e711b": "Collapsed sidebar",
-  "4ce3bb1755d24b56": "Project dock (default)",
-  "b808e267ed1919cc": "Slim rail",
-  "9de2b94a5f70750e": "Thread tabs",
-  "439ff148fb6bb6dc": "Edge peek",
-  "14a196c4dc3a7e0d": "Open the terminal drawer under the chat, or under the panel while it is open.",
-  "99c5977fca46c61a": "Reset terminal position to default",
-  "23090ea5c170b136": "Terminal position",
-  "24e1c838d77c4342": "Under chat (default)",
-  "65027af3779f9a25": "Under panel",
+  "16f6a6e770a13b2f": "Wähle, auf welcher Seite des Chats sich das Panel für Dateien, Diff und Browser öffnet.",
+  "55a48d6356d7cb41": "Panelposition auf Standard zurücksetzen",
+  "b602454035750776": "Panelposition",
+  "a1f7f71efc8404ef": "Rechts (Standard)",
+  "670f80df9cf938f8": "Wähle, wie laufende Threads und Threads, die dich brauchen, in der Seitenleiste hervorgehoben werden.",
+  "011e782cfa59fe41": "Seitenleistenstil auf Standard zurücksetzen",
+  "d11c40f8fa6f73e5": "Seitenleistenstil",
+  "b21ee61bf7bef470": "Live-Dock (Standard)",
+  "f1845b6f702cfed2": "Statusleiste",
+  "017d344e20d6ef9b": "Kompakt mit Filtern",
+  "ea31704315433a39": "Zeigt links neben der Seitenleiste die Symbole für Code, Present, Studio, Research, Write, Mail und QA. Beim Ausblenden werden alle Chats als Code angezeigt.",
+  "1f8e53f496de160b": "Arbeitsbereichsleiste auf Standard zurücksetzen",
+  "2df95abc2c039734": "Arbeitsbereichsleiste anzeigen",
+  "993adfa88ed69908": "Wähle, was bei eingeklappter Seitenleiste sichtbar bleibt.",
+  "04ef4ae9e741a2be": "Eingeklappte Seitenleiste auf Standard zurücksetzen",
+  "38960bce504e711b": "Eingeklappte Seitenleiste",
+  "4ce3bb1755d24b56": "Projekt-Dock (Standard)",
+  "b808e267ed1919cc": "Schmale Leiste",
+  "9de2b94a5f70750e": "Thread-Tabs",
+  "439ff148fb6bb6dc": "Randvorschau",
+  "14a196c4dc3a7e0d": "Öffnet die Terminal-Schublade unter dem Chat oder, solange das Panel offen ist, unter dem Panel.",
+  "99c5977fca46c61a": "Terminalposition auf Standard zurücksetzen",
+  "23090ea5c170b136": "Terminalposition",
+  "24e1c838d77c4342": "Unter dem Chat (Standard)",
+  "65027af3779f9a25": "Unter dem Panel",
   "00364d9cedf7c909": "Den Denkaufwand im Eingabefeld als Namen, etwa Hoch, oder als Balken anzeigen.",
   "8945d4f46f6f548f": "Anzeige des Aufwands auf Standard zurücksetzen",
   "ed11c79aa6b8865d": "Aufwandsanzeige",
@@ -16329,12 +16328,12 @@
   "efa55bbb1d3aa45e": "Änderungen prüfen",
   "3e02b74615e20d82": "Manuelle Einrichtung",
   "bfda1598c4e753c4": [
-    "Turn capture off in GS to stop it. Remove the shortcut from ",
+    "Schalte die Aufnahme in GS aus, um sie zu beenden. Entferne das Tastenkürzel aus ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free up the keys."
+    ", um die Tasten freizugeben."
   ],
   "4bf700ad94c0c486": "Ich habe das Tastenkürzel hinzugefügt",
   "cfbbe439fd61d6dd": "Zu verbindendes ChatGPT-Konto",
@@ -16356,19 +16355,23 @@
       "v": "v"
     }
   ],
-  "8e6c8c07eba842cb": ["Could not install ", ["name"]],
-  "bba3252b2b943b5d": ["Could not remove ", ["name"]],
-  "98e1ec8c183f02a4": ["Could not add ", ["name"], " to PATH"],
-  "199aaaa2db531811": "Ghostscript or another program already uses gs, so the command is installed as t3.",
-  "5a680989ab254935": "Ghostscript or another program already uses gs, so the command installs as t3.",
+  "8e6c8c07eba842cb": [["name"], " konnte nicht installiert werden"],
+  "bba3252b2b943b5d": [["name"], " konnte nicht entfernt werden"],
+  "98e1ec8c183f02a4": [["name"], " konnte nicht zu PATH hinzugefügt werden"],
+  "199aaaa2db531811": "Ghostscript oder ein anderes Programm verwendet bereits gs, daher ist der Befehl als t3 installiert.",
+  "5a680989ab254935": "Ghostscript oder ein anderes Programm verwendet bereits gs, daher wird der Befehl als t3 installiert.",
   "0e73be6c36ed1e9f": [
-    "Another ",
+    "Ein anderes ",
     ["name"],
-    " at ",
+    " unter ",
     ["path"],
-    " runs first in a new terminal. Remove it to use Gradespace IDE's."
+    " wird in einem neuen Terminal zuerst ausgeführt. Entferne es, um das von Gradespace IDE zu verwenden."
   ],
-  "7e712c404937f333": ["Run Gradespace IDE's CLI as `", ["name"], "` from any terminal."],
+  "7e712c404937f333": [
+    "Führe die CLI von Gradespace IDE in jedem Terminal als `",
+    ["name"],
+    "` aus."
+  ],
   "497204e7b2dfae2d": [
     "Installiert unter ",
     ["path"],
@@ -16383,11 +16386,11 @@
   ],
   "0f4950bf5da43e32": ["Installiert unter ", ["path"], ", das noch nicht in deinem PATH ist."],
   "b8b0a4d455418ba4": [
-    "Installed at ",
+    "Installiert unter ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `",
+    ", das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `",
     ["name"],
-    "`."
+    "` auszuführen."
   ],
   "9fcba6ab75be131d": "Entfernen",
   "5a7141d30e272792": "Installieren",
@@ -16930,7 +16933,7 @@
   "e2ac02a6e1c73828": [["signal"], " konnte nicht gesendet werden."],
   "ce6972cd8f367f64": [["signal"], " konnte nicht gesendet werden"],
   "ffdd21efa04271ce": "Prozess wurde bereits beendet",
-  "2719748d77e7dfa8": "The process is not a child of the GS server. It might already have exited.",
+  "2719748d77e7dfa8": "Der Prozess ist kein Kindprozess des GS-Servers. Möglicherweise wurde er bereits beendet.",
   "ed33043f6024489c": "Verbinde eine Umgebung, um die Diagnose zu sehen.",
   "09dcfad3da6317c4": "Diagnosezugriff wird geprüft…",
   "3eb589386105b027": "Laufende Prozesse",
@@ -17602,12 +17605,12 @@
   "503511783615a85c": "Nutzung: Zeitraum: 90 Tage",
   "b9dfc7a0e0eda610": "Geschlossenen Tab wieder öffnen",
   "e18fd44f484b3828": "Vorschau: URL fokussieren",
-  "36feba1ec997b069": "Studio: Zoom to Fit",
-  "2861a0e5210ca9ba": "Studio: Zoom In",
-  "dbbe2f59df4d8575": "Studio: Zoom Out",
-  "5f9ab20f9e9ce878": "Quick Actions: Open",
+  "36feba1ec997b069": "Studio: An Fenster anpassen",
+  "2861a0e5210ca9ba": "Studio: Vergrößern",
+  "dbbe2f59df4d8575": "Studio: Verkleinern",
+  "5f9ab20f9e9ce878": "Schnellaktionen: Öffnen",
   "12d674360d35e41c": "Vorschau: Auf Seite suchen",
-  "7320cf4b863ff9f5": ["Workspace: ", ["workspace"]],
+  "7320cf4b863ff9f5": ["Arbeitsbereich: ", ["workspace"]],
   "1ff0e38c0910f5b9": ["Thread: Springen: ", ["n"]],
   "e4578896f73e2944": ["Modellauswahl: Springen: ", ["n"]],
   "c173c8bbc749f2b9": ["Skript ausführen: ", ["name"]],
@@ -17689,14 +17692,14 @@
   "c883c4e2a030429c": "Die ausgewählten Rechner verwenden unterschiedliche Modi für Agenten-Feedback.",
   "81db114dcfa23e26": "Agenten-Feedback",
   "c1a1489ff9f41ff7": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Gradespace Connect: link this machine in",
+    "Teile einen Thread mit einem Gast, der ihn live im Browser verfolgt und Nachrichten sendet, die du freigibst. Erfordert Gradespace Connect: Verknüpfe diesen Rechner unter",
     " ",
     {
       "t": "Link",
       "i": 1,
-      "c": "Sharing & access"
+      "c": "Freigabe & Zugriff"
     },
-    ". Turning it off stops every guest link."
+    ". Beim Ausschalten werden alle Gastlinks beendet."
   ],
   "bff0033ea41eb38e": [
     "Lass Agenten hier auf deinen anderen Rechnern arbeiten und deren Agenten hier. Schalte es für jeden Rechner ein und verknüpfe sie dann unter",
@@ -18031,20 +18034,21 @@
   "1b183aaa62d2de13": "Befehle, die im Checkout dieses Projekts oder seinem Worktree laufen, mit optionalen Tastenkürzeln.",
   "ad1f1aefc728e522": "Unterschiedliche Aktionen in den Checkouts",
   "05cca2c86b13b183": "Grenze die Auswahl oben auf einen Checkout ein, um dessen Liste zu bearbeiten. Eine hier hinzugefügte Aktion wird jedem ausgewählten Checkout hinzugefügt.",
-  "987ad50ca8c32654": "Project file is invalid",
-  "086e73609929e688": "A gs.json or t3.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
+  "987ad50ca8c32654": "Projektdatei ist ungültig",
+  "086e73609929e688": "In diesem Checkout gibt es eine gs.json oder t3.json, die sich nicht parsen lässt, daher werden alle darin deklarierten Aktionen und Symbole ignoriert. Prüfe die JSON-Syntax und die Symbolwerte.",
   "df4cf566c6d08a4b": "Skripte importieren",
   "13e8ec94f57ed2c4": [
-    "Import from ",
+    "Aus ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " oder ",
     {
       "i": 2,
       "v": "v"
-    }
+    },
+    " importieren"
   ],
   "84f1752d64c3152e": "Von diesem Checkout deklarierte Aktionen hinzufügen, ohne sie vorher zu bearbeiten.",
   "3b893da0373ab50e": "Aktion hinzufügen",
@@ -18062,7 +18066,7 @@
   "0f9de8001f153304": "Automatisch (gemischt)",
   "3ce0179b0a9e5c69": "Keine Anbieter verfügbar",
   "aee9e20e0eff89be": "Wo neue Threads in diesem Projekt starten.",
-  "6f569d569a4dd724": "Where new threads start. Projects and their gs.json or t3.json can override it.",
+  "6f569d569a4dd724": "Wo neue Threads starten. Projekte und ihre gs.json oder t3.json können das überschreiben.",
   "7e8a1d4610743a59": "Standard-Arbeitsbereich auf Standard zurücksetzen",
   "8a0d63098b57730b": "Standard-Arbeitsbereich",
   "8c7ad7f810c97e18": "Nicht verfügbar",
@@ -18093,7 +18097,7 @@
   "2d16a9e7dc76fa4f": "Standard-Merge-Methode für Pull Requests",
   "6654edf7c3238f59": "Zuletzt ausgewählt",
   "79f4de2e5f7f5a95": "Wie neue Worktrees in diesem Projekt Git-Submodule befüllen.",
-  "7ed66ba5f8e16639": "How new worktrees populate git submodules. Projects and their gs.json or t3.json can override it.",
+  "7ed66ba5f8e16639": "Wie neue Worktrees Git-Submodule befüllen. Projekte und ihre gs.json oder t3.json können das überschreiben.",
   "cd0d6666e9f8a577": "Worktree-Submodule auf Standard zurücksetzen",
   "c6cf90f7bf8cd51f": "Worktree-Submodule",
   "2c2b437431e4cd1d": "Keine Anbieter verfügbar",
@@ -19382,7 +19386,7 @@
   "0acdabe0cc54abe7": "System folgen",
   "a0e2f0f6d62630a3": "Design-Mischung",
   "7be755d463d8e89c": "Diff-Farben",
-  "03325836a6d68773": "Workspace rail",
+  "03325836a6d68773": "Arbeitsbereichsleiste",
   "8093a166374c3111": "Panel-Animationen",
   "4289aa2fe13992f5": "Sprache",
   "3ac964c639e5b2de": "Uhrzeitformat",
@@ -19396,7 +19400,7 @@
   "0b9bf3c26e587da8": "Nach Nutzungslimits fortsetzen",
   "f969738f6417c716": "Bis zum Zurücksetzen der Limits zurückstellen",
   "d5110e041bd41b25": "Optionen zum Zurückstellen",
-  "1a07514ec58e293b": "Quick actions",
+  "1a07514ec58e293b": "Schnellaktionen",
   "ce4c1599719b5fd0": "Zeilenumbruch",
   "673b22de7085348a": "KI-Vorschläge im Editor",
   "50ae4184e50fc9f0": "Kontext im Eingabefeld",
@@ -19540,13 +19544,13 @@
   "05747a6c1e5a21d8": "Modell für Textgenerierung nicht gespeichert",
   "cd3bbca43f9ed096": "Die ausgewählten Ziele verwenden unterschiedliche Streaming-Modi.",
   "8875da1dd20012e8": "Antwort-Streaming auf Standard zurücksetzen",
-  "499860ca38e0c4e4": "Privacy",
-  "a17eb4a5c268d748": "Send anonymous usage events, such as which features and providers you use, to this server's analytics service. None is configured by default. Prompts, code and files are never sent.",
-  "e6a8a3896cc990ac": "Reset share usage data to default",
-  "9d1e52b823aa4e61": "Share usage data",
-  "f7b7ba7a9e0a07ac": "Stop background downloads: provider version checks, model catalog and prices, analytics and the desktop app's automatic update checks. Prices use the last saved copy and new models may not appear.",
-  "1b7c20e64f9f9ddc": "Reset offline mode to default",
-  "c9b3a4ac4f7d278e": "Offline mode",
+  "499860ca38e0c4e4": "Datenschutz",
+  "a17eb4a5c268d748": "Sendet anonyme Nutzungsereignisse, etwa welche Funktionen und Anbieter du verwendest, an den Analysedienst dieses Servers. Standardmäßig ist keiner konfiguriert. Prompts, Code und Dateien werden nie gesendet.",
+  "e6a8a3896cc990ac": "„Nutzungsdaten teilen“ auf Standard zurücksetzen",
+  "9d1e52b823aa4e61": "Nutzungsdaten teilen",
+  "f7b7ba7a9e0a07ac": "Stoppt Hintergrund-Downloads: Versionsprüfungen der Anbieter, Modellkatalog und Preise, Analysen und die automatischen Update-Prüfungen der Desktop-App. Preise stammen aus der zuletzt gespeicherten Kopie, und neue Modelle erscheinen möglicherweise nicht.",
+  "1b7c20e64f9f9ddc": "Offlinemodus auf Standard zurücksetzen",
+  "c9b3a4ac4f7d278e": "Offlinemodus",
   "474db3fce8eb73f9": "Updates",
   "c509b1f3f867965e": "Installierte Anbieter-CLIs auf neuere Versionen prüfen und Aktualisierungen des Modellkatalogs abrufen. Wenn aus, erscheinen neue Modelle eventuell nicht.",
   "0f07e21a024523ec": "Update-Prüfung für Anbieter auf Standard zurücksetzen",
@@ -19565,12 +19569,12 @@
     ["organization"],
     " verwaltet. Einige Einstellungen und Funktionen folgen deren Richtlinie."
   ],
-  "cb5ba010820d6302": "Gradespace IDE, built on the open source T3 Code.",
-  "797e1de9bb2deae5": "See your agents and import projects.",
+  "cb5ba010820d6302": "Gradespace IDE, basierend auf dem Open-Source-Projekt T3 Code.",
+  "797e1de9bb2deae5": "Sieh deine Agenten und importiere Projekte.",
   "4caaafb5bd6e5556": "Rechtliches",
-  "91856ffa09db107f": "Gradespace IDE sends no usage data unless an analytics service is configured and you turn on Share usage data.",
+  "91856ffa09db107f": "Gradespace IDE sendet keine Nutzungsdaten, sofern kein Analysedienst konfiguriert ist und du „Nutzungsdaten teilen“ nicht einschaltest.",
   "839480a750be0623": ["Wie wir mit deinen Daten umgehen. ", ["telemetryOff"]],
-  "dfaf6df0acadb97c": "Notices for T3 Code and the dependencies, assets, and optional tools Gradespace IDE uses.",
+  "dfaf6df0acadb97c": "Hinweise zu T3 Code und zu den Abhängigkeiten, Assets und optionalen Tools, die Gradespace IDE verwendet.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -19597,7 +19601,7 @@
   "126a28a1ad4b2d57": "Verbinde eine Umgebung, um ihr Modell für Textgenerierung zu wählen.",
   "5fe5a45199fa9c07": "Keine Anbieter für Textgenerierung verfügbar.",
   "99ceba64591c9257": "Diagnose anzeigen",
-  "64dfe5a3a9379943": "Privacy settings",
+  "64dfe5a3a9379943": "Datenschutzeinstellungen",
   "8777e3eb534f546e": "Datenschutzerklärung",
   "6d59e1e516e53d17": "Lizenzen anzeigen",
   "717fd012104018c8": "Archiviert",
@@ -20448,7 +20452,7 @@
   "4d6851557ad60082": "Nicht committete Änderungen",
   "768b9a26068535b1": "Bearbeitete versionierte Dateien",
   "80efb3b748eec039": [["counts"], " auf jedem Rechner"],
-  "ea4fc8d769ee8010": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the GS home folder.",
+  "ea4fc8d769ee8010": "Ordner, in dem neue Worktrees erstellt werden, auf einem beliebigen Laufwerk, etwa D:\\worktrees oder ~/worktrees. Bestehende Worktrees bleiben, wo sie sind. Leer lassen, um den GS-Home-Ordner zu verwenden.",
   "d8db23c37e3b4683": "Worktree-Speicherort auf Standard zurücksetzen",
   "06488e13efb35ebc": "Worktree-Speicherort",
   "95e2dbc011342486": [["label"], " verringern"],
@@ -21355,7 +21359,7 @@
   "ef28651b439c7ef2": "Auf diesem Gerät gespeichert. Wähle „Alle Projekte“, um sie zu ändern.",
   "4bec371d2bc40155": "Unterschiedlich in den ausgewählten Umgebungen",
   "3e5dfaef8d5cc08a": "Für dieses Projekt überschrieben",
-  "f88c52a2e7269fff": "Inherited from the repository's gs.json or t3.json",
+  "f88c52a2e7269fff": "Aus der gs.json oder t3.json des Repositorys übernommen",
   "c4477849dc0359c1": "Von der Umgebung übernommen",
   "84fa83b8efce4497": ["Von ", ["environment"], " übernommen"],
   "c57cf74f4032f4ac": "In der Umgebung festgelegt",
@@ -21389,7 +21393,7 @@
   "02c2801b9dccd002": "alle lokalen dateien nicht committete änderungen bearbeitet verfolgt ignoriert env build-ausgabe bereinigung aufräumen",
   "12c1de79bb31a6e0": "speicher bereinigung jetzt ausführen ergebnisse bericht entfernt behalten fehlgeschlagen",
   "a7fe06c7cc8384b0": "Backups",
-  "e872a671a9e9a9c2": "Share links",
+  "e872a671a9e9a9c2": "Freigabelinks",
   "97338960aeefa5d8": "Worktree-Bereinigung",
   "28bd74dbcf420b82": "festplatte speicher automatisch löschen gelöscht archivierte threads alt inaktiv gemergt erledigt unverändert worktrees aufbewahrung tage projekt erben aus benutzerdefiniert",
   "f144f369ccedfeb3": "worktree speicherort ordner verzeichnis pfad laufwerk externe festplatte",
@@ -21410,9 +21414,9 @@
   "b6ed2aab885b4c44": "transparent transparenz deckend menüs dialoge eingabefeld",
   "621bd3cfb98d4ac9": "rot grün blau orange hinzufügungen löschungen änderungen anzahl palette farbenblind",
   "a85e5014889a9732": "breit volle breite spalte layout nachrichten eingabefeld monitor",
-  "fc0160d6c20404b3": "Show sending device",
-  "f99f23bcd0fc8a4f": "Message device style",
-  "abc9baac8b07e338": "Message devices",
+  "fc0160d6c20404b3": "Sendendes Gerät anzeigen",
+  "f99f23bcd0fc8a4f": "Stil des Nachrichtengeräts",
+  "abc9baac8b07e338": "Nachrichtengeräte",
   "43641551d79f7e37": "breit volle breite inline seite rendern diagramm dashboard artefakt zentriert",
   "817c75fd131771b6": "anpassen anzeigen ausblenden panel karte umgebung editor skripte branch pull request git änderungen server automatisierungen herkunft nutzung limits 5 stunden wöchentlich kontingent tokens kontextfenster",
   "b5c67211f1634ede": "anpassen layout seitenleiste thread zeile karte branch worktree umgebung rechner projekt pull request issues terminals agenten ausblenden verschieben",
@@ -21492,7 +21496,7 @@
   "97da9f198299a802": "ausgewogen leistung akku sparen erweitert git fetch anbieter zustand aktualisieren host energie überwachen inaktiv richtlinie",
   "2daed4667c7dad3b": "standard arbeitsbereich modus entwurf lokal worktree",
   "bc2c491bd598d957": "Submodule",
-  "fbbd08f5b369cf1d": "git submodule init recursive top-level none worktree gs.json t3.json",
+  "fbbd08f5b369cf1d": "git submodule submodul init rekursiv top-level oberste ebene keine worktree gs.json t3.json",
   "1e665270ce85b8a5": "Vom Remote starten",
   "67470327cb21eb7f": "neue worktrees starten remote origin neuester gefetchter branch lokal",
   "00c6864b8b2efc98": "„Projekt hinzufügen“ startet in",
@@ -21507,7 +21511,7 @@
   "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
   "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
   "be631b93caff006c": "gs-Befehl",
-  "6b60b6c696c5ece0": "cli terminal shell path install command line gs t3",
+  "6b60b6c696c5ece0": "cli terminal shell path pfad installieren kommandozeile befehlszeile gs t3",
   "85f5f7c3376675f8": "Willkommensseite",
   "52cc0414cbdbfbcf": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "0c46d104588a93ed": "telemetrie analyse nutzungsdaten tracking rechtliches deaktivieren",
@@ -21515,7 +21519,7 @@
   "ed563ada609c0b4a": "logs traces prozesse ressourcenverlauf fehler spans cpu speicher",
   "6d39b0ef101b8992": "bericht fehler problem t3 team senden feedback agenten tools automatisch wenn ich darum bitte",
   "5201b8c26ff58c79": "tastenkürzel hotkeys befehle tastenzuweisungen json",
-  "0ea881f8abfd3c39": "New quick action",
+  "0ea881f8abfd3c39": "Neue Schnellaktion",
   "fd99201d73f2bd1d": "fenster aufnahme bildschirmfoto",
   "e3a45cb8f4591ace": "App-Text einbeziehen",
   "ef7d949a7115d9aa": "aufnahme barrierefreiheit daten text ui struktur elemente datenschutz weglassen agent kontext",
@@ -21524,8 +21528,8 @@
   "6cd876a197a18762": "Aufblitzen bei Aufnahme",
   "5984818f07f6decd": "Aufnahmeanimationen",
   "7d8c4fc69eb08bd8": "agenten cli codex claude cursor grok fx kiro opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen",
-  "9d41bb43b03cef43": "Gradespace skills",
-  "391380e57767519e": "Keep skills up to date",
+  "9d41bb43b03cef43": "Gradespace-Skills",
+  "391380e57767519e": "Skills aktuell halten",
   "c7d523a8080278d1": "Nutzungsanbieter",
   "5adabd515ad931c3": "nutzungsquellen CLIProxyAPI cli proxy hub kontingent abonnement limits verwaltung schlüssel hinzufügen entfernen",
   "9064800223f7e641": "Textgeneratoren",
@@ -21566,7 +21570,7 @@
   "6dcb9d27a381bc78": "pull request pr geführtes review leitfaden tour beta experimentell",
   "e8e2f9a0ecbe0493": "pull request pr geführtes review leitfaden kurzfassung maintainer",
   "2188f8c4a49df39f": "pull request pr geführtes review leitfaden vorlieben geschmack prompt eigener",
-  "b6fe07caeb1afe87": "commands scripts setup run dev server checkout worktree gs.json t3.json import",
+  "b6fe07caeb1afe87": "commands befehle scripts skripte setup einrichtung run ausführen dev server checkout worktree gs.json t3.json import importieren",
   "fa837fdbe5649031": "verfolgte ordner multi repo arbeitsbereich code-workspace neu scannen ordner hinzufügen",
   "56530cce23d87a06": "Umgebungssymbol",
   "1101a5eddb2993e3": "rechner symbol seitenleiste mac mini studio laptop desktop server cloud vm",
@@ -21668,7 +21672,7 @@
   "5d79960ab601b701": "Tastenkürzel wählen",
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
-  "b1a47eea22bddad7": "Gradespace home",
+  "b1a47eea22bddad7": "Gradespace-Home-Ordner",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22061,7 +22065,7 @@
     " sie enthält."
   ],
   "95e8a42009e3e264": "Diese App kann nicht wechseln: ihr Server ist nicht verbunden, daher kann ihre Datenbank nicht geprüft werden.",
-  "0c4d8edbb3c0775c": "reinstall the older Gradespace IDE version there",
+  "0c4d8edbb3c0775c": "dort die ältere Version von Gradespace IDE neu installieren",
   "57b3e781016d3dff": "verwendet einen Vorschau-Build",
   "c046472a4d7893f5": "Update-Kanal auf diesem Rechner ändern",
   "a939bb5278f574b8": "stelle die Mac-App auf diesem Mac um",

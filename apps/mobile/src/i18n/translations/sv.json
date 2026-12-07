@@ -11164,7 +11164,7 @@
   "950eea5fcee22343": "Läs in sidan igen",
   "1198db7616284396": "Maximera sidan",
   "f85063dff043ecce": ["Adress ", ["url"], ". Visa webbläsarens kontroller"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "Det gick inte att öppna en webbläsarflik",
   "c2e9b932ea44799a": "Avsluta bild-i-bild",
   "ae2afe28c1d8d481": "Bild-i-bild",
   "b19b81fb6a8203e5": ["Uppdatera GS på ", ["environment"]],
@@ -11201,7 +11201,7 @@
     }
   },
   "380cc129d048f94c": ["Logga in på ditt Gradespace-konto för att konfigurera ", ["product"], "."],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "Hjälper GS-teamet att åtgärda anslutningsproblem. Spårningar innehåller tidsmätningar, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra detta i Inställningar > Om > Diagnostik.",
   "53d86c6c1d6bd54c": "Lägg bara till den om datorn visar den här koden.",
   "ed5a32eddd489a9d": "Väntar på att datorn ansluter",
   "60886391b6fa0380": "Nyckeln i begäran matchar inte. Avvisa den.",
@@ -11245,41 +11245,49 @@
   "91ca3ba7b2f9d6b6": "Inga ytterligare länkade molnmiljöer.",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    " anslöt via ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    ". Om det inte var du tar du bort den i Inställningar → Åtkomst i GS ",
+    "på den datorn",
+    "."
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " enhet anslöt"],
+        "other": [["count"], " enheter anslöt"]
       }
     ],
-    " connected through ",
+    " via ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    ". Om det inte var du tar du bort dem i Inställningar → Åtkomst i GS ",
+    "på den datorn",
+    "."
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    " anslöt via ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    ". Om det inte var du tar du bort den i Inställningar → Åtkomst i GS ",
+    "på varje dator",
+    "."
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " enhet anslöt"],
+        "other": [["count"], " enheter anslöt"]
       }
     ],
-    " connected through ",
+    " via ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    ". Om det inte var du tar du bort dem i Inställningar → Åtkomst i GS ",
+    "på varje dator",
+    "."
   ],
   "30da3cd3e5597bc9": "Vad du kan prova",
   "561f8e3097bf9636": ["Fäll ihop detaljer för ", ["environment"]],
@@ -11503,13 +11511,13 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "Enhet",
   "ef828d970029674c": "Övrigt",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "Chattar som du startar här, på valfri enhet, visas i den här arbetsytan.",
   "da26d922c7e1895b": ["Tvångsstoppa ", ["name"]],
   "dae7dc4d0d455944": [
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " kvar där GS lagrar sina data och worktrees. Agenter misslyckas när det är fullt. Ta bort worktrees som du inte längre behöver."
   ],
   "c4664e872a13bbbb": "Filtrera trådar efter miljö",
   "52df2c66071357de": "Filtrera trådar efter projekt",
@@ -11572,9 +11580,9 @@
   "6fe4f3dc8564a2e4": "Läser in fler ärenden",
   "916ef61df1b2381a": "Försök läsa in fler ärenden igen",
   "ceb3277ddbff1866": "Läs in fler ärenden",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "Uppdatera miljöns GS-server för att bläddra bland ärenden.",
   "c0a2d58ea50122a3": "Ärendehanteraren nekade.",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "Öppna webbläsaren",
   "f101ed3586e8039c": "Stäng kommandopaletten",
   "fc080539514cc277": "Sök kommandon, projekt och trådar",
   "dbc0288da29ce1d4": "Söker i meddelanden…",
@@ -11762,7 +11770,7 @@
   "6abedddab8d0c2ae": "Grenen har ändrats. Gå tillbaka till den aktuella diffen och välj raden igen.",
   "7766a956419c9155": "Stäng etiketter",
   "4c2d1fc98c26cca8": "Repot har fler etiketter än vad som listas här. Tillämpa resten hos leverantören.",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "Som involverar dig",
   "966ec889649149e8": "Godkända kontroller",
   "00fc5b2c45e1e66c": "Misslyckade kontroller",
   "02a2c1ebc7233b0e": "kontroller godkända",
@@ -12363,7 +12371,7 @@
     " på inloggningssidan."
   ],
   "b10ae6065e6c2f3f": "Inte tillgängligt på den här plattformen",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Gradespace-konto",
   "2c4a1f91841daf05": "En tråd, samma konversation",
   "f6073c3a3b8a7b7a": "En tråd, ny session",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -12412,8 +12420,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "Använd repositoryts gs.json eller t3.json, eller initiera rekursivt.",
+  "35da0fef2a4c66ea": "Använd repositoryts gs.json eller t3.json, eller den aktuella utcheckningen.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Använd filtret ovan för att välja en ansluten miljö.",
   "5debd2174f396089": "Valda projektutcheckningar använder olika värden",
@@ -12505,7 +12513,7 @@
     " % fel)"
   ],
   "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
+    "Uppdateringskontroller är inte tillgängliga. Gradespace IDE uppdateras via Mac-appen från ",
     ["url"],
     "."
   ],
@@ -13056,7 +13064,7 @@
   "a87c05459518cd4a": "Ett meddelande väntar fortfarande på att skickas från den här enheten. Skicka eller ta bort det först.",
   "7fa8a4d836b4d075": "Den här datorn har inga länkade datorer. Länka en i Inställningar på datorn eller webben.",
   "195408eb265c7db4": "Stäng filer",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "Öppna Studio-designer",
   "895fa5806e9d7771": ["Ljud · ", ["size"]],
   "b25c8e5689b78802": "Ljud",
   "86fd51626c947328": "Pausa ljudet",

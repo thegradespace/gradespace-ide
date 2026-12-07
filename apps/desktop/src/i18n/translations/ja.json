@@ -41,7 +41,7 @@
   "0ce0ff8d04e433d9": "今回の起動では Windows バックエンドを使用し、次回アプリの起動時に WSL を再試行します。",
   "1d2cdba7f33a334f": "WSL バックエンドを起動できませんでした",
   "e3d490617389e80d": "Gradespace IDE を開けるように Windows バックエンドに切り替えます。WSL ディストリビューションを修正したら、設定 > 共有とアクセスで WSL バックエンドを再度有効にしてください。",
-  "f4d9250870d07511": "Another GS server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server, or run `gs service uninstall` and optionally reinstall with `gs service install`, passing `--base-dir` with the service's Gradespace home to each command. Then reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "f4d9250870d07511": "バックグラウンドサービスなど別の GS サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`gs service uninstall` を実行し、必要に応じて `gs service install` で再インストールしてください。どちらのコマンドにも、サービスの Gradespace ホームを指定した `--base-dir` を渡します。その後 Gradespace IDE を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
   "4deefc51bd3c3b08": [
     "GS のバックグラウンドサービスがこの T3 ホームを使用しています (PID ",
     ["pid"],

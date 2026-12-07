@@ -26,7 +26,7 @@
   "0ce0ff8d04e433d9": "本次启动 GS 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "e3d490617389e80d": "正在回退到 Windows 后端，以便打开 Gradespace IDE。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "f4d9250870d07511": "Another GS server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server, or run `gs service uninstall` and optionally reinstall with `gs service install`, passing `--base-dir` with the service's Gradespace home to each command. Then reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "f4d9250870d07511": "另一个 GS 服务器（例如后台服务）正在使用此数据目录，或者已为其设置了旧版后台服务。请停止该服务器，或运行 `gs service uninstall`，并可选择用 `gs service install` 重新安装，每条命令都需传入指向该服务 Gradespace 主目录的 `--base-dir`。然后重新打开 Gradespace IDE。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。",
   "4deefc51bd3c3b08": [
     "GS 后台服务正在使用此 T3 主目录（PID ",
     ["pid"],

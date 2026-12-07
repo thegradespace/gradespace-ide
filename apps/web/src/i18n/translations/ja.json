@@ -6161,7 +6161,7 @@
   "d3a1b1f242b3cb78": [["machine"], " の ", ["path"], " にファイルが見つかりませんでした。"],
   "fbeef3b406bf39c9": "メディアを利用できません",
   "4d4e2fa1517a8cca": "この接続では、この環境のファイルを表示できません。",
-  "abbc562488fc69e4": "This connection cannot open files on this environment.",
+  "abbc562488fc69e4": "この接続ではこの環境のファイルを開けません。",
   "e466d85b01957916": "ブラウザーで開けません",
   "c00775d498d71156": "このクライアントではプレビューにアクセスできません。",
   "054ca52ab294553c": "ブラウザーでリンクを開けません",
@@ -6334,7 +6334,7 @@
   "a9d175e987c826db": "プルリクエストをスレッドにリンク",
   "521642b9445bb6f1": "リンクされた項目を表示",
   "ee6c5844f9bfa854": "ゲストと共有",
-  "c28bf84fdce72aa2": "Show files made in this thread",
+  "c28bf84fdce72aa2": "このスレッドで作成されたファイルを表示",
   "2d3d7b18b952105e": "エージェントのセッションを再起動",
   "9f8126ae246984b2": "エージェントのセッションが再起動されます",
   "d9bbb9ad8b910a4f": "次のメッセージでエージェントが再起動します。この会話はそのまま残ります。",
@@ -6346,8 +6346,8 @@
   "fb0c94a002aa3027": "他のアプリで GS を使用 (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
   "cb786d50180baabf": "使用量を開く",
-  "23be6875d6936cca": "Quick actions…",
-  "1e6469c8098d26e7": "Untitled action",
+  "23be6875d6936cca": "クイックアクション…",
+  "1e6469c8098d26e7": "無題のアクション",
   "43bf8f748f083289": "次のワークスペース領域にフォーカス",
   "b67bb846c01caafa": "前のワークスペース領域にフォーカス",
   "534ca1f3a56c84db": "設定を開く",
@@ -7073,16 +7073,16 @@
   "6df768015a79947c": "プロジェクトアクション",
   "6eca3de3fc47c4cc": "プロジェクトアクションを選択",
   "a5dc2c52e8d31b27": [
-    "From ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " または ",
     {
       "i": 2,
       "v": "v"
-    }
+    },
+    " から"
   ],
   "ca25a5a511f44f1f": [
     {
@@ -7314,8 +7314,8 @@
   "8bd90cda18ebade3": "このスレッドのブランチにはまだプルリクエストがありません。",
   "a6eca6c52b605d23": "このスレッドにリンクされた項目はありません。",
   "7c0ef22b4d86d3b2": "デバイスはスレッドからのみ利用できます。",
-  "e80cb9c02cf33a3d": "Studio is only available when a project is open.",
-  "22e5fded80e681a4": "Thread files are only available from a project thread.",
+  "e80cb9c02cf33a3d": "Studio はプロジェクトを開いているときだけ使えます。",
+  "22e5fded80e681a4": "スレッドのファイルはプロジェクトのスレッドからのみ使えます。",
   "55c60f20f43cc38d": "デスクトップアプリでのみ利用できます。",
   "867cd06c54968cc5": "プロジェクトが開いているときに利用できます。",
   "087a6522627d7159": "Git リポジトリで利用できます。",
@@ -7323,7 +7323,7 @@
   "e5fd2e5bc474f6f6": "リンクされた項目はありません。",
   "386a6a7a91f8971f": "スレッドから利用できます。",
   "a431afada3e32d25": "最初のメッセージの後に利用できます。",
-  "e635221e22a7109e": "Available from a project thread.",
+  "e635221e22a7109e": "プロジェクトのスレッドから利用できます。",
   "e16e8202786b7d0a": "タブのミュートを解除",
   "b9a80f392159f169": "タブをミュート",
   "4aade0e144617518": "ブラウザー",
@@ -7334,8 +7334,8 @@
   "1764defd1d3b1deb": "デバイス",
   "c3117cc485d775d5": "iOS シミュレーターまたは Android エミュレーターを表示します。",
   "6b47af1a28de0642": "Studio",
-  "4ba340e679c8dcb7": "Thread files",
-  "95e65d234c682be4": "Files the agent created or edited here.",
+  "4ba340e679c8dcb7": "スレッドのファイル",
+  "95e65d234c682be4": "エージェントがここで作成または編集したファイル。",
   "e00d3a5841d2ccdc": "このスレッドの作業を続けたまま、別の質問をします。",
   "39727ba5f67a4a40": [["label"], " のスレッド"],
   "f95dc5670367329e": "承認が必要",
@@ -7437,18 +7437,16 @@
   "fcd997c4fbc229c5": "更新コマンドをコピーしました",
   "8b21f11b7c0996f8": "再起動コマンドをコピーしました",
   "c0740f1815430d27": [
-    "Run `",
-    ["command"],
-    "` on ",
     ["serverLabel"],
-    ", then restart the GS server with your usual options."
+    " で `",
+    ["command"],
+    "` を実行してから、いつものオプションで GS サーバーを再起動してください。"
   ],
   "74eac7996afc400c": [
-    "Stop the GS server on ",
     ["serverLabel"],
-    ", then relaunch with `",
+    " の GS サーバーを停止し、同じサブコマンドとオプションで `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed gs command."
+    "` を使って再起動してください。インストール済みの gs コマンドは更新されません。"
   ],
   "bb3c0629dd10fa7b": "更新コマンドをコピーできませんでした",
   "ba84bf84767d0d42": [
@@ -7537,7 +7535,7 @@
   "90ed733a01d81862": [["project"], " にアクティブなスレッドはありません"],
   "88ebc386a522f422": "これらのプロジェクトにはまだスレッドがありません",
   "cbe7b2d6bc34a814": [["project"], " にはまだスレッドがありません"],
-  "8a029222cfc8743a": ["No ", ["workspace"], " chats yet"],
+  "8a029222cfc8743a": [["workspace"], " のチャットはまだありません"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -7551,14 +7549,14 @@
   "1c8202dc72ed807c": "ピン留め済み",
   "3b9253caa570fffe": "アクティブ",
   "abfca5724188e907": "作業中",
-  "ac29b0467dc525e8": "Recent",
+  "ac29b0467dc525e8": "最近",
   "738ac7479292dfc6": "スヌーズ中",
   "663f4b255cfd45d7": "対応済み",
   "3fa8f2db539948b2": "読み込み中",
   "b655b62eded46c1a": "以前のスレッドを読み込めませんでした。再試行",
-  "e9d1368149cbf4b6": "Nothing is working",
-  "2a1adc374948a52f": "Nothing needs you",
-  "c3caa78c1bf51284": "No finished threads to read",
+  "e9d1368149cbf4b6": "実行中のものはありません",
+  "2a1adc374948a52f": "対応が必要なものはありません",
+  "c3caa78c1bf51284": "読む完了済みスレッドはありません",
   "08ff4b5e32bc46b8": "一致するプロジェクトはありません。",
   "6392f9e0f61ae70c": "プロジェクトはまだありません",
   "19df05d390e2c3ae": "すべてのプロジェクトを表示",
@@ -9491,7 +9489,7 @@
   "b0f0eb1ac68d5dc8": "Clipboard API を利用できません。",
   "c0da2587fc795ced": "メディアをプレビュー",
   "ca22903258f8a238": "統合ブラウザーで開く",
-  "f6bed254558d0a81": "Open in default app",
+  "f6bed254558d0a81": "デフォルトのアプリで開く",
   "46377bad527326ed": "ダウンロード",
   "ca2745d6d9c14356": [["label"], " のファイルオプション"],
   "d69220a359d235f6": "図を表示",
@@ -10402,11 +10400,11 @@
   "afe99176d9110617": "この応答からフォーク",
   "11fc20f20336b19a": "この応答に返信",
   "66503eb2e1b5bc8d": [
-    "Reply to ",
     {
       "i": 1,
       "v": "v"
-    }
+    },
+    " に返信"
   ],
   "f6958f38dc87c712": "この応答からフォーク",
   "72f8e14b1246d224": "この応答に返信",
@@ -11191,12 +11189,12 @@
   ],
   "e4881cc289fa945c": "ここに保存されているペアリング、資格情報、キャッシュされたスレッドが削除されます。",
   "4f7be92ffdf2cb2a": [
-    "It stays on your Gradespace Connect account and keeps its host space. Deregister it in ",
+    "Gradespace Connect アカウントに残り、ホスト枠を使い続けます。枠を空けるには ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free it."
+    " で登録を解除してください。"
   ],
   "bc233a1af7e3c1a3": [
     "Gradespace Connect アカウントは変更されません。そちらで登録を解除するには",
@@ -12670,12 +12668,12 @@
   "b340d6989edb709d": "Gradespace Connect を確認",
   "e96331f81d66afa7": "Gradespace Connect はオンですが、アプリからこのコンピューターに接続できません。",
   "2a87380f9cfca8b4": "サインインしました。アプリから接続できるよう、このコンピューターを共有してください。",
-  "fa6fa9d174a6b1da": "Installation failed. Try again.",
+  "fa6fa9d174a6b1da": "インストールに失敗しました。もう一度お試しください。",
   "ec53e7669c2028c5": ["ダウンロード中 ", ["percent"], "%"],
   "99e00c68ff416064": "インストールしています...",
-  "0e5580a0e6ac137a": ["Retry install: ", ["name"]],
-  "e9f9e55a5158cd15": ["Install: ", ["name"]],
-  "69cfc8a51c550e89": "Retry install",
+  "0e5580a0e6ac137a": ["インストールを再試行: ", ["name"]],
+  "e9f9e55a5158cd15": ["インストール: ", ["name"]],
+  "69cfc8a51c550e89": "インストールを再試行",
   "90c7864c93bd2c84": "インストール",
   "cbd74fb932556cd7": "コマンドを確認してから、Enter を押して実行してください。",
   "e0d076c5eb27f9e9": "セットアップ用のターミナルを開けませんでした。",
@@ -12723,24 +12721,21 @@
   "e91952ce5869d80c": "たった今",
   "216ab7514aea1d61": "エージェントなしで開始",
   "bf918c964e3cd55a": [
-    "GS sends no usage data unless an analytics service is configured and you turn on Share usage data in Settings. Read the",
-    " ",
+    "GS は、分析サービスが設定され、設定で「使用状況データを共有」をオンにしない限り、使用状況データを送信しません。",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "プライバシーポリシー"
     },
-    "."
+    "をお読みください。"
   ],
   "37971339f318385a": [
-    "Read the",
-    " ",
     {
       "t": "a",
       "i": 1,
-      "c": "privacy policy"
+      "c": "プライバシーポリシー"
     },
-    "."
+    "をお読みください。"
   ],
   "f77d000c0710f066": "オンにする",
   "867aad9fa51d58df": "すべてセットアップ",
@@ -12801,13 +12796,11 @@
   ],
   "9d9b9624c7bd95df": "その他のフォルダー",
   "cb592bc192bb067a": [
-    "Added to ",
     {
       "i": 1,
       "v": "v"
     },
-    ". Open a new terminal to use",
-    " ",
+    " に追加しました。",
     {
       "t": "code",
       "i": 2,
@@ -12816,11 +12809,10 @@
         "v": "v"
       }
     },
-    "."
+    " を使うには新しいターミナルを開いてください。"
   ],
   "9d1fd2e9419d2d04": [
-    "Use",
-    " ",
+    "どのターミナルからでも ",
     {
       "t": "code",
       "i": 1,
@@ -12829,13 +12821,12 @@
         "v": "v"
       }
     },
-    " ",
-    "from any terminal. Adds one line to ",
+    " を使えます。",
     {
       "i": 3,
       "v": "v"
     },
-    "."
+    " に 1 行追加します。"
   ],
   "f5d986fad54b4670": "PATH に追加",
   "7f5a37821edc1814": "許可済み",
@@ -14882,7 +14873,7 @@
   "20f3cb39c1f669d7": "ACP プロバイダーを無効にできませんでした",
   "47d6ece51d3ebbb2": "ACP エージェントからログアウトできませんでした",
   "d625821545e3ae43": "ネイティブセッション",
-  "ccf3e481dbadce06": "Resume agent-owned conversations as GS threads.",
+  "ccf3e481dbadce06": "エージェント側の会話を GS のスレッドとして再開します。",
   "e516960215bf709e": "セッションをインポートする前にプロジェクトを追加してください。",
   "8b3cdd5bc557db66": "ログアウトしています",
   "5271f62a8c9e39ef": "ログアウト",
@@ -15073,31 +15064,31 @@
   "1c8dbd99150e8f2e": "HTML プレビューの幅をデフォルトにリセット",
   "42f01328ce4aba60": "HTML プレビューの幅",
   "c940675f5257fa3a": "チャットに合わせる (デフォルト)",
-  "16f6a6e770a13b2f": "Choose which side of the chat the files, diff, and browser panel opens on.",
-  "55a48d6356d7cb41": "Reset panel position to default",
-  "b602454035750776": "Panel position",
-  "a1f7f71efc8404ef": "Right (default)",
-  "670f80df9cf938f8": "Choose how working threads and threads that need you stand out in the sidebar.",
-  "011e782cfa59fe41": "Reset sidebar style to default",
-  "d11c40f8fa6f73e5": "Sidebar style",
-  "b21ee61bf7bef470": "Live dock (default)",
-  "f1845b6f702cfed2": "Status rail",
-  "017d344e20d6ef9b": "Compact with filters",
-  "ea31704315433a39": "Show the icons left of the sidebar for Code, Present, Studio, Research, Write, Mail and QA. Hiding it shows every chat as Code.",
-  "1f8e53f496de160b": "Reset workspace rail to default",
-  "2df95abc2c039734": "Show workspace rail",
-  "993adfa88ed69908": "Choose what stays on screen when the sidebar is collapsed.",
-  "04ef4ae9e741a2be": "Reset collapsed sidebar to default",
-  "38960bce504e711b": "Collapsed sidebar",
-  "4ce3bb1755d24b56": "Project dock (default)",
-  "b808e267ed1919cc": "Slim rail",
-  "9de2b94a5f70750e": "Thread tabs",
-  "439ff148fb6bb6dc": "Edge peek",
-  "14a196c4dc3a7e0d": "Open the terminal drawer under the chat, or under the panel while it is open.",
-  "99c5977fca46c61a": "Reset terminal position to default",
-  "23090ea5c170b136": "Terminal position",
-  "24e1c838d77c4342": "Under chat (default)",
-  "65027af3779f9a25": "Under panel",
+  "16f6a6e770a13b2f": "ファイル、差分、ブラウザーのパネルをチャットのどちら側に開くかを選びます。",
+  "55a48d6356d7cb41": "パネルの位置をデフォルトにリセット",
+  "b602454035750776": "パネルの位置",
+  "a1f7f71efc8404ef": "右 (デフォルト)",
+  "670f80df9cf938f8": "実行中のスレッドと対応が必要なスレッドをサイドバーでどう目立たせるかを選びます。",
+  "011e782cfa59fe41": "サイドバーのスタイルをデフォルトにリセット",
+  "d11c40f8fa6f73e5": "サイドバーのスタイル",
+  "b21ee61bf7bef470": "ライブドック (デフォルト)",
+  "f1845b6f702cfed2": "ステータスレール",
+  "017d344e20d6ef9b": "フィルター付きコンパクト",
+  "ea31704315433a39": "サイドバーの左に Code、Present、Studio、Research、Write、Mail、QA のアイコンを表示します。非表示にすると、すべてのチャットが Code として表示されます。",
+  "1f8e53f496de160b": "ワークスペースレールをデフォルトにリセット",
+  "2df95abc2c039734": "ワークスペースレールを表示",
+  "993adfa88ed69908": "サイドバーを折りたたんだときに画面に残すものを選びます。",
+  "04ef4ae9e741a2be": "折りたたんだサイドバーをデフォルトにリセット",
+  "38960bce504e711b": "折りたたんだサイドバー",
+  "4ce3bb1755d24b56": "プロジェクトドック (デフォルト)",
+  "b808e267ed1919cc": "スリムレール",
+  "9de2b94a5f70750e": "スレッドタブ",
+  "439ff148fb6bb6dc": "エッジプレビュー",
+  "14a196c4dc3a7e0d": "ターミナルのドロワーをチャットの下、またはパネルが開いている間はパネルの下に開きます。",
+  "99c5977fca46c61a": "ターミナルの位置をデフォルトにリセット",
+  "23090ea5c170b136": "ターミナルの位置",
+  "24e1c838d77c4342": "チャットの下 (デフォルト)",
+  "65027af3779f9a25": "パネルの下",
   "00364d9cedf7c909": "入力欄での推論レベルの表示を、名前 (High など) またはバーから選択します。",
   "8945d4f46f6f548f": "推論レベルの表示をデフォルトにリセット",
   "ed11c79aa6b8865d": "推論レベルの表示",
@@ -15438,12 +15429,12 @@
   "efa55bbb1d3aa45e": "変更を確認",
   "3e02b74615e20d82": "手動セットアップ",
   "bfda1598c4e753c4": [
-    "Turn capture off in GS to stop it. Remove the shortcut from ",
+    "停止するには GS でキャプチャをオフにしてください。キーを解放するには ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free up the keys."
+    " からショートカットを削除してください。"
   ],
   "4bf700ad94c0c486": "ショートカットを追加しました",
   "cfbbe439fd61d6dd": "接続する ChatGPT アカウント",
@@ -15466,19 +15457,23 @@
     },
     ")"
   ],
-  "8e6c8c07eba842cb": ["Could not install ", ["name"]],
-  "bba3252b2b943b5d": ["Could not remove ", ["name"]],
-  "98e1ec8c183f02a4": ["Could not add ", ["name"], " to PATH"],
-  "199aaaa2db531811": "Ghostscript or another program already uses gs, so the command is installed as t3.",
-  "5a680989ab254935": "Ghostscript or another program already uses gs, so the command installs as t3.",
+  "8e6c8c07eba842cb": [["name"], " をインストールできませんでした"],
+  "bba3252b2b943b5d": [["name"], " を削除できませんでした"],
+  "98e1ec8c183f02a4": [["name"], " を PATH に追加できませんでした"],
+  "199aaaa2db531811": "Ghostscript などのプログラムがすでに gs を使っているため、コマンドは t3 としてインストールされています。",
+  "5a680989ab254935": "Ghostscript などのプログラムがすでに gs を使っているため、コマンドは t3 としてインストールされます。",
   "0e73be6c36ed1e9f": [
-    "Another ",
-    ["name"],
-    " at ",
+    "新しいターミナルでは、",
     ["path"],
-    " runs first in a new terminal. Remove it to use Gradespace IDE's."
+    " にある別の ",
+    ["name"],
+    " が先に実行されます。Gradespace IDE のものを使うには、それを削除してください。"
   ],
-  "7e712c404937f333": ["Run Gradespace IDE's CLI as `", ["name"], "` from any terminal."],
+  "7e712c404937f333": [
+    "どのターミナルからでも Gradespace IDE の CLI を `",
+    ["name"],
+    "` として実行できます。"
+  ],
   "497204e7b2dfae2d": [
     ["path"],
     " にインストールしました。使うには新しいターミナルを開いてください。"
@@ -15491,11 +15486,10 @@
   ],
   "0f4950bf5da43e32": [["path"], " にインストールしましたが、まだ PATH に含まれていません。"],
   "b8b0a4d455418ba4": [
-    "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `",
+    " にインストールされましたが、まだ PATH に含まれていません。`",
     ["name"],
-    "`."
+    "` を実行するには、そのフォルダーを PATH に追加してください。"
   ],
   "9fcba6ab75be131d": "削除",
   "5a7141d30e272792": "インストール",
@@ -16018,7 +16012,7 @@
   "e2ac02a6e1c73828": [["signal"], " を送信できませんでした。"],
   "ce6972cd8f367f64": [["signal"], " を送信できませんでした"],
   "ffdd21efa04271ce": "プロセスはすでに終了しています",
-  "2719748d77e7dfa8": "The process is not a child of the GS server. It might already have exited.",
+  "2719748d77e7dfa8": "このプロセスは GS サーバーの子プロセスではありません。すでに終了している可能性があります。",
   "ed33043f6024489c": "診断を表示するには環境に接続してください。",
   "09dcfad3da6317c4": "診断へのアクセスを確認しています…",
   "3eb589386105b027": "実行中のプロセス",
@@ -16674,12 +16668,12 @@
   "503511783615a85c": "使用量: 期間: 90 日間",
   "b9dfc7a0e0eda610": "閉じたタブを再度開く",
   "e18fd44f484b3828": "プレビュー: URL にフォーカス",
-  "36feba1ec997b069": "Studio: Zoom to Fit",
-  "2861a0e5210ca9ba": "Studio: Zoom In",
-  "dbbe2f59df4d8575": "Studio: Zoom Out",
-  "5f9ab20f9e9ce878": "Quick Actions: Open",
+  "36feba1ec997b069": "Studio: 全体を表示",
+  "2861a0e5210ca9ba": "Studio: 拡大",
+  "dbbe2f59df4d8575": "Studio: 縮小",
+  "5f9ab20f9e9ce878": "クイックアクション: 開く",
   "12d674360d35e41c": "プレビュー: ページ内を検索",
-  "7320cf4b863ff9f5": ["Workspace: ", ["workspace"]],
+  "7320cf4b863ff9f5": ["ワークスペース: ", ["workspace"]],
   "1ff0e38c0910f5b9": ["スレッド: ジャンプ: ", ["n"]],
   "e4578896f73e2944": ["モデルピッカー: ジャンプ: ", ["n"]],
   "c173c8bbc749f2b9": ["スクリプトを実行: ", ["name"]],
@@ -16761,14 +16755,13 @@
   "c883c4e2a030429c": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "81db114dcfa23e26": "エージェントのフィードバック",
   "c1a1489ff9f41ff7": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Gradespace Connect: link this machine in",
-    " ",
+    "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。Gradespace Connect が必要です。",
     {
       "t": "Link",
       "i": 1,
-      "c": "Sharing & access"
+      "c": "共有とアクセス"
     },
-    ". Turning it off stops every guest link."
+    " でこのマシンをリンクしてください。オフにするとすべてのゲストリンクが停止します。"
   ],
   "bff0033ea41eb38e": [
     "ここのエージェントがあなたの他のマシンで作業し、他のマシンのエージェントがここで作業できるようにします。各マシンでオンにしてから、",
@@ -17095,20 +17088,20 @@
   "1b183aaa62d2de13": "このプロジェクトのチェックアウトまたはそのワークツリーで実行するコマンドです。ショートカットも設定できます。",
   "ad1f1aefc728e522": "チェックアウトごとにアクションが異なります",
   "05cca2c86b13b183": "一覧を編集するには、上の選択を 1 つのチェックアウトに絞り込んでください。ここでアクションを追加すると、選択したすべてのチェックアウトに追加されます。",
-  "987ad50ca8c32654": "Project file is invalid",
-  "086e73609929e688": "A gs.json or t3.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
+  "987ad50ca8c32654": "プロジェクトファイルが無効です",
+  "086e73609929e688": "このチェックアウトには gs.json または t3.json がありますが、解析できないため、そこで宣言されたアクションとアイコンはすべて無視されます。JSON の構文とアイコンの値を確認してください。",
   "df4cf566c6d08a4b": "スクリプトをインポート",
   "13e8ec94f57ed2c4": [
-    "Import from ",
     {
       "i": 1,
       "v": "v"
     },
-    " or ",
+    " または ",
     {
       "i": 2,
       "v": "v"
-    }
+    },
+    " からインポート"
   ],
   "84f1752d64c3152e": "このチェックアウトで宣言されたアクションを、編集せずにそのまま追加します。",
   "3b893da0373ab50e": "アクションを追加",
@@ -17126,7 +17119,7 @@
   "0f9de8001f153304": "自動 (混在)",
   "3ce0179b0a9e5c69": "利用できるプロバイダーはありません",
   "aee9e20e0eff89be": "このプロジェクトの新しいスレッドを開始する場所です。",
-  "6f569d569a4dd724": "Where new threads start. Projects and their gs.json or t3.json can override it.",
+  "6f569d569a4dd724": "新しいスレッドを開始する場所です。プロジェクトとその gs.json または t3.json で上書きできます。",
   "7e8a1d4610743a59": "デフォルトのワークスペースをデフォルトにリセット",
   "8a0d63098b57730b": "デフォルトのワークスペース",
   "8c7ad7f810c97e18": "利用不可",
@@ -17157,7 +17150,7 @@
   "2d16a9e7dc76fa4f": "プルリクエストのデフォルトのマージ方法",
   "6654edf7c3238f59": "前回の選択",
   "79f4de2e5f7f5a95": "このプロジェクトの新しいワークツリーで Git サブモジュールを取り込む方法です。",
-  "7ed66ba5f8e16639": "How new worktrees populate git submodules. Projects and their gs.json or t3.json can override it.",
+  "7ed66ba5f8e16639": "新しいワークツリーで git サブモジュールをどう取得するかです。プロジェクトとその gs.json または t3.json で上書きできます。",
   "cd0d6666e9f8a577": "ワークツリーのサブモジュールをデフォルトにリセット",
   "c6cf90f7bf8cd51f": "ワークツリーのサブモジュール",
   "2c2b437431e4cd1d": "利用できるプロバイダーはありません",
@@ -18425,7 +18418,7 @@
   "0acdabe0cc54abe7": "システムに従う",
   "a0e2f0f6d62630a3": "テーマの組み合わせ",
   "7be755d463d8e89c": "差分の色",
-  "03325836a6d68773": "Workspace rail",
+  "03325836a6d68773": "ワークスペースレール",
   "8093a166374c3111": "パネルのアニメーション",
   "4289aa2fe13992f5": "言語",
   "3ac964c639e5b2de": "時刻の形式",
@@ -18439,7 +18432,7 @@
   "0b9bf3c26e587da8": "使用量の上限後に再開",
   "f969738f6417c716": "上限がリセットされるまでスヌーズ",
   "d5110e041bd41b25": "スヌーズのオプション",
-  "1a07514ec58e293b": "Quick actions",
+  "1a07514ec58e293b": "クイックアクション",
   "ce4c1599719b5fd0": "折り返し",
   "673b22de7085348a": "エディターの AI 候補",
   "50ae4184e50fc9f0": "入力欄のコンテキスト",
@@ -18583,13 +18576,13 @@
   "05747a6c1e5a21d8": "テキスト生成モデルを保存できませんでした",
   "cd3bbca43f9ed096": "選択した対象ではストリーミングモードが異なります。",
   "8875da1dd20012e8": "応答のストリーミングをデフォルトにリセット",
-  "499860ca38e0c4e4": "Privacy",
-  "a17eb4a5c268d748": "Send anonymous usage events, such as which features and providers you use, to this server's analytics service. None is configured by default. Prompts, code and files are never sent.",
-  "e6a8a3896cc990ac": "Reset share usage data to default",
-  "9d1e52b823aa4e61": "Share usage data",
-  "f7b7ba7a9e0a07ac": "Stop background downloads: provider version checks, model catalog and prices, analytics and the desktop app's automatic update checks. Prices use the last saved copy and new models may not appear.",
-  "1b7c20e64f9f9ddc": "Reset offline mode to default",
-  "c9b3a4ac4f7d278e": "Offline mode",
+  "499860ca38e0c4e4": "プライバシー",
+  "a17eb4a5c268d748": "使用している機能やプロバイダーなどの匿名の使用状況イベントを、このサーバーの分析サービスに送信します。デフォルトでは何も設定されていません。プロンプト、コード、ファイルが送信されることはありません。",
+  "e6a8a3896cc990ac": "使用状況データの共有をデフォルトにリセット",
+  "9d1e52b823aa4e61": "使用状況データを共有",
+  "f7b7ba7a9e0a07ac": "バックグラウンドのダウンロードを停止します: プロバイダーのバージョン確認、モデルカタログと料金、分析、デスクトップアプリの自動更新確認。料金は最後に保存したコピーを使い、新しいモデルは表示されない場合があります。",
+  "1b7c20e64f9f9ddc": "オフラインモードをデフォルトにリセット",
+  "c9b3a4ac4f7d278e": "オフラインモード",
   "474db3fce8eb73f9": "更新",
   "c509b1f3f867965e": "インストールされているプロバイダーの CLI に新しいバージョンがあるか確認し、モデルカタログの更新を取得します。オフにすると、新しいモデルが表示されない場合があります。",
   "0f07e21a024523ec": "プロバイダーの更新チェックをデフォルトにリセット",
@@ -18608,12 +18601,12 @@
     ["organization"],
     " によって管理されています。一部の設定と機能は組織のポリシーに従います。"
   ],
-  "cb5ba010820d6302": "Gradespace IDE, built on the open source T3 Code.",
-  "797e1de9bb2deae5": "See your agents and import projects.",
+  "cb5ba010820d6302": "オープンソースの T3 Code をベースにした Gradespace IDE。",
+  "797e1de9bb2deae5": "エージェントを確認し、プロジェクトをインポートします。",
   "4caaafb5bd6e5556": "法的情報",
-  "91856ffa09db107f": "Gradespace IDE sends no usage data unless an analytics service is configured and you turn on Share usage data.",
+  "91856ffa09db107f": "Gradespace IDE は、分析サービスが設定され、「使用状況データを共有」をオンにしない限り、使用状況データを送信しません。",
   "839480a750be0623": ["データの取り扱いについて。", ["telemetryOff"]],
-  "dfaf6df0acadb97c": "Notices for T3 Code and the dependencies, assets, and optional tools Gradespace IDE uses.",
+  "dfaf6df0acadb97c": "T3 Code と、Gradespace IDE が使用する依存関係、アセット、オプションのツールに関する表示。",
   "e39a57514be028e9": "レビュー",
   "7c0512387c3a42ea": "安定版",
   "3476687eaa175b32": "Nightly",
@@ -18640,7 +18633,7 @@
   "126a28a1ad4b2d57": "テキスト生成モデルを選ぶには環境に接続してください。",
   "5fe5a45199fa9c07": "利用できるテキスト生成プロバイダーはありません。",
   "99ceba64591c9257": "診断を表示",
-  "64dfe5a3a9379943": "Privacy settings",
+  "64dfe5a3a9379943": "プライバシー設定",
   "8777e3eb534f546e": "プライバシーポリシー",
   "6d59e1e516e53d17": "ライセンスを表示",
   "717fd012104018c8": "アーカイブ済み",
@@ -19487,7 +19480,7 @@
   "4d6851557ad60082": "コミットされていない変更",
   "768b9a26068535b1": "編集された追跡対象ファイル",
   "80efb3b748eec039": ["すべてのマシンで ", ["counts"]],
-  "ea4fc8d769ee8010": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the GS home folder.",
+  "ea4fc8d769ee8010": "新しいワークツリーを作成するフォルダーです。D:\\worktrees や ~/worktrees など、どのドライブでも指定できます。既存のワークツリーはそのままです。空のままにすると GS ホームフォルダーを使います。",
   "d8db23c37e3b4683": "ワークツリーの場所をデフォルトにリセット",
   "06488e13efb35ebc": "ワークツリーの場所",
   "95e2dbc011342486": [["label"], " を減らす"],
@@ -20378,7 +20371,7 @@
   "ef28651b439c7ef2": "このデバイスに保存されています。変更するには「すべてのプロジェクト」を選択してください。",
   "4bec371d2bc40155": "選択した環境間で混在",
   "3e5dfaef8d5cc08a": "このプロジェクトで上書きされています",
-  "f88c52a2e7269fff": "Inherited from the repository's gs.json or t3.json",
+  "f88c52a2e7269fff": "リポジトリの gs.json または t3.json から継承",
   "c4477849dc0359c1": "環境から継承",
   "84fa83b8efce4497": [["environment"], " から継承"],
   "c57cf74f4032f4ac": "環境で設定",
@@ -20411,8 +20404,8 @@
   "867dca6444e71536": [["label"], " の認証情報"],
   "02c2801b9dccd002": "すべて ローカル ファイル 未コミット 変更 編集済み 追跡 無視 env ビルド 出力 クリーンアップ any local files uncommitted",
   "12c1de79bb31a6e0": "ストレージ クリーンアップ 今すぐ実行 結果 レポート 削除 保持 失敗 storage cleanup",
-  "a7fe06c7cc8384b0": "Backups",
-  "e872a671a9e9a9c2": "Share links",
+  "a7fe06c7cc8384b0": "バックアップ",
+  "e872a671a9e9a9c2": "共有リンク",
   "97338960aeefa5d8": "ワークツリーのクリーンアップ",
   "28bd74dbcf420b82": "ディスク ストレージ 自動 削除 アーカイブ スレッド 古い 非アクティブ マージ済み 対応済み 未変更 ワークツリー 保持期間 日数 プロジェクト 継承 オフ カスタム disk storage worktrees",
   "f144f369ccedfeb3": "ワークツリー 場所 フォルダー ディレクトリ パス ドライブ 外付け ディスク worktree location",
@@ -20433,9 +20426,9 @@
   "b6ed2aab885b4c44": "透明 透過 不透明 メニュー ダイアログ 入力欄 transparency",
   "621bd3cfb98d4ac9": "赤 緑 青 オレンジ 追加 削除 変更 件数 パレット 色覚 colorblind",
   "a85e5014889a9732": "幅 全幅 列 レイアウト メッセージ 入力欄 モニター wide width",
-  "fc0160d6c20404b3": "Show sending device",
-  "f99f23bcd0fc8a4f": "Message device style",
-  "abc9baac8b07e338": "Message devices",
+  "fc0160d6c20404b3": "送信元のデバイスを表示",
+  "f99f23bcd0fc8a4f": "メッセージのデバイス表示スタイル",
+  "abc9baac8b07e338": "メッセージのデバイス",
   "43641551d79f7e37": "幅 全幅 インライン ページ レンダリング グラフ ダッシュボード アーティファクト 中央 wide width",
   "817c75fd131771b6": "カスタマイズ 表示 非表示 パネル カード 環境 エディター スクリプト ブランチ プルリクエスト Git 変更 サーバー オートメーション 系譜 使用量 上限 5 時間 週間 クォータ トークン コンテキストウィンドウ panel card",
   "b5c67211f1634ede": "カスタマイズ レイアウト サイドバー スレッド 行 カード ブランチ ワークツリー 環境 マシン プロジェクト プルリクエスト イシュー ターミナル エージェント 非表示 移動",
@@ -20515,7 +20508,7 @@
   "97da9f198299a802": "バランス パフォーマンス バッテリー節約 詳細 Git フェッチ プロバイダー ヘルス 更新 ホスト 電源 モニター アイドル ポリシー battery",
   "2daed4667c7dad3b": "デフォルト ワークスペース モード 下書き ローカル ワークツリー workspace",
   "bc2c491bd598d957": "サブモジュール",
-  "fbbd08f5b369cf1d": "git submodule init recursive top-level none worktree gs.json t3.json",
+  "fbbd08f5b369cf1d": "git submodule サブモジュール init 初期化 recursive 再帰 top-level 最上位 none なし worktree ワークツリー gs.json t3.json",
   "1e665270ce85b8a5": "リモートから開始",
   "67470327cb21eb7f": "新しいワークツリー 開始 リモート origin 最新 フェッチ済み ブランチ ローカル worktree remote",
   "00c6864b8b2efc98": "プロジェクト追加の開始場所",
@@ -20530,7 +20523,7 @@
   "4a586e2689f2d497": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
   "44d8a71d6a8af6ff": "リリース チャンネル stable latest nightly プレリリース channel",
   "be631b93caff006c": "gs コマンド",
-  "6b60b6c696c5ece0": "cli terminal shell path install command line gs t3",
+  "6b60b6c696c5ece0": "cli ターミナル terminal シェル shell path パス インストール install コマンドライン gs t3",
   "85f5f7c3376675f8": "ようこそページ",
   "52cc0414cbdbfbcf": "オンボーディング セットアップ 初回起動 はじめに エージェント インポート プロジェクト onboarding",
   "0c46d104588a93ed": "テレメトリー 分析 使用状況データ トラッキング 法的事項 オプトアウト telemetry",
@@ -20538,7 +20531,7 @@
   "ed563ada609c0b4a": "ログ トレース プロセス リソース履歴 失敗 スパン CPU メモリ diagnostics",
   "6d39b0ef101b8992": "報告 不具合 問題 t3 チーム 送信 フィードバック エージェント ツール 自動 依頼したとき",
   "5201b8c26ff58c79": "キーボードショートカット ホットキー コマンド キーバインド JSON keybindings",
-  "0ea881f8abfd3c39": "New quick action",
+  "0ea881f8abfd3c39": "新しいクイックアクション",
   "fd99201d73f2bd1d": "ウィンドウ キャプチャ スクリーンショット window capture",
   "e3a45cb8f4591ace": "アプリのテキストを含める",
   "ef7d949a7115d9aa": "キャプチャ アクセシビリティ データ テキスト UI 構造 要素 プライバシー 除外 エージェント コンテキスト",
@@ -20547,8 +20540,8 @@
   "6cd876a197a18762": "キャプチャの点滅",
   "5984818f07f6decd": "キャプチャのアニメーション",
   "7d8c4fc69eb08bd8": "エージェント CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google サインイン サインアウト インストール サブスクリプション インスタンス 認証 API キー モデル 構成 バイナリ パス 構成ディレクトリ CODEX_HOME シャドウホーム エンドポイント 引数 環境変数 表示名 アクセントカラー カスタム お気に入り 非表示 自動圧縮 ネイティブセッション インポート 再開 agents",
-  "9d41bb43b03cef43": "Gradespace skills",
-  "391380e57767519e": "Keep skills up to date",
+  "9d41bb43b03cef43": "Gradespace スキル",
+  "391380e57767519e": "スキルを最新に保つ",
   "c7d523a8080278d1": "使用量のプロバイダー",
   "5adabd515ad931c3": "使用量 ソース CLIProxyAPI CLI プロキシ ハブ クォータ サブスクリプション 上限 管理キー 追加 削除 usage sources",
   "9064800223f7e641": "テキスト生成",
@@ -20589,7 +20582,7 @@
   "6dcb9d27a381bc78": "プルリクエスト PR ガイド付き レビュー ガイド ツアー ベータ 試験的 review guide",
   "e8e2f9a0ecbe0493": "プルリクエスト PR ガイド付き レビュー ガイド 概要 メンテナー review guide",
   "2188f8c4a49df39f": "プルリクエスト PR ガイド付き レビュー ガイド 好み テイスト プロンプト カスタム review guide",
-  "b6fe07caeb1afe87": "commands scripts setup run dev server checkout worktree gs.json t3.json import",
+  "b6fe07caeb1afe87": "commands コマンド scripts スクリプト setup セットアップ run 実行 dev server サーバー checkout チェックアウト worktree ワークツリー gs.json t3.json import インポート",
   "fa837fdbe5649031": "追跡フォルダー マルチリポジトリ ワークスペース code-workspace 再スキャン フォルダーを追加 tracked folders multi repo",
   "56530cce23d87a06": "環境のアイコン",
   "1101a5eddb2993e3": "マシン グリフ サイドバー Mac mini Studio ノートパソコン デスクトップ サーバー クラウド VM machine",
@@ -20684,7 +20677,7 @@
   "5d79960ab601b701": "ショートカットを選択",
   "2fbd421139ce3c29": "戻る",
   "c4828c33d09ed09c": "進む",
-  "b1a47eea22bddad7": "Gradespace home",
+  "b1a47eea22bddad7": "Gradespace ホーム",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -21053,7 +21046,7 @@
     " のままにしてください。"
   ],
   "95e8a42009e3e264": "このアプリは切り替えられません: サーバーが接続されていないため、データベースを確認できません。",
-  "0c4d8edbb3c0775c": "reinstall the older Gradespace IDE version there",
+  "0c4d8edbb3c0775c": "そこで以前のバージョンの Gradespace IDE を再インストール",
   "57b3e781016d3dff": "プレビュービルドを実行中",
   "c046472a4d7893f5": "そのマシンで更新トラックを変更してください",
   "a939bb5278f574b8": "その Mac で Mac アプリを切り替えてください",

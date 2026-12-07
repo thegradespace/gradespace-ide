@@ -10561,7 +10561,7 @@
   "950eea5fcee22343": "페이지 새로 고침",
   "1198db7616284396": "페이지 최대화",
   "f85063dff043ecce": ["주소 ", ["url"], ". 브라우저 컨트롤 표시"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "브라우저 탭을 열 수 없습니다",
   "c2e9b932ea44799a": "PIP 종료",
   "ae2afe28c1d8d481": "PIP 모드",
   "b19b81fb6a8203e5": [["environment"], "의 GS를 업데이트하세요"],
@@ -10599,7 +10599,7 @@
     }
   },
   "380cc129d048f94c": [["product"], "을(를) 설정하려면 Gradespace 계정에 로그인하세요."],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "GS 팀이 연결 문제를 해결하는 데 도움이 됩니다. 추적에는 소요 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전이 포함되며 스레드, 프롬프트, 코드는 절대 포함되지 않습니다. 설정 > 정보 > 진단에서 변경할 수 있습니다.",
   "53d86c6c1d6bd54c": "컴퓨터에 이 코드가 표시될 때만 추가하세요.",
   "ed5a32eddd489a9d": "컴퓨터 연결을 기다리는 중",
   "60886391b6fa0380": "이 요청의 키가 일치하지 않습니다. 거부하세요.",
@@ -10642,41 +10642,47 @@
   "91ca3ba7b2f9d6b6": "추가로 연결된 클라우드 환경이 없습니다.",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    "이(가) ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    "을(를) 통해 연결되었습니다. 본인이 아니라면 ",
+    "해당 컴퓨터",
+    "의 GS에서 설정 → 액세스로 이동해 제거하세요."
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": ["기기 ", ["count"], "대"]
       }
     ],
-    " connected through ",
+    "가 ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    "을(를) 통해 연결되었습니다. 본인이 아니라면 ",
+    "해당 컴퓨터",
+    "의 GS에서 설정 → 액세스로 이동해 제거하세요."
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    "이(가) ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    "을(를) 통해 연결되었습니다. 본인이 아니라면 ",
+    "각 컴퓨터",
+    "의 GS에서 설정 → 액세스로 이동해 제거하세요."
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": ["기기 ", ["count"], "대"]
       }
     ],
-    " connected through ",
+    "가 ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    "을(를) 통해 연결되었습니다. 본인이 아니라면 ",
+    "각 컴퓨터",
+    "의 GS에서 설정 → 액세스로 이동해 제거하세요."
   ],
   "30da3cd3e5597bc9": "시도해 볼 방법",
   "561f8e3097bf9636": [["environment"], " 세부 정보 접기"],
@@ -10894,13 +10900,14 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "기기",
   "ef828d970029674c": "기타",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "어느 기기에서든 여기서 시작한 채팅은 이 작업 영역에 표시됩니다.",
   "da26d922c7e1895b": [["name"], " 강제 중지"],
   "dae7dc4d0d455944": [
+    "GS가 데이터와 워크트리를 보관하는 위치에 ",
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " 남았습니다. 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 제거하세요."
   ],
   "c4664e872a13bbbb": "환경별 스레드 필터",
   "52df2c66071357de": "프로젝트별 스레드 필터",
@@ -10959,9 +10966,9 @@
   "6fe4f3dc8564a2e4": "이슈 더 불러오는 중",
   "916ef61df1b2381a": "이슈 더 불러오기 재시도",
   "ceb3277ddbff1866": "이슈 더 불러오기",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "이슈를 둘러보려면 환경의 GS 서버를 업데이트하세요.",
   "c0a2d58ea50122a3": "트래커가 거부했습니다.",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "브라우저 열기",
   "f101ed3586e8039c": "명령 팔레트 닫기",
   "fc080539514cc277": "명령, 프로젝트, 스레드 검색",
   "dbc0288da29ce1d4": "메시지를 검색하는 중…",
@@ -11131,7 +11138,7 @@
   "6abedddab8d0c2ae": "브랜치가 변경되었습니다. 현재 변경 사항으로 돌아가 줄을 다시 선택하세요.",
   "7766a956419c9155": "레이블 닫기",
   "4c2d1fc98c26cca8": "이 저장소에는 여기에 나열된 것보다 많은 레이블이 있습니다. 나머지는 제공자에서 적용하세요.",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "나와 관련됨",
   "966ec889649149e8": "검사 통과",
   "00fc5b2c45e1e66c": "검사 실패",
   "02a2c1ebc7233b0e": "검사 통과",
@@ -11705,7 +11712,7 @@
     "을(를) 입력하세요."
   ],
   "b10ae6065e6c2f3f": "이 플랫폼에서 사용할 수 없음",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Gradespace 계정",
   "2c4a1f91841daf05": "스레드 하나, 같은 대화",
   "f6073c3a3b8a7b7a": "스레드 하나, 새 세션",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -11754,8 +11761,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "저장소의 gs.json 또는 t3.json을 사용하거나 재귀적으로 초기화합니다.",
+  "35da0fef2a4c66ea": "저장소의 gs.json 또는 t3.json이나 현재 체크아웃을 사용합니다.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "위 필터를 사용해 연결된 환경을 선택하세요.",
   "5debd2174f396089": "선택한 프로젝트 체크아웃의 값이 서로 다릅니다",
@@ -11847,9 +11854,9 @@
     "%)"
   ],
   "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
+    "업데이트 확인을 사용할 수 없습니다. Gradespace IDE는 ",
     ["url"],
-    "."
+    "에서 받은 Mac 앱을 통해 업데이트됩니다."
   ],
   "fd5639b545281ae6": "업데이트를 확인할 수 없습니다.",
   "caa740edef55246a": "업데이트 확인 시간이 초과되었습니다. 다시 시도하세요.",
@@ -12379,7 +12386,7 @@
   "a87c05459518cd4a": "이 기기에 전송 대기 중인 메시지가 있습니다. 먼저 보내거나 삭제하세요.",
   "7fa8a4d836b4d075": "이 머신에는 연결된 머신이 없습니다. 데스크톱 또는 웹의 설정에서 연결하세요.",
   "195408eb265c7db4": "파일 닫기",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "Studio 디자인 열기",
   "895fa5806e9d7771": ["오디오 · ", ["size"]],
   "b25c8e5689b78802": "오디오",
   "86fd51626c947328": "오디오 일시 중지",

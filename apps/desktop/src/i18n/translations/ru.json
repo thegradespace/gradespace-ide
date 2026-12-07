@@ -39,7 +39,7 @@
   "0ce0ff8d04e433d9": "GS использует бэкенд Windows при этом запуске и повторит попытку с WSL при следующем запуске приложения.",
   "1d2cdba7f33a334f": "Не удалось запустить бэкенд WSL",
   "e3d490617389e80d": "Переключение на бэкенд Windows, чтобы Gradespace IDE мог открыться. Снова включите бэкенд WSL в Настройки > Общий доступ, когда дистрибутив WSL будет исправлен.",
-  "f4d9250870d07511": "Another GS server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server, or run `gs service uninstall` and optionally reinstall with `gs service install`, passing `--base-dir` with the service's Gradespace home to each command. Then reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "f4d9250870d07511": "Этот каталог данных использует другой сервер GS, например фоновая служба, или для него настроена более старая фоновая служба. Остановите этот сервер или выполните `gs service uninstall` и при необходимости переустановите службу через `gs service install`, передавая каждой команде `--base-dir` с домашней папкой Gradespace этой службы. Затем снова откройте Gradespace IDE. Можно также задать отдельный T3CODE_HOME и выполнить сопряжение с работающим сервером.",
   "4deefc51bd3c3b08": [
     "Этот домашний каталог T3 использует фоновая служба GS (PID ",
     ["pid"],

@@ -12246,7 +12246,7 @@
   "950eea5fcee22343": "Odśwież stronę",
   "1198db7616284396": "Zmaksymalizuj stronę",
   "f85063dff043ecce": ["Adres ", ["url"], ". Pokaż kontrolki przeglądarki"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "Nie można otworzyć karty przeglądarki",
   "c2e9b932ea44799a": "Wyjdź z obrazu w obrazie",
   "ae2afe28c1d8d481": "Obraz w obrazie",
   "b19b81fb6a8203e5": ["Update GS on ", ["environment"]],
@@ -12283,7 +12283,7 @@
     }
   },
   "380cc129d048f94c": ["Sign in to your Gradespace account to set up ", ["product"], "."],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "Pomaga zespołowi GS naprawiać problemy z połączeniem. Trace zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O aplikacji > Diagnostyka.",
   "53d86c6c1d6bd54c": "Dodaj go tylko wtedy, gdy komputer pokazuje ten kod.",
   "ed5a32eddd489a9d": "Oczekiwanie na połączenie komputera",
   "60886391b6fa0380": "Klucz tego żądania się nie zgadza. Odrzuć je.",
@@ -12326,41 +12326,53 @@
   "91ca3ba7b2f9d6b6": "Brak dodatkowych połączonych środowisk chmurowych.",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    " połączyło się przez ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na tamtym komputerze",
+    " w Ustawienia → Dostęp."
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " urządzenie połączyło się"],
+        "few": [["count"], " urządzenia połączyły się"],
+        "many": [["count"], " urządzeń połączyło się"],
+        "other": [["count"], " urządzenia połączyło się"]
       }
     ],
-    " connected through ",
+    " przez ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na tamtym komputerze",
+    " w Ustawienia → Dostęp."
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    " połączyło się przez ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na każdym komputerze",
+    " w Ustawienia → Dostęp."
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " urządzenie połączyło się"],
+        "few": [["count"], " urządzenia połączyły się"],
+        "many": [["count"], " urządzeń połączyło się"],
+        "other": [["count"], " urządzenia połączyło się"]
       }
     ],
-    " connected through ",
+    " przez ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na każdym komputerze",
+    " w Ustawienia → Dostęp."
   ],
   "30da3cd3e5597bc9": "Co spróbować",
   "561f8e3097bf9636": ["Zwiń szczegóły ", ["environment"]],
@@ -12590,13 +12602,14 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "Urządzenie",
   "ef828d970029674c": "Inne",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "Czaty rozpoczęte tutaj, na dowolnym urządzeniu, pojawiają się w tym Workspace.",
   "da26d922c7e1895b": ["Wymuś zatrzymanie ", ["name"]],
   "dae7dc4d0d455944": [
+    "Pozostało ",
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " w miejscu, gdzie GS przechowuje dane i worktree. Agenci przestaną działać, gdy miejsce się skończy. Usuń worktree, których już nie potrzebujesz."
   ],
   "c4664e872a13bbbb": "Filtruj wątki według środowiska",
   "52df2c66071357de": "Filtruj wątki według projektu",
@@ -12659,9 +12672,9 @@
   "6fe4f3dc8564a2e4": "Wczytywanie kolejnych zgłoszeń",
   "916ef61df1b2381a": "Ponów wczytywanie kolejnych zgłoszeń",
   "ceb3277ddbff1866": "Wczytaj więcej zgłoszeń",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "Zaktualizuj serwer GS środowiska, aby przeglądać zgłoszenia.",
   "c0a2d58ea50122a3": "Tracker to odrzucił.",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "Otwórz przeglądarkę",
   "f101ed3586e8039c": "Zamknij paletę poleceń",
   "fc080539514cc277": "Szukaj poleceń, projektów i wątków",
   "dbc0288da29ce1d4": "Przeszukiwanie wiadomości…",
@@ -12877,7 +12890,7 @@
   "6abedddab8d0c2ae": "Gałąź się zmieniła. Wróć do bieżącego diffu i zaznacz wiersz ponownie.",
   "7766a956419c9155": "Zamknij etykiety",
   "4c2d1fc98c26cca8": "To repozytorium ma więcej etykiet, niż jest tu wymienionych. Zastosuj resztę u dostawcy.",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "Z Twoim udziałem",
   "966ec889649149e8": "Przechodzące kontrole",
   "00fc5b2c45e1e66c": "Nieprzechodzące kontrole",
   "02a2c1ebc7233b0e": "kontrole przechodzą",
@@ -13503,7 +13516,7 @@
     " na stronie logowania."
   ],
   "b10ae6065e6c2f3f": "Niedostępne na tej platformie",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Konto Gradespace",
   "2c4a1f91841daf05": "Jeden wątek, ta sama rozmowa",
   "f6073c3a3b8a7b7a": "Jeden wątek, świeża sesja",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -13552,8 +13565,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "Użyj gs.json lub t3.json repozytorium albo zainicjuj rekurencyjnie.",
+  "35da0fef2a4c66ea": "Użyj gs.json lub t3.json repozytorium albo bieżącego checkoutu.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Użyj filtru powyżej, aby wybrać połączone środowisko.",
   "5debd2174f396089": "Wybrane checkouty projektu używają różnych wartości",
@@ -13645,7 +13658,7 @@
     "% błędu)"
   ],
   "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
+    "Sprawdzanie aktualizacji jest niedostępne. Gradespace IDE aktualizuje się przez aplikację na Maca z ",
     ["url"],
     "."
   ],
@@ -14220,7 +14233,7 @@
   "a87c05459518cd4a": "Wiadomość z tego urządzenia nadal czeka na wysłanie. Najpierw ją wyślij lub odrzuć.",
   "7fa8a4d836b4d075": "Ten komputer nie ma powiązanych komputerów. Powiąż jeden w Ustawieniach w aplikacji na komputer lub w przeglądarce.",
   "195408eb265c7db4": "Zamknij pliki",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "Otwórz projekty Studio",
   "895fa5806e9d7771": ["Audio · ", ["size"]],
   "b25c8e5689b78802": "Audio",
   "86fd51626c947328": "Wstrzymaj audio",

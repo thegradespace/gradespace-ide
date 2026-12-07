@@ -11304,7 +11304,7 @@
   "950eea5fcee22343": "Recharger la page",
   "1198db7616284396": "Agrandir la page",
   "f85063dff043ecce": ["Adresse ", ["url"], ". Afficher les commandes du navigateur"],
-  "89fa6f877bacfaa4": "Could not open a browser tab",
+  "89fa6f877bacfaa4": "Impossible d’ouvrir un onglet du navigateur",
   "c2e9b932ea44799a": "Quitter l’image dans l’image",
   "ae2afe28c1d8d481": "Image dans l’image",
   "b19b81fb6a8203e5": ["Mettez à jour GS sur ", ["environment"]],
@@ -11345,7 +11345,7 @@
     ["product"],
     "."
   ],
-  "3cdd16c374792c80": "Helps the GS team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
+  "3cdd16c374792c80": "Aide l’équipe GS à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant pour cette session de l’app et la version de l’app, jamais vos fils, prompts ou code. Vous pouvez modifier ce choix dans Paramètres > À propos > Diagnostics.",
   "53d86c6c1d6bd54c": "Ajoutez-la uniquement si la machine affiche ce code.",
   "ed5a32eddd489a9d": "En attente de la connexion de la machine",
   "60886391b6fa0380": "La clé de cette demande ne correspond pas. Refusez-la.",
@@ -11393,41 +11393,49 @@
   "91ca3ba7b2f9d6b6": "Aucun autre environnement cloud associé.",
   "f6564f57d0cdfab5": [
     ["device"],
-    " connected through ",
+    " s’est connecté via ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on that computer."
+    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès dans GS ",
+    "sur cet ordinateur",
+    "."
   ],
   "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " appareil connecté"],
+        "other": [["count"], " appareils connectés"]
       }
     ],
-    " connected through ",
+    " via ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on that computer."
+    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès dans GS ",
+    "sur cet ordinateur",
+    "."
   ],
   "67010a5a3f8f2a5b": [
     ["device"],
-    " connected through ",
+    " s’est connecté via ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in GS on each computer."
+    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès dans GS ",
+    "sur chaque ordinateur",
+    "."
   ],
   "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " appareil connecté"],
+        "other": [["count"], " appareils connectés"]
       }
     ],
-    " connected through ",
+    " via ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in GS on each computer."
+    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès dans GS ",
+    "sur chaque ordinateur",
+    "."
   ],
   "30da3cd3e5597bc9": "À essayer",
   "561f8e3097bf9636": ["Réduire les détails de ", ["environment"]],
@@ -11650,13 +11658,14 @@
       ]
     }
   ],
-  "1764defd1d3b1deb": "Device",
+  "1764defd1d3b1deb": "Appareil",
   "ef828d970029674c": "Autre",
-  "a14aa0dc0c11fb04": "Chats you start here, on any device, show up in this workspace.",
+  "a14aa0dc0c11fb04": "Les discussions que vous démarrez ici, sur n’importe quel appareil, apparaissent dans cet espace de travail.",
   "da26d922c7e1895b": ["Forcer l’arrêt de ", ["name"]],
   "dae7dc4d0d455944": [
+    "Il reste ",
     ["free"],
-    " left where GS keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " là où GS stocke ses données et worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin."
   ],
   "c4664e872a13bbbb": "Filtrer les fils par environnement",
   "52df2c66071357de": "Filtrer les fils par projet",
@@ -11715,9 +11724,9 @@
   "6fe4f3dc8564a2e4": "Chargement de tickets supplémentaires",
   "916ef61df1b2381a": "Réessayer de charger plus de tickets",
   "ceb3277ddbff1866": "Charger plus de tickets",
-  "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
+  "b03d9b2283eefaba": "Mettez à jour le serveur GS de l’environnement pour parcourir les tickets.",
   "c0a2d58ea50122a3": "Le gestionnaire de tickets l’a refusé.",
-  "1f4b6d3f5d320942": "Open browser",
+  "1f4b6d3f5d320942": "Ouvrir le navigateur",
   "f101ed3586e8039c": "Fermer la palette de commandes",
   "fc080539514cc277": "Rechercher des commandes, des projets et des fils",
   "dbc0288da29ce1d4": "Recherche dans les messages…",
@@ -11919,7 +11928,7 @@
   "6abedddab8d0c2ae": "La branche a changé. Revenez au diff actuel et sélectionnez à nouveau la ligne.",
   "7766a956419c9155": "Fermer les libellés",
   "4c2d1fc98c26cca8": "Ce dépôt a plus de libellés que ceux listés ici. Appliquez les autres chez le fournisseur.",
-  "efb673130e479a69": "Involving you",
+  "efb673130e479a69": "Vous concernant",
   "966ec889649149e8": "Vérifications réussies",
   "00fc5b2c45e1e66c": "Vérifications en échec",
   "02a2c1ebc7233b0e": "vérifications réussies",
@@ -12525,7 +12534,7 @@
     " sur la page de connexion."
   ],
   "b10ae6065e6c2f3f": "Indisponible sur cette plateforme",
-  "661fa4a26cdb8477": "Gradespace account",
+  "661fa4a26cdb8477": "Compte Gradespace",
   "2c4a1f91841daf05": "Un seul fil, même conversation",
   "f6073c3a3b8a7b7a": "Un seul fil, nouvelle session",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -12574,8 +12583,8 @@
       "v": "v"
     }
   ],
-  "56a204f9e61e3415": "Use the repository's gs.json or t3.json, or initialize recursively.",
-  "35da0fef2a4c66ea": "Use the repository's gs.json or t3.json, or the current checkout.",
+  "56a204f9e61e3415": "Utiliser le gs.json ou t3.json du dépôt, ou initialiser de façon récursive.",
+  "35da0fef2a4c66ea": "Utiliser le gs.json ou t3.json du dépôt, ou le checkout actuel.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Utilisez le filtre ci-dessus pour sélectionner un environnement connecté.",
   "5debd2174f396089": "Les checkouts de projet sélectionnés utilisent des valeurs différentes",
@@ -12667,7 +12676,7 @@
     " % d’erreur)"
   ],
   "7672a26978db9f46": [
-    "Update checks are not available. Gradespace IDE updates through the Mac app from ",
+    "Les vérifications de mises à jour ne sont pas disponibles. Gradespace IDE se met à jour via l’app Mac depuis ",
     ["url"],
     "."
   ],
@@ -13218,7 +13227,7 @@
   "a87c05459518cd4a": "Un message attend encore d’être envoyé depuis cet appareil. Envoyez-le ou supprimez-le d’abord.",
   "7fa8a4d836b4d075": "Cette machine n’a aucune machine associée. Associez-en une dans les Paramètres de l’app de bureau ou du web.",
   "195408eb265c7db4": "Fermer les fichiers",
-  "c5a5a7fd06455ce1": "Open Studio designs",
+  "c5a5a7fd06455ce1": "Ouvrir les designs Studio",
   "895fa5806e9d7771": ["Audio · ", ["size"]],
   "b25c8e5689b78802": "Audio",
   "86fd51626c947328": "Mettre l’audio en pause",
