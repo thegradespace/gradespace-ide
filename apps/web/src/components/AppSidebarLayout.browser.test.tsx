@@ -5,7 +5,7 @@ import "~/index.css";
 
 import { render } from "../../test/render";
 import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./ui/sidebar";
-import { __setClientSettingsForTests } from "../hooks/useSettings";
+import { __setClientSettingsForTests, getClientSettings } from "../hooks/useSettings";
 
 vi.mock(import("../state/server"), async (original) => {
   const actual = await original();
@@ -48,6 +48,12 @@ describe("sidebar toggle shortcut", () => {
     await page.viewport(1280, 800);
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
     document.documentElement.classList.add("wco");
+    // The toggle sits right of the workspace rail when that is on, so this layout is the one without it.
+    const previousSettings = getClientSettings();
+    using _settings = {
+      [Symbol.dispose]: () => __setClientSettingsForTests(previousSettings),
+    };
+    __setClientSettingsForTests({ ...previousSettings, workspaceRailEnabled: false });
     const previousFontSize = document.documentElement.style.fontSize;
     try {
       await using screen = await render(

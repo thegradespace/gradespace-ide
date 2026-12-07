@@ -41,6 +41,8 @@ describe("composerPromptLink", () => {
   it("keeps the first line's indentation, as a sent message does", () => {
     const target = scopeThreadRef(EnvironmentId.make("env-1"), ThreadId.make("thread-2"));
     useComposerDraftStore.getState().setPrompt(target, '    if ready:\n        print("go")\n');
+    vi.stubEnv("VITE_HOSTED_APP_URL", "https://app.example.test");
+    using _env = { [Symbol.dispose]: () => vi.unstubAllEnvs() };
 
     const link = composerPromptLink({
       target,

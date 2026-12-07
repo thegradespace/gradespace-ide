@@ -52,7 +52,7 @@ import {
   useThreadShell,
   useVisibleThreadShells,
 } from "../../state/entities";
-import { useCanOpenServerBrowser } from "../../state/preview";
+import { useCanOpenServerBrowser } from "../../state/use-can-open-server-browser";
 import { useThreadSearch } from "../../state/queries";
 import { requestThreadMessageJump } from "../threads/threadMessageJump";
 import { useCanShareWithGuest } from "../threads/useCanShareWithGuest";
