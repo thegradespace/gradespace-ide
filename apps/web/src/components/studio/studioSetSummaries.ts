@@ -3,7 +3,7 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import { useFilesystemReadAccess } from "~/state/filesystem";
-import { revisionedQuery } from "~/state/revisionedQuery";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 
 import { getProjectFileQueryAtom } from "../files/projectFilesQueryState";
 import { parseStudioManifest, STUDIO_MANIFEST_NAME, type StudioSetSummary } from "./studioManifest";

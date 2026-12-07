@@ -13,7 +13,7 @@ import {
   type ProviderInstanceId,
   type ServerProvider,
 } from "@t3tools/contracts";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 import { Trash2Icon } from "lucide-react";
 
@@ -27,8 +27,6 @@ import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 interface ProviderSetupSectionProps {
-  /** Antigravity also signs in here; Claude keeps its CLI login. */
-  readonly displayName?: "Antigravity" | "Claude Code";
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
   readonly instanceId: ProviderInstanceId;
@@ -38,6 +36,10 @@ interface ProviderSetupSectionProps {
   readonly enabled: boolean;
   readonly readOnly: boolean;
   readonly onEnable: () => void;
+  // The name the user sees, such as "Antigravity" or "Claude Code".
+  readonly displayName: string;
+  // Antigravity can also download a runtime T3 Code manages, next to a CLI on PATH.
+  readonly managedRuntime?: boolean;
 }
 
 export function readAntigravityAuthMethod(config: unknown): AntigravityAuthMethod {
@@ -50,18 +52,19 @@ export function readAntigravityAuthMethod(config: unknown): AntigravityAuthMetho
   );
 }
 
+/** Install and sign-in for a provider that reports it can install itself, as Antigravity does. */
 export function ProviderSetupSection(props: ProviderSetupSectionProps) {
-  const displayName = props.displayName ?? "Antigravity";
   const gt = useGT();
+  const name = props.displayName;
   return (
     <section
-      aria-label={gt("{name} setup", { name: displayName })}
+      aria-label={gt`${{ name }} setup`}
       className="@container/setup divide-y divide-border/50 text-xs [&_[data-slot=settings-row]]:rounded-none"
     >
       <SettingsRow
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
-        title={gt("Environment")}
-        description={gt("Device that runs this provider.")}
+        title={gt`Environment`}
+        description={gt`Device that runs this provider.`}
         control={
           <div className="flex min-w-0 flex-col gap-2 sm:items-end">
             <span className="text-muted-foreground [overflow-wrap:anywhere]">
@@ -69,35 +72,31 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
             </span>
             {!props.enabled && !props.readOnly ? (
               <Button size="sm" variant="outline" onClick={props.onEnable}>
-                <T>
-                  Enable <Var>{displayName}</Var>
-                </T>
+                {gt`Enable ${{ name }}`}
               </Button>
             ) : null}
           </div>
         }
       />
       {props.readOnly ? (
-        <SettingsRow
-          title={gt("Setup unavailable")}
-          description={gt("Provider setup is read-only.")}
-        />
+        <SettingsRow title={gt`Setup unavailable`} description={gt`Provider setup is read-only.`} />
       ) : props.provider?.setup === undefined ? (
         <SettingsRow
-          title={gt("Update required")}
-          description={gt("Update this environment to manage {name}.", { name: displayName })}
+          title={gt`Update required`}
+          description={gt`Update this environment to manage ${{ name }}.`}
         />
       ) : (
         <ProviderSetupActions
           key={`${props.environmentId}:${props.instanceId}`}
           environmentId={props.environmentId}
-          displayName={displayName}
           environmentLabel={props.environmentLabel}
           instanceId={props.instanceId}
           provider={props.provider}
           binaryPath={props.binaryPath}
           authMethod={props.authMethod ?? "oauth-personal"}
           enabled={props.enabled}
+          name={name}
+          managedRuntime={props.managedRuntime ?? false}
         />
       )}
     </section>
@@ -105,20 +104,22 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
 }
 
 function ProviderSetupActions({
-  displayName,
   environmentId,
   environmentLabel,
   instanceId,
   provider,
   enabled,
   binaryPath,
+  name,
+  managedRuntime,
 }: Pick<
   ProviderSetupSectionProps,
   "environmentId" | "environmentLabel" | "instanceId" | "enabled" | "binaryPath"
 > & {
-  readonly displayName: NonNullable<ProviderSetupSectionProps["displayName"]>;
   readonly provider: ServerProvider;
   readonly authMethod: AntigravityAuthMethod;
+  readonly name: string;
+  readonly managedRuntime: boolean;
 }) {
   const gt = useGT();
   const target = { environmentId, input: { instanceId } };
@@ -152,33 +153,24 @@ function ProviderSetupActions({
   const actionsDisabled = pendingLabel !== null || queryError !== null;
   const installationStatusMessage =
     installation === null
-      ? gt("Checking the {name} runtime.", { name: displayName })
+      ? gt`Checking ${{ name }}.`
       : installation?.phase === "downloading"
         ? installation.totalBytes === null
-          ? gt("Downloading {downloaded} MB.", {
-              downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1),
-            })
-          : gt("Downloading {downloaded} MB of {total} MB.", {
-              downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1),
-              total: (installation.totalBytes / 1_000_000).toFixed(1),
-            })
+          ? gt`Downloading ${{ downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1) }} MB.`
+          : gt`Downloading ${{ downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1) }} MB of ${{ total: (installation.totalBytes / 1_000_000).toFixed(1) }} MB.`
         : installation?.phase === "extracting"
-          ? gt("Extracting {name}.", { name: displayName })
+          ? gt`Extracting ${{ name }}.`
           : installation?.phase === "verifying"
-            ? gt("Checking the downloaded runtime.")
+            ? gt`Checking ${{ name }}.`
             : installed
-              ? gt("Installed.")
+              ? gt`Installed.`
               : usesCustomBinary
                 ? enabled
-                  ? gt("The configured {name} runtime is unavailable.", { name: displayName })
-                  : gt("The configured {name} runtime has not been checked.", {
-                      name: displayName,
-                    })
+                  ? gt`The configured ${{ name }} binary is unavailable.`
+                  : gt`The configured ${{ name }} binary has not been checked.`
                 : installation?.totalBytes
-                  ? gt("{size} MB download.", {
-                      size: Math.ceil(installation.totalBytes / 1_000_000),
-                    })
-                  : gt("Not installed.");
+                  ? gt`${{ size: Math.ceil(installation.totalBytes / 1_000_000) }} MB download.`
+                  : gt`Not installed.`;
 
   async function runCommand<A, E>(
     label: string,
@@ -192,7 +184,7 @@ function ProviderSetupActions({
     pendingRef.current = false;
     setPendingLabel(null);
     if (settled._tag === "Failure") {
-      setError(gt("Provider setup failed. Try again."));
+      setError(gt`Provider setup failed. Try again.`);
       return false;
     }
     const result = settled.value;
@@ -202,7 +194,7 @@ function ProviderSetupActions({
         setError(
           failure instanceof Error
             ? (thrownErrorMessage(failure, m) ?? failure.message)
-            : gt("Provider setup failed."),
+            : gt`Provider setup failed.`,
         );
       }
       return false;
@@ -212,17 +204,10 @@ function ProviderSetupActions({
 
   async function removeRuntime() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      gt(
-        "Remove the downloaded {name} runtime from {environment}? {account} sign-in and thread history are kept.",
-        {
-          name: displayName,
-          environment: environmentLabel,
-          account: displayName === "Antigravity" ? "Google" : "Claude",
-        },
-      ),
+      gt`Remove the downloaded Antigravity runtime from ${{ environment: environmentLabel }}? Google sign-in and thread history are kept.`,
     );
     if (confirmed) {
-      await runCommand(gt("Removing runtime"), () => removeInstall(target));
+      await runCommand(gt`Removing runtime`, () => removeInstall(target));
     }
   }
 
@@ -234,9 +219,9 @@ function ProviderSetupActions({
         {pendingLabel ? `${pendingLabel}.` : null}
       </p>
       <SettingsRow
-        title={gt("Runtime")}
+        title={gt`Runtime`}
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
-        description={gt("Install and manage {name}.", { name: displayName })}
+        description={gt`Install and manage ${{ name }}.`}
         status={
           <div className="space-y-2">
             {usesCustomBinary ? (
@@ -244,7 +229,7 @@ function ProviderSetupActions({
                 <T>Uses the custom binary path below. Installation keeps that path.</T>
               </p>
             ) : null}
-            {!installed && !provider.setup?.canInstall ? (
+            {!installed && !provider.setup?.canInstall && !usesCustomBinary ? (
               <p className="text-muted-foreground">
                 <T>
                   Automatic installation unavailable. Set a binary path or use another environment.
@@ -263,7 +248,7 @@ function ProviderSetupActions({
               installation.totalBytes !== null &&
               installation.totalBytes > 0 ? (
                 <progress
-                  aria-label={gt("{name} download", { name: displayName })}
+                  aria-label={gt`${{ name }} download`}
                   // Forced-colors mode repaints the track and fill as Canvas, and
                   // appearance:auto cannot bring the native widget back: the
                   // preflight border reset marks every <progress> as author-styled,
@@ -291,34 +276,41 @@ function ProviderSetupActions({
                     onClick={() => {
                       const operationId = installation.operationId;
                       if (!operationId) return;
-                      void runCommand(gt("Cancelling installation"), () =>
+                      void runCommand(gt`Cancelling installation`, () =>
                         cancelInstall({ environmentId, input: { instanceId, operationId } }),
                       );
                     }}
                   >
                     <T>Cancel installation</T>
                   </Button>
-                ) : !installActive && provider.setup?.canInstall ? (
+                ) : !installActive &&
+                  provider.setup?.canInstall &&
+                  !usesCustomBinary &&
+                  (managedRuntime ||
+                    !installed ||
+                    // The vendor scripts (Claude Code, and Codex outside ChatGPT account mode)
+                    // stop at an installed CLI, so they cannot reinstall it.
+                    (installation?.installedVersion &&
+                      provider.driver !== "claudeAgent" &&
+                      provider.driver !== "codex")) ? (
                   <Button
                     size="sm"
                     variant="outline"
                     disabled={actionsDisabled || authActive}
                     onClick={() =>
-                      void runCommand(gt("Starting installation"), () => startInstall(target))
+                      void runCommand(gt`Starting installation`, () => startInstall(target))
                     }
                   >
                     {installation?.installedVersion
-                      ? (installation.version &&
-                          installation.version !== installation.installedVersion) ||
-                        // Claude installs resolve the newest release when they start.
-                        (displayName === "Claude Code" && installation.source === "managed")
-                        ? gt("Update {name}", { name: displayName })
-                        : gt("Reinstall {name}", { name: displayName })
+                      ? installation.version &&
+                        installation.version !== installation.installedVersion
+                        ? gt`Update ${{ name }}`
+                        : gt`Reinstall ${{ name }}`
                       : installation?.phase === "failed" || installation?.phase === "cancelled"
-                        ? gt("Retry installation")
+                        ? gt`Retry installation`
                         : installed
-                          ? gt("Install managed runtime")
-                          : gt("Install {name}", { name: displayName })}
+                          ? gt`Install managed runtime`
+                          : gt`Install ${{ name }}`}
                   </Button>
                 ) : null}
               </div>
@@ -329,7 +321,7 @@ function ProviderSetupActions({
                       size="icon-sm"
                       variant="ghost"
                       className="col-start-1 row-start-1"
-                      aria-label={gt("Remove downloaded runtime")}
+                      aria-label={gt`Remove downloaded runtime`}
                       disabled={actionsDisabled || authActive}
                       onClick={() => void removeRuntime()}
                     />
@@ -348,15 +340,13 @@ function ProviderSetupActions({
         }
       />
 
-      {displayName === "Antigravity" ? (
-        <ProviderAuthenticationSection
-          environmentId={environmentId}
-          environmentLabel={environmentLabel}
-          instanceId={instanceId}
-          provider={provider}
-          readOnly={false}
-        />
-      ) : null}
+      <ProviderAuthenticationSection
+        environmentId={environmentId}
+        environmentLabel={environmentLabel}
+        instanceId={instanceId}
+        provider={provider}
+        readOnly={false}
+      />
 
       {error || queryError ? (
         <div className="grid gap-2 px-3 py-3 sm:px-4">

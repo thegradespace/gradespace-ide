@@ -70,9 +70,11 @@ import {
 import {
   makeClaudeCapabilitiesCacheKey,
   makeClaudeContinuationGroupKey,
+  makeClaudeEnvironment,
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
 } from "./ClaudeHome.ts";
+import { makeClaudeAuth } from "../ClaudeAuth.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { makeClaudeMaintenanceResolution } from "./ClaudeMaintenance.ts";
 const decodeClaudeSettings = Schema.decodeSync(ClaudeSettings);
@@ -162,7 +164,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
           );
     const effectiveConfig = { ...config, enabled, binaryPath } satisfies ClaudeSettings;
     const setup = {
-      canAuthenticate: false,
+      canAuthenticate: true,
       canInstall:
         config.binaryPath === "claude" &&
         isClaudeManagedInstallSupported(
@@ -191,16 +193,20 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
         ? configDir
         : undefined,
     );
-    const stampIdentity = withInstanceIdentity({
+    const stampInstanceIdentity = withInstanceIdentity({
       instanceId,
       driverKind: DRIVER_KIND,
       displayName,
       accentColor,
       continuationGroupKey,
     });
+    // Both install paths exist after the upstream merge; this fork installs Claude Code into its own folder.
+    const stampIdentity = (provider: Parameters<typeof stampInstanceIdentity>[0]) => ({
+      ...stampInstanceIdentity(provider),
+      setup,
+    });
     const stampSnapshot = (snapshot: ServerProviderDraft): ServerProvider => ({
       ...stampIdentity(snapshot),
-      setup,
       // The probe's "not found on PATH" is wrong once the app owns the binary location.
       ...(binaryPath !== configuredBinaryPath && !snapshot.installed && snapshot.status === "error"
         ? { message: "Claude Code is not installed. Install it from provider setup." }
@@ -435,6 +441,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       };
     }).pipe(
       Effect.provideService(HttpClient.HttpClient, httpClient),
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
     );
@@ -453,6 +460,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       checkProvider,
       checkUsageLimits,
       invalidateUsageCache: Cache.invalidateAll(capabilitiesProbeCache),
+      awaitEnrichmentOnRefresh: true,
       enrichSnapshot: ({ settings, snapshot, publishSnapshot }) =>
         resolveMaintenance().pipe(
           Effect.flatMap((maintenanceCapabilities) =>
@@ -483,6 +491,17 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       ),
     );
     readCurrentSnapshot = snapshot.getSnapshot;
+
+    const auth = yield* makeClaudeAuth({
+      instanceId,
+      credentialKey: continuationGroupKey,
+      binaryPath: effectiveConfig.binaryPath,
+      environment: yield* makeClaudeEnvironment(effectiveConfig, processEnv),
+      onChanged: Cache.invalidateAll(capabilitiesProbeCache).pipe(
+        Effect.andThen(snapshot.refresh),
+        Effect.ignore,
+      ),
+    });
 
     // Same rules as Codex: serialised on the config directory that holds the
     // login, one request id kept until Claude answers (a cooldown or rate
@@ -587,12 +606,14 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
           Effect.flatMap((machineSnapshot) =>
             probeClaudeWorkspaceSnapshot(effectiveConfig, machineSnapshot, cwd, processEnv),
           ),
+          Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
           Effect.provideService(FileSystem.FileSystem, fileSystem),
           Effect.provideService(Path.Path, path),
         ),
       orchestrationAdapter,
       textGeneration,
       consumeResetCredit,
+      auth,
     } satisfies ProviderInstance;
   }),
 };

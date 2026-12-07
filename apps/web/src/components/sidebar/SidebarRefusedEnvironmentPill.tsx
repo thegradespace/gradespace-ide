@@ -16,18 +16,12 @@ export function SidebarRefusedEnvironmentPill() {
 
   const title =
     refused.length === 1
-      ? gt("Pair {host} again", { host: first.label })
-      : gt("Pair {count} computers again", { count: refused.length });
+      ? gt`Pair ${{ host: first.label }} again`
+      : gt`Pair ${{ count: refused.length }} computers again`;
   const description =
     refused.length === 1
-      ? gt(
-          "{host} no longer accepts this device, so its threads are hidden. Open Connections and pair it again with a new link from {host}.",
-          { host: first.label },
-        )
-      : gt(
-          "{hosts} no longer accept this device, so their threads are hidden. Open Connections and pair them again.",
-          { hosts: refused.map((environment) => environment.label).join(", ") },
-        );
+      ? gt`${{ host: first.label }} no longer accepts this device, so its threads are hidden. Open Connections and pair it again with a new link from ${{ host: first.label }}.`
+      : gt`${{ hosts: refused.map((environment) => environment.label).join(", ") }} no longer accept this device, so their threads are hidden. Open Connections and pair them again.`;
 
   return (
     <Tooltip>

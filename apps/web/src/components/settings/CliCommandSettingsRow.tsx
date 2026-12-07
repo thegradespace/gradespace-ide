@@ -15,9 +15,9 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 const FAILURE_TITLES = {
-  install: msg("Could not install {name}"),
-  uninstall: msg("Could not remove {name}"),
-  addToPath: msg("Could not add {name} to PATH"),
+  install: (name: string) => msg`Could not install ${{ name }}`,
+  uninstall: (name: string) => msg`Could not remove ${{ name }}`,
+  addToPath: (name: string) => msg`Could not add ${{ name }} to PATH`,
 } as const;
 
 /** The desktop `gs` command's state, and its actions with a toast on failure. */
@@ -35,7 +35,7 @@ export function useDesktopCliCommand() {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: m(FAILURE_TITLES[action], { name: query.data?.commandName ?? "gs" }),
+            title: m(FAILURE_TITLES[action](query.data?.commandName ?? "gs")),
             description:
               error instanceof Error
                 ? (thrownErrorMessage(error, m) ?? error.message)
@@ -77,46 +77,28 @@ export function CliCommandSettingsRow() {
   const withFallback = (text: string) => (fallbackNote === null ? text : `${text} ${fallbackNote}`);
   const description = state.shadowedBy
     ? resolve(
-        msg(
-          "Another {name} at {path} runs first in a new terminal. Remove it to use Gradespace IDE's.",
-          {
-            name,
-            path: state.shadowedBy,
-          },
-        ),
+        msg`Another ${{ name }} at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use Gradespace IDE's.`,
       )
     : !installed
-      ? withFallback(
-          resolve(msg("Run Gradespace IDE's CLI as `{name}` from any terminal.", { name })),
-        )
+      ? withFallback(resolve(msg`Run Gradespace IDE's CLI as \`${{ name }}\` from any terminal.`))
       : state.onPath
         ? withFallback(
             resolve(
-              msg("Installed at {path}. Open a new terminal to use it.", {
-                path: state.installedPath,
-              }),
+              msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,
             ),
           )
         : state.pathSetup?.added
           ? withFallback(
               resolve(
-                msg(
-                  "Installed at {path} and added to PATH in {file}. Open a new terminal to use it.",
-                  { path: state.installedPath, file: state.pathSetup.file },
-                ),
+                msg`Installed at ${{ path: state.installedPath }} and added to PATH in ${{ file: state.pathSetup.file }}. Open a new terminal to use it.`,
               ),
             )
           : state.pathSetup
             ? resolve(
-                msg("Installed at {path}, which is not on your PATH yet.", {
-                  path: state.installedPath,
-                }),
+                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
               )
             : resolve(
-                msg(
-                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `{name}`.",
-                  { path: state.installedPath, name },
-                ),
+                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`${{ name }}\`.`,
               );
 
   return (
@@ -137,8 +119,8 @@ export function CliCommandSettingsRow() {
             onClick={() => run(installed ? "uninstall" : "install")}
           >
             {installed
-              ? resolve(msg("Remove", { $context: "verb, uninstalls the t3 command" }))
-              : resolve(msg("Install", { $context: "verb, installs the t3 command" }))}
+              ? resolve(msg({ context: "verb, uninstalls the t3 command" })`Remove`)
+              : resolve(msg({ context: "verb, installs the t3 command" })`Install`)}
           </Button>
         </div>
       }

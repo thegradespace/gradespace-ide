@@ -108,30 +108,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg(
-                "The GS background service is using this Gradespace home (PID {pid}, port {port}, version {version}). Stop it with `gs service uninstall`, passing `--base-dir` with this Gradespace home, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The GS background service is using this Gradespace home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`gs service uninstall\`, passing \`--base-dir\` with this Gradespace home, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.`,
             )
           : m(
-              msg(
-                "The GS background service is using this Gradespace home (PID {pid}, port {port}). Stop it with `gs service uninstall`, passing `--base-dir` with this Gradespace home, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The GS background service is using this Gradespace home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`gs service uninstall\`, passing \`--base-dir\` with this Gradespace home, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg(
-              "Another GS server (for example `gs serve`, or one started over SSH) is using this Gradespace home (PID {pid}, port {port}, version {version}). If a Gradespace IDE app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another GS server (for example \`gs serve\`, or one started over SSH) is using this Gradespace home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Gradespace IDE app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.`,
           )
         : m(
-            msg(
-              "Another GS server (for example `gs serve`, or one started over SSH) is using this Gradespace home (PID {pid}, port {port}). If a Gradespace IDE app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another GS server (for example \`gs serve\`, or one started over SSH) is using this Gradespace home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Gradespace IDE app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server.`,
           );
     },
   });

@@ -18,9 +18,9 @@ export function DraftHeroProjectHeading({
   const gt = useGT();
   // One sentence for translators; the layout places the project picker at the placeholder.
   // The flex gap stands in for the space before it; the suffix keeps its own leading space.
-  const [before = "", after = ""] = gt("What should we build in {project}?", {
-    project: PROJECT_SLOT,
-  }).split(PROJECT_SLOT);
+  const [before = "", after = ""] = gt`What should we build in ${{ project: PROJECT_SLOT }}?`.split(
+    PROJECT_SLOT,
+  );
   const buildIn = before.trim();
   const buildInSuffix = after.trimEnd();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export function DraftHeroProjectHeading({
           {heading === undefined ? (
             <>
               <span className="lg:group-data-[inline=true]/draft-hero:hidden">
-                {gt("What should we build?")}
+                {gt`What should we build?`}
               </span>
               <span className="hidden lg:group-data-[inline=true]/draft-hero:inline">
                 {buildIn}

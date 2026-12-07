@@ -46,7 +46,7 @@ export class BackgroundPolicy extends Context.Service<
 
 const DEFAULT_LEASE_TTL_MS = 45_000;
 const MAX_LEASE_TTL_MS = 120_000;
-export const MAX_CLIENT_ACTIVITY_LEASES_PER_RPC_CLIENT = 16;
+const MAX_CLIENT_ACTIVITY_LEASES_PER_RPC_CLIENT = 16;
 // A focused window left alone this long no longer counts as watching; the phone alerts again.
 const WATCHING_INTERACTION_WINDOW_MS = 3 * 60_000;
 

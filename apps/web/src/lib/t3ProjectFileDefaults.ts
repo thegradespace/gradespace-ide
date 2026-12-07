@@ -8,6 +8,7 @@ import {
 } from "@t3tools/contracts";
 import { parseT3ProjectFile, pickProjectFileRead } from "@t3tools/shared/t3ProjectFile";
 import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
+import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 
 import {
@@ -31,18 +32,28 @@ function toT3ProjectFile(
   return parseT3ProjectFile(data.contents);
 }
 
+// Matches the destination read bound used when a draft changes project or machine.
+const REFRESH_WAIT_MS = 5_000;
+
 export async function readT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
   signal?: AbortSignal,
 ): Promise<T3ProjectFile | null> {
+  // A refresh that fails, or stalls on a reconnecting host, keeps the last file read.
+  const refreshWait = AbortSignal.timeout(REFRESH_WAIT_MS);
   const read = async (name: ProjectFileName) => {
-    const result = await executeAtomQuery(
-      appAtomRegistry,
-      getProjectFileQueryAtom(environmentId, workspaceRoot, name),
-      { reportDefect: false, reportFailure: false, signal },
-    );
-    return result._tag === "Success" ? result.value : null;
+    const query = getProjectFileQueryAtom(environmentId, workspaceRoot, name);
+    const lastRead = Option.getOrNull(AsyncResult.value(appAtomRegistry.get(query)));
+    const result = await executeAtomQuery(appAtomRegistry, query, {
+      reportDefect: false,
+      reportFailure: false,
+      signal:
+        lastRead === null
+          ? signal
+          : AbortSignal.any(signal ? [signal, refreshWait] : [refreshWait]),
+    });
+    return result._tag === "Success" ? result.value : lastRead;
   };
   const [gs, t3] = await Promise.all([read(GS_PROJECT_FILE_NAME), read(T3_PROJECT_FILE_NAME)]);
   return toT3ProjectFile(environmentId, workspaceRoot, {
@@ -51,7 +62,7 @@ export async function readT3ProjectFile(
   });
 }
 
-/** The project's gs.json or t3.json from an earlier read, or `undefined` until both have loaded. */
+/** The project's settled gs.json or t3.json, or `undefined` until both have loaded or while a refresh is in flight. */
 export function peekT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
@@ -60,7 +71,9 @@ export function peekT3ProjectFile(
     appAtomRegistry.get(getProjectFileQueryAtom(environmentId, workspaceRoot, name));
   const gs = peek(GS_PROJECT_FILE_NAME);
   const t3 = peek(T3_PROJECT_FILE_NAME);
-  if (!AsyncResult.isSuccess(gs) || !AsyncResult.isSuccess(t3)) return undefined;
+  if (!AsyncResult.isSuccess(gs) || gs.waiting || !AsyncResult.isSuccess(t3) || t3.waiting) {
+    return undefined;
+  }
   return toT3ProjectFile(environmentId, workspaceRoot, {
     [GS_PROJECT_FILE_NAME]: gs.value,
     [T3_PROJECT_FILE_NAME]: t3.value,

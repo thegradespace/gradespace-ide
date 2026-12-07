@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import * as Schema from "effect/Schema";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_UNIFIED_SETTINGS,
@@ -82,10 +82,10 @@ function environmentIdentificationOptions(
   ];
 }
 
-const CHAT_WIDTH_LABELS: Record<ChatWidth, string> = {
+const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
   comfortable: msg("Comfortable"),
   wide: msg("Wide"),
-  full: msg("Full", { $context: "chat width" }),
+  full: msg({ context: "chat width" })`Full`,
 };
 
 const PANEL_SIDE_LABELS: Record<PanelSide, string> = {
@@ -115,15 +115,15 @@ const TERMINAL_PLACEMENT_LABELS: Record<TerminalPlacement, string> = {
   panel: "Under panel",
 };
 
-const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string> = {
-  chat: msg("Match chat", { $context: "HTML preview width" }),
+const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string | Msg> = {
+  chat: msg({ context: "HTML preview width" })`Match chat`,
   wide: CHAT_WIDTH_LABELS.wide,
   full: CHAT_WIDTH_LABELS.full,
 };
 
-const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string> = {
-  label: msg("Word", { $context: "show effort as a word" }),
-  bars: msg("Bars", { $context: "show effort as bars" }),
+const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string | Msg> = {
+  label: msg({ context: "show effort as a word" })`Word`,
+  bars: msg({ context: "show effort as bars" })`Bars`,
 };
 
 export function AppearanceSettingsPanel() {
@@ -162,11 +162,11 @@ export function AppearanceSettingsPanel() {
     ) !== null;
   const environmentIdentificationDescription = themeHidesEnvironmentArtwork
     ? environmentStageVariant
-      ? gt("Only built-in themes show artwork, so this theme shows the version pill.")
-      : gt("Only built-in themes show artwork.")
+      ? gt`Only built-in themes show artwork, so this theme shows the version pill.`
+      : gt`Only built-in themes show artwork.`
     : environmentStageVariant
-      ? gt("Choose how Dev and Nightly environments are identified.")
-      : gt("Show Dev or Nightly artwork in the sidebar header.");
+      ? gt`Choose how Dev and Nightly environments are identified.`
+      : gt`Show Dev or Nightly artwork in the sidebar header.`;
   const glassOpacityRatio =
     (settings.glassOpacity - MIN_GLASS_OPACITY) / (MAX_GLASS_OPACITY - MIN_GLASS_OPACITY);
   const glassOpacitySliderStyle = {
@@ -190,7 +190,7 @@ export function AppearanceSettingsPanel() {
 
   return (
     <SettingsPageContainer>
-      <SettingsSection id="appearance" title={gt("Colors & themes")} variant="plain" hideTitle>
+      <SettingsSection id="appearance" title={gt`Colors & themes`} variant="plain" hideTitle>
         <div id={searchableSetting("theme").id}>
           <ThemeLibrary
             appearanceMode={appearanceMode}
@@ -208,14 +208,14 @@ export function AppearanceSettingsPanel() {
         </div>
       </SettingsSection>
 
-      <SettingsSection id="appearance-interface" title={gt("Interface")}>
+      <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
-          description={gt("Adjust the contrast of colors and borders across the interface.")}
+          description={gt`Adjust the contrast of colors and borders across the interface.`}
           resetAction={
             settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast ? (
               <SettingResetButton
-                ariaLabel={gt("Reset contrast to default")}
+                ariaLabel={gt`Reset contrast to default`}
                 onClick={() =>
                   updateSettings({
                     appearanceContrast: DEFAULT_UNIFIED_SETTINGS.appearanceContrast,
@@ -233,7 +233,7 @@ export function AppearanceSettingsPanel() {
                 {settings.appearanceContrast}%
               </output>
               <input
-                aria-label={gt("Contrast")}
+                aria-label={gt`Contrast`}
                 className="settings-slider min-w-0 flex-1"
                 id="appearance-contrast"
                 max={MAX_APPEARANCE_CONTRAST}
@@ -259,11 +259,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("setting-glass-opacity")}
-          description={gt("Higher values make menus, dialogs, and the composer more solid.")}
+          description={gt`Higher values make menus, dialogs, and the composer more solid.`}
           resetAction={
             settings.glassOpacity !== DEFAULT_UNIFIED_SETTINGS.glassOpacity ? (
               <SettingResetButton
-                ariaLabel={gt("Reset glass opacity to default")}
+                ariaLabel={gt`Reset glass opacity to default`}
                 onClick={() =>
                   updateSettings({ glassOpacity: DEFAULT_UNIFIED_SETTINGS.glassOpacity })
                 }
@@ -279,7 +279,7 @@ export function AppearanceSettingsPanel() {
                 {settings.glassOpacity}%
               </output>
               <input
-                aria-label={gt("Glass opacity")}
+                aria-label={gt`Glass opacity`}
                 className="settings-slider min-w-0 flex-1"
                 id="glass-opacity"
                 max={MAX_GLASS_OPACITY}
@@ -305,11 +305,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("chat-width")}
-          description={gt("Set how wide messages and the composer can grow on large screens.")}
+          description={gt`Set how wide messages and the composer can grow on large screens.`}
           resetAction={
             settings.chatWidth !== DEFAULT_UNIFIED_SETTINGS.chatWidth ? (
               <SettingResetButton
-                ariaLabel={gt("Reset chat width to default")}
+                ariaLabel={gt`Reset chat width to default`}
                 onClick={() => updateSettings({ chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth })}
               />
             ) : null
@@ -323,11 +323,11 @@ export function AppearanceSettingsPanel() {
                     updateSettings({ chatWidth: value });
                 }}
               >
-                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt("Chat width")}>
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Chat width`}>
                   <SelectValue>{m(CHAT_WIDTH_LABELS[settings.chatWidth])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="comfortable">{gt("Comfortable (default)")}</SelectItem>
+                  <SelectItem value="comfortable">{gt`Comfortable (default)`}</SelectItem>
                   <SelectItem value="wide">{m(CHAT_WIDTH_LABELS.wide)}</SelectItem>
                   <SelectItem value="full">{m(CHAT_WIDTH_LABELS.full)}</SelectItem>
                 </SelectPopup>
@@ -337,13 +337,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("html-preview-width")}
-          description={gt(
-            "Let HTML previews in a chat grow wider than its messages, which stay centered.",
-          )}
+          description={gt`Let HTML previews in a chat grow wider than its messages, which stay centered.`}
           resetAction={
             settings.htmlPreviewWidth !== DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth ? (
               <SettingResetButton
-                ariaLabel={gt("Reset HTML preview width to default")}
+                ariaLabel={gt`Reset HTML preview width to default`}
                 onClick={() =>
                   updateSettings({ htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth })
                 }
@@ -362,14 +360,14 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full min-w-0"
-                  aria-label={gt("HTML preview width")}
+                  aria-label={gt`HTML preview width`}
                 >
                   <SelectValue>
                     {m(HTML_PREVIEW_WIDTH_LABELS[settings.htmlPreviewWidth])}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="chat">{gt("Match chat (default)")}</SelectItem>
+                  <SelectItem value="chat">{gt`Match chat (default)`}</SelectItem>
                   <SelectItem value="wide">{m(HTML_PREVIEW_WIDTH_LABELS.wide)}</SelectItem>
                   <SelectItem value="full">{m(HTML_PREVIEW_WIDTH_LABELS.full)}</SelectItem>
                 </SelectPopup>
@@ -379,13 +377,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("panel-side")}
-          description={gt(
-            "Choose which side of the chat the files, diff, and browser panel opens on.",
-          )}
+          description={gt`Choose which side of the chat the files, diff, and browser panel opens on.`}
           resetAction={
             settings.panelSide !== DEFAULT_UNIFIED_SETTINGS.panelSide ? (
               <SettingResetButton
-                ariaLabel={gt("Reset panel position to default")}
+                ariaLabel={gt`Reset panel position to default`}
                 onClick={() => updateSettings({ panelSide: DEFAULT_UNIFIED_SETTINGS.panelSide })}
               />
             ) : null
@@ -398,15 +394,11 @@ export function AppearanceSettingsPanel() {
                   if (value === "right" || value === "left") updateSettings({ panelSide: value });
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("Panel position")}
-                >
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Panel position`}>
                   <SelectValue>{PANEL_SIDE_LABELS[settings.panelSide]}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="right">{gt("Right (default)")}</SelectItem>
+                  <SelectItem value="right">{gt`Right (default)`}</SelectItem>
                   <SelectItem value="left">Left</SelectItem>
                 </SelectPopup>
               </Select>
@@ -415,13 +407,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("sidebar-style")}
-          description={gt(
-            "Choose how working threads and threads that need you stand out in the sidebar.",
-          )}
+          description={gt`Choose how working threads and threads that need you stand out in the sidebar.`}
           resetAction={
             settings.sidebarStyle !== DEFAULT_UNIFIED_SETTINGS.sidebarStyle ? (
               <SettingResetButton
-                ariaLabel={gt("Reset sidebar style to default")}
+                ariaLabel={gt`Reset sidebar style to default`}
                 onClick={() =>
                   updateSettings({ sidebarStyle: DEFAULT_UNIFIED_SETTINGS.sidebarStyle })
                 }
@@ -436,17 +426,13 @@ export function AppearanceSettingsPanel() {
                   if (isSidebarStyle(value)) updateSettings({ sidebarStyle: value });
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("Sidebar style")}
-                >
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Sidebar style`}>
                   <SelectValue>{SIDEBAR_STYLE_LABELS[settings.sidebarStyle]}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="dock">{gt("Live dock (default)")}</SelectItem>
-                  <SelectItem value="rail">{gt("Status rail")}</SelectItem>
-                  <SelectItem value="compact">{gt("Compact with filters")}</SelectItem>
+                  <SelectItem value="dock">{gt`Live dock (default)`}</SelectItem>
+                  <SelectItem value="rail">{gt`Status rail`}</SelectItem>
+                  <SelectItem value="compact">{gt`Compact with filters`}</SelectItem>
                 </SelectPopup>
               </Select>
             </div>
@@ -454,13 +440,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("workspace-rail")}
-          description={gt(
-            "Show the icons left of the sidebar for Code, Present, Studio, Research, Write, Mail and QA. Hiding it shows every chat as Code.",
-          )}
+          description={gt`Show the icons left of the sidebar for Code, Present, Studio, Research, Write, Mail and QA. Hiding it shows every chat as Code.`}
           resetAction={
             settings.workspaceRailEnabled !== DEFAULT_UNIFIED_SETTINGS.workspaceRailEnabled ? (
               <SettingResetButton
-                ariaLabel={gt("Reset workspace rail to default")}
+                ariaLabel={gt`Reset workspace rail to default`}
                 onClick={() =>
                   updateSettings({
                     workspaceRailEnabled: DEFAULT_UNIFIED_SETTINGS.workspaceRailEnabled,
@@ -475,17 +459,17 @@ export function AppearanceSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ workspaceRailEnabled: Boolean(checked) })
               }
-              aria-label={gt("Show workspace rail")}
+              aria-label={gt`Show workspace rail`}
             />
           }
         />
         <SettingsRow
           {...searchableSetting("sidebar-collapsed-style")}
-          description={gt("Choose what stays on screen when the sidebar is collapsed.")}
+          description={gt`Choose what stays on screen when the sidebar is collapsed.`}
           resetAction={
             settings.sidebarCollapsedStyle !== DEFAULT_UNIFIED_SETTINGS.sidebarCollapsedStyle ? (
               <SettingResetButton
-                ariaLabel={gt("Reset collapsed sidebar to default")}
+                ariaLabel={gt`Reset collapsed sidebar to default`}
                 onClick={() =>
                   updateSettings({
                     sidebarCollapsedStyle: DEFAULT_UNIFIED_SETTINGS.sidebarCollapsedStyle,
@@ -506,17 +490,17 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full min-w-0"
-                  aria-label={gt("Collapsed sidebar")}
+                  aria-label={gt`Collapsed sidebar`}
                 >
                   <SelectValue>
                     {SIDEBAR_COLLAPSED_STYLE_LABELS[settings.sidebarCollapsedStyle]}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="project-dock">{gt("Project dock (default)")}</SelectItem>
-                  <SelectItem value="slim-rail">{gt("Slim rail")}</SelectItem>
-                  <SelectItem value="thread-tabs">{gt("Thread tabs")}</SelectItem>
-                  <SelectItem value="edge-peek">{gt("Edge peek")}</SelectItem>
+                  <SelectItem value="project-dock">{gt`Project dock (default)`}</SelectItem>
+                  <SelectItem value="slim-rail">{gt`Slim rail`}</SelectItem>
+                  <SelectItem value="thread-tabs">{gt`Thread tabs`}</SelectItem>
+                  <SelectItem value="edge-peek">{gt`Edge peek`}</SelectItem>
                 </SelectPopup>
               </Select>
             </div>
@@ -524,13 +508,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("terminal-placement")}
-          description={gt(
-            "Open the terminal drawer under the chat, or under the panel while it is open.",
-          )}
+          description={gt`Open the terminal drawer under the chat, or under the panel while it is open.`}
           resetAction={
             settings.terminalPlacement !== DEFAULT_UNIFIED_SETTINGS.terminalPlacement ? (
               <SettingResetButton
-                ariaLabel={gt("Reset terminal position to default")}
+                ariaLabel={gt`Reset terminal position to default`}
                 onClick={() =>
                   updateSettings({ terminalPlacement: DEFAULT_UNIFIED_SETTINGS.terminalPlacement })
                 }
@@ -549,13 +531,13 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full min-w-0"
-                  aria-label={gt("Terminal position")}
+                  aria-label={gt`Terminal position`}
                 >
                   <SelectValue>{TERMINAL_PLACEMENT_LABELS[settings.terminalPlacement]}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="chat">{gt("Under chat (default)")}</SelectItem>
-                  <SelectItem value="panel">{gt("Under panel")}</SelectItem>
+                  <SelectItem value="chat">{gt`Under chat (default)`}</SelectItem>
+                  <SelectItem value="panel">{gt`Under panel`}</SelectItem>
                 </SelectPopup>
               </Select>
             </div>
@@ -565,13 +547,11 @@ export function AppearanceSettingsPanel() {
         <SidebarRowLayoutRow />
         <SettingsRow
           {...searchableSetting("effort-display")}
-          description={gt(
-            "Show reasoning effort in the composer as its name, such as High, or as bars.",
-          )}
+          description={gt`Show reasoning effort in the composer as its name, such as High, or as bars.`}
           resetAction={
             settings.effortDisplay !== DEFAULT_UNIFIED_SETTINGS.effortDisplay ? (
               <SettingResetButton
-                ariaLabel={gt("Reset effort display to default")}
+                ariaLabel={gt`Reset effort display to default`}
                 onClick={() =>
                   updateSettings({ effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay })
                 }
@@ -587,15 +567,11 @@ export function AppearanceSettingsPanel() {
                     updateSettings({ effortDisplay: value });
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("Effort display")}
-                >
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Effort display`}>
                   <SelectValue>{m(EFFORT_DISPLAY_LABELS[settings.effortDisplay])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="label">{gt("Word (default)")}</SelectItem>
+                  <SelectItem value="label">{gt`Word (default)`}</SelectItem>
                   <SelectItem value="bars">{m(EFFORT_DISPLAY_LABELS.bars)}</SelectItem>
                 </SelectPopup>
               </Select>
@@ -604,13 +580,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("math-rendering")}
-          description={gt(
-            "Typeset LaTeX math, such as $x^2$ or \\[x^2\\], in messages and Markdown previews. The composer keeps TeX source editable.",
-          )}
+          description={gt`Typeset LaTeX math, such as $x^2$ or \\[x^2\\], in messages and Markdown previews. The composer keeps TeX source editable.`}
           resetAction={
             settings.mathRenderingEnabled !== DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled ? (
               <SettingResetButton
-                ariaLabel={gt("Reset math rendering to default")}
+                ariaLabel={gt`Reset math rendering to default`}
                 onClick={() =>
                   updateSettings({
                     mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
@@ -625,7 +599,7 @@ export function AppearanceSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ mathRenderingEnabled: Boolean(checked) })
               }
-              aria-label={gt("Render math")}
+              aria-label={gt`Render math`}
             />
           }
         />
@@ -640,7 +614,7 @@ export function AppearanceSettingsPanel() {
         >
           <SettingsRow
             {...searchableSetting("panel-animations")}
-            description={gt("Set how fast panels open and close.")}
+            description={gt`Set how fast panels open and close.`}
             control={
               <div className="grid w-full grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 sm:w-auto sm:grid-cols-[7rem_13rem] sm:gap-4">
                 <PanelAnimationsPreview durationMs={settings.panelAnimationDurationMs} />
@@ -652,7 +626,7 @@ export function AppearanceSettingsPanel() {
                     {settings.panelAnimationDurationMs} ms
                   </output>
                   <input
-                    aria-label={gt("Panel animation duration")}
+                    aria-label={gt`Panel animation duration`}
                     className="settings-slider min-w-0 flex-1"
                     id="panel-animation-duration"
                     max={MAX_PANEL_ANIMATION_DURATION_MS}
@@ -679,7 +653,7 @@ export function AppearanceSettingsPanel() {
               settings.panelAnimationDurationMs !==
               DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset panel animations to default")}
+                  ariaLabel={gt`Reset panel animations to default`}
                   onClick={() =>
                     updateSettings({
                       panelAnimationDurationMs: DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs,
@@ -695,7 +669,7 @@ export function AppearanceSettingsPanel() {
             resetAction={
               settings.environmentIdentificationMode !== DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset environment identification to default")}
+                  ariaLabel={gt`Reset environment identification to default`}
                   onClick={() =>
                     updateSettings({
                       environmentIdentificationMode: DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
@@ -717,7 +691,7 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full sm:w-40"
-                  aria-label={gt("Environment identification")}
+                  aria-label={gt`Environment identification`}
                 >
                   <SelectValue>{environmentIdentificationLabel}</SelectValue>
                 </SelectTrigger>
@@ -733,14 +707,12 @@ export function AppearanceSettingsPanel() {
           />
           <SettingsRow
             {...searchableSetting("composer-context")}
-            description={gt(
-              "Keep branch and worktree controls below the composer after a thread starts.",
-            )}
+            description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
             resetAction={
               settings.persistComposerContextStrip !==
               DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset composer context to default")}
+                  ariaLabel={gt`Reset composer context to default`}
                   onClick={() =>
                     updateSettings({
                       persistComposerContextStrip:
@@ -756,7 +728,7 @@ export function AppearanceSettingsPanel() {
                 onCheckedChange={(checked) =>
                   updateSettings({ persistComposerContextStrip: Boolean(checked) })
                 }
-                aria-label={gt("Keep composer context visible in active threads")}
+                aria-label={gt`Keep composer context visible in active threads`}
               />
             }
           />

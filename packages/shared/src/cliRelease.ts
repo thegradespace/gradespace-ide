@@ -66,6 +66,7 @@ function releaseAssetUrl(baseUrl: string, ...segments: ReadonlyArray<string>): s
 
 /** Gradespace releases carry the Linux x64 server runtime only; other machines find no archive there. */
 const CLI_RELEASE_REPOSITORY = "johnkoko/gradespace-ide-releases";
+export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 const GRADESPACE_RUNTIME_RELEASE_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
 
 /** A file of release `version`, from `baseUrl` (default Gradespace releases) laid out as GitHub's release downloads. */

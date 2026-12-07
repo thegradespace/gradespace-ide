@@ -45,12 +45,7 @@ export function canUpdateEnvironmentProvider(provider: ServerProvider) {
 export async function findEnvironmentUpdate(): Promise<string | null> {
   throw new Error(
     m(
-      msg(
-        "Update checks are not available. Gradespace IDE updates through the Mac app from {url}.",
-        {
-          url: "https://thegradespace.com/ide",
-        },
-      ),
+      msg`Update checks are not available. Gradespace IDE updates through the Mac app from ${{ url: "https://thegradespace.com/ide" }}.`,
     ),
   );
 }

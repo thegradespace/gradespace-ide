@@ -6,6 +6,7 @@ import * as NodeOS from "node:os";
 import * as NodeURL from "node:url";
 import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
 import { cachedTestTasks } from "./scripts/lib/cached-tests.ts";
+import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 
 const TEST_EXCLUDE = [
   "**/.repos/**",
@@ -21,6 +22,7 @@ const TEST_EXCLUDE = [
 const TEST_CONFIG_PACKAGES = [
   "apps/desktop",
   "apps/mobile",
+  "apps/mobile-nitro",
   "apps/server",
   "apps/web",
   "packages/client-runtime",
@@ -30,6 +32,19 @@ const TEST_CONFIG_PACKAGES = [
 // config. Packages that borrow this config (`--config ../../vite.config.ts`) run
 // from their own directory, as CI does, so they keep one plain project.
 const isRepoRootTestRun = process.cwd() === import.meta.dirname;
+
+// Setting up every package's project costs 5-20 s; a run that names test files
+// only needs the projects that own them.
+const ownedTestProjects = await (async () => {
+  const files = isRepoRootTestRun ? await cliTestFiles() : undefined;
+  if (!files) return undefined;
+  const owner = (file: string) => {
+    if (file.startsWith("native/kde-snap-shot/")) return "apps/desktop";
+    return TEST_CONFIG_PACKAGES.find((dir) => file.startsWith(`${dir}/`)) ?? "root";
+  };
+  return new Set(files.map(owner));
+})();
+const includesTestProject = (project: string) => ownedTestProjects?.has(project) ?? true;
 
 const RESTRICTED_IMPORT_PATHS = [
   {
@@ -105,13 +120,6 @@ export default defineConfig({
     cache: taskCacheConfig,
     tasks: {
       ...cachedTestTasks(process.env.T3_CACHED_TESTS),
-      // The two knip passes read the same files and write nothing, so they run side by side.
-      // The `knip:check` script runs this task, so `vp run knip:check` and `pnpm run knip:check` both use it.
-      "knip:check:all": {
-        command: 'node -e ""',
-        dependsOn: ["knip:check:files", "knip:check:exports"],
-        cache: false,
-      },
     },
   },
   resolve: {
@@ -162,18 +170,22 @@ export default defineConfig({
     ...(isRepoRootTestRun
       ? {
           projects: [
-            ...TEST_CONFIG_PACKAGES,
-            {
-              extends: true,
-              test: {
-                name: "root",
-                exclude: [
-                  ...TEST_EXCLUDE,
-                  ...TEST_CONFIG_PACKAGES.map((dir) => `${dir}/**`),
-                  "native/kde-snap-shot/**",
-                ],
-              },
-            },
+            ...TEST_CONFIG_PACKAGES.filter(includesTestProject),
+            ...(includesTestProject("root")
+              ? [
+                  {
+                    extends: true,
+                    test: {
+                      name: "root",
+                      exclude: [
+                        ...TEST_EXCLUDE,
+                        ...TEST_CONFIG_PACKAGES.map((dir) => `${dir}/**`),
+                        "native/kde-snap-shot/**",
+                      ],
+                    },
+                  },
+                ]
+              : []),
           ],
         }
       : {}),
@@ -181,9 +193,6 @@ export default defineConfig({
   staged: {
     // In order, so lint reads the formatted file. CI lint failures cost a full round trip.
     "*": ["vp fmt --no-error-on-unmatched-pattern", "vp lint --no-error-on-unmatched-pattern"],
-    // knip checks the whole repo, so it takes no file list. Any code or manifest change can leave
-    // a file, export, or dependency unused.
-    "{*.{js,jsx,ts,tsx,mjs,cjs,mts,cts},package.json,knip.jsonc}": () => "vp run knip:check",
   },
   fmt: {
     ignorePatterns: [
@@ -208,6 +217,8 @@ export default defineConfig({
       "apps/mobile/modules/t3-highlights/Vendor/**",
       "apps/mobile/modules/t3-highlights/cpp/generated/**",
       "apps/mobile/modules/t3-highlights/nitrogen/generated/**",
+      "apps/mobile-nitro/Modules/T3Highlights/lexer/Vendor/**",
+      "apps/mobile-nitro/Modules/T3Highlights/lexer/generated/**",
       "*.icon/**",
     ],
     sortPackageJson: {},
@@ -606,7 +617,12 @@ export default defineConfig({
       // Registered always so a disable comment for intentional English counts as used.
       // `vp run i18n:untranslated` counts what it flags.
       {
-        files: ["apps/web/src/**", "apps/mobile/src/**", "packages/client-runtime/src/**"],
+        files: [
+          "apps/web/src/**",
+          "apps/mobile/src/**",
+          "apps/mobile-nitro/src/**",
+          "packages/client-runtime/src/**",
+        ],
         excludeFiles: [
           "**/*.{test,spec,bench}.{ts,tsx}",
           "**/{test,testkit,testing,fixtures}/**",

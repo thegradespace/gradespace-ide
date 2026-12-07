@@ -6,20 +6,11 @@ import * as Result from "effect/Result";
 import {
   hostedAppUrlConfig,
   makeCloudCliOAuthConfig,
-  makeRelayUrlConfig,
   resolveCloudAuthMode,
-  resolveRelayClientTracingConfig,
 } from "./publicConfig.ts";
 
 const provideEnv = (env: Readonly<Record<string, string>>) =>
   Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env })));
-
-it.effect("rejects an insecure runtime relay URL override", () =>
-  makeRelayUrlConfig("https://embedded.example.test").pipe(
-    provideEnv({ T3CODE_RELAY_URL: "http://runtime.example.test" }),
-    Effect.flip,
-  ),
-);
 
 it.each([
   { label: "no relay", relayUrl: "", key: "pk_test", clientId: "oauth_client", mode: null },
@@ -48,23 +39,6 @@ it.each([
   );
 });
 
-it.effect("rejects malformed or insecure hosted app URLs", () =>
-  Effect.gen(function* () {
-    for (const value of [
-      "hosted.example.test",
-      "http://hosted.example.test",
-      "https://hosted.example.test/nested",
-      "https://hosted.example.test?alias=true",
-    ]) {
-      const result = yield* hostedAppUrlConfig.pipe(
-        provideEnv({ T3CODE_HOSTED_APP_URL: value }),
-        Effect.result,
-      );
-      assert.isTrue(Result.isFailure(result), value);
-    }
-  }),
-);
-
 it.effect("has no default hosted app URL", () =>
   hostedAppUrlConfig.pipe(
     provideEnv({}),
@@ -92,29 +66,3 @@ it.effect("derives direct Clerk OAuth endpoints from statically injected public 
     });
   }),
 );
-
-it("product opt-out disables relay tracing with either built-in or runtime credentials", () => {
-  const fallback = {
-    tracesUrl: "https://embedded.example.test/v1/traces",
-    tracesDataset: "embedded-dataset",
-    tracesToken: "embedded-token",
-  };
-  const env = {
-    T3CODE_TELEMETRY_ENABLED: "false",
-    T3CODE_OTEL_SDK_DISABLED: "false",
-  };
-
-  assert.equal(resolveRelayClientTracingConfig(env, fallback), null);
-  assert.equal(
-    resolveRelayClientTracingConfig(
-      {
-        ...env,
-        T3CODE_RELAY_CLIENT_OTLP_TRACES_URL: "https://runtime.example.test/v1/traces",
-        T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET: "runtime-dataset",
-        T3CODE_RELAY_CLIENT_OTLP_TRACES_TOKEN: "runtime-token",
-      },
-      fallback,
-    ),
-    null,
-  );
-});

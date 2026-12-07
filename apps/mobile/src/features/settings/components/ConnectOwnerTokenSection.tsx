@@ -39,11 +39,11 @@ export function ConnectOwnerTokenSection() {
     setBusy(false);
     if (result._tag !== "Success") {
       reportAtomCommandResult(result, { label: "owner token save" });
-      setFailure(gt("Could not save the token on this device."));
+      setFailure(gt`Could not save the token on this device.`);
       return;
     }
     if (!result.value) {
-      setFailure(gt("That is not an owner token. Paste it again with no spaces."));
+      setFailure(gt`That is not an owner token. Paste it again with no spaces.`);
       return;
     }
     setDraft("");
@@ -56,14 +56,14 @@ export function ConnectOwnerTokenSection() {
     setBusy(false);
     if (result._tag !== "Success") {
       reportAtomCommandResult(result, { label: "owner token removal" });
-      setFailure(gt("Could not remove the token from this device."));
+      setFailure(gt`Could not remove the token from this device.`);
     }
   };
 
   const confirmRemove = () => {
-    Dialog.alert(gt("Remove owner token?"), gt("This device will stop getting agent alerts."), [
-      { text: gt("Cancel"), style: "cancel" },
-      { text: gt("Remove"), style: "destructive", onPress: () => void remove() },
+    Dialog.alert(gt`Remove owner token?`, gt`This device will stop getting agent alerts.`, [
+      { text: gt`Cancel`, style: "cancel" },
+      { text: gt`Remove`, style: "destructive", onPress: () => void remove() },
     ]);
   };
 
@@ -76,23 +76,21 @@ export function ConnectOwnerTokenSection() {
   if (credential === "stored") {
     return (
       <SettingsSection
-        title={gt("Owner token")}
-        footer={gt("Alerts come from every machine linked with this token.")}
+        title={gt`Owner token`}
+        footer={gt`Alerts come from every machine linked with this token.`}
       >
         <View className="gap-3 p-4">
           <Text className="text-base text-foreground">
             {registration === "registered"
-              ? gt("Connected", { $context: "this device is registered for agent alerts" })
+              ? gt({ context: "this device is registered for agent alerts" })`Connected`
               : registration === "failed"
-                ? gt(
-                    "Could not connect. Check your internet connection. If the token is wrong, remove it and paste it again.",
-                  )
-                : gt("Connecting…")}
+                ? gt`Could not connect. Check your internet connection. If the token is wrong, remove it and paste it again.`
+                : gt`Connecting…`}
           </Text>
           {failureText}
           <View className="flex-row justify-end">
             <Button
-              label={gt("Remove token")}
+              label={gt`Remove token`}
               tone="danger"
               size="compact"
               loading={busy}
@@ -107,19 +105,16 @@ export function ConnectOwnerTokenSection() {
 
   return (
     <SettingsSection
-      title={gt("Owner token")}
-      footer={gt(
-        "Paste the owner token from your {product} relay to get agent alerts on this device. It is stored on this device only.",
-        { product: "Gradespace Connect" },
-      )}
+      title={gt`Owner token`}
+      footer={gt`Paste the owner token from your ${{ product: "Gradespace Connect" }} relay to get agent alerts on this device. It is stored on this device only.`}
     >
       <View className="gap-3 p-4">
         <Text className="text-base text-foreground-muted">
-          {credential === "loading" ? gt("Checking") : gt("Not connected")}
+          {credential === "loading" ? gt`Checking` : gt`Not connected`}
         </Text>
         <SecretTextInput
-          accessibilityLabel={gt("Owner token")}
-          placeholder={gt("Paste the owner token")}
+          accessibilityLabel={gt`Owner token`}
+          placeholder={gt`Paste the owner token`}
           value={draft}
           onChangeText={setDraft}
           onSubmitEditing={(value) => void connect(value)}
@@ -128,7 +123,7 @@ export function ConnectOwnerTokenSection() {
         {failureText}
         <View className="flex-row justify-end">
           <Button
-            label={gt("Connect", { $context: "verb, saves the owner token on this device" })}
+            label={gt({ context: "verb, saves the owner token on this device" })`Connect`}
             tone="primary"
             size="compact"
             loading={busy}

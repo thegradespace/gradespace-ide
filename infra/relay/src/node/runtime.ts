@@ -56,6 +56,7 @@ import * as ManagedTunnelLimits from "../environments/ManagedTunnelLimits.ts";
 import * as HeldHooks from "../hooks/HeldHooks.ts";
 import * as HookForwarder from "../hooks/HookForwarder.ts";
 import * as HookInbox from "../hooks/HookInbox.ts";
+import * as HostRequests from "../environments/HostRequests.ts";
 import * as RelayHttpApi from "../http/Api.ts";
 import { RELAY_HTTP_ROUTER_CONFIG, traceRelayHttpRequestWith } from "../http/Api.ts";
 import * as MobileTelemetry from "../mobileTelemetry/MobileTelemetry.ts";
@@ -184,7 +185,18 @@ const layerRuntime = (options: NodeRelayOptions) =>
     Layer.provideMerge(MobileRegistrations.layer),
     Layer.provideMerge(AgentActivityPublisher.layer),
     Layer.provideMerge(EnvironmentConnector.layer),
-    Layer.provideMerge(EnvironmentLinker.layer),
+    Layer.provideMerge(
+      HostRequests.layer.pipe(
+        Layer.provideMerge(EnvironmentLinker.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(
+            HostRequests.layerStore,
+            HostRequests.layerClerkAccountAddresses,
+            HostRequests.layerAllowAllRateLimiter,
+          ),
+        ),
+      ),
+    ),
     Layer.provideMerge(Layer.mergeAll(EnvironmentPublishSignatures.layer, HeldHooks.layer)),
     Layer.provideMerge(layerManagedEndpointsOff),
     Layer.provideMerge(DpopProofs.layer),
@@ -302,6 +314,7 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
     RelayHttpApi.layerTokenApi,
     RelayHttpApi.layerDpopClientApi,
     RelayHttpApi.layerServerApi,
+    RelayHttpApi.layerHostEnrollmentApi,
     layerHooksOff,
     layerMobileTelemetryOff,
     layerAccountWebhooksOff,

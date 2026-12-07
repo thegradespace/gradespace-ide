@@ -1,8 +1,16 @@
-import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
-import { parsePullRequestQuery } from "@t3tools/client-runtime/pull-request-query";
+import {
+  filterPullRequestList as filterSharedPullRequestList,
+  pullRequestListKey,
+  pullRequestProjectChoices as sharedPullRequestProjectChoices,
+  type PullRequestListControls as SharedPullRequestListControls,
+} from "@t3tools/client-runtime/pull-request-list";
+import {
+  boundPullRequestFilters,
+  combinePullRequestFilters,
+  parsePullRequestQuery,
+} from "@t3tools/client-runtime/pull-request-query";
 import {
   ProjectId,
-  resolvePullRequestAuthorFilter,
   type EnvironmentId,
   type PullRequestDiffStat,
   type PullRequestListEntry,
@@ -10,9 +18,9 @@ import {
   type PullRequestListResult,
   type PullRequestListStatsInput,
 } from "@t3tools/contracts";
-import { msg } from "gt-react-native";
-import type { PullRequestListControls } from "../../persistence/mobile-preferences";
+import { msg, plural, part } from "gt-react-native";
 import { compareTimestamps } from "../../lib/time";
+import type { PullRequestListControls } from "../../persistence/mobile-preferences";
 import { m, type MessageResolver } from "../../i18n/messages";
 
 export const PR_LIST_PAGE_SIZE = 30;
@@ -39,39 +47,70 @@ export function withoutScratchProjectScope(
     : controls;
 }
 
-type FilterProject = Parameters<typeof pullRequestFilterProjects>[0][number];
+/** Shared list code knows the server's involvements only; "mine" is filtered here first. */
+export const sharedPullRequestListControls = (
+  controls: PullRequestListControls,
+): SharedPullRequestListControls =>
+  controls.involvement === "mine"
+    ? { ...controls, involvement: "all" }
+    : { ...controls, involvement: controls.involvement };
 
-export function pullRequestProjectChoices<
-  Project extends FilterProject & { readonly isScratch?: true },
+export function filterPullRequestList<
+  Entry extends PullRequestListEntry & { environmentId?: string },
 >(
-  projects: readonly Project[],
-  input: {
-    readonly environmentId: string | null;
-    readonly controls: PullRequestListControls;
-    readonly environmentLabels: ReadonlyMap<EnvironmentId, string>;
-    readonly servesPullRequests: (environmentId: EnvironmentId) => boolean;
-  },
+  entries: readonly Entry[],
+  controls: PullRequestListControls,
+  viewers: PullRequestListResult["viewers"],
+  query: string,
+  localSearchHosts: ReadonlySet<string>,
+  connectedEnvironmentIds?: ReadonlySet<string>,
 ) {
-  const isSelected = (project: Project) =>
-    project.id === input.controls.projectId &&
-    project.environmentId === input.controls.projectEnvironmentId;
-  return pullRequestFilterProjects(
-    projects.filter(
-      (project) =>
-        !project.isScratch &&
-        (input.environmentId === null || project.environmentId === input.environmentId) &&
-        (input.servesPullRequests(project.environmentId) || isSelected(project)),
-    ),
-    input.environmentLabels,
-    projects.find(isSelected),
+  const listed =
+    controls.involvement === "mine"
+      ? entries.filter((entry) => {
+          if (entry.viewerReviewRequested) return true;
+          const viewer =
+            viewers[entry.environmentId ? `${entry.environmentId} ${entry.host}` : entry.host];
+          return !!viewer && (entry.author?.login ?? "").toLowerCase() === viewer.toLowerCase();
+        })
+      : entries;
+  return filterSharedPullRequestList(
+    listed,
+    sharedPullRequestListControls(controls),
+    viewers,
+    query,
+    localSearchHosts,
+    connectedEnvironmentIds,
   );
 }
 
-export function pullRequestListKey(
-  item: Pick<PullRequestListEntry, "host" | "repository" | "number">,
+type SharedProjectChoicesInput = Parameters<typeof sharedPullRequestProjectChoices>[1];
+
+export function pullRequestProjectChoices<
+  Project extends Parameters<typeof sharedPullRequestProjectChoices>[0][number],
+>(
+  projects: readonly Project[],
+  input: Omit<SharedProjectChoicesInput, "controls"> & {
+    readonly controls: PullRequestListControls;
+  },
 ) {
-  return `${item.host.toLowerCase()}:${item.repository.toLowerCase()}:${item.number}`;
+  return sharedPullRequestProjectChoices(projects, {
+    ...input,
+    controls: sharedPullRequestListControls(input.controls),
+  });
 }
+
+export {
+  distinctIgnoringCase,
+  includesIgnoringCase,
+  pullRequestFilterChoices,
+  pullRequestLabelColor,
+  pullRequestLabelColors,
+  pullRequestListFacets,
+  pullRequestListKey,
+  pullRequestListRowsAreEqual,
+  toggledPullRequestLabels,
+} from "@t3tools/client-runtime/pull-request-list";
 
 export type EnvironmentPullRequestListEntry = PullRequestListEntry & {
   readonly environmentId: EnvironmentId;
@@ -81,8 +120,18 @@ export const scopedPullRequestListKey = (entry: EnvironmentPullRequestListEntry)
   `${entry.environmentId}:${pullRequestListKey(entry)}`;
 
 export const pullRequestStatKey = (
-  row: Pick<PullRequestDiffStat, "projectId" | "repository" | "number">,
-) => `${row.projectId}:${row.repository}:${row.number}`;
+  row: Pick<PullRequestDiffStat, "projectId" | "host" | "repository" | "number">,
+) =>
+  `${row.projectId}:${row.host?.toLowerCase() ?? ""}:${row.repository.toLowerCase()}:${row.number}`;
+
+/** Older servers send counts without a host; those stand for the repository on any host. */
+export const readPullRequestStat = <Stat>(
+  stats: ReadonlyMap<string, Stat>,
+  row: Parameters<typeof pullRequestStatKey>[0],
+  prefix = "",
+) =>
+  stats.get(prefix + pullRequestStatKey(row)) ??
+  stats.get(prefix + pullRequestStatKey({ ...row, host: undefined }));
 
 /**
  * Diff stats an environment has answered, the stats query that answered each, and each row's
@@ -110,7 +159,7 @@ export function withListedPullRequests(
   cache: PullRequestStatsCache,
   entries: readonly Pick<
     PullRequestListEntry,
-    "projectId" | "repository" | "number" | "updatedAt"
+    "projectId" | "host" | "repository" | "number" | "updatedAt"
   >[],
 ): {
   readonly cache: PullRequestStatsCache;
@@ -126,10 +175,13 @@ export function withListedPullRequests(
   const refresh = new Set<PullRequestListStatsInput>();
   for (const entry of moved) {
     const key = pullRequestStatKey(entry);
-    const query = answeredBy.get(key);
+    const legacy = pullRequestStatKey({ ...entry, host: undefined });
+    const query = readPullRequestStat(answeredBy, entry);
     if (query) refresh.add(query);
     stats.delete(key);
+    stats.delete(legacy);
     answeredBy.delete(key);
+    answeredBy.delete(legacy);
     updatedAt.set(key, entry.updatedAt);
   }
   return { cache: { stats, answeredBy, updatedAt }, refresh: [...refresh] };
@@ -168,49 +220,13 @@ export function withShownPullRequestStats(
   if (!shown.size) return entries;
   let changed = false;
   const next = entries.map((entry) => {
-    const stat = shown.get(`${entry.environmentId}:${pullRequestStatKey(entry)}`);
+    const stat = readPullRequestStat(shown, entry, `${entry.environmentId}:`);
     if (!stat || entry.additions + entry.deletions !== 0) return entry;
     if (stat.additions + stat.deletions === 0) return entry;
     changed = true;
     return { ...entry, additions: stat.additions, deletions: stat.deletions };
   });
   return changed ? next : entries;
-}
-
-export function pullRequestListRowsAreEqual(
-  previous: EnvironmentPullRequestListEntry,
-  next: EnvironmentPullRequestListEntry,
-) {
-  return (
-    previous === next ||
-    (previous.environmentId === next.environmentId &&
-      previous.projectId === next.projectId &&
-      previous.host === next.host &&
-      previous.repository === next.repository &&
-      previous.number === next.number &&
-      previous.title === next.title &&
-      previous.url === next.url &&
-      previous.state === next.state &&
-      previous.visibility === next.visibility &&
-      previous.isDraft === next.isDraft &&
-      previous.mergeability === next.mergeability &&
-      previous.baseBranch === next.baseBranch &&
-      previous.updatedAt === next.updatedAt &&
-      previous.additions === next.additions &&
-      previous.deletions === next.deletions &&
-      previous.checksState === next.checksState &&
-      previous.reviewDecision === next.reviewDecision &&
-      previous.viewerReviewRequested === next.viewerReviewRequested &&
-      previous.author?.login === next.author?.login &&
-      previous.author?.avatarUrl === next.author?.avatarUrl &&
-      previous.stack?.position === next.stack?.position &&
-      previous.stack?.size === next.stack?.size &&
-      previous.labels.length === next.labels.length &&
-      previous.labels.every(
-        (label, index) =>
-          label.name === next.labels[index]?.name && label.color === next.labels[index]?.color,
-      ))
-  );
 }
 
 export function mergeEnvironmentPullRequestPages(
@@ -315,7 +331,7 @@ export function pullRequestListInputs(
   return involvements.map((involvement) => ({
     state: controls.state,
     involvement,
-    filters: { ...controls.filters, ...parsed.filters },
+    filters: boundPullRequestFilters(combinePullRequestFilters(controls.filters, parsed.filters)),
     limit: PR_LIST_PAGE_SIZE,
     ...(controls.projectId ? { projectId: ProjectId.make(controls.projectId) } : {}),
     ...(parsed.text ? { query: parsed.text } : {}),
@@ -348,154 +364,20 @@ export function appendPullRequestListPage(
   };
 }
 
-/**
- * A filter picker's rows: what is picked stays in view, then the loaded rows' values that match,
- * then the host's answers, each once. The host matched its own way (an author's display name, say),
- * so its answers are not narrowed again here.
- */
-const FILTER_CHOICE_LIMIT = 100;
-
-export function pullRequestFilterChoices(input: {
-  readonly selected: readonly string[];
-  readonly suggestions: readonly string[];
-  readonly hosted: readonly string[];
-  readonly query: string;
-}): readonly string[] {
-  const needle = input.query.trim().toLowerCase();
-  const loaded = input.suggestions.filter((value) => value.toLowerCase().includes(needle));
-  return distinctIgnoringCase([
-    ...input.selected,
-    // Loaded matches alone could fill the list, so the host's answers get room after the first half.
-    ...loaded.slice(0, FILTER_CHOICE_LIMIT / 2),
-    ...input.hosted,
-    ...loaded.slice(FILTER_CHOICE_LIMIT / 2),
-  ]).slice(0, FILTER_CHOICE_LIMIT);
-}
-
-/** Each value once whatever its case; the first spelling wins. Hosts match labels and logins that way. */
-export function distinctIgnoringCase(values: readonly string[]) {
-  const seen = new Set<string>();
-  return values.filter((value) => {
-    const key = value.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-export const includesIgnoringCase = (values: readonly string[], value: string) =>
-  values.some((held) => held.toLowerCase() === value.toLowerCase());
-
-/** The labels picked after `label` is tapped: tapping one already picked, in any case, drops it. */
-export function toggledPullRequestLabels(selected: readonly string[], label: string) {
-  return includesIgnoringCase(selected, label)
-    ? selected.filter((held) => held.toLowerCase() !== label.toLowerCase())
-    : [...selected, label].slice(0, 10);
-}
-
-export function pullRequestListFacets(entries: readonly PullRequestListEntry[]) {
-  return {
-    authors: distinctIgnoringCase(
-      entries.flatMap((entry) => (entry.author ? [entry.author.login] : [])),
-    ).sort((a, b) => a.localeCompare(b)),
-    labels: distinctIgnoringCase(
-      entries.flatMap((entry) => entry.labels.map((label) => label.name)),
-    ).sort((a, b) => a.localeCompare(b)),
-    labelColors: pullRequestLabelColors(entries.flatMap((entry) => entry.labels)),
-  };
-}
-
-/** Each label's dot color by lowercased name; the first usable color a name carries wins. */
-export function pullRequestLabelColors(
-  labels: readonly { readonly name: string; readonly color: string | null }[],
-): Readonly<Record<string, string>> {
-  const colors: Record<string, string> = {};
-  for (const label of labels) {
-    const key = label.name.toLowerCase();
-    const color = pullRequestLabelColor(label.color);
-    if (color && !(key in colors)) colors[key] = color;
-  }
-  return colors;
-}
-
-export function filterPullRequestList<
-  Entry extends PullRequestListEntry & { environmentId?: string },
->(
-  entries: readonly Entry[],
-  controls: PullRequestListControls,
-  viewers: PullRequestListResult["viewers"],
-  query: string,
-  localSearchHosts: ReadonlySet<string>,
-  connectedEnvironmentIds?: ReadonlySet<string>,
-) {
-  const normalize = (value: string) => value.toLowerCase();
-  const parsed = parsePullRequestQuery(query);
-  const words = parsed.text.toLowerCase().split(/\s+/).filter(Boolean);
-  const filters = { ...controls.filters, ...parsed.filters };
-  const filtered = entries.filter((entry) => {
-    if (controls.state !== "all" && entry.state !== controls.state) return false;
-    if (controls.projectId && entry.projectId !== controls.projectId) return false;
-    if (controls.projectEnvironmentId && entry.environmentId !== controls.projectEnvironmentId)
-      return false;
-    const viewerKey = entry.environmentId ? `${entry.environmentId} ${entry.host}` : entry.host;
-    const viewer = viewers[viewerKey];
-    const authored = !!viewer && normalize(entry.author?.login ?? "") === normalize(viewer);
-    if (controls.involvement === "reviewing" && !entry.viewerReviewRequested) return false;
-    if (controls.involvement === "authored" && !authored) return false;
-    if (controls.involvement === "mine" && !authored && !entry.viewerReviewRequested) return false;
-    if ((filters.draft === "only" && !entry.isDraft) || (filters.draft === "hide" && entry.isDraft))
-      return false;
-    if (filters.author) {
-      const author = resolvePullRequestAuthorFilter(filters.author, viewer);
-      if (normalize(entry.author?.login ?? "") !== normalize(author)) return false;
-    }
-    if (filters.review && entry.reviewDecision && entry.reviewDecision !== filters.review)
-      return false;
-    if (filters.review === "none" && entry.reviewDecision) return false;
-    if (filters.checks && entry.checksState && entry.checksState !== filters.checks) return false;
-    const labels = new Set(entry.labels.map((label) => normalize(label.name)));
-    if (filters.labels?.some((group) => !group.some((label) => labels.has(normalize(label)))))
-      return false;
-    if (filters.excludedLabels?.some((label) => labels.has(normalize(label)))) return false;
-    if (words.length && localSearchHosts.has(viewerKey)) {
-      const text =
-        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`.toLowerCase();
-      if (!words.every((word) => text.includes(word))) return false;
-    }
-    return true;
-  });
-  const reachable = (entry: Entry) =>
-    !connectedEnvironmentIds ||
-    (entry.environmentId !== undefined && connectedEnvironmentIds.has(entry.environmentId));
-  const unique = new Map<string, Entry>();
-  for (const entry of filtered) {
-    const key = pullRequestListKey(entry);
-    const held = unique.get(key);
-    if (!held || (!reachable(held) && reachable(entry))) unique.set(key, entry);
-  }
-  return [...unique.values()].sort((a, b) =>
-    controls.sort === "created"
-      ? compareTimestamps(b.createdAt, a.createdAt)
-      : controls.sort === "oldest"
-        ? compareTimestamps(a.updatedAt, b.updatedAt)
-        : compareTimestamps(b.updatedAt, a.updatedAt),
-  );
-}
-
 export function pullRequestListReviewStatus(
   entry: Pick<PullRequestListEntry, "reviewDecision" | "viewerReviewRequested">,
   resolve: MessageResolver = m,
 ) {
   if (entry.reviewDecision === "changes-requested")
     return {
-      label: resolve(msg("Changes", { $context: "review status badge: changes requested" })),
+      label: resolve(msg({ context: "review status badge: changes requested" })`Changes`),
       accessibleLabel: resolve(msg("Changes requested")),
       icon: "person.fill.xmark",
       tint: "accent-danger-foreground",
     } as const;
   if (entry.reviewDecision === "approved")
     return {
-      label: resolve(msg("Approved", { $context: "review status badge" })),
+      label: resolve(msg({ context: "review status badge" })`Approved`),
       accessibleLabel: resolve(msg("Reviews approved")),
       icon: "person.fill.checkmark",
       tint: "accent-adaptive-emerald-600-400",
@@ -509,7 +391,7 @@ export function pullRequestListReviewStatus(
     } as const;
   if (entry.reviewDecision === "review-required")
     return {
-      label: resolve(msg("Review", { $context: "review status badge: review required" })),
+      label: resolve(msg({ context: "review status badge: review required" })`Review`),
       accessibleLabel: resolve(msg("Review required")),
       icon: "person.badge.clock",
       tint: "accent-icon-muted",
@@ -522,14 +404,18 @@ export function pullRequestListDiffStatsLabel(
   resolve: MessageResolver = m,
 ) {
   return resolve(
-    msg(
-      "{additions, plural, one {{additions} addition} other {{additions} additions}}, {deletions, plural, one {{deletions} deletion} other {{deletions} deletions}}",
-      { additions: entry.additions, deletions: entry.deletions },
-    ),
+    msg`${plural(
+      { additions: entry.additions },
+      {
+        one: part`${{ additions: entry.additions }} addition`,
+        other: part`${{ additions: entry.additions }} additions`,
+      },
+    )}, ${plural(
+      { deletions: entry.deletions },
+      {
+        one: part`${{ deletions: entry.deletions }} deletion`,
+        other: part`${{ deletions: entry.deletions }} deletions`,
+      },
+    )}`,
   );
-}
-
-export function pullRequestLabelColor(color: string | null) {
-  const hex = color?.replace(/^#/, "");
-  return hex && /^[\da-f]{6}$/i.test(hex) ? `#${hex}` : null;
 }

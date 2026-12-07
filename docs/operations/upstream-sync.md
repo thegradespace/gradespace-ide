@@ -20,6 +20,7 @@ Where the two sides disagree, Gradespace's behaviour wins. [MY-CHANGES.md](../..
 - **Wording.** Text users read says "Gradespace IDE" or "GS", and the command is `gs`. `vp run check:gs-wording` fails on new T3 wording. Reword it, or run it with `--write` only when T3 means T3's own project or services.
 - **Workflows.** T3's workflows live in `.github/t3-workflows`, where GitHub does not run them. Move any that upstream adds to `.github/workflows` there. Only `gradespace-ci.yml`, `release-gradespace.yml` and `windows-test-build.yml` run.
 - **`pnpm-lock.yaml`.** Take upstream's, then `vp i`.
+- **Translation catalogs.** Take upstream's `apps/*/src/i18n/translations`, resolve the source, then run `vp run i18n:generate` in `apps/web`, `apps/mobile` and `apps/desktop`. Copy the fork's translations onto keys that still hold their English, and finish with `vp run i18n:check`.
 - **Upstream tests.** A new upstream test that asserts T3 names, or behaviour this fork changed on purpose, is changed to expect the fork's value. Remove a case only when the fork does not have the behaviour at all.
 - **Both sides built it.** Keep the fork's version working and note the overlap in the report so one can be dropped later.
 

@@ -51,7 +51,7 @@ export function RemoveT3ConnectEnvironmentDialog({
       <T>Gradespace Connect settings</T>
     </InlineButton>
   ) : (
-    gt("Gradespace Connect settings")
+    gt`Gradespace Connect settings`
   );
 
   return (
@@ -79,7 +79,7 @@ export function RemoveT3ConnectEnvironmentDialog({
                   it in <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your Gradespace Connect account.")
+                gt`It's no longer on your Gradespace Connect account.`
               ) : (
                 <T>
                   This doesn't change your Gradespace Connect account. To deregister it there, use{" "}

@@ -48,11 +48,9 @@ function gradespaceAssets(name: "dev" | "preview" | "prod", backgroundColor: str
   return {
     appIcon: gradespaceAsset(`ios-icon-${name}.png`),
     iosIcon: gradespaceAsset(`ios-icon-${name}.png`),
-    splashIcon: gradespaceAsset(`splash-icon-${name}.png`),
     androidAdaptiveForeground,
     androidAdaptiveBackgroundColor: backgroundColor,
     androidAdaptiveBackgroundImage: gradespaceAsset(`android-icon-background-${name}.png`),
-    androidSplashIcon: gradespaceAsset(`android-splash-icon-${name}.png`),
     androidMonochromeIcon: gradespaceAsset("android-icon-monochrome.png"),
     androidNotificationIcon: gradespaceAsset("android-notification-icon.png"),
     androidNotificationColor: "#8F89FF",
@@ -222,7 +220,7 @@ const config: ExpoConfig = {
   slug: "gradespace-ide",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.4.0",
+  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
@@ -270,7 +268,8 @@ const config: ExpoConfig = {
         "Allow GS to connect to your GS servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
-      NSPhotoLibraryAddUsageDescription: "Allow GS to save images to your photo library.",
+      NSPhotoLibraryAddUsageDescription:
+        "Allow GS to save images and videos to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,
@@ -392,7 +391,7 @@ const config: ExpoConfig = {
       {
         microphonePermission: "Allow GS to use your microphone for voice input.",
         recordAudioAndroid: true,
-        enableBackgroundPlayback: false,
+        enableBackgroundPlayback: true,
         enableBackgroundRecording: false,
       },
     ],
@@ -416,19 +415,9 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        image: variant.assets.splashIcon,
-        resizeMode: "contain",
         backgroundColor: "#ffffff",
-        imageWidth: 220,
         dark: {
-          image: variant.assets.splashIcon,
           backgroundColor: "#0a0a0a",
-        },
-        android: {
-          // Android 12+ masks the central two thirds of the 288dp canvas; adaptive layers avoid clipped corners.
-          image: variant.assets.androidSplashIcon,
-          imageWidth: 288,
-          dark: { image: variant.assets.androidSplashIcon },
         },
       },
     ],
@@ -467,6 +456,7 @@ const config: ExpoConfig = {
     // MainActivity mods run in reverse order; extend the tablet-orientation override.
     "./plugins/withAndroidWindowDisplayMetrics.cjs",
     "./plugins/withAndroidTabletOrientation.cjs",
+    "./plugins/withAndroidFreshLaunchIntent.cjs",
     ...(isIosPersonalTeamBuild ? ["./plugins/withoutIosPersonalTeamCapabilities.cjs"] : []),
   ],
   extra: {

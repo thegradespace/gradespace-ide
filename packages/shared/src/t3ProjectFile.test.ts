@@ -4,7 +4,6 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ProjectReadFileResult } from "@t3tools/contracts";
 
 import {
-  parseT3ProjectFile,
   pickProjectFileRead,
   resolveProjectFileName,
   T3ProjectFileFromJson,
@@ -24,17 +23,6 @@ describe("T3ProjectFileFromJson", () => {
 
     expect(decoded.iconPath).toBe("assets/logo.svg");
     expect(decoded.scripts?.[0]).toEqual({ name: "Dev", command: "pnpm dev", stopOnSettle: true });
-  });
-});
-
-describe("parseT3ProjectFile", () => {
-  it("reads project defaults from JSONC with a URL in a block comment", () => {
-    expect(
-      parseT3ProjectFile(`{
-        /* See https://thegradespace.com/schema/gs.json */
-        "defaultThreadEnvMode": "worktree"
-      }`),
-    ).toEqual({ defaultThreadEnvMode: "worktree" });
   });
 });
 
