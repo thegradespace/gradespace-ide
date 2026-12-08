@@ -52,7 +52,14 @@ export function resolveLocaleSelection(
   supported: ReadonlyArray<string>,
   fallback: string,
 ): { readonly catalogLocale: string; readonly formattingLocale: string } {
-  if (supported.includes(language)) return { catalogLocale: language, formattingLocale: language };
+  if (supported.includes(language)) {
+    // English chosen on an en-GB device keeps day/month dates: format with the device's own tag for that language.
+    const regional = systemLocales.find((tag) => matchSupportedLocale(tag, supported) === language);
+    return {
+      catalogLocale: language,
+      formattingLocale: regional === undefined ? language : regional.trim().replaceAll("_", "-"),
+    };
+  }
   for (const tag of systemLocales) {
     const match = matchSupportedLocale(tag, supported);
     if (match) return { catalogLocale: match, formattingLocale: tag.trim().replaceAll("_", "-") };

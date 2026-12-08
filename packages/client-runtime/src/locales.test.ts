@@ -14,4 +14,21 @@ describe("resolveLocaleSelection", () => {
       formattingLocale,
     });
   });
+
+  it.each([
+    ["en", ["en-GB", "fr-FR"], "en-GB"],
+    ["en", ["en_GB"], "en-GB"],
+    ["en", ["fr-FR", "en-AU"], "en-AU"],
+    ["en", ["fr-FR"], "en"],
+    ["pt-BR", ["pt-PT"], "pt-BR"],
+    ["zh", ["zh-TW"], "zh"],
+  ] as const)(
+    "chosen %s over system languages %j formats as %s",
+    (language, systemLocales, formattingLocale) => {
+      expect(resolveLocaleSelection(language, systemLocales, SUPPORTED, "en")).toEqual({
+        catalogLocale: language,
+        formattingLocale,
+      });
+    },
+  );
 });
