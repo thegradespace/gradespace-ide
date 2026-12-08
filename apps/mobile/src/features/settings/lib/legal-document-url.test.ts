@@ -3,11 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 import { isLegalDocumentUrl, LEGAL_URL } from "./legal-document-url";
 
 describe("isLegalDocumentUrl", () => {
-  it("opens the Gradespace IDE privacy policy", () => {
-    expect(LEGAL_URL).toBe("https://thegradespace.com/ide/privacy");
+  it("opens the Gradespace IDE legal page", () => {
+    expect(LEGAL_URL).toBe("https://thegradespace.com/ide/legal");
   });
 
   it.each([
+    "https://thegradespace.com/ide/legal",
+    "https://thegradespace.com/ide/terms",
     "https://thegradespace.com/ide/privacy",
     "https://thegradespace.com/ide/privacy/",
     "https://thegradespace.com/privacy",

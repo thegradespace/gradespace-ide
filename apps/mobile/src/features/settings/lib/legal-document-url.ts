@@ -22,14 +22,17 @@ function marketingSiteDocumentUrl(path: string): string {
   return new URL(path, MARKETING_SITE_URL).toString();
 }
 
-// thegradespace.com has no legal index page; the app's own privacy policy is its legal document.
-export const LEGAL_URL = marketingSiteDocumentUrl("ide/privacy");
+export const LEGAL_URL = marketingSiteDocumentUrl("ide/legal");
+const TERMS_OF_USE_URL = marketingSiteDocumentUrl("ide/terms");
+const PRIVACY_POLICY_URL = marketingSiteDocumentUrl("ide/privacy");
 const SITE_PRIVACY_POLICY_URL = marketingSiteDocumentUrl("privacy");
 const SITE_TERMS_URL = marketingSiteDocumentUrl("terms");
 const SITE_COOKIE_POLICY_URL = marketingSiteDocumentUrl("cookies");
 
 const ALLOWED_LEGAL_DOCUMENT_URLS = [
   LEGAL_URL,
+  TERMS_OF_USE_URL,
+  PRIVACY_POLICY_URL,
   SITE_PRIVACY_POLICY_URL,
   SITE_TERMS_URL,
   SITE_COOKIE_POLICY_URL,
