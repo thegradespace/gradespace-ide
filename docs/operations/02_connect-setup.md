@@ -6,8 +6,10 @@ Deployment and client configuration for T3 Connect. See [T3 Connect](../internal
 
 A relay started with an owner token needs no Clerk. A build runs in owner mode when it has a relay
 URL and no Clerk publishable key; the owner token is then sent wherever a Clerk JWT would be.
-Owner mode delivers notifications and Live Activities only. It provisions no tunnel, so
-`gs up --connect` and `gs connect link` without `--publish-only` refuse.
+Owner mode delivers notifications and Live Activities. It gives each computer its own tunnel only
+when the relay has Cloudflare settings (see `infra/relay/.env.node.example`); clients ask
+`/v1/gradespace/capabilities`, and against a relay without tunnels `gs up --connect` and
+`gs connect link` without `--publish-only` refuse.
 
 Server builds embed `https://connect.thegradespace.com` when `T3CODE_RELAY_URL` is unset. An empty
 value embeds no relay, which is what `cp .env.example .env` gives you. A server run from source
@@ -16,8 +18,13 @@ embeds nothing, so set `T3CODE_RELAY_URL` in its environment.
 Link each machine once, then restart Gradespace:
 
 ```sh
-GRADESPACE_CONNECT_OWNER_TOKEN=<owner token> gs connect link --publish-only
+GRADESPACE_CONNECT_OWNER_TOKEN=<owner token> gs connect link               # with a tunnel
+GRADESPACE_CONNECT_OWNER_TOKEN=<owner token> gs connect link --publish-only # alerts only
 ```
+
+A full link in owner mode also turns on device approval on that computer: whoever holds the owner
+token can reach it through its tunnel, so a new phone or browser waits until a device already
+trusted there approves it.
 
 The token is read from that variable, from piped input, or from a hidden prompt, never from an
 argument. A stored token is kept until the variable supplies another. The command asks the relay to
@@ -26,7 +33,9 @@ Run the command against the data directory the server uses: the `gs` command the
 installs already does, and any other `gs` needs `--base-dir ~/.gradespace`.
 
 The mobile app needs `T3CODE_RELAY_URL` at build time and no Clerk keys. Paste the same token
-under Settings > Notifications.
+under Settings > Notifications. When the relay offers tunnels, the phone also lists the linked
+computers and connects through their tunnels; it remembers the relay's answer for launches without
+a network.
 
 Changing the relay's owner token is the only way to revoke a device or a machine.
 

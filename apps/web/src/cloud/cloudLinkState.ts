@@ -72,6 +72,18 @@ export function useCloudLinkState(environmentId: EnvironmentId | null) {
   };
 }
 
+/**
+ * The server's own view of its link, for builds without relay config. A Gradespace owner-mode
+ * server links itself with `gs connect link`, and this page still shows its tunnel and controls.
+ */
+export function useServerCloudLinkState(environmentId: EnvironmentId) {
+  const canReadRelay = useEnvironmentScope(environmentId, AuthRelayReadScope);
+  const result = useAtomValue(
+    canReadRelay ? cloudLinkStateAtom(environmentId) : EMPTY_CLOUD_LINK_STATE_ATOM,
+  );
+  return result._tag === "Success" ? result.value : null;
+}
+
 export function usePrimaryCloudLinkState() {
   return useCloudLinkState(usePrimaryEnvironmentId());
 }

@@ -18814,6 +18814,12 @@
   "864a4b6c1456fa46": "Kräv godkännande för nya Gradespace Connect-enheter",
   "3bcb3fc1a1c35db7": "Din session har inte behörighet att hantera åtkomst.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Nåbar var som helst på ",
+    ["hostname"],
+    ". Kör `gs connect unlink` för att stoppa."
+  ],
+  "61925edb775a383d": "Fjärråtkomst är länkad; tunneln startar. Kör `gs connect unlink` för att stoppa.",
   "74e07ef595e2da40": "Parkoppla den här anslutningen med både behörigheterna Visa relä och Hantera relä för att redigera de här inställningarna.",
   "ce9d0639471630ee": "Klicka på ”Lägg till miljö” för att parkoppla en annan miljö, eller anslut en från Gradespace Connect.",
   "65bd4de1da736b95": "Klicka på ”Lägg till miljö” för att parkoppla en annan miljö.",

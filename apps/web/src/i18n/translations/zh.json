@@ -17615,6 +17615,12 @@
   "864a4b6c1456fa46": "新 Gradespace Connect 设备需要批准",
   "3bcb3fc1a1c35db7": "你当前的连接无权管理访问权限。",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "可从任何地方通过 ",
+    ["hostname"],
+    " 访问。运行 `gs connect unlink` 可停止。"
+  ],
+  "61925edb775a383d": "远程访问已关联，隧道正在启动。运行 `gs connect unlink` 可停止。",
   "74e07ef595e2da40": "要编辑这些设置，请在配对此连接时同时授予“查看中继”和“管理中继”权限。",
   "ce9d0639471630ee": "点击“添加环境”配对其他环境，或从 Gradespace Connect 连接一个环境。",
   "65bd4de1da736b95": "点击“添加环境”配对其他环境。",

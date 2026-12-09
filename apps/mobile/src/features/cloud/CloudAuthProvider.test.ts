@@ -10,6 +10,7 @@ import {
 } from "./cloudAccountService";
 import { setAgentAwarenessRelayTokenProvider } from "../agent-awareness/remoteRegistration";
 import { requestConnectOnboarding } from "./connectOnboarding";
+import { resolveConnectAuthMode } from "./publicConfig";
 import { restoreCloudComposerDrafts } from "../../state/use-composer-drafts";
 
 vi.mock("@clerk/expo", () => ({
@@ -49,6 +50,7 @@ vi.mock("./publicConfig", () => ({
     relay: { url: null },
   })),
   resolveRelayClerkTokenOptions: vi.fn(),
+  resolveConnectAuthMode: vi.fn(() => "clerk"),
 }));
 
 vi.mock("../agent-awareness/remoteRegistration", () => ({
@@ -78,6 +80,7 @@ function fakeClerk(options: { readonly managedRelay?: boolean } = {}) {
 afterEach(() => {
   deactivateCloudRelayAccount();
   vi.clearAllMocks();
+  vi.mocked(resolveConnectAuthMode).mockReturnValue("clerk");
 });
 
 describe("CloudAuthProvider relay account isolation", () => {
@@ -124,5 +127,20 @@ describe("cloudAccountService", () => {
     );
     expect(appAtomRegistry.get(managedRelaySessionAtom)).toBeNull();
     expect(vi.mocked(restoreCloudComposerDrafts)).not.toHaveBeenCalled();
+  });
+
+  it("starts a managed relay session for an owner relay that offers tunnels", async () => {
+    vi.mocked(resolveConnectAuthMode).mockReturnValue("owner");
+    const { clerk: owner, emit } = fakeClerk({ managedRelay: true });
+    using _detach = { [Symbol.dispose]: cloudAccountService.attach(owner) };
+
+    emit("owner");
+    await vi.waitFor(() =>
+      expect(appAtomRegistry.get(managedRelaySessionAtom)?.accountId).toBe("owner"),
+    );
+    expect(vi.mocked(setAgentAwarenessRelayTokenProvider)).toHaveBeenLastCalledWith(
+      owner.readToken,
+      "owner",
+    );
   });
 });

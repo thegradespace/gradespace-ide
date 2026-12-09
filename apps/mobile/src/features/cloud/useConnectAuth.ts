@@ -9,7 +9,7 @@ export interface ConnectAuth {
   readonly isSignedIn: boolean | undefined;
   /**
    * The token this device links its environments to the relay with. Always null in owner mode,
-   * where each machine links itself with `gs connect link --publish-only`.
+   * where each machine links itself with `gs connect link`.
    */
   readonly getEnvironmentLinkToken: () => Promise<string | null>;
 }

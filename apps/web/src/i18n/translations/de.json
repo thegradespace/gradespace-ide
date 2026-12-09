@@ -18993,6 +18993,12 @@
   "864a4b6c1456fa46": "Genehmigung für neue Gradespace-Connect-Geräte verlangen",
   "3bcb3fc1a1c35db7": "Deine Sitzung hat keine Berechtigung, den Zugriff zu verwalten.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Von überall erreichbar unter ",
+    ["hostname"],
+    ". Mit `gs connect unlink` beenden."
+  ],
+  "61925edb775a383d": "Fernzugriff ist verknüpft; der Tunnel startet. Mit `gs connect unlink` beenden.",
   "74e07ef595e2da40": "Um diese Einstellungen zu bearbeiten, kopple diese Verbindung mit den Berechtigungen „Relay anzeigen“ und „Relay verwalten“.",
   "ce9d0639471630ee": "Klicke auf „Umgebung hinzufügen“, um eine weitere Umgebung zu koppeln, oder verbinde eine über Gradespace Connect.",
   "65bd4de1da736b95": "Klicke auf „Umgebung hinzufügen“, um eine weitere Umgebung zu koppeln.",

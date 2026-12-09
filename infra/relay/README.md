@@ -80,8 +80,15 @@ dependencies represented at their boundary rather than mocking internal behavior
 
 [`src/node/main.ts`](./src/node/main.ts) runs the relay as one Node process beside Postgres, for one
 owner's own devices. It links environments, registers phones, and sends Apple push alerts and Live
-Activity updates. It does not provision tunnels, forward webhooks, send Android (FCM) pushes, or
-keep mobile telemetry: those routes answer but do nothing.
+Activity updates. It does not forward webhooks, send Android (FCM) pushes, or keep mobile
+telemetry: those routes answer but do nothing.
+
+With the `RELAY_CLOUDFLARE_*` settings in `.env.node.example`, it also gives each fully linked
+computer its own Cloudflare Tunnel, through the same provider and reaper the hosted relay uses but
+with an API token instead of Worker bindings
+([`src/node/CloudflareTunnels.ts`](./src/node/CloudflareTunnels.ts)). Clients learn whether it
+does from `GET /v1/gradespace/capabilities`; without the settings a full link is refused and the
+relay sends alerts only.
 
 Sign-in is owner mode: one `RELAY_OWNER_TOKEN` is sent wherever the hosted relay expects a Clerk
 token, and everything is stored under `RELAY_OWNER_USER_ID`. Anyone holding the token is the owner.

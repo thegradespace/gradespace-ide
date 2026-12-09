@@ -96,3 +96,19 @@ export function parseOwnerToken(input: string): string | null {
   const token = input.trim();
   return /^[\x21-\x7e]+$/u.test(token) ? token : null;
 }
+
+/**
+ * A Gradespace owner-mode relay answers here, without sign-in, whether it gives each linked
+ * computer its own tunnel. Other relays have no such route, which reads as no tunnels.
+ */
+export const RELAY_CAPABILITIES_PATH = "/v1/gradespace/capabilities";
+
+export const RelayCapabilities = Schema.Struct({ managedEndpoints: Schema.Boolean });
+export type RelayCapabilities = typeof RelayCapabilities.Type;
+
+const isRelayCapabilities = Schema.is(RelayCapabilities);
+
+/** Anything but a well-formed answer that says yes means alerts only. */
+export function relayOffersManagedEndpoints(body: unknown): boolean {
+  return isRelayCapabilities(body) && body.managedEndpoints;
+}

@@ -24,6 +24,7 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import { RelayApi } from "@t3tools/contracts/relay";
+import { RELAY_CAPABILITIES_PATH, type RelayCapabilities } from "@t3tools/shared/relayAuth";
 
 import * as AgentActivityPublisher from "../agentActivity/AgentActivityPublisher.ts";
 import * as AgentActivityRows from "../agentActivity/AgentActivityRows.ts";
@@ -62,6 +63,7 @@ import { RELAY_HTTP_ROUTER_CONFIG, traceRelayHttpRequestWith } from "../http/Api
 import * as MobileTelemetry from "../mobileTelemetry/MobileTelemetry.ts";
 import * as T3ChatAccounts from "../t3chat/T3ChatAccounts.ts";
 import * as WebCrypto from "../WebCrypto.ts";
+import * as CloudflareTunnels from "./CloudflareTunnels.ts";
 import * as DeliveryWorker from "./DeliveryWorker.ts";
 
 export interface NodeRelayOptions {
@@ -71,6 +73,8 @@ export interface NodeRelayOptions {
   /** Protocol and host clients sign into their DPoP proofs, whatever proxy sits in front. */
   readonly publicOrigin: URL;
   readonly apnsBaseUrl: string | undefined;
+  /** Unset keeps managed endpoints off: a link that asks for a tunnel is refused. */
+  readonly cloudflare: CloudflareTunnels.CloudflareTunnelSettings | null;
 }
 
 const MAINTENANCE_INTERVAL = "5 minutes";
@@ -97,7 +101,7 @@ const layerDatabase = (options: NodeRelayOptions) =>
     }),
   ).pipe(Layer.provide(PgClient.layer({ url: options.databaseUrl })));
 
-// Stage 1 has no tunnels: a link that asks for one is refused, and there is never one to remove.
+// Without Cloudflare settings a link that asks for a tunnel is refused, and there is never one to remove.
 const layerManagedEndpointsOff = Layer.succeed(ManagedEndpointProvider.ManagedEndpointProvider, {
   provision: Effect.fn("ManagedEndpointProvider.provision")(function* ({ userId, environmentId }) {
     return yield* new ManagedEndpointProvider.ManagedEndpointProvisioningNotConfigured({
@@ -198,7 +202,11 @@ const layerRuntime = (options: NodeRelayOptions) =>
       ),
     ),
     Layer.provideMerge(Layer.mergeAll(EnvironmentPublishSignatures.layer, HeldHooks.layer)),
-    Layer.provideMerge(layerManagedEndpointsOff),
+    Layer.provideMerge(
+      options.cloudflare === null
+        ? layerManagedEndpointsOff
+        : CloudflareTunnels.layer(options.cloudflare),
+    ),
     Layer.provideMerge(DpopProofs.layer),
     Layer.provideMerge(DeliveryWorker.layer),
     Layer.provideMerge(ApnsDeliveries.layer),
@@ -240,7 +248,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
     Layer.provideMerge(layerPersistence(options)),
   );
 
-// The Worker's cron without its tunnel reaper.
+// The Worker's cron without its tunnel reaper, which CloudflareTunnels runs when tunnels are on.
 const maintenance = Effect.all(
   [
     DpopProofs.DpopProofReplay.pipe(
@@ -296,6 +304,16 @@ const pinPublicOrigin =
       ),
     );
 
+// Public: clients ask before they have a token whether a full link can work here.
+const layerCapabilitiesRoute = (options: NodeRelayOptions) =>
+  HttpRouter.add(
+    "GET",
+    RELAY_CAPABILITIES_PATH,
+    HttpServerResponse.jsonUnsafe({
+      managedEndpoints: options.cloudflare !== null,
+    } satisfies RelayCapabilities),
+  );
+
 /** Builds every service once, starts the delivery worker and maintenance timer, and returns the request handler. */
 export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
   options: NodeRelayOptions,
@@ -336,7 +354,7 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
         RelayHttpApi.layerCors,
       ]),
     ),
-    RelayHttpApi.layerNotFoundRoute,
+    Layer.merge(layerCapabilitiesRoute(options), RelayHttpApi.layerNotFoundRoute),
   ).pipe(
     HttpRouter.toHttpEffect,
     Effect.provideService(HttpRouter.RouterConfig, RELAY_HTTP_ROUTER_CONFIG),

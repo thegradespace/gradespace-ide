@@ -51,7 +51,7 @@ import {
   RELAY_ENVIRONMENT_CREDENTIAL_SECRET,
   RELAY_URL_SECRET,
 } from "../cloud/config.ts";
-import { cloudAuthMode, hasManagedTunnelConfig, relayUrlConfig } from "../cloud/publicConfig.ts";
+import { cloudAuthMode, relayUrlConfig } from "../cloud/publicConfig.ts";
 import * as RelayTracing from "../cloud/relayTracing.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -62,6 +62,7 @@ import {
   readPersistedServerRuntimeState,
 } from "../serverRuntimeState.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { requireConnectDeviceApproval, requireManagedTunnels } from "./connectOwnerTunnels.ts";
 import * as RunningServer from "./runningServer.ts";
 import { resolveHostCliHint } from "./invocation.ts";
 import * as CliService from "./service.ts";
@@ -104,9 +105,6 @@ function formatDeviceAuthorizationPrompt(
     `Waiting for approval. Expires in ${minutes} min. Ctrl+C cancels.`,
   ].join("\n");
 }
-
-export const OWNER_RELAY_ALERTS_ONLY =
-  "This relay sends alerts only, with no remote access. Run `gs connect link --publish-only`.";
 
 const OWNER_TOKEN_ENV = "GRADESPACE_CONNECT_OWNER_TOKEN";
 const ownerTokenConfig = Config.Redacted(OWNER_TOKEN_ENV).pipe(Config.option);
@@ -677,13 +675,8 @@ const linkEnvironmentForConnect = Effect.fn("cloud.cli.link_environment")(functi
   readonly installRelayClient?: boolean;
 }) {
   const publishOnly = options.publishOnly ?? false;
-  if (!publishOnly && !hasManagedTunnelConfig) {
-    return yield* new CliError.UserError({
-      cause: "owner-relay",
-      userMessage: OWNER_RELAY_ALERTS_ONLY,
-    });
-  }
   if (!publishOnly) {
+    yield* requireManagedTunnels(cloudAuthMode);
     const relayClient = yield* RelayClient.RelayClient;
     const installed = yield* acquireRelayClientForLink(
       relayClient,
@@ -705,6 +698,11 @@ const linkEnvironmentForConnect = Effect.fn("cloud.cli.link_environment")(functi
   }
 
   const identity = yield* authorizeCli(options);
+  if (!publishOnly && cloudAuthMode === "owner" && (yield* requireConnectDeviceApproval())) {
+    yield* Console.log(
+      "✓ Device approval on: a new phone or browser waits until you approve it on a device you already use.",
+    );
+  }
   yield* CliState.setCliDesiredCloudLink(true, publishOnly ? "publish_only" : "managed");
   if (yield* CliState.dropRevokedCloudLink) {
     yield* Console.log("Replacing the link Gradespace Connect revoked.");

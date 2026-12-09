@@ -18697,6 +18697,12 @@
   "864a4b6c1456fa46": "Require approval for new Gradespace Connect devices",
   "3bcb3fc1a1c35db7": "Your session does not have permission to manage access.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Reachable from anywhere at ",
+    ["hostname"],
+    ". Run `gs connect unlink` to stop."
+  ],
+  "61925edb775a383d": "Remote access is linked; the tunnel is starting. Run `gs connect unlink` to stop.",
   "74e07ef595e2da40": "To edit these settings, pair this connection with both View relay and Manage relay permissions.",
   "ce9d0639471630ee": "Click “Add environment” to pair another environment, or connect one from Gradespace Connect.",
   "65bd4de1da736b95": "Click “Add environment” to pair another environment.",

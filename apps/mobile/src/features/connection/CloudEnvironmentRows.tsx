@@ -28,7 +28,8 @@ import type { ConnectedEnvironmentSummary } from "../../state/remote-runtime-typ
 import { serverEnvironment } from "../../state/server";
 import { environmentPresentations } from "../../state/presentation";
 import { availableCloudEnvironmentPresentation } from "../cloud/cloudEnvironmentPresentation";
-import { hasCloudPublicConfig } from "../cloud/publicConfig";
+import { useOwnerCredentialStatus, useOwnerRelayTunnels } from "../cloud/ownerCredential";
+import { hasCloudPublicConfig, resolveConnectAuthMode } from "../cloud/publicConfig";
 import { ConnectionStatusDot } from "./ConnectionStatusDot";
 import { useConnectionDiagnosis } from "./ConnectionDiagnosisDetails";
 import { environmentStatusText } from "./environmentStatusText";
@@ -52,7 +53,11 @@ export function CloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
   }
   // No cloud config means no `ClerkProvider` either, so `useAuth` would throw.
   if (!hasCloudPublicConfig()) {
-    return <ConnectedOnlyCloudEnvironmentRows {...props} />;
+    return resolveConnectAuthMode() === "owner" ? (
+      <OwnerCloudEnvironmentRows {...props} />
+    ) : (
+      <ConnectedOnlyCloudEnvironmentRows {...props} />
+    );
   }
   return <SignedInCloudEnvironmentRows {...props} />;
 }
@@ -60,6 +65,13 @@ export function CloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
 function SignedInCloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
   const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   if (!isSignedIn) return <ConnectedOnlyCloudEnvironmentRows {...props} />;
+  return <CloudEnvironmentRowsContent {...props} />;
+}
+
+function OwnerCloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
+  const signedIn = useOwnerCredentialStatus() === "stored";
+  const tunnels = useOwnerRelayTunnels();
+  if (!signedIn || !tunnels) return <ConnectedOnlyCloudEnvironmentRows {...props} />;
   return <CloudEnvironmentRowsContent {...props} />;
 }
 

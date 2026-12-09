@@ -18945,6 +18945,12 @@
   "864a4b6c1456fa46": "Exigir aprovação de novos dispositivos do Gradespace Connect",
   "3bcb3fc1a1c35db7": "Sua sessão não tem permissão para gerenciar o acesso.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Acessível de qualquer lugar em ",
+    ["hostname"],
+    ". Execute `gs connect unlink` para parar."
+  ],
+  "61925edb775a383d": "O acesso remoto está vinculado; o túnel está iniciando. Execute `gs connect unlink` para parar.",
   "74e07ef595e2da40": "Para editar estas configurações, pareie esta conexão com as permissões View relay e Manage relay.",
   "ce9d0639471630ee": "Clique em “Adicionar ambiente” para parear outro ambiente ou conecte um pelo Gradespace Connect.",
   "65bd4de1da736b95": "Clique em “Adicionar ambiente” para parear outro ambiente.",

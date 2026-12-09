@@ -26,14 +26,17 @@ import {
 } from "../agent-awareness/remoteRegistration";
 import { removeCloudEnvironments } from "./cloud-drafts";
 import { clearConnectOnboardingRequest, requestConnectOnboarding } from "./connectOnboarding";
-import { resolveRelayClerkTokenOptions } from "./publicConfig";
+import { resolveConnectAuthMode, resolveRelayClerkTokenOptions } from "./publicConfig";
 
 type ClerkInstance = ReturnType<typeof getClerkInstance>;
 
 /** Who is signed in to the relay, and the token that proves it. */
 export interface RelayAccountSource extends CloudAccountSource {
   readonly readToken: () => Promise<string | null>;
-  /** False for an owner token: it registers this device for alerts and lists no environments. */
+  /**
+   * False for an owner token on a relay without tunnels: it registers this device for alerts
+   * and lists no environments.
+   */
   readonly managedRelay: boolean;
 }
 
@@ -101,10 +104,12 @@ export const cloudAccountService = createCloudAccountService<RelayAccountSource>
   },
   // A not-yet-presented onboarding request belongs to the account that left.
   onSignOutTransition: clearConnectOnboardingRequest,
-  // An owner token has no cloud environments or drafts, and it is gone by the time this runs:
-  // removing it unregisters the device first, while the token still works.
+  // An owner token is gone by the time this runs: removing it unregisters the device first,
+  // while the token still works. Without tunnels it has no cloud environments or drafts either.
   cleanUp: ({ source, accountId, wasActive }) =>
-    source.managedRelay ? cleanUpCloudAccount(source, accountId, wasActive) : Promise.resolve(),
+    source.managedRelay
+      ? cleanUpCloudAccount(source, accountId, wasActive && resolveConnectAuthMode() === "clerk")
+      : Promise.resolve(),
   prepare: async ({ source, accountId, isCurrent }) => {
     if (!source.managedRelay) return;
     const storedAccount = await getComposerCloudAccountId();
@@ -121,6 +126,9 @@ export const cloudAccountService = createCloudAccountService<RelayAccountSource>
     }
     activateCloudRelayAccount(accountId, source.readToken);
     // Issued after cleanup so the sheet never lists the previous account's environments.
-    if (isAccountTransition) requestConnectOnboarding(accountId);
+    // Owner builds have no onboarding sheet to show.
+    if (isAccountTransition && resolveConnectAuthMode() === "clerk") {
+      requestConnectOnboarding(accountId);
+    }
   },
 });

@@ -60,7 +60,8 @@ import {
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
-import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
+import { usePrimaryCloudLinkState, useServerCloudLinkState } from "~/cloud/cloudLinkState";
+import { isManagedTunnelActive } from "~/cloud/t3ConnectState";
 import { t3ConnectMcpUrl } from "~/cloud/t3ConnectState";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
 import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
@@ -944,6 +945,57 @@ function ConfiguredCloudLinkRow({
   );
 }
 
+/**
+ * A server that linked itself with a tunnel (`gs connect link` against an owner-mode relay) in a
+ * build without relay config: only its address and device approval, which need no sign-in here.
+ */
+function ServerLinkedCloudLinkRow({
+  environmentId,
+  connectDeviceApproval,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly connectDeviceApproval: ConnectDeviceApprovalControl | null;
+}) {
+  const setting = useSearchableSetting();
+  const gt = useGT();
+  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
+  const linkState = useServerCloudLinkState(environmentId);
+  if (linkState === null || !isManagedTunnelActive(linkState, undefined)) return null;
+  return (
+    <>
+      <SettingsRow
+        title={gt`Gradespace Connect`}
+        description={
+          linkState.tunnelHostname
+            ? gt`Reachable from anywhere at ${{ hostname: linkState.tunnelHostname }}. Run \`gs connect unlink\` to stop.`
+            : gt`Remote access is linked; the tunnel is starting. Run \`gs connect unlink\` to stop.`
+        }
+      />
+      {connectDeviceApproval ? (
+        <SettingsRow
+          title={setting("connect-device-approval").title}
+          description={gt`Devices that sign in to your Gradespace Connect account wait until someone already connected here approves them.`}
+          control={
+            <CloudLinkSwitch
+              ariaLabel={gt`Require approval for new Gradespace Connect devices`}
+              checked={connectDeviceApproval.required}
+              disabled={!connectDeviceApproval.canManage}
+              disabledReason={
+                connectDeviceApproval.canManage
+                  ? null
+                  : gt`Your session does not have permission to manage access.`
+              }
+              onCheckedChange={(enabled) =>
+                updateEnvironmentSettings({ requireConnectDeviceApproval: enabled })
+              }
+            />
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Older servers have no device approval, so callers pass null and the row stays hidden. */
 export interface ConnectDeviceApprovalControl {
   readonly required: boolean;
@@ -962,7 +1014,14 @@ export function CloudLinkRow({
   readonly connectDeviceApproval: ConnectDeviceApprovalControl | null;
 }) {
   const gt = useGT();
-  if (!hasCloudPublicConfig()) return null;
+  if (!hasCloudPublicConfig()) {
+    return canReadRelay ? (
+      <ServerLinkedCloudLinkRow
+        environmentId={environmentId}
+        connectDeviceApproval={connectDeviceApproval}
+      />
+    ) : null;
+  }
   if (!canReadRelay) {
     return (
       <SettingsRow

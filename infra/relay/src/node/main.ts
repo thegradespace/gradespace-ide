@@ -14,23 +14,9 @@ import * as Schema from "effect/Schema";
 import * as HttpServer from "effect/http/HttpServer";
 
 import * as RelayConfiguration from "../Config.ts";
+import { loadCloudflare } from "./CloudflareTunnels.ts";
+import { read, RelayEnvInvalid } from "./env.ts";
 import { makeHttpEffect, type NodeRelayOptions } from "./runtime.ts";
-
-class RelayEnvInvalid extends Schema.TaggedError<RelayEnvInvalid>()("RelayEnvInvalid", {
-  variable: Schema.String,
-  problem: Schema.String,
-}) {
-  override get message(): string {
-    return `${this.variable} ${this.problem}`;
-  }
-}
-
-// Effect's own error for a missing variable does not say which one.
-const read = <A>(variable: string, config: (name: string) => Config.Config<A>) =>
-  Effect.mapError(
-    config(variable),
-    () => new RelayEnvInvalid({ variable, problem: "is missing or not valid" }),
-  );
 
 // A guessable owner token or job-signing secret would let a stranger act as the owner or forge pushes.
 const MIN_SECRET_LENGTH = 32;
@@ -121,6 +107,7 @@ const loadOptions = Effect.gen(function* () {
     });
   }
   const mint = yield* privateKey("RELAY_MINT_PRIVATE_KEY", { keyType: "ed25519" });
+  const cloudflare = yield* loadCloudflare;
   return {
     configuration: {
       relayIssuer: publicOrigin.origin,
@@ -132,9 +119,12 @@ const loadOptions = Effect.gen(function* () {
       cloudMintPublicKey: NodeCrypto.createPublicKey(mint.key)
         .export({ type: "spki", format: "pem" })
         .toString(),
-      managedEndpointBaseDomain: undefined,
-      managedEndpointNamespace: undefined,
+      managedEndpointBaseDomain: cloudflare?.baseDomain,
+      managedEndpointNamespace: cloudflare?.hostPrefix,
+      managedEndpointCleanupMode: cloudflare?.cleanupMode ?? "off",
+      legacyManagedEndpointCleanupMode: "off",
     },
+    cloudflare,
     databaseUrl: yield* read("DATABASE_URL", Config.Redacted),
     migrationsFolder: NodeURL.fileURLToPath(new URL("../../migrations/postgres", import.meta.url)),
     publicOrigin,
@@ -167,6 +157,11 @@ const layerMain = Layer.unwrap(
       authMode: options.configuration.auth.mode,
       apns: options.configuration.apns === null ? "off" : options.configuration.apns.environment,
       apnsBaseUrl: options.apnsBaseUrl ?? "Apple",
+      // Never the token.
+      managedTunnels:
+        options.cloudflare === null
+          ? "off"
+          : `${options.cloudflare.hostPrefix}-<id>.${options.cloudflare.baseDomain} (cleanup ${options.cloudflare.cleanupMode})`,
     });
     return Layer.unwrap(Effect.map(makeHttpEffect(options), HttpServer.serve()));
   }),

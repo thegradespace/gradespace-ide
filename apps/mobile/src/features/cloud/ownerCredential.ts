@@ -1,4 +1,8 @@
-import { createOwnerCredential, type OwnerCredentialStatus } from "@t3tools/client-runtime/relay";
+import {
+  createOwnerCredential,
+  createOwnerRelayTunnels,
+  type OwnerCredentialStatus,
+} from "@t3tools/client-runtime/relay";
 import { parseOwnerToken } from "@t3tools/shared/relayAuth";
 import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
@@ -24,7 +28,38 @@ export const ownerAccountSource: RelayAccountSource = {
   managedRelay: false,
 };
 
+/** The same owner, with the relay's list of computers and connections through their tunnels. */
+export const ownerTunnelAccountSource: RelayAccountSource = {
+  ...ownerAccountSource,
+  managedRelay: true,
+};
+
 export const loadOwnerCredential = credential.load;
+
+const OWNER_RELAY_TUNNELS_STORAGE_KEY = "gradespace.connect.relay-tunnels";
+
+let relayTunnels: ReturnType<typeof createOwnerRelayTunnels> | null = null;
+
+/** Owner builds only: whether the relay offers tunnels, starting from the last answer saved here. */
+export function ownerRelayTunnels(relayUrl: string) {
+  relayTunnels ??= createOwnerRelayTunnels({
+    relayUrl,
+    fetch: (input, init) => globalThis.fetch(input, init),
+    storage: {
+      read: () => SecureStore.getItemAsync(OWNER_RELAY_TUNNELS_STORAGE_KEY),
+      write: (value) => SecureStore.setItemAsync(OWNER_RELAY_TUNNELS_STORAGE_KEY, value),
+    },
+  });
+  return relayTunnels;
+}
+
+const subscribeRelayTunnels = (onChange: () => void) =>
+  relayTunnels?.subscribe(onChange) ?? (() => undefined);
+const readRelayTunnels = () => relayTunnels?.get() ?? false;
+
+export function useOwnerRelayTunnels(): boolean {
+  return useSyncExternalStore(subscribeRelayTunnels, readRelayTunnels, () => false);
+}
 
 const subscribeOwnerCredential = (onChange: () => void) => credential.addListener(onChange);
 

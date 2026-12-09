@@ -20346,6 +20346,12 @@
   "864a4b6c1456fa46": "Wymagaj zatwierdzenia nowych urządzeń Gradespace Connect",
   "3bcb3fc1a1c35db7": "Twoja sesja nie ma uprawnień do zarządzania dostępem.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Dostępne z dowolnego miejsca pod adresem ",
+    ["hostname"],
+    ". Uruchom `gs connect unlink`, aby zatrzymać."
+  ],
+  "61925edb775a383d": "Dostęp zdalny jest połączony; tunel się uruchamia. Uruchom `gs connect unlink`, aby zatrzymać.",
   "74e07ef595e2da40": "Aby edytować te ustawienia, sparuj to połączenie z uprawnieniami View relay i Manage relay.",
   "ce9d0639471630ee": "Kliknij „Dodaj środowisko”, aby sparować inne środowisko, albo połącz je z Gradespace Connect.",
   "65bd4de1da736b95": "Kliknij „Dodaj środowisko”, aby sparować inne środowisko.",

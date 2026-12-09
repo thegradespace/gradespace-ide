@@ -9,7 +9,12 @@ import {
   cloudAccountService,
   deactivateCloudRelayAccount,
 } from "./cloudAccountService";
-import { loadOwnerCredential, ownerAccountSource } from "./ownerCredential";
+import {
+  loadOwnerCredential,
+  ownerAccountSource,
+  ownerRelayTunnels,
+  ownerTunnelAccountSource,
+} from "./ownerCredential";
 import { resolveCloudPublicConfig } from "./publicConfig";
 
 const cloudConfig = resolveCloudPublicConfig();
@@ -24,6 +29,14 @@ if (publishableKey) {
   cloudAccountService.attach(ownerAccountSource);
   void settlePromise(loadOwnerCredential).then((result) =>
     reportAtomCommandResult(result, { label: "owner token load" }),
+  );
+  // A relay that gives each computer its own tunnel also lists them and connects this phone.
+  const tunnels = ownerRelayTunnels(cloudConfig.relay.url);
+  tunnels.subscribe(() =>
+    cloudAccountService.attach(tunnels.get() ? ownerTunnelAccountSource : ownerAccountSource),
+  );
+  void settlePromise(tunnels.load).then((result) =>
+    reportAtomCommandResult(result, { label: "owner relay tunnels check" }),
   );
 } else {
   // Without cloud config no account can ever activate, so drop anything a

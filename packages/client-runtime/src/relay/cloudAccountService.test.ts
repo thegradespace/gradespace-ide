@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { type CloudAccountSource, createCloudAccountService } from "./cloudAccountService.ts";
-import { createOwnerCredential, OWNER_ACCOUNT_ID } from "./ownerCredential.ts";
+import {
+  createOwnerCredential,
+  createOwnerRelayTunnels,
+  OWNER_ACCOUNT_ID,
+} from "./ownerCredential.ts";
 
 type Emit = (user: { readonly id: string } | null | undefined, clientId?: string) => void;
 
@@ -301,4 +305,90 @@ describe("createOwnerCredential", () => {
     await loaded;
     expect(service.getState()).toEqual({ _tag: "Active", accountId: OWNER_ACCOUNT_ID });
   });
+});
+
+describe("createOwnerRelayTunnels", () => {
+  const relayUrl = "https://relay.example.test/";
+  const run = async (input: {
+    readonly saved: string | null;
+    readonly relay: { readonly status: number; readonly body?: unknown } | "unreachable";
+  }) => {
+    const asked: Array<string> = [];
+    const written: Array<string> = [];
+    const tunnels = createOwnerRelayTunnels({
+      relayUrl,
+      fetch: async (url) => {
+        asked.push(String(url));
+        if (input.relay === "unreachable") throw new TypeError("Network request failed");
+        return Response.json(input.relay.body ?? {}, { status: input.relay.status });
+      },
+      storage: {
+        read: async () => input.saved,
+        write: async (value) => void written.push(value),
+      },
+    });
+    const offered = await tunnels.load();
+    return { offered, current: tunnels.get(), asked, written };
+  };
+
+  it.each([
+    {
+      label: "says yes",
+      saved: null,
+      relay: { status: 200, body: { managedEndpoints: true } },
+      offered: true,
+      written: ["1"],
+    },
+    {
+      label: "says no",
+      saved: "1",
+      relay: { status: 200, body: { managedEndpoints: false } },
+      offered: false,
+      written: ["0"],
+    },
+    {
+      label: "is an older relay without the route",
+      saved: "1",
+      relay: { status: 404 },
+      offered: false,
+      written: ["0"],
+    },
+    {
+      label: "answers with something else",
+      saved: null,
+      relay: { status: 200, body: { managedEndpoints: "yes" } },
+      offered: false,
+      written: ["0"],
+    },
+    {
+      label: "cannot be reached, keeping the saved yes",
+      saved: "1",
+      relay: "unreachable",
+      offered: true,
+      written: [],
+    },
+    {
+      label: "cannot be reached, with nothing saved",
+      saved: null,
+      relay: "unreachable",
+      offered: false,
+      written: [],
+    },
+    {
+      label: "fails, keeping the saved yes",
+      saved: "1",
+      relay: { status: 502 },
+      offered: true,
+      written: [],
+    },
+  ] as const)(
+    "lists computers through the relay only when it offers tunnels: relay $label",
+    async (input) => {
+      const result = await run(input);
+      expect(result.asked).toEqual(["https://relay.example.test/v1/gradespace/capabilities"]);
+      expect(result.offered).toBe(input.offered);
+      expect(result.current).toBe(input.offered);
+      expect(result.written).toEqual(input.written);
+    },
+  );
 });

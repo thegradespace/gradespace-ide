@@ -19023,6 +19023,12 @@
   "864a4b6c1456fa46": "Exiger l’approbation des nouveaux appareils Gradespace Connect",
   "3bcb3fc1a1c35db7": "Votre session n’est pas autorisée à gérer l’accès.",
   "645c140288a081d9": "Gradespace Connect",
+  "d80ad33ceb0d8e1a": [
+    "Accessible de partout à l’adresse ",
+    ["hostname"],
+    ". Lancez `gs connect unlink` pour arrêter."
+  ],
+  "61925edb775a383d": "L’accès à distance est lié ; le tunnel démarre. Lancez `gs connect unlink` pour arrêter.",
   "74e07ef595e2da40": "Pour modifier ces paramètres, appairez cette connexion avec les autorisations Voir le relais et Gérer le relais.",
   "ce9d0639471630ee": "Cliquez sur « Ajouter un environnement » pour appairer un autre environnement, ou connectez-en un depuis Gradespace Connect.",
   "65bd4de1da736b95": "Cliquez sur « Ajouter un environnement » pour appairer un autre environnement.",
