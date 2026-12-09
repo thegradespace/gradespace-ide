@@ -127,6 +127,27 @@ describe("Antigravity usage limits", () => {
       }).pipe(Effect.scoped),
     );
 
+    it.effect("reads the keyring sign-in when the CLI kept no token file", () =>
+      Effect.gen(function* () {
+        if (yield* HostProcess.isWindows) return;
+        const limits = yield* probeWith({
+          signedIn: false,
+          script: [
+            `[ "$1 $2" = "usage --json" ] || exit 9`,
+            `[ -z "$SSH_CONNECTION$AGY_ACP_FORCE_FILE_STORAGE" ] || exit 7`,
+            `case "$HOME" in *usage-home*) exit 6 ;; esac`,
+            `printf '%s' ${shellQuote(JSON.stringify(USAGE_OUTPUT))}`,
+          ].join("\n"),
+        });
+        expect(limits.unavailable).toBeUndefined();
+        expect(limits.windows.map((window) => window.id)).toEqual([
+          "gemini-5h",
+          "gemini-weekly",
+          "3p-5h",
+        ]);
+      }).pipe(Effect.scoped),
+    );
+
     it.effect("groups Gemini 5-hour and weekly ahead of Claude and GPT windows", () =>
       Effect.gen(function* () {
         if (yield* HostProcess.isWindows) return;

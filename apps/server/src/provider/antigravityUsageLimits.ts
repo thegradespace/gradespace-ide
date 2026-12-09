@@ -25,6 +25,7 @@ import {
 } from "@t3tools/provider-core/server/usageLimits";
 
 import {
+  antigravityKeyringUsageEnvironment,
   antigravityUsageEnvironment,
   resolveAntigravityCaBundle,
 } from "./antigravityAuthSupport.ts";
@@ -146,14 +147,6 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     if (input.authMethod !== "oauth-personal" && input.authMethod !== "oauth-business") {
       return makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" });
     }
-    if (!(yield* fs.exists(tokenPath))) {
-      yield* fs.remove(usageTokenPath, { force: true });
-      return makeUnavailableUsageLimits({
-        checkedAt,
-        reason: "unsupported",
-        message: SIGN_IN_MESSAGE,
-      });
-    }
     const executable = yield* input.executable;
     if (
       executable.version !== null &&
@@ -165,17 +158,29 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
         message: UPDATE_MESSAGE,
       });
     }
-    // Copy each time so the read follows the instance's current sign-in, not an older account.
-    yield* fs.makeDirectory(path.dirname(usageTokenPath), { recursive: true, mode: 0o700 });
-    yield* fs.copyFile(tokenPath, usageTokenPath);
-    yield* fs.chmod(usageTokenPath, 0o600);
-    const env = antigravityUsageEnvironment(input.environment, usageHome, caBundlePath);
+    let env: NodeJS.ProcessEnv;
+    let cwd: string;
+    if (yield* fs.exists(tokenPath)) {
+      // Copy each time so the read follows the instance's current sign-in, not an older account.
+      yield* fs.makeDirectory(path.dirname(usageTokenPath), { recursive: true, mode: 0o700 });
+      yield* fs.copyFile(tokenPath, usageTokenPath);
+      yield* fs.chmod(usageTokenPath, 0o600);
+      env = antigravityUsageEnvironment(input.environment, usageHome, caBundlePath);
+      cwd = usageHome;
+    } else {
+      // No token file: the CLI kept the sign-in in the OS keyring (agy 1.5.27 on macOS), where
+      // sessions find it too. Read usage from there; "please sign in" below covers signed-out.
+      yield* fs.remove(usageTokenPath, { force: true });
+      env = antigravityKeyringUsageEnvironment(input.environment, caBundlePath);
+      yield* fs.makeDirectory(input.profileDirectory, { recursive: true, mode: 0o700 });
+      cwd = input.profileDirectory;
+    }
     const resolved = yield* resolveSpawnCommand(executable.executablePath, ["usage", "--json"], {
       env,
     });
     const child = yield* spawner.spawn(
       ChildProcess.make(resolved.command, resolved.args, {
-        cwd: usageHome,
+        cwd,
         env,
         extendEnv: false,
         shell: resolved.shell,
