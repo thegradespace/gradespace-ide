@@ -44,6 +44,14 @@
     ${EndIf}
     Pop $0
   !endif
+
+  # The template relaunches after a silent install only with --force-run, which WinGet does not pass.
+  ${If} ${Silent}
+  ${AndIfNot} ${isForceRun}
+  ${AndIf} $t3AppWasRunning == 1
+    HideWindow
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
+  ${EndIf}
 !macroend
 
 ; One-click per-user installs default to Programs\<package name> ("t3code"). Seed the
@@ -58,12 +66,4 @@
     ${EndIf}
     Pop $0
   !endif
-
-  # The template relaunches after a silent install only with --force-run, which WinGet does not pass.
-  ${If} ${Silent}
-  ${AndIfNot} ${isForceRun}
-  ${AndIf} $t3AppWasRunning == 1
-    HideWindow
-    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
-  ${EndIf}
 !macroend
