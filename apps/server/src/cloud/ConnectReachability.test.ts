@@ -225,6 +225,48 @@ describe("ConnectReachability DNS failures", () => {
   );
 });
 
+describe("ConnectReachability stale local DNS", () => {
+  it.effect("asks again at the public DNS address and reports what other devices see", () =>
+    Effect.gen(function* () {
+      using _connect = mockEdgeConnect();
+      const endpointCalls: Array<boolean> = [];
+      const fetch: typeof globalThis.fetch = async (url) => {
+        const href = String(url);
+        if (href.startsWith("https://1.1.1.1/dns-query")) {
+          return new Response(
+            JSON.stringify({ Status: 0, Answer: [{ type: 1, data: "104.16.0.1" }] }),
+          );
+        }
+        endpointCalls.push(false);
+        throw new TypeError("fetch failed", {
+          cause: Object.assign(new Error("getaddrinfo ENOTFOUND env.example.test"), {
+            code: "ENOTFOUND",
+            syscall: "getaddrinfo",
+          }),
+        });
+      };
+      const result = yield* ConnectReachability.ConnectReachability.use(
+        (reachability) => reachability.check,
+      ).pipe(
+        Effect.provide(
+          reachabilityLayer(Effect.die("unused"), () => Effect.succeed(false), {
+            httpClient: FetchHttpClient.layer,
+          }),
+        ),
+        Effect.provideService(FetchHttpClient.Fetch, fetch),
+        Effect.provideService(ConnectReachability.PinnedFetch, (address) =>
+          Effect.succeed(async (_url, init) => {
+            endpointCalls.push(address === "104.16.0.1" && init?.redirect === "manual");
+            return new Response("{}", { status: 200 });
+          }),
+        ),
+      );
+      expect(endpointCalls).toEqual([false, true]);
+      expect(result.status).toBe("reachable");
+    }),
+  );
+});
+
 describe("ConnectReachability endpoint probe", () => {
   it.effect("reports a redirect as the endpoint's answer without following it", () =>
     Effect.gen(function* () {

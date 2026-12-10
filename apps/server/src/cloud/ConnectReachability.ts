@@ -1,3 +1,4 @@
+import * as NodeModule from "node:module";
 import * as NodeNet from "node:net";
 
 import {
@@ -22,6 +23,7 @@ import * as SynchronizedRef from "effect/SynchronizedRef";
 import * as Schema from "effect/Schema";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
+import type * as Undici from "undici";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { saveUptime } from "./alwaysOn.ts";
@@ -231,7 +233,45 @@ const DNS_ERROR_CODES = new Set(["ENOTFOUND", "EAI_AGAIN", "EAI_NONAME"]);
 // the resolver did not answer. glibc behind systemd-resolved can report NXDOMAIN as EBUSY.
 const NOT_FOUND_CODES = new Set(["ENOTFOUND", "EAI_NONAME", "EBUSY"]);
 
-const DnsJsonAnswer = Schema.Struct({ Status: Schema.Number });
+const DnsJsonAnswer = Schema.Struct({
+  Status: Schema.Number,
+  Answer: Schema.optional(
+    Schema.Array(Schema.Struct({ type: Schema.Number, data: Schema.String })),
+  ),
+});
+const DNS_TYPE_A = 1;
+
+// undici is external to the CLI bundle; Node single-executables can load it from disk only with require.
+const requireUndici = NodeModule.createRequire(import.meta.url);
+
+/**
+ * A fetch that connects to `address` for every host, keeping the hostname for TLS and the
+ * Host header. Node's own fetch rejects the npm undici's Agent, so it uses undici's fetch.
+ */
+export class PinnedFetch extends Context.Reference<
+  (address: string) => Effect.Effect<typeof globalThis.fetch, never, Scope.Scope>
+>("t3/cloud/ConnectReachability/PinnedFetch", {
+  defaultValue: () => (address) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const undici = requireUndici("undici") as typeof Undici;
+        const dispatcher = new undici.Agent({
+          allowH2: false,
+          connect: {
+            lookup: (_hostname, options, callback) =>
+              options.all ? callback(null, [{ address, family: 4 }]) : callback(null, address, 4),
+          },
+        });
+        const fetch = (input: string | URL | Request, init?: RequestInit) =>
+          undici.fetch(input instanceof Request ? input.url : input, {
+            ...(init as unknown as Undici.RequestInit),
+            dispatcher,
+          }) as unknown as Promise<Response>;
+        return { dispatcher, fetch: fetch as typeof globalThis.fetch };
+      }),
+      ({ dispatcher }) => Effect.promise(() => dispatcher.close()),
+    ).pipe(Effect.map(({ fetch }) => fetch)),
+}) {}
 
 const canOpenTcp = (host: string, port: number) =>
   Effect.callback<boolean>((resume) => {
@@ -306,14 +346,17 @@ const make = Effect.gen(function* () {
   );
 
   // DNS JSON status 0 is NOERROR (the name exists, even with no A record) and 3 is NXDOMAIN.
-  const existsInPublicDns = Effect.fn("ConnectReachability.existsInPublicDns")(
+  const lookupPublicDns = Effect.fn("ConnectReachability.lookupPublicDns")(
     function* (hostname: string) {
       const response = yield* httpClient.get(PUBLIC_DNS_OVER_HTTPS, {
         urlParams: { name: hostname, type: "A" },
         headers: { accept: "application/dns-json" },
       });
-      const { Status } = yield* HttpClientResponse.schemaBodyJson(DnsJsonAnswer)(response);
-      return Status === 0 ? true : Status === 3 ? false : null;
+      const { Status, Answer } = yield* HttpClientResponse.schemaBodyJson(DnsJsonAnswer)(response);
+      return {
+        exists: Status === 0 ? true : Status === 3 ? false : null,
+        addresses: (Answer ?? []).filter((r) => r.type === DNS_TYPE_A).map((r) => r.data),
+      };
     },
     Effect.scoped,
     Effect.timeoutOption(PUBLIC_DNS_TIMEOUT),
@@ -321,49 +364,75 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => null),
   );
 
-  const probeEndpoint = Effect.fn("ConnectReachability.probeEndpoint")(
-    function* (hostname: string) {
-      // Like the relay's health check, a redirect is the endpoint's answer, never followed.
-      const response = yield* httpClient
-        .get(`https://${hostname}/.well-known/t3/environment`, { acceptJson: true })
-        .pipe(
-          Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
-          Effect.timeoutOption(ENDPOINT_REQUEST_TIMEOUT),
-        );
-      if (Option.isNone(response)) return { kind: "timeout" } satisfies EndpointProbe;
-      const { status } = response.value;
-      if (status !== 530) return { kind: "status", status } satisfies EndpointProbe;
-      // Cloudflare's error page is HTML unless the client accepts JSON, which carries
-      // `"error_code":1033`. Clients that send no User-Agent get `error code: 1033`.
-      const body = yield* response.value.text.pipe(
-        Effect.timeoutOption(ERROR_BODY_READ_TIMEOUT),
-        Effect.orElseSucceed(() => Option.none<string>()),
+  const requestEndpoint = Effect.fn("ConnectReachability.requestEndpoint")(function* (
+    hostname: string,
+  ) {
+    // Like the relay's health check, a redirect is the endpoint's answer, never followed.
+    const response = yield* httpClient
+      .get(`https://${hostname}/.well-known/t3/environment`, { acceptJson: true })
+      .pipe(
+        Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
+        Effect.timeoutOption(ENDPOINT_REQUEST_TIMEOUT),
       );
-      const code = /error[_ ]code"?:\s*(\d{4})/i.exec(Option.getOrElse(body, () => ""))?.[1];
-      return (
-        code === undefined
-          ? { kind: "status", status }
-          : { kind: "status", status, cloudflareError: code }
-      ) satisfies EndpointProbe;
+    if (Option.isNone(response)) return { kind: "timeout" } satisfies EndpointProbe;
+    const { status } = response.value;
+    if (status !== 530) return { kind: "status", status } satisfies EndpointProbe;
+    // Cloudflare's error page is HTML unless the client accepts JSON, which carries
+    // `"error_code":1033`. Clients that send no User-Agent get `error code: 1033`.
+    const body = yield* response.value.text.pipe(
+      Effect.timeoutOption(ERROR_BODY_READ_TIMEOUT),
+      Effect.orElseSucceed(() => Option.none<string>()),
+    );
+    const code = /error[_ ]code"?:\s*(\d{4})/i.exec(Option.getOrElse(body, () => ""))?.[1];
+    return (
+      code === undefined
+        ? { kind: "status", status }
+        : { kind: "status", status, cloudflareError: code }
+    ) satisfies EndpointProbe;
+  }, Effect.scoped);
+
+  // A lookup made just before the relay published the record leaves a cached "not found"
+  // here for the zone's negative TTL (30 minutes) while other devices resolve the name. Ask
+  // the endpoint again at the address public DNS gives, so the check reports what they see.
+  const requestViaPublicDns = Effect.fn("ConnectReachability.requestViaPublicDns")(
+    function* (hostname: string, address: string) {
+      const fetch = yield* (yield* PinnedFetch)(address);
+      return yield* requestEndpoint(hostname).pipe(
+        Effect.provideService(FetchHttpClient.Fetch, fetch),
+      );
     },
     Effect.scoped,
-    (effect, hostname) =>
-      effect.pipe(
-        Effect.catch((error) => {
-          const code = dnsLookupErrorCode(error);
-          if (code === null) return Effect.succeed<EndpointProbe>({ kind: "network_error" });
-          if (!NOT_FOUND_CODES.has(code))
-            return Effect.succeed<EndpointProbe>({ kind: "dns_failed" });
-          return existsInPublicDns(hostname).pipe(
-            Effect.map((existsPublicly): EndpointProbe =>
-              existsPublicly === null
-                ? { kind: "dns_failed" }
-                : { kind: "dns_failed", existsPublicly },
-            ),
-          );
-        }),
-      ),
+    Effect.map((probe) => (probe.kind === "status" ? probe : null)),
+    Effect.orElseSucceed(() => null),
   );
+
+  const probeEndpoint = Effect.fn("ConnectReachability.probeEndpoint")(function* (
+    hostname: string,
+  ) {
+    return yield* requestEndpoint(hostname).pipe(
+      Effect.catch((error) => {
+        const code = dnsLookupErrorCode(error);
+        if (code === null) return Effect.succeed<EndpointProbe>({ kind: "network_error" });
+        if (!NOT_FOUND_CODES.has(code))
+          return Effect.succeed<EndpointProbe>({ kind: "dns_failed" });
+        return Effect.gen(function* () {
+          const publicDns = yield* lookupPublicDns(hostname);
+          if (publicDns === null || publicDns.exists === null) {
+            return { kind: "dns_failed" } satisfies EndpointProbe;
+          }
+          const address = publicDns.addresses[0];
+          const viaPublicDns =
+            publicDns.exists && address !== undefined
+              ? yield* requestViaPublicDns(hostname, address)
+              : null;
+          return (viaPublicDns ?? {
+            kind: "dns_failed",
+            existsPublicly: publicDns.exists,
+          }) satisfies EndpointProbe;
+        });
+      }),
+    );
+  });
 
   const gatherFacts = Effect.gen(function* () {
     const managedTunnelConfigured = Option.isSome(

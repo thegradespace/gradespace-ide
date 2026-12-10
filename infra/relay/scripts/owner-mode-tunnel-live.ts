@@ -1,5 +1,6 @@
 // @effect-diagnostics nodeBuiltinImport:off globalFetch:off processEnvInEffect:off - Live developer check: Docker, the built server CLI, a local TLS proxy and the Cloudflare API.
 import * as NodeChildProcess from "node:child_process";
+import * as NodeDnsPromises from "node:dns/promises";
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";
 import * as NodeHttps from "node:https";
@@ -390,34 +391,25 @@ const main = Effect.gen(function* () {
   );
 
   yield* Console.log("\n--- tunnel ---");
-  // Ask nothing that resolves the name locally until public DNS has it: an early miss is
-  // cached by the OS resolver and the server's own check then reports dns_failed for minutes.
+  // Like `gs connect link`, check right away. A lookup this early can leave a cached "not
+  // found" on this Mac; the server must still report the tunnel reachable.
   let pending: ReadonlyArray<Record<string, unknown>> = [];
   for (let attempt = 0; attempt < 36 && pending.length === 0; attempt++) {
     pending = yield* testRecords();
-    if (pending.length === 0) yield* Effect.sleep("5 seconds");
+    if (pending.length === 0) yield* Effect.sleep("1 second");
   }
   yield* expect(
     "the relay published a gstest DNS record",
     pending.length === 1,
     toJson(pending.map((r) => r.name)),
   );
-  let resolved = false;
-  for (let attempt = 0; attempt < 36 && !resolved; attempt++) {
-    const answer = yield* promise("resolve via public DNS", async () =>
-      (
-        await fetch(
-          `https://cloudflare-dns.com/dns-query?name=${String(pending[0]!.name)}&type=A`,
-          {
-            headers: { accept: "application/dns-json" },
-          },
-        )
-      ).json(),
-    );
-    resolved = Array.isArray(field(answer, "Answer"));
-    if (!resolved) yield* Effect.sleep("5 seconds");
-  }
-  yield* expect("public DNS resolves the address", resolved, String(pending[0]!.name));
+  const early = yield* Effect.promise(() =>
+    NodeDnsPromises.lookup(String(pending[0]!.name)).then(
+      () => "resolved",
+      (error: NodeJS.ErrnoException) => error.code ?? "failed",
+    ),
+  );
+  yield* Console.log(`..  first local lookup: ${early}`);
   let reach: unknown = null;
   for (let attempt = 0; attempt < 36; attempt++) {
     const st = yield* status(baseDir);
@@ -473,7 +465,7 @@ const main = Effect.gen(function* () {
   const hold = Number(flag("--hold") ?? "0");
   if (hold > 0) {
     yield* Console.log(
-      `HOLD  open https://${host}/ on your phone (mobile data, Tailscale off) - ${hold} min`,
+      `HOLD  open https://${host}/.well-known/t3/environment on your phone (mobile data, Tailscale off) - ${hold} min`,
     );
     NodeFS.writeFileSync(
       NodePath.join(NodeOS.homedir(), ".config/gradespace-connect/live-test-host"),
