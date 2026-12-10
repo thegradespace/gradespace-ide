@@ -437,6 +437,20 @@ const main = Effect.gen(function* () {
   const newTunnels = (yield* liveTunnels()).filter((t) => !tunnelsBefore.has(t.id));
   yield* expect("one new tunnel exists", newTunnels.length === 1, toJson(newTunnels));
   yield* Console.log(`ok  ${host} reachable (${toJson(reach)}), tunnel ${newTunnels[0]!.name}`);
+  // Other devices cache a "not found" too, so ask the homelab only once public DNS has the name.
+  let resolved = false;
+  for (let attempt = 0; attempt < 36 && !resolved; attempt++) {
+    const answer = yield* promise("resolve via public DNS", async () =>
+      (
+        await fetch(`https://cloudflare-dns.com/dns-query?name=${host}&type=A`, {
+          headers: { accept: "application/dns-json" },
+        })
+      ).json(),
+    );
+    resolved = Array.isArray(field(answer, "Answer"));
+    if (!resolved) yield* Effect.sleep("5 seconds");
+  }
+  yield* expect("public DNS resolves the address", resolved, host);
   const fromHomelab = yield* capture(
     "fetch the address from the homelab",
     "ssh",
