@@ -3002,7 +3002,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     buildConfig.linux = {
       target: target === "AppImage" ? [target, "deb"] : [target],
-      executableName: "t3code",
+      // The command, launcher file and icon name people see on Linux (/usr/bin/gradespace-ide).
+      // Not `gs`: Ghostscript already owns /usr/bin/gs on most Linux systems.
+      executableName: "gradespace-ide",
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
@@ -3030,10 +3032,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       };
     }
     buildConfig.deb = {
+      packageName: "gradespace-ide",
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
         `${path.join(repoRoot, "apps/desktop/resources/linux/com.gradespace.ide.metainfo.xml")}=/usr/share/metainfo/com.gradespace.ide.metainfo.xml`,
-        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/t3code/copyright`,
+        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/gradespace-ide/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
       depends: [

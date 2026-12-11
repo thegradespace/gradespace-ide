@@ -413,6 +413,35 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
+  it.effect("names the Linux command, launcher and .deb package for Gradespace IDE", () =>
+    Effect.gen(function* () {
+      const config = yield* createBuildConfig(
+        "linux",
+        "AppImage",
+        "0.0.37",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const linux = config.linux as { executableName: string };
+      const deb = config.deb as { packageName: string; fpm: string[] };
+
+      // `gs` is Ghostscript's command on most Linux systems, so the app must not take it.
+      assert.equal(linux.executableName, "gradespace-ide");
+      assert.equal(deb.packageName, "gradespace-ide");
+      assert.isTrue(
+        deb.fpm.some((entry) => entry.endsWith("=/usr/share/doc/gradespace-ide/copyright")),
+      );
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "pingdotgg/t3code" } }),
+        ),
+      ),
+    ),
+  );
+
   // pnpm writes "set this to true or false" placeholders into allowBuilds when a
   // tarball changes. pnpm ignores them, but the release build decode rejects them.
   it.effect("decodes the repo allowBuilds and every file: tarball it names exists", () =>
