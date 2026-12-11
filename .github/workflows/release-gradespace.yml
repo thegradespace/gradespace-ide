@@ -297,7 +297,7 @@ jobs:
           chmod +x "$appimage"
           (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
           xvfb-run -a node scripts/smoke-desktop-app.ts --artifacts-dir "$RUNNER_TEMP/desktop-launch-check" \
-            --executable "$RUNNER_TEMP/squashfs-root/t3code"
+            --executable "$RUNNER_TEMP/squashfs-root/gradespace-ide"
 
       - name: Upload launch check output
         if: failure()
