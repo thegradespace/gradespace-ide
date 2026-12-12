@@ -2722,6 +2722,37 @@ export function createServerEnvironmentAtoms<R, E>(
           JSON.stringify([environmentId, input.threadId, input.turnItemId]),
       },
     }),
+    // Gradespace Safe agent secrets. Each card answers once; unlocking and stopping share a lane.
+    safeAgentSecrets: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:safe-agent-secrets",
+      tag: WS_METHODS.safeAgentSecretsSubscribe,
+      idleTtlMs: 30_000,
+    }),
+    unlockSafeAgentSecrets: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:safe-agent-secrets:unlock",
+      tag: WS_METHODS.safeAgentSecretsUnlock,
+      concurrency: { mode: "singleFlight", key: ({ environmentId }) => environmentId },
+    }),
+    stopSafeAgentSecrets: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:safe-agent-secrets:stop",
+      tag: WS_METHODS.safeAgentSecretsStop,
+    }),
+    decideSafeAgentSecrets: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:safe-agent-secrets:decide",
+      tag: WS_METHODS.safeAgentSecretsDecide,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.approvalId]),
+      },
+    }),
+    revokeSafeAgentGrant: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:safe-agent-secrets:revoke-grant",
+      tag: WS_METHODS.safeAgentSecretsRevokeGrant,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.grantId]),
+      },
+    }),
     answerFeedbackRequest: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:agent-feedback:answer-request",
       tag: WS_METHODS.agentFeedbackAnswerRequest,
