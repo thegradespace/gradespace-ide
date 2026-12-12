@@ -1,9 +1,9 @@
-import type { SafeAgentApproval, SafeAgentGrant } from "@t3tools/contracts";
+import type { SafeAgentApproval } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import "~/index.css";
 import { render } from "../../../test/render";
-import { SafeAgentApprovalCard } from "./SafeAgentApprovalCard";
+import { SafeAgentApprovalCard, type SafeAgentThreadAnswerView } from "./SafeAgentApprovalCard";
 
 const approval = (overrides: Partial<SafeAgentApproval> = {}): SafeAgentApproval => ({
   approvalId: "apr_1",
@@ -24,20 +24,16 @@ const approval = (overrides: Partial<SafeAgentApproval> = {}): SafeAgentApproval
   ...overrides,
 });
 
-const grant: SafeAgentGrant = {
+const live: SafeAgentThreadAnswerView = {
+  kind: "live",
   grantId: "grt_1",
-  threadId: "thread-a",
-  agent: "Claude",
-  projectId: "prj_shop",
-  env: "staging",
-  keys: ["STRIPE_KEY", "DATABASE_URL"],
-  grantedAt: "2026-12-12T10:01:00.000Z",
   expiresAt: "2026-12-12T18:01:00.000Z",
+  until: "18:01",
 };
 
 function renderCard(props: {
   readonly approval: SafeAgentApproval;
-  readonly grant?: SafeAgentGrant | null;
+  readonly threadAnswer?: SafeAgentThreadAnswerView | null;
   readonly busy?: boolean;
   readonly error?: string | null;
 }) {
@@ -47,7 +43,7 @@ function renderCard(props: {
     screen: render(
       <SafeAgentApprovalCard
         approval={props.approval}
-        grant={props.grant ?? null}
+        threadAnswer={props.threadAnswer ?? null}
         busy={props.busy ?? false}
         error={props.error ?? null}
         {...handlers}
@@ -107,14 +103,14 @@ describe("SafeAgentApprovalCard", () => {
       .toHaveTextContent("The agent broker isn't running.");
   });
 
-  it("shows a thread answer with Revoke while its grant lasts", async () => {
+  it("shows a thread answer with its end time and Revoke while its grant lasts", async () => {
     const { screen: rendering, handlers } = renderCard({
       approval: approval({ state: "allowed_thread", via: "ide" }),
-      grant,
+      threadAnswer: live,
     });
     await using screen = await rendering;
     await expect
-      .element(screen.getByText("Allowed for this thread", { exact: true }))
+      .element(screen.getByText("Allowed for this thread until 18:01", { exact: true }))
       .toBeVisible();
     await screen.getByRole("button", { name: "Revoke" }).click();
     expect(handlers.onRevoke).toHaveBeenCalledWith("grt_1");
@@ -122,10 +118,28 @@ describe("SafeAgentApprovalCard", () => {
     expect(handlers.onDismiss).toHaveBeenCalled();
   });
 
-  it("says a thread answer has ended once its grant is gone", async () => {
-    const { screen: rendering } = renderCard({ approval: approval({ state: "allowed_thread" }) });
+  it("says a thread answer has ended once a version 1 broker's grant is gone", async () => {
+    const { screen: rendering } = renderCard({
+      approval: approval({ state: "allowed_thread" }),
+      threadAnswer: { kind: "ended", reason: null },
+    });
     await using screen = await rendering;
     await expect.element(screen.getByText("Allowed for this thread, now ended")).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["expired", "Allowed for this thread, now expired"],
+    ["revoked", "Allowed for this thread, now revoked"],
+    ["thread_ended", "Allowed for this thread, ended with the thread"],
+    ["broker_stopped", "Allowed for this thread, ended when the agent broker stopped"],
+  ] as const)("says why a version 2 broker ended the grant (%s)", async (reason, label) => {
+    const { screen: rendering } = renderCard({
+      approval: approval({ state: "allowed_thread", grantId: "grt_1", grantEnded: reason }),
+      threadAnswer: { kind: "ended", reason },
+    });
+    await using screen = await rendering;
+    await expect.element(screen.getByText(label, { exact: true })).toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
   });
 
@@ -149,7 +163,7 @@ describe("SafeAgentApprovalCard", () => {
     await using screen = await render(
       <SafeAgentApprovalCard
         approval={approval({ argv: ["node", "-e", "x".repeat(200)] })}
-        grant={null}
+        threadAnswer={null}
         busy={false}
         error={null}
         onDecide={() => {}}

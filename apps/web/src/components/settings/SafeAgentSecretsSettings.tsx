@@ -5,11 +5,16 @@ import {
 import type { EnvironmentId, SafeAgentGrant } from "@t3tools/contracts";
 import { Redacted } from "effect";
 import { T, Var, useGT, useMessages } from "gt-react";
+import { TriangleAlertIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
+
+import { useClientSettings } from "../../hooks/useSettings";
 
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { formatUpcomingTimestamp } from "../../timestampFormat";
+import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -95,6 +100,7 @@ function SafeAgentSecretsStatus(props: {
   const revoke = useAtomCommand(serverEnvironment.revokeSafeAgentGrant, {
     label: "revoke Gradespace Safe grant",
   });
+  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const [unlockOpen, setUnlockOpen] = useState(false);
   if (state === null) return null;
 
@@ -126,12 +132,14 @@ function SafeAgentSecretsStatus(props: {
       {state.message !== null && (state.status === "failed" || state.status === "locked") ? (
         <p className="text-destructive-foreground text-xs">{state.message}</p>
       ) : null}
+      {state.secretKeySaved === false ? <SafeAgentSecretKeyNotice /> : null}
       {state.status === "running" && state.grants.length > 0 ? (
         <ul className="flex flex-col gap-1.5" aria-label={gt`Thread approvals`}>
           {state.grants.map((grant) => (
             <SafeAgentGrantItem
               key={grant.grantId}
               grant={grant}
+              until={formatUpcomingTimestamp(grant.expiresAt, timestampFormat)}
               onRevoke={() =>
                 void revoke({
                   environmentId: props.environmentId,
@@ -180,8 +188,30 @@ function SafeAgentSecretsStatusText(props: {
   }
 }
 
-function SafeAgentGrantItem(props: {
+/**
+ * Shown when Safe's broker says this computer hasn't saved the account's Secret Key (protocol
+ * version 2): the person has to type it each time they unlock. Wording follows Safe's own.
+ */
+export function SafeAgentSecretKeyNotice() {
+  return (
+    <Alert variant="warning" size="compact" role="note">
+      <TriangleAlertIcon aria-hidden />
+      <AlertDescription>
+        <p>
+          <T>
+            This computer hasn’t saved your Secret Key, so you need to type it each time you unlock.
+            To save it, run <code>gsafe login --remember-secret-key</code>.
+          </T>
+        </p>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+/** One "Allow for this thread" grant; `until` is when it ends, ready to read. */
+export function SafeAgentGrantItem(props: {
   readonly grant: SafeAgentGrant;
+  readonly until: string;
   readonly onRevoke: () => void;
 }) {
   const { grant } = props;
@@ -190,7 +220,8 @@ function SafeAgentGrantItem(props: {
       <span className="min-w-0 text-xs">
         <T>
           <Var>{grant.agent}</Var> may use <Var>{grant.keys.join(", ")}</Var> from{" "}
-          <Var>{grant.projectId}</Var> <Var>{grant.env}</Var> in this thread
+          <Var>{grant.projectId}</Var> <Var>{grant.env}</Var> in this thread until{" "}
+          <Var>{props.until}</Var>
         </T>
       </span>
       <Button size="xs" variant="ghost" onClick={props.onRevoke}>

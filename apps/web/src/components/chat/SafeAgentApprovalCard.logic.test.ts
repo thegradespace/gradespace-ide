@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   safeAgentCommandLine,
   safeAgentEnvBadgeVariant,
-  safeAgentGrantForApproval,
+  safeAgentThreadAnswer,
   safeAgentThreadApprovals,
 } from "./SafeAgentApprovalCard.logic";
 
@@ -42,6 +42,8 @@ const state = (approvals: ReadonlyArray<SafeAgentApproval>): SafeAgentSecretsSta
   status: "running",
   cliVersion: "0.4.0",
   message: null,
+  protocolVersion: 2,
+  secretKeySaved: true,
   approvals,
   grants: [],
 });
@@ -68,21 +70,70 @@ describe("safeAgentThreadApprovals", () => {
   });
 });
 
-describe("safeAgentGrantForApproval", () => {
-  it("finds the grant a thread answer made", () => {
-    expect(safeAgentGrantForApproval(approval({ state: "allowed_thread" }), [grant])).toBe(grant);
+const NOW = Date.parse("2026-12-12T12:00:00.000Z");
+
+describe("safeAgentThreadAnswer with a version 1 broker", () => {
+  it("finds the grant a thread answer made by what it covers", () => {
+    expect(safeAgentThreadAnswer(approval({ state: "allowed_thread" }), [grant], NOW)).toEqual({
+      kind: "live",
+      grantId: "grt_1",
+      expiresAt: "2026-12-12T18:01:00.000Z",
+    });
   });
 
   it("ignores other threads, missing keys and answers that weren't for the thread", () => {
-    expect(safeAgentGrantForApproval(approval({ state: "allowed_once" }), [grant])).toBeNull();
+    expect(safeAgentThreadAnswer(approval({ state: "allowed_once" }), [grant], NOW)).toBeNull();
     expect(
-      safeAgentGrantForApproval(approval({ state: "allowed_thread", threadId: "thread-b" }), [
-        grant,
-      ]),
-    ).toBeNull();
+      safeAgentThreadAnswer(
+        approval({ state: "allowed_thread", threadId: "thread-b" }),
+        [grant],
+        NOW,
+      ),
+    ).toEqual({ kind: "ended", reason: null });
     expect(
-      safeAgentGrantForApproval(approval({ state: "allowed_thread", keys: ["NEW_KEY"] }), [grant]),
-    ).toBeNull();
+      safeAgentThreadAnswer(approval({ state: "allowed_thread", keys: ["NEW_KEY"] }), [grant], NOW),
+    ).toEqual({ kind: "ended", reason: null });
+  });
+});
+
+describe("safeAgentThreadAnswer with a version 2 broker", () => {
+  const named = (overrides: Partial<SafeAgentApproval> = {}) =>
+    approval({
+      state: "allowed_thread",
+      grantId: "grt_2",
+      grantExpiresAt: "2026-12-12T19:16:00.000Z",
+      ...overrides,
+    });
+
+  it("follows the grant the broker named, not one that happens to cover the same keys", () => {
+    const own = { ...grant, grantId: "grt_2", expiresAt: "2026-12-12T19:16:00.000Z" };
+    expect(safeAgentThreadAnswer(named(), [grant, own], NOW)).toEqual({
+      kind: "live",
+      grantId: "grt_2",
+      expiresAt: "2026-12-12T19:16:00.000Z",
+    });
+  });
+
+  it("uses the answer's end time until the grant list catches up", () => {
+    expect(safeAgentThreadAnswer(named(), [], NOW)).toEqual({
+      kind: "live",
+      grantId: "grt_2",
+      expiresAt: "2026-12-12T19:16:00.000Z",
+    });
+  });
+
+  it("says why the grant ended once the broker says so", () => {
+    expect(safeAgentThreadAnswer(named({ grantEnded: "revoked" }), [], NOW)).toEqual({
+      kind: "ended",
+      reason: "revoked",
+    });
+  });
+
+  it("treats a grant past its end time as expired", () => {
+    expect(safeAgentThreadAnswer(named(), [], Date.parse("2026-12-12T19:16:00.000Z"))).toEqual({
+      kind: "ended",
+      reason: "expired",
+    });
   });
 });
 

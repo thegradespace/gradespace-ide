@@ -3,6 +3,7 @@ import type {
   SafeAgentApprovalState,
   SafeAgentEnvTone,
   SafeAgentGrant,
+  SafeAgentGrantEndReason,
   SafeAgentSecretsState,
 } from "@t3tools/contracts";
 import { msg } from "gt-react";
@@ -25,22 +26,40 @@ export function safeAgentThreadApprovals(
   return [...answered, ...pending];
 }
 
-/** The live grant an "Allow for this thread" answer made, so its card can offer Revoke. */
-export function safeAgentGrantForApproval(
+/** What became of an "Allow for this thread" answer: its grant still lasts, or it has ended. */
+export type SafeAgentThreadAnswer =
+  | { readonly kind: "live"; readonly grantId: string; readonly expiresAt: string }
+  | { readonly kind: "ended"; readonly reason: SafeAgentGrantEndReason | null };
+
+/**
+ * A version 2 broker names the grant an answer made and says when it ends; a version 1 broker
+ * doesn't, so the grant is found by what it covers. Null for answers that weren't for the thread.
+ */
+export function safeAgentThreadAnswer(
   approval: SafeAgentApproval,
   grants: ReadonlyArray<SafeAgentGrant>,
-): SafeAgentGrant | null {
+  nowMs: number,
+): SafeAgentThreadAnswer | null {
   if (approval.state !== "allowed_thread") return null;
-  return (
-    grants.find(
-      (grant) =>
-        grant.threadId === approval.threadId &&
-        grant.agent === approval.agent &&
-        grant.projectId === approval.projectId &&
-        grant.env.toLowerCase() === approval.env.toLowerCase() &&
-        approval.keys.every((key) => grant.keys.includes(key)),
-    ) ?? null
-  );
+  if (approval.grantEnded !== undefined) return { kind: "ended", reason: approval.grantEnded };
+  const grant =
+    approval.grantId !== undefined
+      ? grants.find((item) => item.grantId === approval.grantId)
+      : grants.find(
+          (item) =>
+            item.threadId === approval.threadId &&
+            item.agent === approval.agent &&
+            item.projectId === approval.projectId &&
+            item.env.toLowerCase() === approval.env.toLowerCase() &&
+            approval.keys.every((key) => item.keys.includes(key)),
+        );
+  // A named grant may not be in the list yet: the answer arrives just before it.
+  const grantId = grant?.grantId ?? approval.grantId;
+  const expiresAt = grant?.expiresAt ?? approval.grantExpiresAt;
+  if (grantId === undefined || expiresAt === undefined) return { kind: "ended", reason: null };
+  const expiresMs = Date.parse(expiresAt);
+  if (Number.isFinite(expiresMs) && expiresMs <= nowMs) return { kind: "ended", reason: "expired" };
+  return { kind: "live", grantId, expiresAt };
 }
 
 /** The command as a person would type it; arguments with spaces or quotes are single-quoted. */
@@ -78,4 +97,13 @@ export const SAFE_AGENT_RESULT_LABELS: Record<
   withdrawn: msg("Withdrawn by the agent"),
   thread_ended: msg("Ended with the thread"),
   broker_stopped: msg("Ended: the agent broker stopped"),
+};
+
+/** How an "Allow for this thread" card reads once its grant has ended. */
+export const SAFE_AGENT_GRANT_ENDED_LABELS: Record<SafeAgentGrantEndReason | "unknown", string> = {
+  expired: msg("Allowed for this thread, now expired"),
+  revoked: msg("Allowed for this thread, now revoked"),
+  thread_ended: msg("Allowed for this thread, ended with the thread"),
+  broker_stopped: msg("Allowed for this thread, ended when the agent broker stopped"),
+  unknown: msg("Allowed for this thread, now ended"),
 };

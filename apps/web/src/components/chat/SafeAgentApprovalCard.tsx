@@ -14,19 +14,29 @@ import { T, Var, part, plural, useGT, useMessages } from "gt-react";
 import { CheckIcon, KeyRoundIcon, MinusIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { useNowAfter } from "../../hooks/useDeadline";
+import { useClientSettings } from "../../hooks/useSettings";
 import { useEnvironmentScope } from "../../state/session";
 import { useEnvironmentQuery } from "../../state/query";
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
+  SAFE_AGENT_GRANT_ENDED_LABELS,
   SAFE_AGENT_RESULT_LABELS,
+  type SafeAgentThreadAnswer,
   safeAgentCommandLine,
   safeAgentEnvBadgeVariant,
-  safeAgentGrantForApproval,
+  safeAgentThreadAnswer,
   safeAgentThreadApprovals,
 } from "./SafeAgentApprovalCard.logic";
+
+/** A thread answer as the card shows it, with its grant's end time ready to read. */
+export type SafeAgentThreadAnswerView =
+  | Extract<SafeAgentThreadAnswer, { readonly kind: "ended" }>
+  | (Extract<SafeAgentThreadAnswer, { readonly kind: "live" }> & { readonly until: string });
 
 /** Gradespace Safe's requests to use secrets in this thread, answered over the IDE's approver connection. */
 export function SafeAgentApprovals(props: {
@@ -73,6 +83,15 @@ function ConnectedSafeAgentApprovalCard(props: {
   readonly onDismiss: () => void;
 }) {
   const gt = useGT();
+  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
+  // Re-render once when the grant's end time passes, so the card stops offering Revoke.
+  const lasting = safeAgentThreadAnswer(props.approval, props.grants, 0);
+  const nowMs = useNowAfter(lasting?.kind === "live" ? Date.parse(lasting.expiresAt) : null);
+  const answer = safeAgentThreadAnswer(props.approval, props.grants, nowMs);
+  const threadAnswer: SafeAgentThreadAnswerView | null =
+    answer?.kind === "live"
+      ? { ...answer, until: formatUpcomingTimestamp(answer.expiresAt, timestampFormat) }
+      : answer;
   const decide = useAtomCommand(serverEnvironment.decideSafeAgentSecrets, {
     label: "answer Gradespace Safe request",
     reportFailure: false,
@@ -103,7 +122,7 @@ function ConnectedSafeAgentApprovalCard(props: {
   return (
     <SafeAgentApprovalCard
       approval={props.approval}
-      grant={safeAgentGrantForApproval(props.approval, props.grants)}
+      threadAnswer={threadAnswer}
       busy={busy}
       error={error}
       onDecide={(decision) =>
@@ -129,8 +148,8 @@ function ConnectedSafeAgentApprovalCard(props: {
 
 export function SafeAgentApprovalCard(props: {
   readonly approval: SafeAgentApproval;
-  /** The live thread grant this answer made, if any. */
-  readonly grant: SafeAgentGrant | null;
+  /** For an "Allow for this thread" answer: whether its grant lasts, and until when. */
+  readonly threadAnswer: SafeAgentThreadAnswerView | null;
   readonly busy: boolean;
   readonly error: string | null;
   readonly onDecide: (decision: SafeAgentDecision) => void;
@@ -151,10 +170,14 @@ export function SafeAgentApprovalCard(props: {
   if (approval.state !== "pending") {
     const allowed = approval.state === "allowed_once" || approval.state === "allowed_thread";
     const Icon = allowed ? CheckIcon : MinusIcon;
+    const answer = props.threadAnswer;
+    const live = answer?.kind === "live" ? answer : null;
     const label =
-      approval.state === "allowed_thread" && props.grant === null
-        ? gt`Allowed for this thread, now ended`
-        : m(SAFE_AGENT_RESULT_LABELS[approval.state]);
+      answer === null
+        ? m(SAFE_AGENT_RESULT_LABELS[approval.state])
+        : answer.kind === "live"
+          ? gt`Allowed for this thread until ${{ time: answer.until }}`
+          : m(SAFE_AGENT_GRANT_ENDED_LABELS[answer.reason ?? "unknown"]);
     return (
       <section
         aria-labelledby={titleId}
@@ -187,13 +210,13 @@ export function SafeAgentApprovalCard(props: {
           </p>
         ) : null}
         <div className="flex items-center gap-1">
-          {props.grant !== null ? (
+          {live !== null ? (
             <Button
               type="button"
               size="xs"
               variant="outline"
               disabled={props.busy}
-              onClick={() => props.grant !== null && props.onRevoke(props.grant.grantId)}
+              onClick={() => props.onRevoke(live.grantId)}
             >
               <T>Revoke</T>
             </Button>

@@ -11275,9 +11275,14 @@
   "945555bc72dfafe1": "Withdrawn by the agent",
   "3882df10bac5836e": "Ended with the thread",
   "fa9df666c83c92c3": "Ended: the agent broker stopped",
+  "02aa9664a846e4dc": "Allowed for this thread, now expired",
+  "746dc785d28346b2": "Allowed for this thread, now revoked",
+  "d685d9619f6dfc00": "Allowed for this thread, ended with the thread",
+  "c195a0050ffbbed5": "Allowed for this thread, ended when the agent broker stopped",
+  "476c74b71922fd88": "Allowed for this thread, now ended",
   "3d56877e704eee84": "Couldn't send your answer to Gradespace Safe.",
   "96e0c3e0a20aefa6": "Couldn't revoke the approval.",
-  "476c74b71922fd88": "Allowed for this thread, now ended",
+  "6a348df6992819de": ["Allowed for this thread until ", ["time"]],
   "bd6d03dfb9e455fd": [
     ["agent"],
     ", ",
@@ -20168,7 +20173,16 @@
   "7e425520e7ce9e27": "Unlocked. Requests from agents appear in their threads.",
   "d7679f34ae1fed5e": "Gradespace Safe stopped.",
   "51c4326306790780": "Off.",
-  "7256b8bdb5cd39d2": [
+  "305765aa968fb72d": [
+    "This computer hasn’t saved your Secret Key, so you need to type it each time you unlock. To save it, run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    "."
+  ],
+  "f6812b948ca55ee5": [
     {
       "i": 1,
       "v": "v"
@@ -20189,7 +20203,12 @@
       "i": 4,
       "v": "v"
     },
-    " in this thread"
+    " in this thread until",
+    " ",
+    {
+      "i": 5,
+      "v": "v"
+    }
   ],
   "e31cd886f3153c1b": "Unlock Gradespace Safe",
   "cfe269bd6595e54b": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gsafe once and doesn’t keep it.",
