@@ -42,6 +42,8 @@ const state = (approvals: ReadonlyArray<SafeAgentApproval>): SafeAgentSecretsSta
   status: "running",
   cliVersion: "0.4.0",
   message: null,
+  unlockFd: true,
+  unlockFailure: null,
   protocolVersion: 2,
   secretKeySaved: true,
   approvals,

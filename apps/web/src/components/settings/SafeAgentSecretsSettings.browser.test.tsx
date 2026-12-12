@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import "~/index.css";
 import { render } from "../../../test/render";
-import { SafeAgentGrantItem, SafeAgentSecretKeyNotice } from "./SafeAgentSecretsSettings";
+import {
+  SafeAgentGrantItem,
+  SafeAgentSecretKeyNotice,
+  SafeAgentUnlockFailureText,
+  SafeAgentUpdateHint,
+} from "./SafeAgentSecretsSettings";
 
 const grant: SafeAgentGrant = {
   grantId: "grt_1",
@@ -41,6 +46,43 @@ describe("SafeAgentSecretKeyNotice", () => {
       .element(screen.getByRole("note"))
       .toHaveTextContent(
         "This computer hasn’t saved your Secret Key, so you need to type it each time you unlock. To save it, run gsafe login --remember-secret-key.",
+      );
+  });
+});
+
+describe("SafeAgentUnlockFailureText", () => {
+  it.each([
+    [
+      "secret_key_missing",
+      "This computer hasn’t saved your Secret Key. Enter it with your master password, or save it by running gsafe login --remember-secret-key, then try again.",
+    ],
+    [
+      "wrong_credentials",
+      "Gradespace Safe didn’t accept that master password or Secret Key. Check them and try again.",
+    ],
+    [
+      "not_signed_in",
+      "Nobody is signed in to Gradespace Safe on this computer. Run gsafe login in a terminal, then try again.",
+    ],
+    ["bad_input", "Gradespace Safe couldn’t read the password from the IDE. Try again."],
+    ["failed", "Gradespace Safe couldn’t unlock: Couldn't reach gradespacesafe.com. Try again."],
+  ] as const)("explains %s", async (code, text) => {
+    await using screen = await render(
+      <p data-testid="failure">
+        <SafeAgentUnlockFailureText code={code} brokerMessage="Couldn't reach gradespacesafe.com" />
+      </p>,
+    );
+    await expect.element(screen.getByTestId("failure")).toHaveTextContent(text);
+  });
+});
+
+describe("SafeAgentUpdateHint", () => {
+  it("asks for gsafe 0.3.0 or later in one line", async () => {
+    await using screen = await render(<SafeAgentUpdateHint />);
+    await expect
+      .element(screen.getByText(/^Update gsafe to 0\.3\.0 or later/))
+      .toHaveTextContent(
+        "Update gsafe to 0.3.0 or later so the IDE can unlock it through a private pipe.",
       );
   });
 });

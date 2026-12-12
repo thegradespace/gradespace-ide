@@ -2,7 +2,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, SafeAgentGrant } from "@t3tools/contracts";
+import type { EnvironmentId, SafeAgentGrant, SafeAgentUnlockFailureCode } from "@t3tools/contracts";
 import { Redacted } from "effect";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { TriangleAlertIcon } from "lucide-react";
@@ -129,9 +129,14 @@ function SafeAgentSecretsStatus(props: {
           </Button>
         ) : null}
       </div>
-      {state.message !== null && (state.status === "failed" || state.status === "locked") ? (
+      {state.unlockFailure !== null && state.status === "failed" ? (
+        <p className="text-destructive-foreground text-xs">
+          <SafeAgentUnlockFailureText code={state.unlockFailure} brokerMessage={state.message} />
+        </p>
+      ) : state.message !== null && (state.status === "failed" || state.status === "locked") ? (
         <p className="text-destructive-foreground text-xs">{state.message}</p>
       ) : null}
+      {state.unlockFd === false ? <SafeAgentUpdateHint /> : null}
       {state.secretKeySaved === false ? <SafeAgentSecretKeyNotice /> : null}
       {state.status === "running" && state.grants.length > 0 ? (
         <ul className="flex flex-col gap-1.5" aria-label={gt`Thread approvals`}>
@@ -154,6 +159,11 @@ function SafeAgentSecretsStatus(props: {
         environmentId={props.environmentId}
         open={unlockOpen}
         onOpenChange={setUnlockOpen}
+        failure={
+          state.unlockFailure === null
+            ? null
+            : { code: state.unlockFailure, brokerMessage: state.message }
+        }
       />
     </div>
   );
@@ -186,6 +196,58 @@ function SafeAgentSecretsStatusText(props: {
     default:
       return <T>Off.</T>;
   }
+}
+
+/**
+ * Why `gsafe agent serve --unlock-fd` couldn't unlock, by the code on its `unlock_failed` line.
+ * `brokerMessage` is the broker's own words, shown only when the code doesn't say enough.
+ */
+export function SafeAgentUnlockFailureText(props: {
+  readonly code: SafeAgentUnlockFailureCode;
+  readonly brokerMessage: string | null;
+}) {
+  switch (props.code) {
+    case "secret_key_missing":
+      return (
+        <T>
+          This computer hasn’t saved your Secret Key. Enter it with your master password, or save it
+          by running <code>gsafe login --remember-secret-key</code>, then try again.
+        </T>
+      );
+    case "wrong_credentials":
+      return (
+        <T>
+          Gradespace Safe didn’t accept that master password or Secret Key. Check them and try
+          again.
+        </T>
+      );
+    case "not_signed_in":
+      return (
+        <T>
+          Nobody is signed in to Gradespace Safe on this computer. Run <code>gsafe login</code> in a
+          terminal, then try again.
+        </T>
+      );
+    case "bad_input":
+      return <T>Gradespace Safe couldn’t read the password from the IDE. Try again.</T>;
+    case "failed":
+      return props.brokerMessage === null ? (
+        <T>Gradespace Safe couldn’t unlock. Try again.</T>
+      ) : (
+        <T>
+          Gradespace Safe couldn’t unlock: <Var>{props.brokerMessage}</Var>. Try again.
+        </T>
+      );
+  }
+}
+
+/** gsafe before 0.3.0 can only be unlocked through its own prompt. */
+export function SafeAgentUpdateHint() {
+  return (
+    <p className="text-xs text-muted-foreground">
+      <T>Update gsafe to 0.3.0 or later so the IDE can unlock it through a private pipe.</T>
+    </p>
+  );
 }
 
 /**
@@ -235,6 +297,11 @@ function SafeAgentUnlockDialog(props: {
   readonly environmentId: EnvironmentId;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  /** Why the last unlock failed, when the broker said; the person can fix it and try again. */
+  readonly failure: {
+    readonly code: SafeAgentUnlockFailureCode;
+    readonly brokerMessage: string | null;
+  } | null;
 }) {
   const gt = useGT();
   const formId = useId();
@@ -315,7 +382,7 @@ function SafeAgentUnlockDialog(props: {
                 autoComplete="off"
                 value={masterPassword}
                 onChange={(event) => setMasterPassword(event.target.value)}
-                autoFocus
+                autoFocus={props.failure?.code !== "secret_key_missing"}
               />
             </div>
             <div className="grid gap-1.5">
@@ -328,11 +395,19 @@ function SafeAgentUnlockDialog(props: {
                 autoComplete="off"
                 value={secretKey}
                 onChange={(event) => setSecretKey(event.target.value)}
+                autoFocus={props.failure?.code === "secret_key_missing"}
               />
             </div>
             {error === null ? null : (
               <p role="alert" className="text-destructive-foreground text-sm">
-                {error}
+                {props.failure === null ? (
+                  error
+                ) : (
+                  <SafeAgentUnlockFailureText
+                    code={props.failure.code}
+                    brokerMessage={props.failure.brokerMessage}
+                  />
+                )}
               </p>
             )}
           </form>

@@ -17936,6 +17936,36 @@
   "7e425520e7ce9e27": "Unlocked. Requests from agents appear in their threads.",
   "d7679f34ae1fed5e": "Gradespace Safe stopped.",
   "51c4326306790780": "Off.",
+  "4d5f0bbabd453177": [
+    "This computer hasn’t saved your Secret Key. Enter it with your master password, or save it by running ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    ", then try again."
+  ],
+  "5a2c6335002e32d7": "Gradespace Safe didn’t accept that master password or Secret Key. Check them and try again.",
+  "74a8db36927d7e01": [
+    "Nobody is signed in to Gradespace Safe on this computer. Run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login"
+    },
+    " in a terminal, then try again."
+  ],
+  "6c6ed4d6d0235d1d": "Gradespace Safe couldn’t read the password from the IDE. Try again.",
+  "eb69f0d9c0772df6": "Gradespace Safe couldn’t unlock. Try again.",
+  "cdc7bede1ec321d4": [
+    "Gradespace Safe couldn’t unlock: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Try again."
+  ],
+  "b074db1b626dab94": "Update gsafe to 0.3.0 or later so the IDE can unlock it through a private pipe.",
   "305765aa968fb72d": [
     "This computer hasn’t saved your Secret Key, so you need to type it each time you unlock. To save it, run ",
     {
