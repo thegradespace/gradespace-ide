@@ -48,7 +48,7 @@ export function runServicePreflight(input: {
       status: "blocked",
       version,
       reason: [
-        `The installed service launcher speaks protocol ${launcherProtocol}, but t3@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
+        `The installed service launcher speaks protocol ${launcherProtocol}, but gs@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
         `On the server machine, install Gradespace IDE ${version} from https://thegradespace.com/ide, then run \`gs service install\`.`,
         `Check that \`gs --version\` prints ${version} and that no older install is earlier on PATH.`,
       ].join(" "),
@@ -60,7 +60,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `Could not read this database to confirm t3@${version} supports it.`,
+      reason: `Could not read this database to confirm gs@${version} supports it.`,
     };
   }
   const newer = recorded
@@ -70,7 +70,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `This database has migrations that t3@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running t3@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
+      reason: `This database has migrations that gs@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running gs@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
     };
   }
 
