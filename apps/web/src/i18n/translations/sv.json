@@ -23005,5 +23005,6 @@
   "05cc24bb5367bc11": "Ta bort ägartoken?",
   "ea1c62676f115b56": "Dina andra datorer försvinner från Miljöer på den här datorn tills du klistrar in token igen.",
   "795f6b613f378165": "Ta bort",
-  "83cc75ef1d145ff7": "gradespace connect relä token andra datorer fjärråtkomst utan tailscale"
+  "83cc75ef1d145ff7": "gradespace connect relä token andra datorer fjärråtkomst utan tailscale",
+  "a8e86d9361030806": "Skickar agentaktiviteten från den här datorn till din telefon som notiser och Live-aktiviteter."
 }

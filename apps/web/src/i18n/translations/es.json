@@ -23156,5 +23156,6 @@
   "05cc24bb5367bc11": "¿Quitar el token de propietario?",
   "ea1c62676f115b56": "Tus otros ordenadores desaparecen de Entornos en este ordenador hasta que vuelvas a pegar el token.",
   "795f6b613f378165": "Quitar",
-  "83cc75ef1d145ff7": "gradespace connect relay token otros ordenadores acceso remoto sin tailscale"
+  "83cc75ef1d145ff7": "gradespace connect relay token otros ordenadores acceso remoto sin tailscale",
+  "a8e86d9361030806": "Envía la actividad de los agentes de este ordenador a tu teléfono como notificaciones y Actividades en Vivo."
 }

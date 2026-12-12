@@ -22862,5 +22862,6 @@
   "05cc24bb5367bc11": "Remove owner token?",
   "ea1c62676f115b56": "Your other computers disappear from Environments on this computer until you paste the token again.",
   "795f6b613f378165": "Remove",
-  "83cc75ef1d145ff7": "gradespace connect relay token other computers remote access without tailscale"
+  "83cc75ef1d145ff7": "gradespace connect relay token other computers remote access without tailscale",
+  "a8e86d9361030806": "Send this computer's agent activity to your phone as notifications and Live Activities."
 }

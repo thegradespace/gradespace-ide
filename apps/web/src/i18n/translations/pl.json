@@ -24785,5 +24785,6 @@
   "05cc24bb5367bc11": "Usunąć token właściciela?",
   "ea1c62676f115b56": "Twoje inne komputery znikną ze Środowisk na tym komputerze, dopóki ponownie nie wkleisz tokenu.",
   "795f6b613f378165": "Usuń",
-  "83cc75ef1d145ff7": "gradespace connect przekaźnik token inne komputery zdalny dostęp bez tailscale"
+  "83cc75ef1d145ff7": "gradespace connect przekaźnik token inne komputery zdalny dostęp bez tailscale",
+  "a8e86d9361030806": "Wysyła aktywność agentów z tego komputera na telefon jako powiadomienia i Aktywności na żywo."
 }

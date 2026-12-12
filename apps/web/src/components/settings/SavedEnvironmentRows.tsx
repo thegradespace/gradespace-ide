@@ -61,7 +61,12 @@ import { useConnectListAvailable } from "~/cloud/ownerAccount";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
-import { usePrimaryCloudLinkState, useServerCloudLinkState } from "~/cloud/cloudLinkState";
+import {
+  refreshCloudLinkState,
+  usePrimaryCloudLinkState,
+  useServerCloudLinkState,
+} from "~/cloud/cloudLinkState";
+import { updateEnvironmentPreferences } from "~/cloud/linkEnvironmentAtoms";
 import { isManagedTunnelActive } from "~/cloud/t3ConnectState";
 import { t3ConnectMcpUrl } from "~/cloud/t3ConnectState";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
@@ -69,7 +74,7 @@ import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
 import { TunnelLimitAlert, TunnelUsageMeter, TunnelUsageMeterSkeleton } from "../cloud/TunnelUsage";
 import { environmentCatalog } from "~/connection/catalog";
 import { isLoopbackHostname } from "~/environments/primary/target";
-import { readEnvironmentScope } from "~/state/session";
+import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/state/environments";
 import { APP_VERSION } from "~/branding";
 import { useManagedPolicy } from "~/state/managedPolicy";
@@ -961,7 +966,16 @@ function ServerLinkedCloudLinkRow({
   const gt = useGT();
   const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
   const linkState = useServerCloudLinkState(environmentId);
+  const canManageRelay = useEnvironmentScope(environmentId, AuthRelayWriteScope);
+  const updatePreferences = useAtomCommand(updateEnvironmentPreferences);
+  const [savingPublish, setSavingPublish] = useState(false);
   if (linkState === null || !isManagedTunnelActive(linkState, undefined)) return null;
+  const setPublishAgentActivity = async (enabled: boolean) => {
+    setSavingPublish(true);
+    await updatePreferences({ target: { environmentId }, publishAgentActivity: enabled });
+    setSavingPublish(false);
+    refreshCloudLinkState({ environmentId });
+  };
   return (
     <>
       <SettingsRow
@@ -970,6 +984,21 @@ function ServerLinkedCloudLinkRow({
           linkState.tunnelHostname
             ? gt`Reachable from anywhere at ${{ hostname: linkState.tunnelHostname }}. Run \`gs connect unlink\` to stop.`
             : gt`Remote access is linked; the tunnel is starting. Run \`gs connect unlink\` to stop.`
+        }
+      />
+      <SettingsRow
+        title={setting("publish-agent-activity").title}
+        description={gt`Send this computer's agent activity to your phone as notifications and Live Activities.`}
+        control={
+          <CloudLinkSwitch
+            ariaLabel={gt`Publish agent activity to mobile clients`}
+            checked={linkState.publishAgentActivity}
+            disabled={!canManageRelay || savingPublish}
+            disabledReason={
+              canManageRelay ? null : gt`Your session does not have permission to manage access.`
+            }
+            onCheckedChange={(enabled) => void setPublishAgentActivity(enabled)}
+          />
         }
       />
       {connectDeviceApproval ? (

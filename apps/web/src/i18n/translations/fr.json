@@ -23267,5 +23267,6 @@
   "05cc24bb5367bc11": "Supprimer le jeton propriétaire ?",
   "ea1c62676f115b56": "Vos autres ordinateurs disparaissent des Environnements sur cet ordinateur jusqu'à ce que vous colliez à nouveau le jeton.",
   "795f6b613f378165": "Supprimer",
-  "83cc75ef1d145ff7": "gradespace connect relais jeton autres ordinateurs accès à distance sans tailscale"
+  "83cc75ef1d145ff7": "gradespace connect relais jeton autres ordinateurs accès à distance sans tailscale",
+  "a8e86d9361030806": "Envoie l'activité des agents de cet ordinateur sur votre téléphone sous forme de notifications et d'Activités en direct."
 }

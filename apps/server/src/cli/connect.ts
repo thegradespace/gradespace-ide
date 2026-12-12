@@ -329,7 +329,8 @@ function formatCloudStatus(
   ].join("\n");
 }
 
-const CLOUD_CLI_LIVE_SERVER_TIMEOUT = Duration.seconds(5);
+// Stopping the tunnel waits for cloudflared to drain, which can take longer than a few seconds.
+const CLOUD_CLI_LIVE_SERVER_TIMEOUT = Duration.seconds(30);
 
 const confirmRelayClientInstall = (version: string) =>
   Prompt.run(
@@ -443,6 +444,29 @@ function formatAlertBox(text: string): string {
     .map(red)
     .join("\n");
 }
+
+// Right after the app starts, the new tunnel needs a moment before Cloudflare routes to it.
+const TRANSIENT_REACHABILITY_CAUSES: ReadonlySet<string> = new Set([
+  "connector_not_ready",
+  "no_connector",
+]);
+const CLOUD_CLI_STATUS_SETTLE_WAIT = Duration.seconds(30);
+
+/** One check, retried for a short while when the tunnel is only still starting. */
+const checkSettledReachability = Effect.fn("cloud.cli.check_settled_reachability")(function* () {
+  const deadline =
+    (yield* Clock.currentTimeMillis) + Duration.toMillis(CLOUD_CLI_STATUS_SETTLE_WAIT);
+  let last = yield* checkLiveReachability();
+  while (
+    last?.status === "unreachable" &&
+    TRANSIENT_REACHABILITY_CAUSES.has(last.cause) &&
+    (yield* Clock.currentTimeMillis) < deadline
+  ) {
+    yield* Effect.sleep(CLOUD_CLI_REACHABILITY_RETRY);
+    last = (yield* checkLiveReachability()) ?? last;
+  }
+  return last;
+});
 
 /**
  * Waits for the server that `gs connect` just started to prove other devices
@@ -707,8 +731,9 @@ const linkEnvironmentForConnect = Effect.fn("cloud.cli.link_environment")(functi
   if (yield* CliState.dropRevokedCloudLink) {
     yield* Console.log("Replacing the link Gradespace Connect revoked.");
   }
-  if (publishOnly) {
-    const secrets = yield* ServerSecretStore.ServerSecretStore;
+  const secrets = yield* ServerSecretStore.ServerSecretStore;
+  // A full link also turns phone alerts on unless the owner already chose; unlink clears the choice.
+  if (publishOnly || Option.isNone(yield* secrets.get(PUBLISH_AGENT_ACTIVITY_SECRET))) {
     yield* secrets.set(PUBLISH_AGENT_ACTIVITY_SECRET, stringToBytes("true"));
   }
   return { identity } as const;
@@ -815,7 +840,7 @@ const connectStatusCommand = Command.make("status", {
         const authenticated = cliAuthenticated || Option.isSome(relayCredential);
         // A publish-only link has no tunnel for other devices to reach.
         const reachability =
-          desired && linkMode === "managed" ? yield* checkLiveReachability() : null;
+          desired && linkMode === "managed" ? yield* checkSettledReachability() : null;
         const status: CloudCliStatus = {
           desired,
           authenticated,
