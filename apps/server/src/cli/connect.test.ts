@@ -9,6 +9,7 @@ import { assert, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Console from "effect/Console";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
@@ -295,7 +296,7 @@ it("status waits for a missing tunnel only while the server has just started", (
       cause,
       nowMs,
       settleDeadlineMs: nowMs + settleLeftSeconds * 1000,
-      serverStartedAt: new Date(nowMs - serverAgeSeconds * 1000).toISOString(),
+      serverStartedAt: DateTime.formatIso(DateTime.makeUnsafe(nowMs - serverAgeSeconds * 1000)),
     });
 
   assert.isTrue(ask("not_linked", 20, 0));
