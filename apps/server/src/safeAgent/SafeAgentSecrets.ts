@@ -9,6 +9,7 @@ import {
   type SafeAgentSecretsRevokeGrantInput,
   type SafeAgentSecretsState,
   type SafeAgentSecretsUnlockInput,
+  type SafeAgentUnlockFailureCode,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
@@ -49,6 +50,9 @@ import {
   isBrokerThreadId,
   negotiatedVersion,
   parseSafeCliVersion,
+  decodeUnlockFailedLine,
+  supportsUnlockFd,
+  unlockFdPayload,
 } from "./SafeBrokerProtocol.ts";
 
 /** Variables only the IDE sets for an agent; a broker started from an agent's shell must not inherit them. */
@@ -103,6 +107,8 @@ const INITIAL_STATE: SafeAgentSecretsState = {
   status: "off",
   cliVersion: null,
   message: null,
+  unlockFd: null,
+  unlockFailure: null,
   protocolVersion: null,
   secretKeySaved: null,
   approvals: [],
@@ -249,6 +255,7 @@ const make = Effect.gen(function* () {
             ...state,
             status: found ? "locked" : "not_installed",
             cliVersion: found ? version : null,
+            unlockFd: found ? supportsUnlockFd(version) : null,
           },
     );
   });
@@ -258,28 +265,61 @@ const make = Effect.gen(function* () {
     ready: Deferred.Deferred<void, SafeAgentSecretsError>,
   ) {
     const scope = yield* Scope.Scope;
-    const failUnlock = (message: string) =>
-      update((state) => ({ ...state, status: "failed", message })).pipe(
+    const failUnlock = (message: string, failure: SafeAgentUnlockFailureCode | null = null) =>
+      update((state) => ({ ...state, status: "failed", message, unlockFailure: failure })).pipe(
         Effect.andThen(
           Deferred.fail(ready, new SafeAgentSecretsError({ reason: "unlock_failed" })),
         ),
       );
 
-    // Deliberately not `--unlock-fd` (protocol version 2, section 2.3): that would make the IDE the
-    // place the master password is collected and piped from on every start. The broker unlocks as
-    // it does in a terminal, reading its prompts' answers from stdin, and so never writes the
-    // `unlock_failed` line; a failed unlock shows as fd 3 closing without the approver line.
+    // gsafe 0.3.0 and later take the master password through a pipe on fd 4 (`--unlock-fd`,
+    // protocol 2.3), which only this IDE and the broker it starts can read; stdin stays closed.
+    // Older ones only have their prompt, which reads its answers from stdin. Which one is decided
+    // from `gsafe --version` before starting it, so the password never reaches the wrong reader.
+    const { unlockFd: viaPipe, secretKeySaved: keyKnownSaved } =
+      yield* SubscriptionRef.get(stateRef);
+    const typedSecretKey =
+      input.secretKey === undefined ? "" : Redacted.value(input.secretKey).trim();
+    let unlockBytes: Buffer | null = null;
+    if (viaPipe === true) {
+      // The Secret Key goes on a second line only when this computer hasn't saved it.
+      unlockBytes = unlockFdPayload(
+        Redacted.value(input.masterPassword),
+        keyKnownSaved === true || typedSecretKey === "" ? null : typedSecretKey,
+      );
+      if (unlockBytes === null) {
+        return yield* failUnlock(
+          "The master password or Secret Key can't be sent to gsafe as typed.",
+          "bad_input",
+        );
+      }
+    }
+    const wipeUnlockBytes = Effect.sync(() => unlockBytes?.fill(0));
+
     const child = yield* spawner
       .spawn(
-        gs(["agent", "serve", "--approver-fd", "3"], {
-          stdin: "pipe",
-          stdout: "ignore",
-          stderr: "pipe",
-          additionalFds: { fd3: { type: "output" } },
-        }),
+        gs(
+          [
+            "agent",
+            "serve",
+            "--approver-fd",
+            "3",
+            ...(viaPipe === true ? ["--unlock-fd", "4"] : []),
+          ],
+          {
+            stdin: viaPipe === true ? "ignore" : "pipe",
+            stdout: "ignore",
+            stderr: "pipe",
+            additionalFds:
+              viaPipe === true
+                ? { fd3: { type: "output" }, fd4: { type: "input" } }
+                : { fd3: { type: "output" } },
+          },
+        ),
       )
       .pipe(Effect.option);
     if (Option.isNone(child)) {
+      yield* wipeUnlockBytes;
       return yield* failUnlock("The gsafe command could not be started.");
     }
     const handle = child.value;
@@ -304,12 +344,22 @@ const make = Effect.gen(function* () {
           .at(-1) ?? "",
       );
 
-    // A non-interactive gsafe reads its prompts' answers from stdin, one line each.
-    const secretKey = input.secretKey === undefined ? "" : Redacted.value(input.secretKey);
-    const answers = `${Redacted.value(input.masterPassword)}\n${secretKey === "" ? "" : `${secretKey}\n`}`;
-    yield* Stream.run(Stream.make(new TextEncoder().encode(answers)), handle.stdin).pipe(
-      Effect.ignore,
-    );
+    if (unlockBytes !== null) {
+      // Written once, then the pipe is closed (the broker reads until then, for up to 30 seconds).
+      // The sink finishes only once Node has flushed the bytes, so they can be zeroed after.
+      yield* Stream.run(Stream.make(unlockBytes), handle.getInputFd(4)).pipe(
+        Effect.ignore,
+        Effect.ensuring(wipeUnlockBytes),
+      );
+    } else {
+      // gsafe before 0.3.0: its prompts read their answers from stdin, one line each.
+      const answers = `${Redacted.value(input.masterPassword)}\n${typedSecretKey === "" ? "" : `${typedSecretKey}\n`}`;
+      const bytes = new TextEncoder().encode(answers);
+      yield* Stream.run(Stream.make(bytes), handle.stdin).pipe(
+        Effect.ignore,
+        Effect.ensuring(Effect.sync(() => bytes.fill(0))),
+      );
+    }
 
     const handshakeLine = yield* handle.getOutputFd(3).pipe(
       Stream.decodeText,
@@ -318,6 +368,18 @@ const make = Effect.gen(function* () {
       Effect.timeout(UNLOCK_TIMEOUT),
       Effect.orElseSucceed(() => Option.none<string>()),
     );
+    const unlockFailed = Option.flatMap(handshakeLine, decodeUnlockFailedLine);
+    if (Option.isSome(unlockFailed)) {
+      const failed = unlockFailed.value;
+      yield* handle.kill().pipe(Effect.ignore);
+      if (failed.secretKeySaved !== undefined) {
+        yield* update((state) => ({ ...state, secretKeySaved: failed.secretKeySaved ?? null }));
+      }
+      return yield* failUnlock(
+        cleanBrokerText(failed.message ?? "") || "Gradespace Safe couldn't unlock.",
+        failed.code,
+      );
+    }
     const handshake = Option.flatMap(handshakeLine, decodeApproverHandshake);
     if (Option.isNone(handshake)) {
       yield* handle.kill().pipe(Effect.ignore);
@@ -406,6 +468,7 @@ const make = Effect.gen(function* () {
       ...state,
       status: "running",
       message: null,
+      unlockFailure: null,
       protocolVersion: version,
       secretKeySaved,
       grants: initialGrants,
@@ -538,7 +601,12 @@ const make = Effect.gen(function* () {
         return;
     }
     const ready = yield* Deferred.make<void, SafeAgentSecretsError>();
-    yield* update((state) => ({ ...state, status: "starting", message: null }));
+    yield* update((state) => ({
+      ...state,
+      status: "starting",
+      message: null,
+      unlockFailure: null,
+    }));
     yield* FiberHandle.run(
       session,
       Effect.scoped(runSession(input, ready)).pipe(
@@ -562,7 +630,9 @@ const make = Effect.gen(function* () {
   const stop = Effect.gen(function* () {
     yield* FiberHandle.clear(session);
     yield* update((state) =>
-      state.status === "failed" ? { ...state, status: "locked", message: null } : state,
+      state.status === "failed"
+        ? { ...state, status: "locked", message: null, unlockFailure: null }
+        : state,
     );
   }).pipe(Effect.withSpan("SafeAgentSecrets.stop"));
 

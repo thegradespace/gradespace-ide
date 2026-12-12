@@ -20,34 +20,66 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as SafeAgentSecrets from "./SafeAgentSecrets.ts";
 
 /**
- * A stand-in for `gsafe agent serve --approver-fd 3`, as a version 1 or 2 broker (FAKE_GS_VERSION).
- * Its control socket plays the agent and returns what the IDE sent; it saves the approver token
- * (the real broker never does) so the test can look for leaks.
+ * A stand-in for `gsafe agent serve --approver-fd 3`: gsafe 0.2.0 with protocol 1 and a stdin
+ * prompt, or 0.3.0 with protocol 2 and `--unlock-fd 4` (FAKE_GS_VERSION). It records its argv and
+ * what arrived on stdin and fd 4, and saves the approver token, so the test can look for leaks.
  */
 const FAKE_GS = String.raw`
 import { createServer } from "node:net";
-import { chmodSync, closeSync, writeFileSync, writeSync } from "node:fs";
+import { chmodSync, closeSync, createReadStream, fstatSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 
 const args = process.argv.slice(2);
-if (args[0] === "--version") { process.stdout.write("gsafe 1.4.0\n"); process.exit(0); }
-if (args[0] === "help") { process.stdout.write("gsafe agent serve [--approver-fd N]\n"); process.exit(0); }
-if (args.join(" ") !== "agent serve --approver-fd 3") process.exit(2);
+const V2 = process.env.FAKE_GS_VERSION === "2";
+if (args[0] === "--version") { process.stdout.write(V2 ? "gsafe 0.3.0\n" : "gsafe 0.2.0\n"); process.exit(0); }
+if (args[0] === "help") { process.stdout.write("gsafe agent serve [--approver-fd N]" + (V2 ? " [--unlock-fd N]" : "") + "\n"); process.exit(0); }
+const viaPipe = args.join(" ") === "agent serve --approver-fd 3 --unlock-fd 4";
+if (args.join(" ") !== "agent serve --approver-fd 3" && !(V2 && viaPipe)) process.exit(2);
 
 const dir = process.env.FAKE_GS_DIR;
-const V2 = process.env.FAKE_GS_VERSION === "2";
 writeFileSync(join(dir, "broker-env.json"), JSON.stringify(process.env));
-let input = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (d) => (input += d));
-process.stdin.on("end", () => {
-  if (input.split("\n")[0] !== "right horse") {
-    process.stderr.write("gsafe: That master password isn't right\n");
-    process.exit(1);
-  }
-  serve();
-});
+writeFileSync(join(dir, "broker-argv.json"), JSON.stringify(process.argv));
+const readAll = (stream, done) => {
+  let text = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (d) => (text += d));
+  stream.on("end", () => done(text));
+};
+const unlockFailed = (code, message) => {
+  writeSync(3, JSON.stringify({ type: "unlock_failed", v: 1, code, message, secretKeySaved: process.env.FAKE_GS_KEY_SAVED === "1" }) + "\n");
+  closeSync(3);
+  process.exit(1);
+};
+if (viaPipe) {
+  // As gsafe 0.3.0 does: only a pipe or a socket, read until the writer closes it.
+  const st = fstatSync(4);
+  if (!st.isFIFO() && !st.isSocket()) unlockFailed("bad_input", "File descriptor 4 isn't a pipe");
+  writeFileSync(join(dir, "broker-stdin"), readFileSync(0));
+  readAll(createReadStream("", { fd: 4 }), (text) => {
+    writeFileSync(join(dir, "broker-fd4"), text);
+    const lines = text.split("\n").map((l) => l.replace(/\r$/, ""));
+    if (lines.at(-1) === "") lines.pop();
+    if (lines.length === 0 || lines.length > 2 || !lines[0]) return unlockFailed("bad_input", "No master password arrived on file descriptor 4");
+    if (lines[0] === "nobody") return unlockFailed("not_signed_in", "Nobody is signed in on this computer");
+    if (lines[0] === "broken") return unlockFailed("failed", "Couldn't reach gradespacesafe.com");
+    if (lines[0] !== "right horse") return unlockFailed("wrong_credentials", "That master password isn't right");
+    if (process.env.FAKE_GS_KEY_SAVED !== "1") {
+      if (lines[1] === undefined) return unlockFailed("secret_key_missing", "This computer hasn't saved your Secret Key");
+      if (lines[1] !== "A3-RIGHT-KEY") return unlockFailed("wrong_credentials", "That Secret Key isn't right");
+    }
+    serve();
+  });
+} else {
+  readAll(process.stdin, (input) => {
+    writeFileSync(join(dir, "broker-stdin"), input);
+    if (input.split("\n")[0] !== "right horse") {
+      process.stderr.write("gsafe: That master password isn't right\n");
+      process.exit(1);
+    }
+    serve();
+  });
+}
 
 function serve() {
   const approverToken = "gsp_" + randomBytes(32).toString("base64url");
@@ -102,7 +134,7 @@ function serve() {
         approvers.add(s);
         if (m.v === 2) v2Approvers.add(s);
         s.on("close", () => (approvers.delete(s), v2Approvers.delete(s)));
-        const account = V2 ? { email: "sarah@example.com", secretKeySaved: false } : {};
+        const account = V2 ? { email: "sarah@example.com", secretKeySaved: process.env.FAKE_GS_KEY_SAVED === "1" } : {};
         reply(s, m, { type: "ready", v: m.v, role: "approver", grants: grantList(), ...account });
         for (const p of pending.values()) send(s, { type: "approval_request", ...p });
         return;
@@ -140,7 +172,7 @@ function serve() {
         for (const p of [...pending.values()]) if (p.threadId === m.threadId) close(p.approvalId, "thread_ended");
         reply(s, m, { type: "thread_ended", threadId: m.threadId, grantsEnded: n });
       } else if (V2 && m.type === "get_status") {
-        reply(s, m, { type: "status", versions: [1, 2], email: "sarah@example.com", secretKeySaved: false, waiting: pending.size, grants: grants.size });
+        reply(s, m, { type: "status", versions: [1, 2], email: "sarah@example.com", secretKeySaved: process.env.FAKE_GS_KEY_SAVED === "1", waiting: pending.size, grants: grants.size });
       } else {
         reply(s, m, { type: "error", code: "bad_message" });
       }
@@ -167,10 +199,12 @@ function serve() {
     }
   }));
 
+  // A socket left behind by an earlier run is removed at start, as the real broker does.
+  for (const sock of [approveSock, join(dir, "control.sock")]) rmSync(sock, { force: true });
   approveServer.listen(approveSock, () => {
     chmodSync(approveSock, 0o600);
     controlServer.listen(join(dir, "control.sock"), () => {
-      const v2Fields = V2 ? { versions: [1, 2], secretKeySaved: false } : {};
+      const v2Fields = V2 ? { versions: [1, 2], secretKeySaved: process.env.FAKE_GS_KEY_SAVED === "1" } : {};
       writeSync(3, JSON.stringify({ type: "approver", v: 1, ...v2Fields, socket: approveSock, token: approverToken }) + "\n");
       closeSync(3);
     });
@@ -211,6 +245,13 @@ const waitForState = (
   predicate: (state: SafeAgentSecretsState) => boolean,
 ) => safe.changes.pipe(Stream.filter(predicate), Stream.runHead, Effect.map(Option.getOrThrow));
 
+const PASSWORD = "right horse";
+const KEY = "A3-RIGHT-KEY";
+const unlockRight = (safe: SafeAgentSecrets.SafeAgentSecrets["Service"]) =>
+  safe.unlock({ masterPassword: Redacted.make(PASSWORD), secretKey: Redacted.make(KEY) });
+const readFake = (dir: string, name: string) =>
+  NodeFS.readFileSync(NodePath.join(dir, name), "utf8");
+
 const withFakeBroker = <A, E>(
   version: 1 | 2,
   body: (input: {
@@ -218,6 +259,7 @@ const withFakeBroker = <A, E>(
     readonly dir: string;
     readonly logs: ReadonlyArray<string>;
   }) => Effect.Effect<A, E>,
+  environment: Readonly<Record<string, string>> = {},
 ) =>
   Effect.gen(function* () {
     const dir = makeFakeGs();
@@ -236,6 +278,7 @@ const withFakeBroker = <A, E>(
         // An IDE started from an agent's shell must not hand its own thread token on.
         GSAFE_AGENT_TOKEN: "gst_from_the_parent_shell",
         GS_AGENT_TOKEN: "gst_old_name_from_the_parent_shell",
+        ...environment,
       }),
     );
     const safe = Context.get(context, SafeAgentSecrets.SafeAgentSecrets);
@@ -258,15 +301,23 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
             safe,
             (state) => state.status !== "checking" && state.status !== "off",
           );
-          expect(found).toMatchObject({ status: "locked", cliVersion: "1.4.0" });
+          expect(found).toMatchObject(
+            version === 2
+              ? { status: "locked", cliVersion: "0.3.0", unlockFd: true }
+              : { status: "locked", cliVersion: "0.2.0", unlockFd: false },
+          );
 
           const wrong = yield* safe
-            .unlock({ masterPassword: Redacted.make("wrong") })
+            .unlock({ masterPassword: Redacted.make("wrong"), secretKey: Redacted.make(KEY) })
             .pipe(Effect.flip);
           expect(wrong.reason).toBe("unlock_failed");
-          expect((yield* safe.state).message).toBe("gsafe: That master password isn't right");
+          expect(yield* safe.state).toMatchObject(
+            version === 2
+              ? { message: "That master password isn't right", unlockFailure: "wrong_credentials" }
+              : { message: "gsafe: That master password isn't right", unlockFailure: null },
+          );
 
-          yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+          yield* unlockRight(safe);
           expect((yield* safe.state).status).toBe("running");
 
           const environment = yield* safe.threadEnvironment({
@@ -308,7 +359,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
         withFakeBroker(version, ({ safe, dir }) =>
           Effect.gen(function* () {
             yield* waitForState(safe, (state) => state.status === "locked");
-            yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+            yield* unlockRight(safe);
 
             yield* control(dir, {
               type: "request",
@@ -373,7 +424,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
       withFakeBroker(version, ({ safe, dir }) =>
         Effect.gen(function* () {
           yield* waitForState(safe, (state) => state.status === "locked");
-          yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+          yield* unlockRight(safe);
           const before = yield* safe.threadEnvironment({ threadId: "thread-2", agent: "Codex" });
 
           yield* safe.endThread("thread-2");
@@ -428,7 +479,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
     withFakeBroker(1, ({ safe, dir }) =>
       Effect.gen(function* () {
         yield* waitForState(safe, (state) => state.status === "locked");
-        yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+        yield* unlockRight(safe);
         expect(yield* safe.state).toMatchObject({ protocolVersion: 1, secretKeySaved: null });
 
         yield* safe.threadEnvironment({ threadId: "thread-1", agent: "Claude" });
@@ -457,7 +508,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
     withFakeBroker(2, ({ safe, dir }) =>
       Effect.gen(function* () {
         yield* waitForState(safe, (state) => state.status === "locked");
-        yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+        yield* unlockRight(safe);
         expect(yield* safe.state).toMatchObject({ protocolVersion: 2, secretKeySaved: false });
 
         const environment = yield* safe.threadEnvironment({
@@ -494,7 +545,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
     withFakeBroker(2, ({ safe, dir }) =>
       Effect.gen(function* () {
         yield* waitForState(safe, (state) => state.status === "locked");
-        yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
+        yield* unlockRight(safe);
         const allowFor = (approvalId: string, threadId: string) =>
           Effect.gen(function* () {
             yield* control(dir, stagingRequest(approvalId, threadId));
@@ -548,5 +599,99 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
         expect((yield* safe.state).secretKeySaved).toBe(false);
       }),
     ),
+  );
+
+  it.live("gives gsafe 0.3.0 the password once through fd 4, and nothing on stdin", () =>
+    withFakeBroker(2, ({ safe, dir, logs }) =>
+      Effect.gen(function* () {
+        yield* waitForState(safe, (state) => state.status === "locked");
+        yield* unlockRight(safe);
+        expect((yield* safe.state).status).toBe("running");
+
+        expect(readFake(dir, "broker-fd4")).toBe(`${PASSWORD}\n${KEY}\n`);
+        expect(readFake(dir, "broker-stdin")).toBe("");
+        const argv = JSON.parse(readFake(dir, "broker-argv.json")) as Array<string>;
+        expect(argv.slice(2)).toEqual(["agent", "serve", "--approver-fd", "3", "--unlock-fd", "4"]);
+        for (const secret of [PASSWORD, KEY]) {
+          expect(JSON.stringify(argv)).not.toContain(secret);
+          expect(readFake(dir, "broker-env.json")).not.toContain(secret);
+          expect(logs.join("\n")).not.toContain(secret);
+          expect(JSON.stringify(yield* safe.state)).not.toContain(secret);
+        }
+      }),
+    ),
+  );
+
+  it.live("leaves the Secret Key off the pipe when this computer has saved it", () =>
+    withFakeBroker(
+      2,
+      ({ safe, dir }) =>
+        Effect.gen(function* () {
+          yield* waitForState(safe, (state) => state.status === "locked");
+          yield* unlockRight(safe);
+          expect(yield* safe.state).toMatchObject({ status: "running", secretKeySaved: true });
+          yield* safe.stop;
+          // Now the IDE knows the key is saved, so only the password goes.
+          yield* unlockRight(safe);
+          expect(readFake(dir, "broker-fd4")).toBe(`${PASSWORD}\n`);
+        }),
+      { FAKE_GS_KEY_SAVED: "1" },
+    ),
+  );
+
+  it.live("keeps typing the password into gsafe 0.2.0's prompt on stdin", () =>
+    withFakeBroker(1, ({ safe, dir, logs }) =>
+      Effect.gen(function* () {
+        yield* waitForState(safe, (state) => state.status === "locked");
+        expect((yield* safe.state).unlockFd).toBe(false);
+        yield* unlockRight(safe);
+        expect((yield* safe.state).status).toBe("running");
+        expect(readFake(dir, "broker-stdin")).toBe(`${PASSWORD}\n${KEY}\n`);
+        const argv = JSON.parse(readFake(dir, "broker-argv.json")) as Array<string>;
+        expect(argv.slice(2)).toEqual(["agent", "serve", "--approver-fd", "3"]);
+        expect(JSON.stringify(argv)).not.toContain(PASSWORD);
+        expect(logs.join("\n")).not.toContain(PASSWORD);
+      }),
+    ),
+  );
+
+  it.live.each([
+    ["secret_key_missing", PASSWORD, undefined],
+    ["wrong_credentials", "wrong", KEY],
+    ["not_signed_in", "nobody", KEY],
+    ["failed", "broken", KEY],
+  ] as const)("reports unlock_failed %s and lets the person try again", ([code, password, key]) =>
+    withFakeBroker(2, ({ safe, logs }) =>
+      Effect.gen(function* () {
+        yield* waitForState(safe, (state) => state.status === "locked");
+        const failure = yield* safe
+          .unlock({
+            masterPassword: Redacted.make(password),
+            ...(key === undefined ? {} : { secretKey: Redacted.make(key) }),
+          })
+          .pipe(Effect.flip);
+        expect(failure.reason).toBe("unlock_failed");
+        const failed = yield* safe.state;
+        expect(failed).toMatchObject({ status: "failed", unlockFailure: code });
+        expect(failed.message).not.toBeNull();
+        expect(logs.join("\n")).not.toContain(password);
+
+        yield* unlockRight(safe);
+        expect(yield* safe.state).toMatchObject({ status: "running", unlockFailure: null });
+      }),
+    ),
+  );
+
+  it.live(
+    "refuses a password that can't go through the pipe as one line, without starting gsafe",
+    () =>
+      withFakeBroker(2, ({ safe, dir }) =>
+        Effect.gen(function* () {
+          yield* waitForState(safe, (state) => state.status === "locked");
+          yield* safe.unlock({ masterPassword: Redacted.make("two\nlines") }).pipe(Effect.flip);
+          expect(yield* safe.state).toMatchObject({ status: "failed", unlockFailure: "bad_input" });
+          expect(NodeFS.existsSync(NodePath.join(dir, "broker-argv.json"))).toBe(false);
+        }),
+      ),
   );
 });

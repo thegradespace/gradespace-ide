@@ -4,6 +4,7 @@ import {
   SafeAgentEnvTone,
   SafeAgentGrant,
   SafeAgentGrantEndReason,
+  SafeAgentUnlockFailureCode,
   type SafeAgentApprovalState,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
@@ -34,6 +35,50 @@ export type ApproverHandshake = typeof ApproverHandshake.Type;
 export const decodeApproverHandshake = Schema.decodeUnknownOption(
   Schema.fromJsonString(ApproverHandshake),
 );
+
+/**
+ * What `--unlock-fd` writes to the approver descriptor in place of the approver line when it
+ * couldn't unlock (protocol 2.3). `message` is for people and never holds what was read.
+ */
+const UnlockFailedLine = Schema.Struct({
+  type: Schema.Literal("unlock_failed"),
+  code: SafeAgentUnlockFailureCode,
+  message: Schema.optionalKey(Schema.String),
+  secretKeySaved: Schema.optionalKey(Schema.Boolean),
+});
+export type UnlockFailedLine = typeof UnlockFailedLine.Type;
+export const decodeUnlockFailedLine = Schema.decodeUnknownOption(
+  Schema.fromJsonString(UnlockFailedLine),
+);
+
+/** gsafe 0.3.0 is the first to take the master password through a pipe (`--unlock-fd`). */
+export function supportsUnlockFd(cliVersion: string): boolean {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(cliVersion);
+  if (match === null) return false;
+  const [major, minor] = [Number(match[1]), Number(match[2])];
+  return major > 0 || minor >= 3;
+}
+
+/** The most `--unlock-fd` reads; the broker refuses more. */
+const UNLOCK_FD_MAX_BYTES = 4096;
+
+/**
+ * The bytes for `--unlock-fd`: the master password, then the Secret Key on a second line only if
+ * it is given. Null when they can't be sent that way (a line break inside one, an empty password,
+ * or more than the broker reads), so nothing is sent at all. The caller zeroes the buffer once
+ * it has been written.
+ */
+export function unlockFdPayload(password: string, secretKey: string | null): Buffer | null {
+  if (password === "" || /[\r\n]/.test(password) || /[\r\n]/.test(secretKey ?? "")) return null;
+  const text =
+    secretKey === null || secretKey === "" ? `${password}\n` : `${password}\n${secretKey}\n`;
+  const bytes = Buffer.from(text, "utf8");
+  if (bytes.length > UNLOCK_FD_MAX_BYTES) {
+    bytes.fill(0);
+    return null;
+  }
+  return bytes;
+}
 
 /** The newest version both sides speak. */
 export const negotiatedVersion = (handshake: ApproverHandshake): ProtocolVersion =>

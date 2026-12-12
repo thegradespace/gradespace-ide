@@ -87,12 +87,29 @@ export const SafeAgentBrokerStatus = Schema.Literals([
 ]);
 export type SafeAgentBrokerStatus = typeof SafeAgentBrokerStatus.Type;
 
+/** Why `gsafe agent serve --unlock-fd` couldn't unlock (its `unlock_failed` line, protocol 2.3). */
+export const SafeAgentUnlockFailureCode = Schema.Literals([
+  "secret_key_missing",
+  "wrong_credentials",
+  "not_signed_in",
+  "bad_input",
+  "failed",
+]);
+export type SafeAgentUnlockFailureCode = typeof SafeAgentUnlockFailureCode.Type;
+
 export const SafeAgentSecretsState = Schema.Struct({
   status: SafeAgentBrokerStatus,
   /** The Safe CLI's version, once found. */
   cliVersion: Schema.NullOr(Schema.String),
   /** Why the broker stopped or could not start, in the broker's words. Never a value. */
   message: Schema.NullOr(Schema.String),
+  /**
+   * Whether this gsafe takes the master password through a pipe (`--unlock-fd`, gsafe 0.3.0 and
+   * later). Older ones read it from their prompt on stdin. Null until the command is found.
+   */
+  unlockFd: Schema.NullOr(Schema.Boolean),
+  /** Why the last unlock failed, when the broker said (`unlock_failed`); null otherwise. */
+  unlockFailure: Schema.NullOr(SafeAgentUnlockFailureCode),
   /** The broker protocol version this IDE speaks with the running broker (1 or 2). */
   protocolVersion: Schema.NullOr(Schema.Literals([1, 2])),
   /**
@@ -105,7 +122,10 @@ export const SafeAgentSecretsState = Schema.Struct({
 });
 export type SafeAgentSecretsState = typeof SafeAgentSecretsState.Type;
 
-/** The master password (and Secret Key when it isn't saved) go only to the broker's stdin. */
+/**
+ * The master password (and Secret Key when it isn't saved) go only to the broker: through the
+ * `--unlock-fd` pipe, or for gsafe before 0.3.0 to its stdin.
+ */
 export const SafeAgentSecretsUnlockInput = Schema.Struct({
   masterPassword: Schema.RedactedFromValue(Schema.String),
   secretKey: Schema.optionalKey(Schema.RedactedFromValue(Schema.String)),
