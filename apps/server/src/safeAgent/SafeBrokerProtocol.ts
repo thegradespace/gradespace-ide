@@ -12,7 +12,7 @@ import * as Schema from "effect/Schema";
  * docs/agent-protocol.md): one JSON object per line, at most 1 MiB, over a local socket.
  */
 export const PROTOCOL_VERSION = 1;
-export const MAX_LINE_BYTES = 1024 * 1024;
+const MAX_LINE_BYTES = 1024 * 1024;
 
 /** The one line `gs agent serve --approver-fd N` writes to that descriptor, then closes it. */
 const ApproverHandshake = Schema.Struct({
