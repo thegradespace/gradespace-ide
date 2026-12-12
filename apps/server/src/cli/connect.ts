@@ -423,12 +423,15 @@ const checkLiveReachability = Effect.fn("cloud.cli.check_live_reachability")(fun
   const config = yield* ServerConfig.ServerConfig;
   const runtimeState = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath);
   if (Option.isNone(runtimeState)) return null;
-  return yield* RunningServer.serverClient(runtimeState.value.origin, [AuthRelayReadScope]).pipe(
+  const result = yield* RunningServer.serverClient(runtimeState.value.origin, [
+    AuthRelayReadScope,
+  ]).pipe(
     Effect.flatMap((client) => client.connect.checkReachability({ headers: {} })),
     Effect.timeout(CLOUD_CLI_REACHABILITY_TIMEOUT),
     Effect.scoped,
     Effect.orElseSucceed(() => null),
   );
+  return result === null ? null : { result, serverStartedAt: runtimeState.value.startedAt };
 });
 
 function formatAlertBox(text: string): string {
@@ -451,22 +454,50 @@ const TRANSIENT_REACHABILITY_CAUSES: ReadonlySet<string> = new Set([
   "no_connector",
 ]);
 const CLOUD_CLI_STATUS_SETTLE_WAIT = Duration.seconds(30);
+// A server that just started waits up to 30 seconds before it sets its tunnel up again, and
+// reports no tunnel until then. Past this age, no tunnel means the link needs a restart.
+const CLOUD_CLI_STATUS_STARTUP_GRACE = Duration.seconds(90);
+
+/** Whether `gs connect status` should ask again instead of reporting this unreachable answer. */
+export function reachabilityMayStillSettle(input: {
+  readonly cause: string;
+  readonly nowMs: number;
+  readonly settleDeadlineMs: number;
+  readonly serverStartedAt: string;
+}): boolean {
+  const serverAgeMs = input.nowMs - Date.parse(input.serverStartedAt);
+  if (serverAgeMs >= 0 && serverAgeMs < Duration.toMillis(CLOUD_CLI_STATUS_STARTUP_GRACE)) {
+    return input.cause === "not_linked" || TRANSIENT_REACHABILITY_CAUSES.has(input.cause);
+  }
+  return TRANSIENT_REACHABILITY_CAUSES.has(input.cause) && input.nowMs < input.settleDeadlineMs;
+}
 
 /** One check, retried for a short while when the tunnel is only still starting. */
-const checkSettledReachability = Effect.fn("cloud.cli.check_settled_reachability")(function* () {
-  const deadline =
-    (yield* Clock.currentTimeMillis) + Duration.toMillis(CLOUD_CLI_STATUS_SETTLE_WAIT);
-  let last = yield* checkLiveReachability();
-  while (
-    last?.status === "unreachable" &&
-    TRANSIENT_REACHABILITY_CAUSES.has(last.cause) &&
-    (yield* Clock.currentTimeMillis) < deadline
-  ) {
-    yield* Effect.sleep(CLOUD_CLI_REACHABILITY_RETRY);
-    last = (yield* checkLiveReachability()) ?? last;
-  }
-  return last;
-});
+const checkSettledReachability = Effect.fn("cloud.cli.check_settled_reachability")(
+  function* (options: { readonly announceWait: boolean }) {
+    const settleDeadlineMs =
+      (yield* Clock.currentTimeMillis) + Duration.toMillis(CLOUD_CLI_STATUS_SETTLE_WAIT);
+    let last = yield* checkLiveReachability();
+    let announced = !options.announceWait;
+    while (
+      last?.result.status === "unreachable" &&
+      reachabilityMayStillSettle({
+        cause: last.result.cause,
+        nowMs: yield* Clock.currentTimeMillis,
+        settleDeadlineMs,
+        serverStartedAt: last.serverStartedAt,
+      })
+    ) {
+      if (!announced) {
+        announced = true;
+        yield* Console.log("Gradespace Connect is still starting. Checking again...");
+      }
+      yield* Effect.sleep(CLOUD_CLI_REACHABILITY_RETRY);
+      last = (yield* checkLiveReachability()) ?? last;
+    }
+    return last?.result ?? null;
+  },
+);
 
 /**
  * Waits for the server that `gs connect` just started to prove other devices
@@ -478,7 +509,7 @@ export const waitForReachability = Effect.fn("cloud.cli.wait_for_reachability")(
     (yield* Clock.currentTimeMillis) + Duration.toMillis(CLOUD_CLI_REACHABILITY_WAIT);
   let last: EnvironmentConnectReachability | null = null;
   while (true) {
-    last = (yield* checkLiveReachability()) ?? last;
+    last = (yield* checkLiveReachability())?.result ?? last;
     if (last?.status === "reachable") {
       yield* Console.log("✓ Gradespace Connect is reachable.");
       return;
@@ -840,7 +871,9 @@ const connectStatusCommand = Command.make("status", {
         const authenticated = cliAuthenticated || Option.isSome(relayCredential);
         // A publish-only link has no tunnel for other devices to reach.
         const reachability =
-          desired && linkMode === "managed" ? yield* checkSettledReachability() : null;
+          desired && linkMode === "managed"
+            ? yield* checkSettledReachability({ announceWait: !flags.json })
+            : null;
         const status: CloudCliStatus = {
           desired,
           authenticated,

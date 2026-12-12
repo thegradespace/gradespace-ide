@@ -32,7 +32,11 @@ import {
   makePersistedServerRuntimeState,
   persistServerRuntimeState,
 } from "../serverRuntimeState.ts";
-import { acquireRelayClientForLink, authorizeOwnerCli } from "./connect.ts";
+import {
+  acquireRelayClientForLink,
+  authorizeOwnerCli,
+  reachabilityMayStillSettle,
+} from "./connect.ts";
 
 const managedExecutable = {
   status: "available",
@@ -282,4 +286,21 @@ it.effect.each([
       ),
     ),
   );
+});
+
+it("status waits for a missing tunnel only while the server has just started", () => {
+  const nowMs = Date.parse("2026-12-12T14:00:00.000Z");
+  const ask = (cause: string, serverAgeSeconds: number, settleLeftSeconds: number) =>
+    reachabilityMayStillSettle({
+      cause,
+      nowMs,
+      settleDeadlineMs: nowMs + settleLeftSeconds * 1000,
+      serverStartedAt: new Date(nowMs - serverAgeSeconds * 1000).toISOString(),
+    });
+
+  assert.isTrue(ask("not_linked", 20, 0));
+  assert.isFalse(ask("not_linked", 300, 30));
+  assert.isTrue(ask("no_connector", 300, 30));
+  assert.isFalse(ask("no_connector", 300, 0));
+  assert.isFalse(ask("origin_unreachable", 20, 30));
 });
