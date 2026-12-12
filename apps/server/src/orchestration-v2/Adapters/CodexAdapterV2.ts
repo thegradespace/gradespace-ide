@@ -126,6 +126,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachmentStore.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
+import * as SafeAgentSecrets from "../../safeAgent/SafeAgentSecrets.ts";
 import { getCodexServiceTierOptionValue } from "../../codexModelOptions.ts";
 import { ServerConfig } from "../../config.ts";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
@@ -1771,6 +1772,8 @@ function codexStdioMcpServerNames(mcpServers: unknown): ReadonlyArray<string> {
 function codexThreadRuntimeParams(input: {
   readonly threadId: ThreadId | null;
   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;
+  /** Gradespace Safe's thread variables for `gsafe agent run` (SafeAgentSecrets.threadEnvironment). */
+  readonly safeEnvironment?: Readonly<Record<string, string>>;
   readonly stdioMcpServers?: ReadonlyArray<string>;
   readonly modelSelection?: { readonly model: string };
   readonly runtimePolicy?: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
@@ -1803,6 +1806,12 @@ function codexThreadRuntimeParams(input: {
         ? {}
         : {
             [`shell_environment_policy.set.${PortScanner.AGENT_THREAD_ENV}`]: input.threadId,
+            ...Object.fromEntries(
+              Object.entries(input.safeEnvironment ?? {}).map(([name, value]) => [
+                `shell_environment_policy.set.${name}`,
+                value,
+              ]),
+            ),
             // Codex starts the user's stdio MCP servers per thread, outside the shell policy.
             ...Object.fromEntries(
               (input.stdioMcpServers ?? []).map((name) => [
@@ -2280,6 +2289,11 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
       );
   const readMcpSession = (threadId: ThreadId | null) =>
     threadId === null ? Effect.undefined : mcpSessions.read(threadId);
+  const safeAgentSecrets = yield* Effect.serviceOption(SafeAgentSecrets.SafeAgentSecrets);
+  const safeThreadEnvironment = (threadId: ThreadId | null) =>
+    threadId === null || Option.isNone(safeAgentSecrets)
+      ? Effect.succeed({})
+      : safeAgentSecrets.value.threadEnvironment({ threadId, agent: "Codex" });
   const { clientFactory, digest, fileSystem, idAllocator, serverConfig } = adapterOptions;
   const continuationRequests = adapterOptions.continuationRequests;
   // Codex restarts a thread's MCP servers on each resume, and an idle thread or app-server
@@ -8458,6 +8472,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 ...codexThreadRuntimeParams({
                   threadId: turnInput.threadId,
                   mcpSession,
+                  safeEnvironment: yield* safeThreadEnvironment(turnInput.threadId),
                   stdioMcpServers,
                   reasoningEffort: codexReasoningEffort(models, turnInput.modelSelection),
                 }),
@@ -8719,13 +8734,15 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               Effect.all([
                 readMcpSession(providerThread.appThreadId),
                 readStdioMcpServers(undefined),
+                safeThreadEnvironment(providerThread.appThreadId),
               ]).pipe(
-                Effect.flatMap(([mcpSession, stdioMcpServers]) =>
+                Effect.flatMap(([mcpSession, stdioMcpServers, safeEnvironment]) =>
                   resumeNativeThread(threadId, stdioMcpServers, {
                     excludeTurns: true,
                     ...codexThreadRuntimeParams({
                       threadId: providerThread.appThreadId,
                       mcpSession,
+                      safeEnvironment,
                       stdioMcpServers,
                     }),
                   }),
@@ -8901,14 +8918,16 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   mcpSessions.read(threadInput.threadId),
                   readStdioMcpServers(threadInput.runtimePolicy.cwd),
                   adapterOptions.models ?? Effect.succeed([]),
+                  safeThreadEnvironment(threadInput.threadId),
                 ]),
               ),
-              Effect.flatMap(([mcpSession, stdioMcpServers, models]) =>
+              Effect.flatMap(([mcpSession, stdioMcpServers, models, safeEnvironment]) =>
                 client
                   .request("thread/start", {
                     ...codexThreadRuntimeParams({
                       threadId: threadInput.threadId,
                       mcpSession,
+                      safeEnvironment,
                       stdioMcpServers,
                       modelSelection: threadInput.modelSelection,
                       runtimePolicy: threadInput.runtimePolicy,
@@ -8960,6 +8979,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 ...codexThreadRuntimeParams({
                   threadId: appThreadId,
                   mcpSession: yield* readMcpSession(appThreadId),
+                  safeEnvironment: yield* safeThreadEnvironment(appThreadId),
                   stdioMcpServers,
                   ...(threadInput.modelSelection === undefined
                     ? {}
@@ -10141,6 +10161,9 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   ...codexThreadRuntimeParams({
                     threadId: threadInput.providerThread.appThreadId,
                     mcpSession: yield* readMcpSession(threadInput.providerThread.appThreadId),
+                    safeEnvironment: yield* safeThreadEnvironment(
+                      threadInput.providerThread.appThreadId,
+                    ),
                     stdioMcpServers,
                   }),
                 });
@@ -10194,6 +10217,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 ...codexThreadRuntimeParams({
                   threadId: threadInput.targetThreadId,
                   mcpSession: yield* mcpSessions.read(threadInput.targetThreadId),
+                  safeEnvironment: yield* safeThreadEnvironment(threadInput.targetThreadId),
                   stdioMcpServers,
                   ...(threadInput.modelSelection === undefined
                     ? {}

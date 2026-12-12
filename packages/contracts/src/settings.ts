@@ -1631,6 +1631,8 @@ export const ServerSettings = Schema.Struct({
   shareUsageData: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Stops background downloads: provider version checks, model catalog, model prices, analytics. */
   offlineMode: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** Starts Gradespace Safe's agent broker so agents can ask, in the thread, to use secrets. */
+  safeAgentSecrets: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Where Studio designs are shared to. Empty uses https://thegradespace.com. For testing. */
   studioShareBaseUrl: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   /** Where the Gradespace skill pack list lives. Empty uses the default. For testing. */
@@ -2376,6 +2378,7 @@ export const ServerSettingsPatch = Schema.Struct({
   enableProviderUpdateChecks: Schema.optionalKey(Schema.Boolean),
   shareUsageData: Schema.optionalKey(Schema.Boolean),
   offlineMode: Schema.optionalKey(Schema.Boolean),
+  safeAgentSecrets: Schema.optionalKey(Schema.Boolean),
   studioShareBaseUrl: Schema.optionalKey(TrimmedString),
   skillPackManifestUrl: Schema.optionalKey(TrimmedString),
   keepSkillsUpToDate: Schema.optionalKey(Schema.Boolean),
