@@ -32,6 +32,11 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // Stopping a server signals its processes, as closing a terminal does.
   [WS_METHODS.previewStopLocalServer]: AuthTerminalOperateScope,
   [WS_METHODS.serverRunStorageCleanup]: AuthSettingsWriteScope,
+  // Answering lets an agent's command use the person's secrets, as a setting change would.
+  [WS_METHODS.safeAgentSecretsUnlock]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsStop]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsDecide]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsRevokeGrant]: AuthSettingsWriteScope,
   // Restarts the server, as an update does.
   [WS_METHODS.serverReclaimDatabaseSpace]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverCheckOtlpEndpoint]: AuthSettingsWriteScope,

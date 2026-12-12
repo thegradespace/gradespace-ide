@@ -169,6 +169,7 @@ describe("searchSettings", () => {
       hasPeerLinkHost: true,
       hasFastWorktreeCheckoutEnvironment: true,
       hasAgentFeedbackEnvironment: true,
+      hasSafeAgentSecretsEnvironment: true,
       hasTextGeneratorsEnvironment: true,
       hasSecretProvidersEnvironment: true,
       hasMcpGatewayEnvironment: true,
@@ -181,7 +182,7 @@ describe("searchSettings", () => {
       )
       .map((item) => item.id);
 
-    expect(blockedInAllScope).toEqual(["worktree-fast-checkout"]);
+    expect(blockedInAllScope).toEqual(["worktree-fast-checkout", "safe-agent-secrets"]);
   });
 
   it("opens commit and pull request writing targets from project and checkout scopes", () => {

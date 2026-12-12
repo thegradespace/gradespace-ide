@@ -139,6 +139,12 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.threadHandoffCancel]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   [WS_METHODS.serverUpdateSettings]: AuthSettingsWriteScope,
+  // Approving lets an agent's command use the person's secrets, so only full clients may answer.
+  [WS_METHODS.safeAgentSecretsSubscribe]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsUnlock]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsStop]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsDecide]: AuthSettingsWriteScope,
+  [WS_METHODS.safeAgentSecretsRevokeGrant]: AuthSettingsWriteScope,
   [WS_METHODS.serverSearchAcpRegistry]: AuthOrchestrationReadScope,
   [WS_METHODS.serverPrepareAcpRegistryAgent]: AuthProvidersManageScope,
   [WS_METHODS.serverUninstallAcpRegistryManagedBinary]: AuthProvidersManageScope,

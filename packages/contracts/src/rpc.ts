@@ -513,6 +513,13 @@ import {
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
+  SafeAgentSecretsDecideInput,
+  SafeAgentSecretsError,
+  SafeAgentSecretsRevokeGrantInput,
+  SafeAgentSecretsState,
+  SafeAgentSecretsUnlockInput,
+} from "./safeAgentSecrets.ts";
+import {
   ProjectCloneActionInput,
   ProjectCloneActionResult,
   ProjectCloneListEvent,
@@ -745,6 +752,11 @@ export const WS_METHODS = {
   scheduledTasksRunNow: "scheduledTasks.runNow",
   scheduledTasksRotateWebhookToken: "scheduledTasks.rotateWebhookToken",
   secretsAnswerRequest: "secrets.answerRequest",
+  safeAgentSecretsSubscribe: "safeAgentSecrets.subscribe",
+  safeAgentSecretsUnlock: "safeAgentSecrets.unlock",
+  safeAgentSecretsStop: "safeAgentSecrets.stop",
+  safeAgentSecretsDecide: "safeAgentSecrets.decide",
+  safeAgentSecretsRevokeGrant: "safeAgentSecrets.revokeGrant",
   agentFeedbackAnswerRequest: "agentFeedback.answerRequest",
   guestShareCreate: "guestShare.create",
   scheduledTasksListWebhookDeliveries: "scheduledTasks.listWebhookDeliveries",
@@ -2824,6 +2836,33 @@ const WsGuestShareCreateRpc = Rpc.make(WS_METHODS.guestShareCreate, {
   error: Schema.Union([GuestShareCreateError, EnvironmentAuthorizationError]),
 });
 
+const WsSafeAgentSecretsSubscribeRpc = Rpc.make(WS_METHODS.safeAgentSecretsSubscribe, {
+  payload: Schema.Struct({}),
+  success: SafeAgentSecretsState,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsSafeAgentSecretsUnlockRpc = Rpc.make(WS_METHODS.safeAgentSecretsUnlock, {
+  payload: SafeAgentSecretsUnlockInput,
+  error: Schema.Union([SafeAgentSecretsError, EnvironmentAuthorizationError]),
+});
+
+const WsSafeAgentSecretsStopRpc = Rpc.make(WS_METHODS.safeAgentSecretsStop, {
+  payload: Schema.Struct({}),
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSafeAgentSecretsDecideRpc = Rpc.make(WS_METHODS.safeAgentSecretsDecide, {
+  payload: SafeAgentSecretsDecideInput,
+  error: Schema.Union([SafeAgentSecretsError, EnvironmentAuthorizationError]),
+});
+
+const WsSafeAgentSecretsRevokeGrantRpc = Rpc.make(WS_METHODS.safeAgentSecretsRevokeGrant, {
+  payload: SafeAgentSecretsRevokeGrantInput,
+  error: Schema.Union([SafeAgentSecretsError, EnvironmentAuthorizationError]),
+});
+
 const WsSecretsAnswerRequestRpc = Rpc.make(WS_METHODS.secretsAnswerRequest, {
   payload: SecretRequestAnswerInput,
   error: Schema.Union([SecretRequestError, EnvironmentAuthorizationError]),
@@ -2998,6 +3037,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsScheduledTasksRunNowRpc,
   WsScheduledTasksRotateWebhookTokenRpc,
   WsSecretsAnswerRequestRpc,
+  WsSafeAgentSecretsSubscribeRpc,
+  WsSafeAgentSecretsUnlockRpc,
+  WsSafeAgentSecretsStopRpc,
+  WsSafeAgentSecretsDecideRpc,
+  WsSafeAgentSecretsRevokeGrantRpc,
   WsAgentFeedbackAnswerRequestRpc,
   WsScheduledTasksListWebhookDeliveriesRpc,
   WsScheduledTasksGetWebhookDeliveryRpc,

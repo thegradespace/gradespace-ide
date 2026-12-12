@@ -9518,6 +9518,81 @@
   "e17657851927d9da": "请更新此环境的 GS 服务器后再浏览 pull request。",
   "9d4dd7d1d3c2c1bf": "issue 不可用",
   "4c0d5e92a88b637b": "请更新此环境的 GS 服务器以浏览 issue。",
+  "c392a2a2d385bb83": "Allowed once",
+  "ce06fc76c416f593": "Allowed for this thread",
+  "9c3dbc6f7042f4bc": "Denied",
+  "f02a3a050e354f6e": "Expired: nobody answered in 10 minutes",
+  "945555bc72dfafe1": "Withdrawn by the agent",
+  "3882df10bac5836e": "Ended with the thread",
+  "fa9df666c83c92c3": "Ended: the agent broker stopped",
+  "02aa9664a846e4dc": "Allowed for this thread, now expired",
+  "746dc785d28346b2": "Allowed for this thread, now revoked",
+  "d685d9619f6dfc00": "Allowed for this thread, ended with the thread",
+  "c195a0050ffbbed5": "Allowed for this thread, ended when the agent broker stopped",
+  "476c74b71922fd88": "Allowed for this thread, now ended",
+  "3d56877e704eee84": "Couldn't send your answer to Gradespace Safe.",
+  "96e0c3e0a20aefa6": "Couldn't revoke the approval.",
+  "6a348df6992819de": ["Allowed for this thread until ", ["time"]],
+  "bd6d03dfb9e455fd": [
+    ["agent"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    " from ",
+    ["project"]
+  ],
+  "3ef70eada7d8dea0": "Hide this result",
+  "847c8d5a6b328726": [
+    "Allow ",
+    ["agent"],
+    " to use ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    "?"
+  ],
+  "cb42df13dee0dc91": "凭据",
+  "224e9839195b63b2": "撤销授权",
+  "99f1cca23d6eb403": [
+    "For this command, from",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    ". ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " only sees masked output."
+  ],
+  "4f9c7914e343336e": "value hidden",
+  "65947ad9a6cae20d": "Allow once",
+  "b5b9e8d29fb1edfc": "Allow for this thread",
+  "7c5eb60743d53f71": "拒绝",
+  "95a7a1e12d10ddff": "Production environments are asked about every time, so they can only be allowed once.",
+  "7999161f52c98315": "“For this thread” ends when the thread is closed or after 8 hours. Production always asks each time.",
   "d11234c744676a1e": ["显示", ["label"]],
   "993dcd04611f9571": "安全保存",
   "c4e024a0269050de": ["删除侧聊“", ["title"], "”？"],
@@ -11313,7 +11388,6 @@
   "b25636e34aa41729": "设定",
   "f21eb735087bb231": "清除",
   "d1d5cdab2a13c3de": "授予",
-  "224e9839195b63b2": "撤销授权",
   "8bea51fa3b1f895e": "重置",
   "9ee41ab9bd4f0d86": "事件日志",
   "ea2c2eef08b6ce84": "暂无事件。",
@@ -15306,7 +15380,6 @@
     },
     "。仅当你面前的设备显示此验证码时才批准。"
   ],
-  "7c5eb60743d53f71": "拒绝",
   "4fc92c62a4361578": [
     "信任自",
     " ",
@@ -17545,6 +17618,98 @@
   "5f8aed7f14769f7a": "新设备审批未开启，因此已撤销但仍登录你的 Gradespace Connect 账号的设备可以自行重新连接。",
   "080160002915c666": "新设备连接需要审批",
   "73dd0f86f5363431": "设备必须在此获批后才能重新连接。",
+  "ec8f849a666b5412": "Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gsafe command on this machine. Agents only see masked values.",
+  "557ea9eca1a3e717": "Gradespace Safe agent secrets",
+  "0f7507590c41e06b": "Thread approvals",
+  "6587de6734bd2013": "Couldn’t unlock Gradespace Safe.",
+  "29454fd7ccb6b16b": "Lock",
+  "2acf5f4f907af0f2": "Looking for Gradespace Safe’s gsafe command.",
+  "ab80222db8304b93": "Gradespace Safe’s gsafe command isn’t installed on this machine.",
+  "a3122dad0ef0fd8a": [
+    "This gsafe (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ") can’t answer agents from the IDE. Update Gradespace Safe."
+  ],
+  "f047e498147c4665": "Locked. Unlock to answer agents’ requests in their threads.",
+  "73a648e9ee15c3fd": "Unlocking.",
+  "7e425520e7ce9e27": "Unlocked. Requests from agents appear in their threads.",
+  "d7679f34ae1fed5e": "Gradespace Safe stopped.",
+  "51c4326306790780": "Off.",
+  "4d5f0bbabd453177": [
+    "This computer hasn’t saved your Secret Key. Enter it with your master password, or save it by running ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    ", then try again."
+  ],
+  "5a2c6335002e32d7": "Gradespace Safe didn’t accept that master password or Secret Key. Check them and try again.",
+  "74a8db36927d7e01": [
+    "Nobody is signed in to Gradespace Safe on this computer. Run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login"
+    },
+    " in a terminal, then try again."
+  ],
+  "6c6ed4d6d0235d1d": "Gradespace Safe couldn’t read the password from the IDE. Try again.",
+  "eb69f0d9c0772df6": "Gradespace Safe couldn’t unlock. Try again.",
+  "cdc7bede1ec321d4": [
+    "Gradespace Safe couldn’t unlock: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Try again."
+  ],
+  "b074db1b626dab94": "Update gsafe to 0.3.0 or later so the IDE can unlock it through a private pipe.",
+  "305765aa968fb72d": [
+    "This computer hasn’t saved your Secret Key, so you need to type it each time you unlock. To save it, run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    "."
+  ],
+  "f6812b948ca55ee5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " may use ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " from",
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " in this thread until",
+    " ",
+    {
+      "i": 5,
+      "v": "v"
+    }
+  ],
+  "e31cd886f3153c1b": "Unlock Gradespace Safe",
+  "cfe269bd6595e54b": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gsafe once and doesn’t keep it.",
+  "a1d5240b86fa28ba": "Master password",
+  "2478747281a4a044": "Secret Key (if this machine hasn’t saved it)",
+  "7f48aec7ad7f3d8b": "Unlocking",
   "7df42b68a7c35187": ["正在重新连接：", ["error"]],
   "03c0131f9b8891fe": ["连接失败：", ["error"]],
   "217b8df0fc8e3f8c": "复制 MCP URL 时剪贴板 API 不可用。",
@@ -19923,7 +20088,6 @@
   "6d094f19f872ffda": "工具",
   "d539069ef50b4453": "版本控制与 issue",
   "e3c934558953f8ae": "共享与访问",
-  "cb42df13dee0dc91": "凭据",
   "bc8eac5a8919c85d": "维护",
   "65be55ab7a5695a0": "实验功能",
   "b9048fe222bb7936": "关于",
@@ -19997,6 +20161,7 @@
   "6c09c8eca7fa5da8": "Simlock 设备主机（早期测试）",
   "f64cfb78d6194173": "测试版 alpha simlock callstack 模拟器 ios android 池 租用 网关",
   "53893f6abff70b43": "测试版 快速工作树检出 克隆 apfs 写时复制 缓存 macos 速度",
+  "1b97c3bdb0c929d4": "beta gradespace safe gs password manager secrets keys approve allow agent command",
   "7980d0b2268783f3": "发送 麦克风 音频 听写 目标 语音 stt 转写 环境 机器 授权 隐私 云 OpenAI Grok OpenRouter",
   "e7099a2abf7a2773": "tts 文字转语音 朗读 语音 播放 Grok OpenRouter ElevenLabs",
   "3645943f4c91d7ff": "麦克风 输入 音频 设备 顺序 优先级 首选",

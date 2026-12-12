@@ -255,6 +255,7 @@ import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtoco
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as DeviceService from "./device/DeviceService.ts";
+import * as SafeAgentSecrets from "./safeAgent/SafeAgentSecrets.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import { issueAssetUrl } from "./assets/AssetAccess.ts";
@@ -2084,6 +2085,7 @@ export const layerWsRpc = (
       const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
       const pullRequestSync = yield* PullRequestSyncReactor.PullRequestSyncReactor;
       const deviceService = yield* DeviceService.DeviceService;
+      const safeAgentSecrets = yield* SafeAgentSecrets.SafeAgentSecrets;
       const deviceHostContext =
         yield* Effect.context<Effect.Services<ReturnType<typeof remoteSshDeviceHosts>>>();
       const orchestrationEngine = yield* Orchestrator.OrchestratorV2;
@@ -3233,6 +3235,11 @@ export const layerWsRpc = (
             Effect.andThen(secretRequests.answer(input)),
           ),
         [WS_METHODS.agentFeedbackAnswerRequest]: (input) => feedbackStore.answer(input),
+        [WS_METHODS.safeAgentSecretsSubscribe]: (_input) => safeAgentSecrets.changes,
+        [WS_METHODS.safeAgentSecretsUnlock]: (input) => safeAgentSecrets.unlock(input),
+        [WS_METHODS.safeAgentSecretsStop]: (_input) => safeAgentSecrets.stop,
+        [WS_METHODS.safeAgentSecretsDecide]: (input) => safeAgentSecrets.decide(input),
+        [WS_METHODS.safeAgentSecretsRevokeGrant]: (input) => safeAgentSecrets.revokeGrant(input),
         [WS_METHODS.scheduledTasksListWebhookDeliveries]: (input) =>
           Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
             Effect.andThen(scheduledTasks.listWebhookDeliveries(input)),

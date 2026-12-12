@@ -10388,6 +10388,81 @@
   "e17657851927d9da": "Atualize o servidor do GS deste ambiente para navegar pelos pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues indisponíveis",
   "4c0d5e92a88b637b": "Atualize o servidor do GS deste ambiente para navegar pelas issues.",
+  "c392a2a2d385bb83": "Allowed once",
+  "ce06fc76c416f593": "Allowed for this thread",
+  "9c3dbc6f7042f4bc": "Denied",
+  "f02a3a050e354f6e": "Expired: nobody answered in 10 minutes",
+  "945555bc72dfafe1": "Withdrawn by the agent",
+  "3882df10bac5836e": "Ended with the thread",
+  "fa9df666c83c92c3": "Ended: the agent broker stopped",
+  "02aa9664a846e4dc": "Allowed for this thread, now expired",
+  "746dc785d28346b2": "Allowed for this thread, now revoked",
+  "d685d9619f6dfc00": "Allowed for this thread, ended with the thread",
+  "c195a0050ffbbed5": "Allowed for this thread, ended when the agent broker stopped",
+  "476c74b71922fd88": "Allowed for this thread, now ended",
+  "3d56877e704eee84": "Couldn't send your answer to Gradespace Safe.",
+  "96e0c3e0a20aefa6": "Couldn't revoke the approval.",
+  "6a348df6992819de": ["Allowed for this thread until ", ["time"]],
+  "bd6d03dfb9e455fd": [
+    ["agent"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    " from ",
+    ["project"]
+  ],
+  "3ef70eada7d8dea0": "Hide this result",
+  "847c8d5a6b328726": [
+    "Allow ",
+    ["agent"],
+    " to use ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    "?"
+  ],
+  "cb42df13dee0dc91": "Segredos",
+  "224e9839195b63b2": "Revogar",
+  "99f1cca23d6eb403": [
+    "For this command, from",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    ". ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " only sees masked output."
+  ],
+  "4f9c7914e343336e": "value hidden",
+  "65947ad9a6cae20d": "Allow once",
+  "b5b9e8d29fb1edfc": "Allow for this thread",
+  "7c5eb60743d53f71": "Negar",
+  "95a7a1e12d10ddff": "Production environments are asked about every time, so they can only be allowed once.",
+  "7999161f52c98315": "“For this thread” ends when the thread is closed or after 8 hours. Production always asks each time.",
   "d11234c744676a1e": ["Mostrar ", ["label"]],
   "993dcd04611f9571": "Salvar com segurança",
   "c4e024a0269050de": ["Excluir o chat paralelo \"", ["title"], "\"?"],
@@ -12291,7 +12366,6 @@
   "b25636e34aa41729": "Definir",
   "f21eb735087bb231": "Limpar",
   "d1d5cdab2a13c3de": "Conceder",
-  "224e9839195b63b2": "Revogar",
   "8bea51fa3b1f895e": "Redefinir",
   "9ee41ab9bd4f0d86": "Log de eventos",
   "ea2c2eef08b6ce84": "Nenhum evento ainda.",
@@ -16525,7 +16599,6 @@
     },
     ". Aprove apenas se o dispositivo à sua frente mostrar este código."
   ],
-  "7c5eb60743d53f71": "Negar",
   "4fc92c62a4361578": [
     "Confiável desde",
     " ",
@@ -18871,6 +18944,98 @@
   "5f8aed7f14769f7a": "A aprovação de novos dispositivos está desativada, então um dispositivo revogado conectado à sua conta Gradespace Connect pode se conectar novamente sozinho.",
   "080160002915c666": "Exigir aprovação para novos dispositivos",
   "73dd0f86f5363431": "O dispositivo precisa ser aprovado aqui antes de poder se conectar novamente.",
+  "ec8f849a666b5412": "Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gsafe command on this machine. Agents only see masked values.",
+  "557ea9eca1a3e717": "Gradespace Safe agent secrets",
+  "0f7507590c41e06b": "Thread approvals",
+  "6587de6734bd2013": "Couldn’t unlock Gradespace Safe.",
+  "29454fd7ccb6b16b": "Lock",
+  "2acf5f4f907af0f2": "Looking for Gradespace Safe’s gsafe command.",
+  "ab80222db8304b93": "Gradespace Safe’s gsafe command isn’t installed on this machine.",
+  "a3122dad0ef0fd8a": [
+    "This gsafe (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ") can’t answer agents from the IDE. Update Gradespace Safe."
+  ],
+  "f047e498147c4665": "Locked. Unlock to answer agents’ requests in their threads.",
+  "73a648e9ee15c3fd": "Unlocking.",
+  "7e425520e7ce9e27": "Unlocked. Requests from agents appear in their threads.",
+  "d7679f34ae1fed5e": "Gradespace Safe stopped.",
+  "51c4326306790780": "Off.",
+  "4d5f0bbabd453177": [
+    "This computer hasn’t saved your Secret Key. Enter it with your master password, or save it by running ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    ", then try again."
+  ],
+  "5a2c6335002e32d7": "Gradespace Safe didn’t accept that master password or Secret Key. Check them and try again.",
+  "74a8db36927d7e01": [
+    "Nobody is signed in to Gradespace Safe on this computer. Run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login"
+    },
+    " in a terminal, then try again."
+  ],
+  "6c6ed4d6d0235d1d": "Gradespace Safe couldn’t read the password from the IDE. Try again.",
+  "eb69f0d9c0772df6": "Gradespace Safe couldn’t unlock. Try again.",
+  "cdc7bede1ec321d4": [
+    "Gradespace Safe couldn’t unlock: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Try again."
+  ],
+  "b074db1b626dab94": "Update gsafe to 0.3.0 or later so the IDE can unlock it through a private pipe.",
+  "305765aa968fb72d": [
+    "This computer hasn’t saved your Secret Key, so you need to type it each time you unlock. To save it, run ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gsafe login --remember-secret-key"
+    },
+    "."
+  ],
+  "f6812b948ca55ee5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " may use ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " from",
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " in this thread until",
+    " ",
+    {
+      "i": 5,
+      "v": "v"
+    }
+  ],
+  "e31cd886f3153c1b": "Unlock Gradespace Safe",
+  "cfe269bd6595e54b": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gsafe once and doesn’t keep it.",
+  "a1d5240b86fa28ba": "Master password",
+  "2478747281a4a044": "Secret Key (if this machine hasn’t saved it)",
+  "7f48aec7ad7f3d8b": "Unlocking",
   "7df42b68a7c35187": ["Reconectando: ", ["error"]],
   "03c0131f9b8891fe": ["Falha na conexão: ", ["error"]],
   "217b8df0fc8e3f8c": "A API da área de transferência não está disponível ao copiar a URL do MCP.",
@@ -21332,7 +21497,6 @@
   "6d094f19f872ffda": "Ferramentas",
   "d539069ef50b4453": "Controle de versão e issues",
   "e3c934558953f8ae": "Compartilhamento e acesso",
-  "cb42df13dee0dc91": "Segredos",
   "bc8eac5a8919c85d": "Manutenção",
   "65be55ab7a5695a0": "Labs",
   "b9048fe222bb7936": "Sobre",
@@ -21406,6 +21570,7 @@
   "6c09c8eca7fa5da8": "Hosts de dispositivos Simlock (alfa)",
   "f64cfb78d6194173": "beta alpha simlock callstack simulador emulador ios android pool lease gateway",
   "53893f6abff70b43": "beta rápido worktree checkout clonar apfs copy-on-write cache macos velocidade",
+  "1b97c3bdb0c929d4": "beta gradespace safe gs password manager secrets keys approve allow agent command",
   "7980d0b2268783f3": "enviar áudio do microfone ditado destino fala voz stt transcrição ambiente máquina consentimento privacidade nuvem OpenAI Grok OpenRouter",
   "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs",
   "3645943f4c91d7ff": "microfone entrada áudio dispositivo ordem prioridade preferido",

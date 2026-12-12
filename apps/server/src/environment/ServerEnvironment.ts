@@ -261,6 +261,8 @@ export const make = Effect.gen(function* () {
       settledWorktreeCleanup: true,
       worktreesDirectory: true,
       ...(hostPlatform === "darwin" ? { fastWorktreeCheckout: true } : {}),
+      // Gradespace Safe's agent broker doesn't run on Windows yet.
+      ...(hostPlatform === "win32" ? {} : { safeAgentSecrets: true }),
       threadAutoSettlementScope: true,
       threadRestartContinuation: true,
       projectSettingsOverrides: true,

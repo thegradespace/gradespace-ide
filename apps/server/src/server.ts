@@ -130,6 +130,7 @@ import * as McpSignInNotices from "./mcp/McpSignInNotices.ts";
 import * as McpGatewayHttp from "./mcp/McpGatewayHttp.ts";
 import * as PreviewAutomationBroker from "./mcp/PreviewAutomationBroker.ts";
 import * as DeviceService from "./device/DeviceService.ts";
+import * as SafeAgentSecrets from "./safeAgent/SafeAgentSecrets.ts";
 import * as DeviceHubProxy from "./device/DeviceHubProxy.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import * as PortScanner from "./preview/PortScanner.ts";
@@ -781,7 +782,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Layer.provide(layerServerRestart),
   ),
   layerThreadPullRequestWorker,
-  KeepAwake.layer,
+  Layer.merge(KeepAwake.layer, SafeAgentSecrets.layerThreadEndings),
   DelegatedTaskAnalytics.layer,
   Layer.effectDiscard(
     Effect.gen(function* () {
@@ -851,8 +852,10 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   // reference, so the runtime layer shares it.
   Layer.provideMerge(ProviderInstallationGate.layer),
   // Provider hydration builds the Claude runner, which reports agents to the same scanner the
-  // terminal and preview layers share.
-  Layer.provideMerge(layerPortScanner),
+  // terminal and preview layers share, and gives agents their thread's Gradespace Safe token.
+  Layer.provideMerge(
+    Layer.merge(layerPortScanner, SafeAgentSecrets.layer.pipe(Layer.provide(layerServerSettings))),
+  ),
   Layer.provideMerge(
     Layer.mergeAll(
       AntigravityInstallation.AntigravityInstallation.layer.pipe(
