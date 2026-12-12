@@ -3,28 +3,41 @@ import {
   SafeAgentDecision,
   SafeAgentEnvTone,
   SafeAgentGrant,
+  SafeAgentGrantEndReason,
   type SafeAgentApprovalState,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 
 /**
- * The approver side of Gradespace Safe's agent broker protocol, version 1 (Safe's
- * docs/agent-protocol.md): one JSON object per line, at most 1 MiB, over a local socket.
+ * The approver side of Gradespace Safe's agent broker protocol (Safe's docs/agent-protocol.md):
+ * one JSON object per line, at most 1 MiB, over a local socket. Version 2 only adds to version 1
+ * (section 9 there); the IDE speaks 2 when the broker's approver line lists it, and otherwise
+ * exactly what it spoke with version 1.
  */
-export const PROTOCOL_VERSION = 1;
+export type ProtocolVersion = 1 | 2;
 const MAX_LINE_BYTES = 1024 * 1024;
 
-/** The one line `gsafe agent serve --approver-fd N` writes to that descriptor, then closes it. */
+/**
+ * The one line `gsafe agent serve --approver-fd N` writes to that descriptor, then closes it. Its
+ * `v` is the line's own format and stays 1; `versions` (version 2 brokers) lists the protocol
+ * versions the broker speaks, and a broker that sends none speaks only 1.
+ */
 const ApproverHandshake = Schema.Struct({
   type: Schema.Literal("approver"),
-  v: Schema.Literal(PROTOCOL_VERSION),
+  v: Schema.Literal(1),
+  versions: Schema.optionalKey(Schema.Array(Schema.Number)),
   socket: Schema.NonEmptyString,
   token: Schema.String.check(Schema.isPattern(/^gsp_[A-Za-z0-9_-]{16,200}$/)),
+  secretKeySaved: Schema.optionalKey(Schema.Boolean),
 });
 export type ApproverHandshake = typeof ApproverHandshake.Type;
 export const decodeApproverHandshake = Schema.decodeUnknownOption(
   Schema.fromJsonString(ApproverHandshake),
 );
+
+/** The newest version both sides speak. */
+export const negotiatedVersion = (handshake: ApproverHandshake): ProtocolVersion =>
+  handshake.versions?.includes(2) === true ? 2 : 1;
 
 const BrokerGrant = Schema.Struct({
   grantId: Schema.NonEmptyString,
@@ -37,11 +50,17 @@ const BrokerGrant = Schema.Struct({
   expiresAt: Schema.String,
 });
 
+/** Version 2 echoes a message's `id` on every reply and error about it (section 3.2). */
+const ReplyId = Schema.optionalKey(Schema.String);
+
 const BrokerMessage = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("ready"),
+    v: Schema.optionalKey(Schema.Number),
     role: Schema.Literal("approver"),
     grants: Schema.Array(BrokerGrant),
+    secretKeySaved: Schema.optionalKey(Schema.Boolean),
+    id: ReplyId,
   }),
   Schema.Struct({
     type: Schema.Literal("approval_request"),
@@ -72,43 +91,83 @@ const BrokerMessage = Schema.Union([
       "broker_stopped",
     ]),
     via: Schema.optionalKey(Schema.Literals(["ide", "terminal"])),
+    // Version 2, when the answer was "thread": the grant it made.
+    grantId: Schema.optionalKey(Schema.NonEmptyString),
+    expiresAt: Schema.optionalKey(Schema.String),
   }),
   Schema.Struct({
     type: Schema.Literal("decided"),
     approvalId: Schema.String,
     ok: Schema.Boolean,
     message: Schema.optionalKey(Schema.String),
+    grantId: Schema.optionalKey(Schema.NonEmptyString),
+    expiresAt: Schema.optionalKey(Schema.String),
+    id: ReplyId,
   }),
   Schema.Struct({
     type: Schema.Literal("thread_token"),
     threadId: Schema.String,
     agent: Schema.String,
     token: Schema.String.check(Schema.isPattern(/^gst_[A-Za-z0-9_-]{16,200}$/)),
+    // Version 2, when the IDE asked to keep it across broker restarts.
+    persisted: Schema.optionalKey(Schema.Boolean),
+    expiresAt: Schema.optionalKey(Schema.String),
+    id: ReplyId,
   }),
-  Schema.Struct({ type: Schema.Literal("grants"), grants: Schema.Array(BrokerGrant) }),
+  Schema.Struct({
+    type: Schema.Literal("grants"),
+    grants: Schema.Array(BrokerGrant),
+    id: ReplyId,
+  }),
   Schema.Struct({
     type: Schema.Literal("grant_revoked"),
     grantId: Schema.String,
     ok: Schema.Boolean,
+    id: ReplyId,
   }),
-  Schema.Struct({ type: Schema.Literal("thread_ended"), threadId: Schema.String }),
-  Schema.Struct({ type: Schema.Literal("error"), code: Schema.String }),
-  Schema.Struct({ type: Schema.Literal("pong") }),
+  Schema.Struct({
+    type: Schema.Literal("grant_ended"),
+    reason: SafeAgentGrantEndReason,
+    grantId: Schema.NonEmptyString,
+    threadId: Schema.String,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("status"),
+    secretKeySaved: Schema.Boolean,
+    id: ReplyId,
+  }),
+  Schema.Struct({ type: Schema.Literal("thread_ended"), threadId: Schema.String, id: ReplyId }),
+  Schema.Struct({ type: Schema.Literal("error"), code: Schema.String, id: ReplyId }),
+  Schema.Struct({ type: Schema.Literal("pong"), id: ReplyId }),
 ]);
 export type BrokerMessage = typeof BrokerMessage.Type;
 /** Unknown message types and malformed fields decode to nothing: a newer broker may send more. */
 export const decodeBrokerMessage = Schema.decodeUnknownOption(Schema.fromJsonString(BrokerMessage));
 
 export type ApproverMessage =
-  | { readonly type: "hello"; readonly v: 1; readonly role: "approver"; readonly token: string }
+  | {
+      readonly type: "hello";
+      readonly v: ProtocolVersion;
+      readonly role: "approver";
+      readonly token: string;
+    }
   | { readonly type: "decide"; readonly approvalId: string; readonly decision: SafeAgentDecision }
-  | { readonly type: "issue_thread_token"; readonly threadId: string; readonly agent: string }
+  | {
+      readonly type: "issue_thread_token";
+      readonly threadId: string;
+      readonly agent: string;
+      /** Version 2: keep the token across broker restarts, for up to 7 days. */
+      readonly persist?: true;
+    }
   | { readonly type: "list_grants" }
   | { readonly type: "revoke_grant"; readonly grantId: string }
-  | { readonly type: "thread_ended"; readonly threadId: string };
+  | { readonly type: "thread_ended"; readonly threadId: string }
+  /** Version 2. */
+  | { readonly type: "get_status" };
 
-export const encodeApproverMessage = (message: ApproverMessage): string =>
-  `${JSON.stringify(message)}\n`;
+/** `id` goes only to a version 2 broker; version 1 messages are sent exactly as before. */
+export const encodeApproverMessage = (message: ApproverMessage, id?: string): string =>
+  `${JSON.stringify(id === undefined ? message : { ...message, id })}\n`;
 
 /** Splits a byte stream into lines. Throws on a line longer than the protocol allows. */
 export class LineSplitter {

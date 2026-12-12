@@ -25,6 +25,15 @@ export const SafeAgentApprovalState = Schema.Literals([
 ]);
 export type SafeAgentApprovalState = typeof SafeAgentApprovalState.Type;
 
+/** Why an "Allow for this thread" grant ended (broker protocol version 2, `grant_ended`). */
+export const SafeAgentGrantEndReason = Schema.Literals([
+  "expired",
+  "revoked",
+  "thread_ended",
+  "broker_stopped",
+]);
+export type SafeAgentGrantEndReason = typeof SafeAgentGrantEndReason.Type;
+
 export const SafeAgentApproval = Schema.Struct({
   approvalId: TrimmedNonEmptyString,
   requestedAt: Schema.String,
@@ -42,6 +51,14 @@ export const SafeAgentApproval = Schema.Struct({
   state: SafeAgentApprovalState,
   /** Where the answer came from: this IDE or the broker's own terminal. */
   via: Schema.NullOr(Schema.Literals(["ide", "terminal"])),
+  /**
+   * The grant an "Allow for this thread" answer made, and when it ends. Only a version 2 broker
+   * names it; with version 1 the card finds the grant by what it covers.
+   */
+  grantId: Schema.optionalKey(Schema.String),
+  grantExpiresAt: Schema.optionalKey(Schema.String),
+  /** Set once the broker says that grant has ended (version 2 only). */
+  grantEnded: Schema.optionalKey(SafeAgentGrantEndReason),
 });
 export type SafeAgentApproval = typeof SafeAgentApproval.Type;
 
@@ -76,6 +93,13 @@ export const SafeAgentSecretsState = Schema.Struct({
   cliVersion: Schema.NullOr(Schema.String),
   /** Why the broker stopped or could not start, in the broker's words. Never a value. */
   message: Schema.NullOr(Schema.String),
+  /** The broker protocol version this IDE speaks with the running broker (1 or 2). */
+  protocolVersion: Schema.NullOr(Schema.Literals([1, 2])),
+  /**
+   * Whether this computer has the Safe account's Secret Key saved (`gsafe login
+   * --remember-secret-key`), as the last version 2 broker said. Null when no broker has said.
+   */
+  secretKeySaved: Schema.NullOr(Schema.Boolean),
   approvals: Schema.Array(SafeAgentApproval),
   grants: Schema.Array(SafeAgentGrant),
 });

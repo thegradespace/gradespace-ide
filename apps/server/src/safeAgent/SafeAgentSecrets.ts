@@ -12,6 +12,7 @@ import {
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -36,7 +37,7 @@ import {
   type ApproverMessage,
   type BrokerMessage,
   LineSplitter,
-  PROTOCOL_VERSION,
+  type ProtocolVersion,
   approvalFromRequest,
   cleanBrokerText,
   closedApprovalState,
@@ -46,6 +47,7 @@ import {
   grantFromBroker,
   isBrokerAgentName,
   isBrokerThreadId,
+  negotiatedVersion,
   parseSafeCliVersion,
 } from "./SafeBrokerProtocol.ts";
 
@@ -101,11 +103,14 @@ const INITIAL_STATE: SafeAgentSecretsState = {
   status: "off",
   cliVersion: null,
   message: null,
+  protocolVersion: null,
+  secretKeySaved: null,
   approvals: [],
   grants: [],
 };
 
 interface Connection {
+  readonly version: ProtocolVersion;
   readonly send: (message: ApproverMessage) => Effect.Effect<void>;
   readonly request: (
     key: string,
@@ -119,6 +124,7 @@ const replyKey = {
   revoked: (grantId: string) => `revoked\n${grantId}`,
   ended: (threadId: string) => `ended\n${threadId}`,
   grants: "grants",
+  id: (id: string) => `id\n${id}`,
 };
 
 function keyForReply(message: BrokerMessage): string | null {
@@ -158,6 +164,12 @@ function pruneApprovals(approvals: ReadonlyArray<SafeAgentApproval>) {
   return approvals.filter((approval) => !dropped.has(approval.approvalId));
 }
 
+/** A thread token, and when a token kept across broker restarts stops working. */
+interface ThreadToken {
+  readonly token: string;
+  readonly expiresAt: number | null;
+}
+
 /** The broker names its socket; use it only if it is a socket this user owns and nobody else can open. */
 function isPrivateSocket(path: string, uid: number | undefined): boolean {
   try {
@@ -194,8 +206,9 @@ const make = Effect.gen(function* () {
   const stateRef = yield* SubscriptionRef.make<SafeAgentSecretsState>(INITIAL_STATE);
   const session = yield* FiberHandle.make<void, never>();
   const connectionRef = yield* Ref.make<Connection | null>(null);
-  // Thread tokens, keyed by thread and agent. In memory only, and only for this broker run.
-  const threadTokens = new Map<string, string>();
+  // Thread tokens, keyed by thread and agent. In memory only, and only for this broker run: a
+  // version 2 broker keeps the agents' tokens across a restart, but a new run hands out new ones.
+  const threadTokens = new Map<string, ThreadToken>();
 
   const brokerEnvironment: Record<string, string> = {};
   for (const [name, value] of Object.entries(hostEnvironment)) {
@@ -252,6 +265,10 @@ const make = Effect.gen(function* () {
         ),
       );
 
+    // Deliberately not `--unlock-fd` (protocol version 2, section 2.3): that would make the IDE the
+    // place the master password is collected and piped from on every start. The broker unlocks as
+    // it does in a terminal, reading its prompts' answers from stdin, and so never writes the
+    // `unlock_failed` line; a failed unlock shows as fd 3 closing without the approver line.
     const child = yield* spawner
       .spawn(
         gs(["agent", "serve", "--approver-fd", "3"], {
@@ -336,47 +353,61 @@ const make = Effect.gen(function* () {
     socket.value.on("error", () => Queue.endUnsafe(inbound));
     socket.value.on("close", () => Queue.endUnsafe(inbound));
 
-    const send = (message: ApproverMessage) =>
+    const version = negotiatedVersion(handshake.value);
+    const write = (message: ApproverMessage, id?: string) =>
       Effect.sync(() => {
-        if (!socket.value.destroyed) socket.value.write(encodeApproverMessage(message));
+        if (!socket.value.destroyed) socket.value.write(encodeApproverMessage(message, id));
       });
+    const send = (message: ApproverMessage) => write(message);
+    // Version 2 echoes each message's id, so a reply is matched to its request by id. Version 1
+    // has no ids: a reply is matched by what it names (its thread, approval or grant).
+    let nextRequestId = 0;
     const waiters = new Map<string, Array<Deferred.Deferred<BrokerMessage>>>();
     const request = Effect.fn("SafeAgentSecrets.request")(function* (
       key: string,
       message: ApproverMessage,
     ) {
+      const id = version === 2 ? `ide_${++nextRequestId}` : undefined;
+      const waiterKey = id === undefined ? key : replyKey.id(id);
       const reply = yield* Deferred.make<BrokerMessage>();
-      waiters.set(key, [...(waiters.get(key) ?? []), reply]);
-      yield* send(message);
-      return yield* Deferred.await(reply).pipe(
+      waiters.set(waiterKey, [...(waiters.get(waiterKey) ?? []), reply]);
+      yield* write(message, id);
+      const answer = yield* Deferred.await(reply).pipe(
         Effect.timeout(REPLY_TIMEOUT),
         Effect.mapError(() => new SafeAgentSecretsError({ reason: "no_answer" })),
         Effect.ensuring(
           Effect.sync(() => {
-            const rest = (waiters.get(key) ?? []).filter((waiter) => waiter !== reply);
-            if (rest.length === 0) waiters.delete(key);
-            else waiters.set(key, rest);
+            const rest = (waiters.get(waiterKey) ?? []).filter((waiter) => waiter !== reply);
+            if (rest.length === 0) waiters.delete(waiterKey);
+            else waiters.set(waiterKey, rest);
           }),
         ),
       );
+      // Only a version 2 broker says which message an error is about.
+      if (answer.type === "error") {
+        return yield* new SafeAgentSecretsError({ reason: "refused" });
+      }
+      return answer;
     });
 
-    yield* send({
-      type: "hello",
-      v: PROTOCOL_VERSION,
-      role: "approver",
-      token: Redacted.value(approverToken),
-    });
+    const helloId = version === 2 ? "ide_hello" : undefined;
+    yield* write(
+      { type: "hello", v: version, role: "approver", token: Redacted.value(approverToken) },
+      helloId,
+    );
     const first = yield* Queue.take(inbound).pipe(Effect.timeout(REPLY_TIMEOUT), Effect.option);
     if (Option.isNone(first) || first.value.type !== "ready") {
       return yield* failUnlock("The agent broker didn't accept this IDE.");
     }
     const initialGrants = first.value.grants.map(grantFromBroker);
-    yield* Ref.set(connectionRef, { send, request });
+    const secretKeySaved = first.value.secretKeySaved ?? handshake.value.secretKeySaved ?? null;
+    yield* Ref.set(connectionRef, { version, send, request });
     yield* update((state) => ({
       ...state,
       status: "running",
       message: null,
+      protocolVersion: version,
+      secretKeySaved,
       grants: initialGrants,
     }));
     yield* Deferred.succeed(ready, undefined);
@@ -402,9 +433,27 @@ const make = Effect.gen(function* () {
               ...approval,
               state: closedApprovalState(message.decision),
               via: message.via ?? null,
+              ...(message.grantId === undefined ? {} : { grantId: message.grantId }),
+              ...(message.expiresAt === undefined ? {} : { grantExpiresAt: message.expiresAt }),
             })),
           }));
           if (message.decision === "thread") yield* send({ type: "list_grants" });
+          // The person may have saved or removed the Secret Key since the broker started.
+          if (version === 2) yield* send({ type: "get_status" });
+          break;
+        case "grant_ended":
+          yield* update((state) => ({
+            ...state,
+            grants: state.grants.filter((grant) => grant.grantId !== message.grantId),
+            approvals: state.approvals.map((approval) =>
+              approval.grantId === message.grantId
+                ? { ...approval, grantEnded: message.reason }
+                : approval,
+            ),
+          }));
+          break;
+        case "status":
+          yield* update((state) => ({ ...state, secretKeySaved: message.secretKeySaved }));
           break;
         case "grants":
           yield* update((state) => ({ ...state, grants: message.grants.map(grantFromBroker) }));
@@ -424,7 +473,12 @@ const make = Effect.gen(function* () {
           });
           break;
       }
-      const key = keyForReply(message);
+      const key =
+        version === 2
+          ? "id" in message && message.id !== undefined
+            ? replyKey.id(message.id)
+            : null
+          : keyForReply(message);
       const pending = key === null ? undefined : waiters.get(key);
       if (key !== null && pending !== undefined && pending.length > 0) {
         const [next, ...rest] = pending;
@@ -454,10 +508,16 @@ const make = Effect.gen(function* () {
     yield* update((state) => ({
       ...state,
       status: state.status === "running" || state.status === "starting" ? "locked" : state.status,
+      protocolVersion: null,
       grants: [],
-      approvals: state.approvals.map((approval) =>
-        approval.state === "pending" ? { ...approval, state: "broker_stopped" as const } : approval,
-      ),
+      approvals: state.approvals.map((approval) => {
+        if (approval.state === "pending") return { ...approval, state: "broker_stopped" as const };
+        // Grants live only in the broker's memory, so they end with it.
+        if (approval.grantId !== undefined && approval.grantEnded === undefined) {
+          return { ...approval, grantEnded: "broker_stopped" as const };
+        }
+        return approval;
+      }),
     }));
   });
 
@@ -568,16 +628,29 @@ const make = Effect.gen(function* () {
     if (broker === null) return base;
     const cacheKey = `${input.threadId}\n${input.agent}`;
     const cached = threadTokens.get(cacheKey);
-    if (cached !== undefined) return { ...base, GSAFE_AGENT_TOKEN: cached };
+    const now = yield* Clock.currentTimeMillis;
+    if (cached !== undefined && (cached.expiresAt === null || cached.expiresAt > now)) {
+      return { ...base, GSAFE_AGENT_TOKEN: cached.token };
+    }
+    // A version 2 broker can keep the token (as a hash) across its own restarts, so an agent that
+    // is already running with it keeps working when the broker is restarted.
     const reply = yield* broker
       .request(replyKey.token(input.threadId, input.agent), {
         type: "issue_thread_token",
         threadId: input.threadId,
         agent: input.agent,
+        ...(broker.version === 2 ? { persist: true as const } : {}),
       })
       .pipe(Effect.option);
     if (Option.isNone(reply) || reply.value.type !== "thread_token") return base;
-    threadTokens.set(cacheKey, reply.value.token);
+    const expiresAt =
+      reply.value.persisted === true && reply.value.expiresAt !== undefined
+        ? Date.parse(reply.value.expiresAt)
+        : Number.NaN;
+    threadTokens.set(cacheKey, {
+      token: reply.value.token,
+      expiresAt: Number.isFinite(expiresAt) ? expiresAt : null,
+    });
     return { ...base, GSAFE_AGENT_TOKEN: reply.value.token };
   });
 
