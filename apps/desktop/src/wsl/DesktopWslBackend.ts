@@ -128,7 +128,7 @@ export const layer = Layer.effect(
                 Ref.set(
                   preflightErrorRef,
                   Option.some(
-                    "Another Gradespace IDE server is using this distro's Gradespace home, or an older background service is set up for it. Stop that server or pair with it, or try `gs update` in the distro. If the older launcher cannot update, run `gs service uninstall` and optionally reinstall with `gs service install` from a current CLI in the distro. Use `npx gs@latest` if `gs` is missing or outdated, and pass `--base-dir` with the service's Gradespace home to each command.",
+                    "Another Gradespace IDE server is using this distro's Gradespace home, or an older background service is set up for it. Stop that server or pair with it. If an older background service is in the way, run `gs service uninstall` in the distro, passing `--base-dir` with the service's Gradespace home, then try again.",
                   ),
                 ),
               ),
