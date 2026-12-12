@@ -45,36 +45,32 @@ export function ConnectOwnerTokenSection() {
     }
   };
 
-  const connect = async (event?: FormEvent) => {
+  const connect = (event?: FormEvent) => {
     event?.preventDefault();
     if (busy || !draft.trim()) return;
     setBusy(true);
     setFailure(null);
-    try {
-      const result = await saveOwnerToken(draft);
-      if (result === "saved") {
-        setDraft("");
-      } else {
-        setFailure(failureMessage(result));
-      }
-    } catch {
-      setFailure(gt`Could not save the token on this computer. Try again.`);
-    } finally {
-      setBusy(false);
-    }
+    void saveOwnerToken(draft)
+      .then(
+        (result) => {
+          if (result === "saved") setDraft("");
+          else setFailure(failureMessage(result));
+        },
+        () => setFailure(gt`Could not save the token on this computer. Try again.`),
+      )
+      .then(() => setBusy(false));
   };
 
-  const remove = async () => {
+  const remove = () => {
     setConfirmingRemove(false);
     setBusy(true);
     setFailure(null);
-    try {
-      await removeOwnerToken();
-    } catch {
-      setFailure(gt`Could not remove the token. Try again.`);
-    } finally {
-      setBusy(false);
-    }
+    void removeOwnerToken()
+      .then(
+        () => undefined,
+        () => setFailure(gt`Could not remove the token. Try again.`),
+      )
+      .then(() => setBusy(false));
   };
 
   const setting = searchableSetting("connect-owner-token");
@@ -103,10 +99,7 @@ export function ConnectOwnerTokenSection() {
           description={gt`Paste the owner token from your Gradespace Connect relay to see your other computers here and open them without Tailscale. It is kept encrypted on this computer only.`}
           status={failure}
         >
-          <form
-            className="flex flex-col gap-2 sm:flex-row"
-            onSubmit={(event) => void connect(event)}
-          >
+          <form className="flex flex-col gap-2 sm:flex-row" onSubmit={connect}>
             <SecretInput
               aria-label={gt`Owner token`}
               placeholder={gt`Paste the owner token`}
@@ -135,7 +128,7 @@ export function ConnectOwnerTokenSection() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button variant="outline" />}>{gt`Cancel`}</AlertDialogClose>
-            <Button variant="destructive" onClick={() => void remove()}>
+            <Button variant="destructive" onClick={remove}>
               {gt`Remove`}
             </Button>
           </AlertDialogFooter>
