@@ -13,6 +13,11 @@ import { relaunchApp } from "./methods/relaunch.ts";
 import { getClientSettings, setClientSettings } from "./methods/clientSettings.ts";
 import { getConnectionCatalog, setConnectionCatalog } from "./methods/connectionCatalog.ts";
 import {
+  getConnectOwnerToken,
+  removeConnectOwnerToken,
+  setConnectOwnerToken,
+} from "./methods/connectOwnerToken.ts";
+import {
   getHostEnvironmentId,
   getLocalEnvironmentEnabled,
   setLocalEnvironmentEnabled,
@@ -142,6 +147,9 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(dismissSnapShotAnimation);
   yield* ipc.handle(acknowledgeSnapShot);
   yield* ipc.handle(setConnectionCatalog);
+  yield* ipc.handle(getConnectOwnerToken);
+  yield* ipc.handle(setConnectOwnerToken);
+  yield* ipc.handle(removeConnectOwnerToken);
 
   yield* ipc.handle(discoverSshHosts);
   yield* ipc.handle(resolveSshHost);

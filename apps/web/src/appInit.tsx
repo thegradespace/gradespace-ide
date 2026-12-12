@@ -1,3 +1,4 @@
+import { startOwnerAccount } from "./cloud/ownerAccount";
 import {
   scopedThreadKey,
   scopeProjectRef,
@@ -280,6 +281,7 @@ export function startAppServices(): AppRouter {
   startI18n();
   startDocumentTitle(router);
   startHostEnvironmentLookup();
+  startOwnerAccount();
   appAtomRegistry.subscribe(primaryRelayTracingAllowedAtom, setServerRelayTelemetry, {
     immediate: true,
   });

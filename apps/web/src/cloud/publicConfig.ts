@@ -94,6 +94,20 @@ export function resolveRelayTracingConfig() {
     : null;
 }
 
+/**
+ * How this build proves who it is to the relay. Owner mode is a relay without accounts, where a
+ * pasted owner token stands in for sign-in; only the desktop app can keep that token safely.
+ */
+export function resolveConnectAuthMode(
+  config: CloudPublicConfig = resolveCloudPublicConfig(),
+): "clerk" | "owner" | null {
+  if (!config.relayUrl) return null;
+  if (config.clerkPublishableKey) return hasCloudPublicConfig() ? "clerk" : null;
+  return typeof window !== "undefined" && window.desktopBridge?.getConnectOwnerToken
+    ? "owner"
+    : null;
+}
+
 export function hasCloudPublicConfig(): boolean {
   const config = resolveCloudPublicConfig();
   if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {

@@ -1,9 +1,5 @@
 import { useClerk } from "@clerk/react";
-import {
-  createCloudAccountService,
-  ManagedRelay,
-  setManagedRelaySession,
-} from "@t3tools/client-runtime/relay";
+import { createCloudAccountService, ManagedRelay } from "@t3tools/client-runtime/relay";
 import {
   reportAtomCommandResult,
   runAtomCommand,
@@ -16,21 +12,13 @@ import { useEffect, type ReactNode } from "react";
 import { environmentCatalog } from "../connection/catalog";
 import { runtime } from "../lib/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import {
+  activateManagedRelayAuthentication,
+  deactivateManagedRelayAuthentication,
+} from "./managedRelaySession";
 import { resolveRelayClerkTokenOptions } from "./publicConfig";
 
-export function deactivateManagedRelayAuthentication(): void {
-  setManagedRelaySession(appAtomRegistry, null);
-}
-
-export function activateManagedRelayAuthentication(
-  accountId: string,
-  readClerkToken: () => Promise<string | null>,
-): void {
-  setManagedRelaySession(appAtomRegistry, {
-    accountId,
-    readClerkToken,
-  });
-}
+export { activateManagedRelayAuthentication, deactivateManagedRelayAuthentication };
 
 type ClerkInstance = ReturnType<typeof useClerk>;
 

@@ -1190,6 +1190,10 @@ export interface DesktopBridge {
   setClientSettings: (settings: ClientSettings) => Promise<void>;
   getConnectionCatalog: () => Promise<string | null>;
   setConnectionCatalog: (catalog: string, sshTunnelClaim?: string) => Promise<boolean>;
+  /** The Gradespace Connect owner token, kept encrypted with the OS keychain. */
+  getConnectOwnerToken?: () => Promise<string | null>;
+  setConnectOwnerToken?: (token: string) => Promise<void>;
+  removeConnectOwnerToken?: () => Promise<void>;
   discoverSshHosts: () => Promise<readonly DesktopDiscoveredSshHost[]>;
   resolveSshHost: (alias: string) => Promise<DesktopSshEnvironmentTarget>;
   requestSnapShotPermissions: (includeAccessibility: boolean) => Promise<void>;
