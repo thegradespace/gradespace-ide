@@ -22847,5 +22847,20 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "c845d76860da85a8": "That doesn't look like an owner token. Paste it again without spaces or line breaks.",
+  "f29a84793bbf3909": "Gradespace Connect didn't accept this token. Check you copied the whole token.",
+  "be967a5719064e56": "Could not reach Gradespace Connect. Check your internet connection and try again.",
+  "80654a72e430eeb4": "Could not save the token on this computer. Try again.",
+  "837d1b53f3dbb89d": "Could not remove the token. Try again.",
+  "a5fddb12ebeaafda": "Connected. Your other linked computers appear in Environments and open without Tailscale.",
+  "42f85774df4eb975": "Remove token",
+  "7e69ad6cd017b069": "Paste the owner token from your Gradespace Connect relay to see your other computers here and open them without Tailscale. It is kept encrypted on this computer only.",
+  "861f369f4ead1cff": "Owner token",
+  "9d6158054f35c929": "Paste the owner token",
+  "31ffb17ee7863a00": "Connect",
+  "05cc24bb5367bc11": "Remove owner token?",
+  "ea1c62676f115b56": "Your other computers disappear from Environments on this computer until you paste the token again.",
+  "795f6b613f378165": "Remove",
+  "83cc75ef1d145ff7": "gradespace connect relay token other computers remote access without tailscale"
 }

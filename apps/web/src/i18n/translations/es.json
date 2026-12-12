@@ -23141,5 +23141,20 @@
   "8a7fde7c3ead39fc": "Guía de revisión lista",
   "6d7f7e9d1c304fbf": "Falló la guía de revisión",
   "3c0251c48f1b09b1": "Abrir guía",
-  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión"
+  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión",
+  "c845d76860da85a8": "Eso no parece un token de propietario. Pégalo de nuevo sin espacios ni saltos de línea.",
+  "f29a84793bbf3909": "Gradespace Connect no aceptó este token. Comprueba que copiaste el token completo.",
+  "be967a5719064e56": "No se pudo conectar con Gradespace Connect. Comprueba tu conexión a internet y vuelve a intentarlo.",
+  "80654a72e430eeb4": "No se pudo guardar el token en este ordenador. Inténtalo de nuevo.",
+  "837d1b53f3dbb89d": "No se pudo quitar el token. Inténtalo de nuevo.",
+  "a5fddb12ebeaafda": "Conectado. Tus otros ordenadores vinculados aparecen en Entornos y se abren sin Tailscale.",
+  "42f85774df4eb975": "Quitar token",
+  "7e69ad6cd017b069": "Pega el token de propietario de tu relay de Gradespace Connect para ver aquí tus otros ordenadores y abrirlos sin Tailscale. Se guarda cifrado solo en este ordenador.",
+  "861f369f4ead1cff": "Token de propietario",
+  "9d6158054f35c929": "Pega el token de propietario",
+  "31ffb17ee7863a00": "Conectar",
+  "05cc24bb5367bc11": "¿Quitar el token de propietario?",
+  "ea1c62676f115b56": "Tus otros ordenadores desaparecen de Entornos en este ordenador hasta que vuelvas a pegar el token.",
+  "795f6b613f378165": "Quitar",
+  "83cc75ef1d145ff7": "gradespace connect relay token otros ordenadores acceso remoto sin tailscale"
 }

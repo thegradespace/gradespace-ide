@@ -23218,5 +23218,20 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
+  "c845d76860da85a8": "Das sieht nicht nach einem Owner-Token aus. Füge es ohne Leerzeichen oder Zeilenumbrüche erneut ein.",
+  "f29a84793bbf3909": "Gradespace Connect hat dieses Token nicht akzeptiert. Prüfe, ob du das ganze Token kopiert hast.",
+  "be967a5719064e56": "Gradespace Connect ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+  "80654a72e430eeb4": "Das Token konnte auf diesem Computer nicht gespeichert werden. Versuche es erneut.",
+  "837d1b53f3dbb89d": "Das Token konnte nicht entfernt werden. Versuche es erneut.",
+  "a5fddb12ebeaafda": "Verbunden. Deine anderen verknüpften Computer erscheinen unter Umgebungen und öffnen sich ohne Tailscale.",
+  "42f85774df4eb975": "Token entfernen",
+  "7e69ad6cd017b069": "Füge das Owner-Token deines Gradespace-Connect-Relays ein, um deine anderen Computer hier zu sehen und ohne Tailscale zu öffnen. Es wird nur auf diesem Computer verschlüsselt gespeichert.",
+  "861f369f4ead1cff": "Owner-Token",
+  "9d6158054f35c929": "Owner-Token einfügen",
+  "31ffb17ee7863a00": "Verbinden",
+  "05cc24bb5367bc11": "Owner-Token entfernen?",
+  "ea1c62676f115b56": "Deine anderen Computer verschwinden auf diesem Computer aus Umgebungen, bis du das Token erneut einfügst.",
+  "795f6b613f378165": "Entfernen",
+  "83cc75ef1d145ff7": "gradespace connect relay token andere computer fernzugriff ohne tailscale"
 }

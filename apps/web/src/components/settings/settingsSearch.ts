@@ -68,6 +68,8 @@ export interface SettingsSearchItem {
   /** Shown only where the Labs MCP gateway is on. */
   readonly mcpGatewayOnly?: boolean;
   readonly cloudOnly?: boolean;
+  /** Desktop builds whose relay has no accounts, where an owner token signs the app in. */
+  readonly ownerConnectOnly?: boolean;
   readonly environmentOnly?: boolean;
   readonly providerSettingsOnly?: boolean;
   readonly localBackendManagementOnly?: boolean;
@@ -86,6 +88,7 @@ export interface SettingsSearchItem {
 export interface SettingsSearchAvailability {
   readonly localEnvironmentDisabled?: boolean;
   readonly hasCloudPublicConfig: boolean;
+  readonly hasOwnerConnect?: boolean;
   readonly hasEnvironment: boolean;
   readonly hasProviderSettingsEnvironment: boolean;
   readonly canManageLocalBackend: boolean;
@@ -1636,6 +1639,16 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("outside agents chatgpt claude codex hosted bot oauth server address copy")],
   },
   {
+    id: "connect-owner-token",
+    title: msg("Owner token"),
+    to: "/settings/access",
+    targetId: "connect-owner-token",
+    searchTerms: [
+      msg("gradespace connect relay token other computers remote access without tailscale"),
+    ],
+    ownerConnectOnly: true,
+  },
+  {
     id: "connect-device-approval",
     title: msg("Require approval for new devices"),
     to: "/settings/access",
@@ -1895,6 +1908,7 @@ export function filterAvailableSettingsSearchItems(
   return items.filter(
     (item) =>
       (!item.cloudOnly || availability.hasCloudPublicConfig) &&
+      (!item.ownerConnectOnly || availability.hasOwnerConnect === true) &&
       (!item.environmentOnly || availability.hasEnvironment) &&
       (!item.providerSettingsOnly || availability.hasProviderSettingsEnvironment) &&
       (!item.localBackendManagementOnly || availability.canManageLocalBackend) &&

@@ -24770,5 +24770,20 @@
   "8a7fde7c3ead39fc": "Przewodnik przeglądu gotowy",
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
-  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu"
+  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
+  "c845d76860da85a8": "To nie wygląda na token właściciela. Wklej go ponownie bez spacji i podziałów wierszy.",
+  "f29a84793bbf3909": "Gradespace Connect nie zaakceptował tego tokenu. Sprawdź, czy skopiowano cały token.",
+  "be967a5719064e56": "Nie można połączyć się z Gradespace Connect. Sprawdź połączenie z internetem i spróbuj ponownie.",
+  "80654a72e430eeb4": "Nie można zapisać tokenu na tym komputerze. Spróbuj ponownie.",
+  "837d1b53f3dbb89d": "Nie można usunąć tokenu. Spróbuj ponownie.",
+  "a5fddb12ebeaafda": "Połączono. Twoje inne połączone komputery pojawiają się w Środowiskach i otwierają się bez Tailscale.",
+  "42f85774df4eb975": "Usuń token",
+  "7e69ad6cd017b069": "Wklej token właściciela z przekaźnika Gradespace Connect, aby zobaczyć tu swoje inne komputery i otwierać je bez Tailscale. Jest przechowywany w postaci zaszyfrowanej tylko na tym komputerze.",
+  "861f369f4ead1cff": "Token właściciela",
+  "9d6158054f35c929": "Wklej token właściciela",
+  "31ffb17ee7863a00": "Połącz",
+  "05cc24bb5367bc11": "Usunąć token właściciela?",
+  "ea1c62676f115b56": "Twoje inne komputery znikną ze Środowisk na tym komputerze, dopóki ponownie nie wkleisz tokenu.",
+  "795f6b613f378165": "Usuń",
+  "83cc75ef1d145ff7": "gradespace connect przekaźnik token inne komputery zdalny dostęp bez tailscale"
 }

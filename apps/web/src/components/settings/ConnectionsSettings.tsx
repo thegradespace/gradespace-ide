@@ -98,7 +98,8 @@ import {
   resolveServerSelfUpdateCapability,
   supportsDesktopAppUpdate,
 } from "~/versionSkew";
-import { hasCloudPublicConfig } from "~/cloud/publicConfig";
+import { hasCloudPublicConfig, resolveConnectAuthMode } from "~/cloud/publicConfig";
+import { ConnectOwnerTokenSection } from "./ConnectOwnerTokenSection";
 import { RemoveT3ConnectEnvironmentDialog } from "../clerk/RemoveT3ConnectEnvironmentDialog";
 import { authEnvironment } from "~/state/auth";
 import { environmentCatalog } from "~/connection/catalog";
@@ -1844,7 +1845,14 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
     </>
   );
 
-  if (showsAccess) return <SettingsPageContainer>{primarySettings}</SettingsPageContainer>;
+  if (showsAccess) {
+    return (
+      <SettingsPageContainer>
+        {resolveConnectAuthMode() === "owner" ? <ConnectOwnerTokenSection /> : null}
+        {primarySettings}
+      </SettingsPageContainer>
+    );
+  }
 
   return (
     <SettingsPageContainer>

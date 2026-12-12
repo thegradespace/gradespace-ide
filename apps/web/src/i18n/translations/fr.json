@@ -23252,5 +23252,20 @@
   "8a7fde7c3ead39fc": "Guide de revue prêt",
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
-  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue"
+  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
+  "c845d76860da85a8": "Cela ne ressemble pas à un jeton propriétaire. Collez-le à nouveau sans espaces ni retours à la ligne.",
+  "f29a84793bbf3909": "Gradespace Connect n'a pas accepté ce jeton. Vérifiez que vous avez copié le jeton en entier.",
+  "be967a5719064e56": "Impossible de joindre Gradespace Connect. Vérifiez votre connexion internet et réessayez.",
+  "80654a72e430eeb4": "Impossible d'enregistrer le jeton sur cet ordinateur. Réessayez.",
+  "837d1b53f3dbb89d": "Impossible de supprimer le jeton. Réessayez.",
+  "a5fddb12ebeaafda": "Connecté. Vos autres ordinateurs liés apparaissent dans Environnements et s'ouvrent sans Tailscale.",
+  "42f85774df4eb975": "Supprimer le jeton",
+  "7e69ad6cd017b069": "Collez le jeton propriétaire de votre relais Gradespace Connect pour voir vos autres ordinateurs ici et les ouvrir sans Tailscale. Il est conservé chiffré sur cet ordinateur uniquement.",
+  "861f369f4ead1cff": "Jeton propriétaire",
+  "9d6158054f35c929": "Collez le jeton propriétaire",
+  "31ffb17ee7863a00": "Connecter",
+  "05cc24bb5367bc11": "Supprimer le jeton propriétaire ?",
+  "ea1c62676f115b56": "Vos autres ordinateurs disparaissent des Environnements sur cet ordinateur jusqu'à ce que vous colliez à nouveau le jeton.",
+  "795f6b613f378165": "Supprimer",
+  "83cc75ef1d145ff7": "gradespace connect relais jeton autres ordinateurs accès à distance sans tailscale"
 }

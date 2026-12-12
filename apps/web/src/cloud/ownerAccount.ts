@@ -134,12 +134,34 @@ export function useOwnerCredentialStatus(): OwnerCredentialStatus {
   return useSyncExternalStore(subscribeOwnerCredential, credential.getStatus, () => "loading");
 }
 
-/** False when the text cannot be an owner token, so nothing was saved. */
-export async function saveOwnerToken(input: string): Promise<boolean> {
+export type SaveOwnerTokenResult = "saved" | "invalid" | "rejected" | "unreachable";
+
+const OWNER_TOKEN_CHECK_TIMEOUT_MS = 10_000;
+
+/** Asks the relay before saving, so a mistyped token never looks connected. */
+async function relayAcceptsOwnerToken(token: string): Promise<boolean | null> {
+  const relayUrl = resolveCloudPublicConfig().relayUrl;
+  if (relayUrl === null) return null;
+  try {
+    const response = await globalThis.fetch(`${relayUrl.replace(/\/$/u, "")}/v1/environments`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(OWNER_TOKEN_CHECK_TIMEOUT_MS),
+    });
+    if (response.status === 401 || response.status === 403) return false;
+    return response.ok ? true : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveOwnerToken(input: string): Promise<SaveOwnerTokenResult> {
   const token = parseOwnerToken(input);
-  if (token === null) return false;
+  if (token === null) return "invalid";
+  const accepted = await relayAcceptsOwnerToken(token);
+  if (accepted === false) return "rejected";
+  if (accepted === null) return "unreachable";
   await credential.save(token);
-  return true;
+  return "saved";
 }
 
 export const removeOwnerToken = (): Promise<void> => credential.remove();

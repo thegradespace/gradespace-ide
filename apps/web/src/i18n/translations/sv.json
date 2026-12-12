@@ -22990,5 +22990,20 @@
   "8a7fde7c3ead39fc": "Granskningsguiden är klar",
   "6d7f7e9d1c304fbf": "Granskningsguiden misslyckades",
   "3c0251c48f1b09b1": "Öppna guiden",
-  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide"
+  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide",
+  "c845d76860da85a8": "Det ser inte ut som en ägartoken. Klistra in den igen utan mellanslag eller radbrytningar.",
+  "f29a84793bbf3909": "Gradespace Connect godtog inte den här token. Kontrollera att du kopierade hela token.",
+  "be967a5719064e56": "Det gick inte att nå Gradespace Connect. Kontrollera din internetanslutning och försök igen.",
+  "80654a72e430eeb4": "Det gick inte att spara token på den här datorn. Försök igen.",
+  "837d1b53f3dbb89d": "Det gick inte att ta bort token. Försök igen.",
+  "a5fddb12ebeaafda": "Ansluten. Dina andra länkade datorer visas under Miljöer och öppnas utan Tailscale.",
+  "42f85774df4eb975": "Ta bort token",
+  "7e69ad6cd017b069": "Klistra in ägartoken från ditt Gradespace Connect-relä för att se dina andra datorer här och öppna dem utan Tailscale. Den sparas krypterad endast på den här datorn.",
+  "861f369f4ead1cff": "Ägartoken",
+  "9d6158054f35c929": "Klistra in ägartoken",
+  "31ffb17ee7863a00": "Anslut",
+  "05cc24bb5367bc11": "Ta bort ägartoken?",
+  "ea1c62676f115b56": "Dina andra datorer försvinner från Miljöer på den här datorn tills du klistrar in token igen.",
+  "795f6b613f378165": "Ta bort",
+  "83cc75ef1d145ff7": "gradespace connect relä token andra datorer fjärråtkomst utan tailscale"
 }
