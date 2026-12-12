@@ -9730,6 +9730,76 @@
   "e17657851927d9da": "풀 리퀘스트를 탐색하려면 이 환경의 GS 서버를 업데이트하세요.",
   "9d4dd7d1d3c2c1bf": "이슈를 사용할 수 없음",
   "4c0d5e92a88b637b": "이슈를 탐색하려면 이 환경의 GS 서버를 업데이트하세요.",
+  "c392a2a2d385bb83": "Allowed once",
+  "ce06fc76c416f593": "Allowed for this thread",
+  "9c3dbc6f7042f4bc": "Denied",
+  "f02a3a050e354f6e": "Expired: nobody answered in 10 minutes",
+  "945555bc72dfafe1": "Withdrawn by the agent",
+  "3882df10bac5836e": "Ended with the thread",
+  "fa9df666c83c92c3": "Ended: the agent broker stopped",
+  "3d56877e704eee84": "Couldn't send your answer to Gradespace Safe.",
+  "96e0c3e0a20aefa6": "Couldn't revoke the approval.",
+  "476c74b71922fd88": "Allowed for this thread, now ended",
+  "bd6d03dfb9e455fd": [
+    ["agent"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    " from ",
+    ["project"]
+  ],
+  "3ef70eada7d8dea0": "Hide this result",
+  "847c8d5a6b328726": [
+    "Allow ",
+    ["agent"],
+    " to use ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ],
+    "?"
+  ],
+  "cb42df13dee0dc91": "시크릿",
+  "224e9839195b63b2": "취소",
+  "99f1cca23d6eb403": [
+    "For this command, from",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    ". ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " only sees masked output."
+  ],
+  "4f9c7914e343336e": "value hidden",
+  "65947ad9a6cae20d": "Allow once",
+  "b5b9e8d29fb1edfc": "Allow for this thread",
+  "7c5eb60743d53f71": "거부",
+  "95a7a1e12d10ddff": "Production environments are asked about every time, so they can only be allowed once.",
+  "7999161f52c98315": "“For this thread” ends when the thread is closed or after 8 hours. Production always asks each time.",
   "d11234c744676a1e": [["label"], " 표시"],
   "993dcd04611f9571": "안전하게 저장",
   "c4e024a0269050de": ["사이드 채팅 \"", ["title"], "\"을(를) 삭제할까요?"],
@@ -11572,7 +11642,6 @@
   "b25636e34aa41729": "설정",
   "f21eb735087bb231": "지우기",
   "d1d5cdab2a13c3de": "허용",
-  "224e9839195b63b2": "취소",
   "8bea51fa3b1f895e": "재설정",
   "9ee41ab9bd4f0d86": "이벤트 로그",
   "ea2c2eef08b6ce84": "아직 이벤트가 없습니다.",
@@ -15572,7 +15641,6 @@
     },
     ". 눈앞의 기기에 이 코드가 표시되는 경우에만 승인하세요."
   ],
-  "7c5eb60743d53f71": "거부",
   "4fc92c62a4361578": [
     {
       "i": 1,
@@ -17843,6 +17911,54 @@
   "5f8aed7f14769f7a": "새 기기 승인이 꺼져 있으므로 Gradespace Connect 계정에 로그인한 취소된 기기가 스스로 다시 연결할 수 있습니다.",
   "080160002915c666": "새 기기 승인 필요",
   "73dd0f86f5363431": "기기가 다시 연결하려면 여기에서 승인을 받아야 합니다.",
+  "3ddae492e8b0f5d8": "Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gs command on this machine. Agents only see masked values.",
+  "557ea9eca1a3e717": "Gradespace Safe agent secrets",
+  "0f7507590c41e06b": "Thread approvals",
+  "6587de6734bd2013": "Couldn’t unlock Gradespace Safe.",
+  "29454fd7ccb6b16b": "Lock",
+  "c4330918067be00a": "Looking for Gradespace Safe’s gs command.",
+  "ef5f8581bae986e2": "Gradespace Safe’s gs command isn’t installed on this machine.",
+  "397235bf0834b21e": [
+    "This gs (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ") can’t answer agents from the IDE. Update Gradespace Safe."
+  ],
+  "f047e498147c4665": "Locked. Unlock to answer agents’ requests in their threads.",
+  "73a648e9ee15c3fd": "Unlocking.",
+  "7e425520e7ce9e27": "Unlocked. Requests from agents appear in their threads.",
+  "d7679f34ae1fed5e": "Gradespace Safe stopped.",
+  "51c4326306790780": "Off.",
+  "7256b8bdb5cd39d2": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " may use ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " from",
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " in this thread"
+  ],
+  "e31cd886f3153c1b": "Unlock Gradespace Safe",
+  "b55314f632e9f302": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gs once and doesn’t keep it.",
+  "a1d5240b86fa28ba": "Master password",
+  "2478747281a4a044": "Secret Key (if this machine hasn’t saved it)",
+  "7f48aec7ad7f3d8b": "Unlocking",
   "7df42b68a7c35187": ["다시 연결 중: ", ["error"]],
   "03c0131f9b8891fe": ["연결 실패: ", ["error"]],
   "217b8df0fc8e3f8c": "MCP URL을 복사하는 중 클립보드 API를 사용할 수 없습니다.",
@@ -20259,7 +20375,6 @@
   "6d094f19f872ffda": "도구",
   "d539069ef50b4453": "소스 제어 및 이슈",
   "e3c934558953f8ae": "공유 및 액세스",
-  "cb42df13dee0dc91": "시크릿",
   "bc8eac5a8919c85d": "유지 관리",
   "65be55ab7a5695a0": "실험 기능",
   "b9048fe222bb7936": "정보",
@@ -20333,6 +20448,7 @@
   "6c09c8eca7fa5da8": "Simlock 기기 호스트(알파)",
   "f64cfb78d6194173": "베타 알파 simlock callstack 시뮬레이터 에뮬레이터 iOS Android 풀 임대 게이트웨이",
   "53893f6abff70b43": "베타 빠른 워크트리 체크아웃 복제 apfs copy-on-write 캐시 macOS 속도",
+  "1b97c3bdb0c929d4": "beta gradespace safe gs password manager secrets keys approve allow agent command",
   "7980d0b2268783f3": "마이크 오디오 보내기 받아쓰기 대상 음성 stt 받아쓰기 환경 머신 동의 개인정보 클라우드 OpenAI Grok OpenRouter",
   "e7099a2abf7a2773": "tts 텍스트 음성 변환 소리 내어 읽기 음성 재생 Grok OpenRouter ElevenLabs",
   "3645943f4c91d7ff": "마이크 입력 오디오 장치 순서 우선순위 선호",
