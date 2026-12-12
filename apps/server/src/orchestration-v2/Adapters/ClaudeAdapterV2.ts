@@ -205,6 +205,7 @@ import * as ServerConfig from "../../config.ts";
 import { NativeTelemetryClient } from "../../resourceTelemetry/NativeTelemetryClient.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import * as ProcessRunner from "../../processRunner.ts";
+import * as SafeAgentSecrets from "../../safeAgent/SafeAgentSecrets.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
@@ -1726,6 +1727,7 @@ export const layerQueryRunner: Layer.Layer<
     const launchChild = platform === "linux" ? LaunchedChild.makeLaunch(spawner) : undefined;
     const hostEnvironment = yield* HostProcess.Environment;
     const portDiscovery = yield* PortScanner.PortDiscovery;
+    const safeAgentSecrets = yield* Effect.serviceOption(SafeAgentSecrets.SafeAgentSecrets);
     const processRunner = yield* ProcessRunner.make();
     const psProcessTable = processRunner
       .run({
@@ -1880,11 +1882,19 @@ export const layerQueryRunner: Layer.Layer<
         endsOnFailedRequest = claudeHistoryEndsOnFailedRequest(history);
         resumeSessionAt = claudeResumeSessionAt(history) ?? resumeSessionAt;
       }
+      // `gs agent run` in this thread asks Gradespace Safe with a token bound to the thread.
+      const safeEnvironment = Option.isSome(safeAgentSecrets)
+        ? yield* safeAgentSecrets.value.threadEnvironment({
+            threadId: input.threadId,
+            agent: "Claude",
+          })
+        : {};
       const queryOptions = {
         ...sdkOptions,
         ...(resumeSessionAt === undefined ? {} : { resumeSessionAt }),
         env: {
           ...(sdkOptions.env ?? hostEnvironment),
+          ...safeEnvironment,
           // The CLI would re-run a failed request by itself, then run the resume prompt as a second turn.
           ...(input.resume && !endsOnFailedRequest
             ? {
