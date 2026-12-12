@@ -57,6 +57,7 @@ import {
   resolveServerSelfUpdateCapability,
   supportsDesktopAppUpdate,
 } from "~/versionSkew";
+import { useConnectListAvailable } from "~/cloud/ownerAccount";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
@@ -1069,6 +1070,7 @@ export function CloudRemoteEnvironmentRows({
   readonly savedEnvironments: ReadonlyArray<EnvironmentPresentation>;
   readonly only?: EnvironmentId;
 }) {
+  const connectListAvailable = useConnectListAvailable();
   if (only !== undefined) {
     return (
       <CloudEnvironmentConnectRows
@@ -1078,7 +1080,7 @@ export function CloudRemoteEnvironmentRows({
       />
     );
   }
-  return hasCloudPublicConfig() ? (
+  return connectListAvailable ? (
     <CloudEnvironmentConnectRows
       primaryEnvironmentId={primaryEnvironmentId}
       savedEnvironments={savedEnvironments}

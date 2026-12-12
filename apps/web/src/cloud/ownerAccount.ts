@@ -24,7 +24,11 @@ import {
   activateManagedRelayAuthentication,
   deactivateManagedRelayAuthentication,
 } from "./managedRelaySession";
-import { resolveCloudPublicConfig, resolveConnectAuthMode } from "./publicConfig";
+import {
+  hasCloudPublicConfig,
+  resolveCloudPublicConfig,
+  resolveConnectAuthMode,
+} from "./publicConfig";
 
 const RELAY_TUNNELS_STORAGE_KEY = "gradespace.connect.relay-tunnels";
 
@@ -92,6 +96,8 @@ function writeTunnelsAnswer(value: string): void {
 }
 
 let started = false;
+let tunnelsOffered = false;
+const tunnelListeners = new Set<() => void>();
 
 /**
  * Desktop builds without accounts: a pasted owner token lists this owner's computers and opens
@@ -114,6 +120,10 @@ export function startOwnerAccount(): void {
   });
   let detach: (() => void) | null = null;
   const sync = () => {
+    if (tunnelsOffered !== tunnels.get()) {
+      tunnelsOffered = tunnels.get();
+      for (const listener of tunnelListeners) listener();
+    }
     if (tunnels.get()) {
       detach ??= ownerAccountService.attach(ownerAccountSource);
     } else if (detach) {
@@ -132,6 +142,28 @@ const subscribeOwnerCredential = (onChange: () => void) => credential.addListene
 
 export function useOwnerCredentialStatus(): OwnerCredentialStatus {
   return useSyncExternalStore(subscribeOwnerCredential, credential.getStatus, () => "loading");
+}
+
+const subscribeTunnels = (onChange: () => void) => {
+  tunnelListeners.add(onChange);
+  return () => {
+    tunnelListeners.delete(onChange);
+  };
+};
+
+/**
+ * Whether this app can list the account's computers: a signed-in Clerk build, or an owner build
+ * with a saved token on a relay that gives each computer its own tunnel.
+ */
+export function useConnectListAvailable(): boolean {
+  const status = useOwnerCredentialStatus();
+  const offered = useSyncExternalStore(
+    subscribeTunnels,
+    () => tunnelsOffered,
+    () => false,
+  );
+  if (hasCloudPublicConfig()) return true;
+  return resolveConnectAuthMode() === "owner" && status === "stored" && offered;
 }
 
 export type SaveOwnerTokenResult = "saved" | "invalid" | "rejected" | "unreachable";

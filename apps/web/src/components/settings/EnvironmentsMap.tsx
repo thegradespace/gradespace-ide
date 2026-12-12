@@ -48,7 +48,7 @@ import {
   useState,
 } from "react";
 
-import { hasCloudPublicConfig } from "~/cloud/publicConfig";
+import { useConnectListAvailable } from "~/cloud/ownerAccount";
 import { isElectron } from "~/env";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { useNowMinute } from "~/hooks/useNowMinute";
@@ -245,9 +245,10 @@ function useConnectMachines() {
   const gt = useGT();
   const m = useMessages();
   const discovery = useRelayEnvironmentDiscovery();
+  const connectListAvailable = useConnectListAvailable();
   const refresh = useAtomCommand(relayEnvironmentDiscovery.refresh, { reportFailure: false });
   const discoverIfUnasked = useEffectEvent(() => {
-    if (hasCloudPublicConfig() && !discovery.listed && !discovery.refreshing) void refresh();
+    if (connectListAvailable && !discovery.listed && !discovery.refreshing) void refresh();
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- one T3 Connect listing when the map mounts, the request the list makes on mount
   useEffect(() => {
