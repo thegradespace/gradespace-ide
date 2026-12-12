@@ -3,7 +3,7 @@ import * as Schema from "effect/Schema";
 import { TrimmedNonEmptyString } from "./baseSchemas.ts";
 
 /**
- * Gradespace Safe agent secrets: the IDE answers `gs agent serve`'s approval requests (Safe's
+ * Gradespace Safe agent secrets: the IDE answers `gsafe agent serve`'s approval requests (Safe's
  * docs/agent-protocol.md). Names only; no message here ever carries a secret's value.
  */
 export const SafeAgentEnvTone = Schema.Literals(["dev", "stg", "prd", "oth"]);
@@ -101,7 +101,7 @@ export type SafeAgentSecretsRevokeGrantInput = typeof SafeAgentSecretsRevokeGran
 
 export const SAFE_AGENT_SECRETS_FAILURE_MESSAGES = {
   off: "Gradespace Safe agent secrets is turned off in Settings.",
-  not_installed: "Gradespace Safe's gs command isn't installed on this computer.",
+  not_installed: "Gradespace Safe's gsafe command isn't installed on this computer.",
   unsupported: "The Gradespace Safe agent broker doesn't run on Windows yet.",
   not_running: "The Gradespace Safe agent broker isn't running.",
   unlock_failed: "Gradespace Safe couldn't start the agent broker.",

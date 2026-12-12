@@ -1772,7 +1772,7 @@ function codexStdioMcpServerNames(mcpServers: unknown): ReadonlyArray<string> {
 function codexThreadRuntimeParams(input: {
   readonly threadId: ThreadId | null;
   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;
-  /** Gradespace Safe's thread variables for `gs agent run` (SafeAgentSecrets.threadEnvironment). */
+  /** Gradespace Safe's thread variables for `gsafe agent run` (SafeAgentSecrets.threadEnvironment). */
   readonly safeEnvironment?: Readonly<Record<string, string>>;
   readonly stdioMcpServers?: ReadonlyArray<string>;
   readonly modelSelection?: { readonly model: string };

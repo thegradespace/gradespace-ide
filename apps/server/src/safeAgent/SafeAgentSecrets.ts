@@ -51,6 +51,11 @@ import {
 
 /** Variables only the IDE sets for an agent; a broker started from an agent's shell must not inherit them. */
 const AGENT_ENV_NAMES = [
+  "GSAFE_AGENT_TOKEN",
+  "GSAFE_AGENT_THREAD",
+  "GSAFE_AGENT_NAME",
+  "GSAFE_AGENT_THREAD_TITLE",
+  // The names gsafe 0.1 (then called gs) read, which it still accepts.
   "GS_AGENT_TOKEN",
   "GS_AGENT_THREAD",
   "GS_AGENT_NAME",
@@ -70,7 +75,7 @@ export class SafeAgentSecrets extends Context.Service<
   {
     readonly state: Effect.Effect<SafeAgentSecretsState>;
     readonly changes: Stream.Stream<SafeAgentSecretsState>;
-    /** Starts `gs agent serve --approver-fd 3`, giving it the master password on stdin. */
+    /** Starts `gsafe agent serve --approver-fd 3`, giving it the master password on stdin. */
     readonly unlock: (
       input: SafeAgentSecretsUnlockInput,
     ) => Effect.Effect<void, SafeAgentSecretsError>;
@@ -197,7 +202,7 @@ const make = Effect.gen(function* () {
     if (value !== undefined && !AGENT_ENV_NAMES.includes(name)) brokerEnvironment[name] = value;
   }
   const gs = (args: ReadonlyArray<string>, options: ChildProcess.CommandOptions = {}) =>
-    ChildProcess.make("gs", [...args], {
+    ChildProcess.make("gsafe", [...args], {
       env: brokerEnvironment,
       shell: false,
       detached: false,
@@ -221,7 +226,7 @@ const make = Effect.gen(function* () {
     yield* update((state) => ({ ...state, status: "checking", message: null }));
     const versionOutput = yield* commandOutput(["--version"]);
     const version = versionOutput === null ? null : parseSafeCliVersion(versionOutput);
-    // GS's developer launcher is also called gs; only Safe's CLI documents the approver pipe.
+    // Only Safe's CLI (gsafe) documents the approver pipe.
     const help = version === null ? null : yield* commandOutput(["help", "agent", "serve"]);
     const found = version !== null && help !== null && help.includes("--approver-fd");
     yield* update((state) =>
@@ -258,7 +263,7 @@ const make = Effect.gen(function* () {
       )
       .pipe(Effect.option);
     if (Option.isNone(child)) {
-      return yield* failUnlock("The gs command could not be started.");
+      return yield* failUnlock("The gsafe command could not be started.");
     }
     const handle = child.value;
 
@@ -282,7 +287,7 @@ const make = Effect.gen(function* () {
           .at(-1) ?? "",
       );
 
-    // A non-interactive gs reads its prompts' answers from stdin, one line each.
+    // A non-interactive gsafe reads its prompts' answers from stdin, one line each.
     const secretKey = input.secretKey === undefined ? "" : Redacted.value(input.secretKey);
     const answers = `${Redacted.value(input.masterPassword)}\n${secretKey === "" ? "" : `${secretKey}\n`}`;
     yield* Stream.run(Stream.make(new TextEncoder().encode(answers)), handle.stdin).pipe(
@@ -558,12 +563,12 @@ const make = Effect.gen(function* () {
     if (!usable || !isBrokerThreadId(input.threadId) || !isBrokerAgentName(input.agent)) {
       return {};
     }
-    const base = { GS_AGENT_THREAD: input.threadId, GS_AGENT_NAME: input.agent };
+    const base = { GSAFE_AGENT_THREAD: input.threadId, GSAFE_AGENT_NAME: input.agent };
     const broker = yield* Ref.get(connectionRef);
     if (broker === null) return base;
     const cacheKey = `${input.threadId}\n${input.agent}`;
     const cached = threadTokens.get(cacheKey);
-    if (cached !== undefined) return { ...base, GS_AGENT_TOKEN: cached };
+    if (cached !== undefined) return { ...base, GSAFE_AGENT_TOKEN: cached };
     const reply = yield* broker
       .request(replyKey.token(input.threadId, input.agent), {
         type: "issue_thread_token",
@@ -573,7 +578,7 @@ const make = Effect.gen(function* () {
       .pipe(Effect.option);
     if (Option.isNone(reply) || reply.value.type !== "thread_token") return base;
     threadTokens.set(cacheKey, reply.value.token);
-    return { ...base, GS_AGENT_TOKEN: reply.value.token };
+    return { ...base, GSAFE_AGENT_TOKEN: reply.value.token };
   });
 
   const applyEnabled = Effect.fn("SafeAgentSecrets.applyEnabled")(function* (enabled: boolean) {

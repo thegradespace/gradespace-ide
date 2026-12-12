@@ -1882,7 +1882,7 @@ export const layerQueryRunner: Layer.Layer<
         endsOnFailedRequest = claudeHistoryEndsOnFailedRequest(history);
         resumeSessionAt = claudeResumeSessionAt(history) ?? resumeSessionAt;
       }
-      // `gs agent run` in this thread asks Gradespace Safe with a token bound to the thread.
+      // `gsafe agent run` in this thread asks Gradespace Safe with a token bound to the thread.
       const safeEnvironment = Option.isSome(safeAgentSecrets)
         ? yield* safeAgentSecrets.value.threadEnvironment({
             threadId: input.threadId,

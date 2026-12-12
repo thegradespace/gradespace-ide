@@ -18917,15 +18917,15 @@
   "5f8aed7f14769f7a": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de Gradespace Connect puede volver a conectarse por sí solo.",
   "080160002915c666": "Requerir aprobación para dispositivos nuevos",
   "73dd0f86f5363431": "El dispositivo tiene que aprobarse aquí antes de poder volver a conectarse.",
-  "3ddae492e8b0f5d8": "Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gs command on this machine. Agents only see masked values.",
+  "ec8f849a666b5412": "Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gsafe command on this machine. Agents only see masked values.",
   "557ea9eca1a3e717": "Gradespace Safe agent secrets",
   "0f7507590c41e06b": "Thread approvals",
   "6587de6734bd2013": "Couldn’t unlock Gradespace Safe.",
   "29454fd7ccb6b16b": "Lock",
-  "c4330918067be00a": "Looking for Gradespace Safe’s gs command.",
-  "ef5f8581bae986e2": "Gradespace Safe’s gs command isn’t installed on this machine.",
-  "397235bf0834b21e": [
-    "This gs (",
+  "2acf5f4f907af0f2": "Looking for Gradespace Safe’s gsafe command.",
+  "ab80222db8304b93": "Gradespace Safe’s gsafe command isn’t installed on this machine.",
+  "a3122dad0ef0fd8a": [
+    "This gsafe (",
     {
       "i": 1,
       "v": "v"
@@ -18961,7 +18961,7 @@
     " in this thread"
   ],
   "e31cd886f3153c1b": "Unlock Gradespace Safe",
-  "b55314f632e9f302": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gs once and doesn’t keep it.",
+  "cfe269bd6595e54b": "Starts Safe’s agent broker on this machine so you can answer agents here. The IDE passes your password to gsafe once and doesn’t keep it.",
   "a1d5240b86fa28ba": "Master password",
   "2478747281a4a044": "Secret Key (if this machine hasn’t saved it)",
   "7f48aec7ad7f3d8b": "Unlocking",

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - A fake `gs` broker runs as a real process on a real socket.
+// @effect-diagnostics nodeBuiltinImport:off - A fake `gsafe` broker runs as a real process on a real socket.
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
@@ -20,7 +20,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as SafeAgentSecrets from "./SafeAgentSecrets.ts";
 
 /**
- * A stand-in for Safe's `gs`: `agent serve --approver-fd 3` reads the password from stdin, writes the
+ * A stand-in for Safe's `gsafe`: `agent serve --approver-fd 3` reads the password from stdin, writes the
  * handshake to fd 3 and speaks the approver protocol. Its control socket plays the agent, and it
  * saves the approver token (the real broker never does) so the test can look for leaks.
  */
@@ -31,8 +31,8 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 
 const args = process.argv.slice(2);
-if (args[0] === "--version") { process.stdout.write("gs 1.4.0\n"); process.exit(0); }
-if (args[0] === "help") { process.stdout.write("gs agent serve [--approver-fd N]\n"); process.exit(0); }
+if (args[0] === "--version") { process.stdout.write("gsafe 1.4.0\n"); process.exit(0); }
+if (args[0] === "help") { process.stdout.write("gsafe agent serve [--approver-fd N]\n"); process.exit(0); }
 if (args.join(" ") !== "agent serve --approver-fd 3") process.exit(2);
 
 const dir = process.env.FAKE_GS_DIR;
@@ -42,7 +42,7 @@ process.stdin.setEncoding("utf8");
 process.stdin.on("data", (d) => (input += d));
 process.stdin.on("end", () => {
   if (input.split("\n")[0] !== "right horse") {
-    process.stderr.write("gs: That master password isn't right\n");
+    process.stderr.write("gsafe: That master password isn't right\n");
     process.exit(1);
   }
   serve();
@@ -150,7 +150,7 @@ function makeFakeGs() {
   const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "gs-"));
   NodeFS.writeFileSync(NodePath.join(dir, "fake-gs.mjs"), FAKE_GS);
   NodeFS.writeFileSync(
-    NodePath.join(dir, "gs"),
+    NodePath.join(dir, "gsafe"),
     `#!/bin/sh\nexec "${process.execPath}" "${NodePath.join(dir, "fake-gs.mjs")}" "$@"\n`,
     { mode: 0o755 },
   );
@@ -198,7 +198,8 @@ const withFakeBroker = <A, E>(
         PATH: `${dir}:/usr/bin:/bin`,
         FAKE_GS_DIR: dir,
         // An IDE started from an agent's shell must not hand its own thread token on.
-        GS_AGENT_TOKEN: "gst_from_the_parent_shell",
+        GSAFE_AGENT_TOKEN: "gst_from_the_parent_shell",
+        GS_AGENT_TOKEN: "gst_old_name_from_the_parent_shell",
       }),
     );
     const safe = Context.get(context, SafeAgentSecrets.SafeAgentSecrets);
@@ -226,7 +227,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
           .unlock({ masterPassword: Redacted.make("wrong") })
           .pipe(Effect.flip);
         expect(wrong.reason).toBe("unlock_failed");
-        expect((yield* safe.state).message).toBe("gs: That master password isn't right");
+        expect((yield* safe.state).message).toBe("gsafe: That master password isn't right");
 
         yield* safe.unlock({ masterPassword: Redacted.make("right horse") });
         expect((yield* safe.state).status).toBe("running");
@@ -235,11 +236,14 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
           threadId: "thread-1",
           agent: "Claude",
         });
-        expect(environment).toMatchObject({ GS_AGENT_THREAD: "thread-1", GS_AGENT_NAME: "Claude" });
-        expect(environment.GS_AGENT_TOKEN).toMatch(/^gst_/);
-        expect(yield* control(dir, { type: "binding", token: environment.GS_AGENT_TOKEN })).toEqual(
-          { type: "binding", threadId: "thread-1", agent: "Claude" },
-        );
+        expect(environment).toMatchObject({
+          GSAFE_AGENT_THREAD: "thread-1",
+          GSAFE_AGENT_NAME: "Claude",
+        });
+        expect(environment.GSAFE_AGENT_TOKEN).toMatch(/^gst_/);
+        expect(
+          yield* control(dir, { type: "binding", token: environment.GSAFE_AGENT_TOKEN }),
+        ).toEqual({ type: "binding", threadId: "thread-1", agent: "Claude" });
         // One token per thread and agent while the broker runs.
         expect(yield* safe.threadEnvironment({ threadId: "thread-1", agent: "Claude" })).toEqual(
           environment,
@@ -255,6 +259,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
         expect(JSON.stringify(yield* safe.state)).not.toContain(approverToken);
         expect(logs.join("\n")).not.toContain(approverToken);
         expect(brokerEnvironment).not.toContain(approverToken);
+        expect(JSON.parse(brokerEnvironment)).not.toHaveProperty("GSAFE_AGENT_TOKEN");
         expect(JSON.parse(brokerEnvironment)).not.toHaveProperty("GS_AGENT_TOKEN");
       }),
     ),
@@ -338,11 +343,11 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
           type: "ended",
           threads: ["thread-2"],
         });
-        expect(yield* control(dir, { type: "binding", token: before.GS_AGENT_TOKEN })).toEqual({
+        expect(yield* control(dir, { type: "binding", token: before.GSAFE_AGENT_TOKEN })).toEqual({
           type: "binding",
         });
         const after = yield* safe.threadEnvironment({ threadId: "thread-2", agent: "Codex" });
-        expect(after.GS_AGENT_TOKEN).not.toBe(before.GS_AGENT_TOKEN);
+        expect(after.GSAFE_AGENT_TOKEN).not.toBe(before.GSAFE_AGENT_TOKEN);
 
         yield* control(dir, {
           type: "request",
@@ -358,8 +363,8 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("SafeAgentSecre
         expect(stopped.status).toBe("locked");
         expect(stopped.approvals[0]?.state).toBe("broker_stopped");
         expect(yield* safe.threadEnvironment({ threadId: "thread-2", agent: "Codex" })).toEqual({
-          GS_AGENT_THREAD: "thread-2",
-          GS_AGENT_NAME: "Codex",
+          GSAFE_AGENT_THREAD: "thread-2",
+          GSAFE_AGENT_NAME: "Codex",
         });
       }),
     ),

@@ -14,7 +14,7 @@ import * as Schema from "effect/Schema";
 export const PROTOCOL_VERSION = 1;
 const MAX_LINE_BYTES = 1024 * 1024;
 
-/** The one line `gs agent serve --approver-fd N` writes to that descriptor, then closes it. */
+/** The one line `gsafe agent serve --approver-fd N` writes to that descriptor, then closes it. */
 const ApproverHandshake = Schema.Struct({
   type: Schema.Literal("approver"),
   v: Schema.Literal(PROTOCOL_VERSION),
@@ -130,9 +130,9 @@ export class LineSplitter {
   }
 }
 
-/** Safe's CLI answers `gs --version` with `gs <semver>`; GS's own developer `gs` launcher does not. */
+/** Safe's CLI answers `gsafe --version` with `gsafe <semver>` (it was called gs before 0.2.0). */
 export function parseSafeCliVersion(output: string): string | null {
-  const match = /^gs (\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/.exec(output.trim());
+  const match = /^gsafe (\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/.exec(output.trim());
   return match?.[1] ?? null;
 }
 

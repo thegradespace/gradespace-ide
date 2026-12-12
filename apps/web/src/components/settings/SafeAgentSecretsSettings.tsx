@@ -54,7 +54,7 @@ export function SafeAgentSecretsRow() {
       serverScoped
       {...searchableSetting("safe-agent-secrets")}
       settingKeys={["safeAgentSecrets"]}
-      description={gt`Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gs command on this machine. Agents only see masked values.`}
+      description={gt`Agents ask before a command uses secrets from Gradespace Safe, and you answer in the thread. Needs Safe’s gsafe command on this machine. Agents only see masked values.`}
       control={
         <ScopedSwitch
           settingKeys={["safeAgentSecrets"]}
@@ -157,13 +157,13 @@ function SafeAgentSecretsStatusText(props: {
 }) {
   switch (props.status) {
     case "checking":
-      return <T>Looking for Gradespace Safe’s gs command.</T>;
+      return <T>Looking for Gradespace Safe’s gsafe command.</T>;
     case "not_installed":
-      return <T>Gradespace Safe’s gs command isn’t installed on this machine.</T>;
+      return <T>Gradespace Safe’s gsafe command isn’t installed on this machine.</T>;
     case "unsupported":
       return (
         <T>
-          This gs (<Var>{props.cliVersion ?? "?"}</Var>) can’t answer agents from the IDE. Update
+          This gsafe (<Var>{props.cliVersion ?? "?"}</Var>) can’t answer agents from the IDE. Update
           Gradespace Safe.
         </T>
       );
@@ -261,7 +261,7 @@ function SafeAgentUnlockDialog(props: {
           <DialogDescription>
             <T>
               Starts Safe’s agent broker on this machine so you can answer agents here. The IDE
-              passes your password to gs once and doesn’t keep it.
+              passes your password to gsafe once and doesn’t keep it.
             </T>
           </DialogDescription>
         </DialogHeader>
