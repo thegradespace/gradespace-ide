@@ -23231,7 +23231,7 @@
   "9d6158054f35c929": "Owner-Token einfügen",
   "31ffb17ee7863a00": "Verbinden",
   "05cc24bb5367bc11": "Owner-Token entfernen?",
-  "ea1c62676f115b56": "Deine anderen Computer verschwinden auf diesem Computer aus Umgebungen, bis du das Token erneut einfügst.",
+  "2829b5c8499e16bd": "Computer, die diese App nur über Gradespace Connect erreicht, verschwinden aus Umgebungen, bis du das Token erneut einfügst. Ihre anderen Wege, etwa Tailscale, bleiben erhalten.",
   "795f6b613f378165": "Entfernen",
   "83cc75ef1d145ff7": "gradespace connect relay token andere computer fernzugriff ohne tailscale",
   "a8e86d9361030806": "Sendet die Agent-Aktivität dieses Computers als Benachrichtigungen und Live-Aktivitäten an dein Telefon."

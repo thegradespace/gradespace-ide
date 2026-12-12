@@ -130,7 +130,7 @@ export function ConnectOwnerTokenSection() {
           <AlertDialogHeader>
             <AlertDialogTitle>{gt`Remove owner token?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {gt`Your other computers disappear from Environments on this computer until you paste the token again.`}
+              {gt`Computers this app reaches only through Gradespace Connect disappear from Environments until you paste the token again. Their other routes, such as Tailscale, stay.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

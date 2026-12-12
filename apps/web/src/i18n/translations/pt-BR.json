@@ -23166,7 +23166,7 @@
   "9d6158054f35c929": "Cole o token de proprietário",
   "31ffb17ee7863a00": "Conectar",
   "05cc24bb5367bc11": "Remover o token de proprietário?",
-  "ea1c62676f115b56": "Seus outros computadores somem de Ambientes neste computador até você colar o token de novo.",
+  "2829b5c8499e16bd": "Os computadores que este app só alcança pelo Gradespace Connect somem de Ambientes até você colar o token de novo. As outras rotas deles, como o Tailscale, continuam.",
   "795f6b613f378165": "Remover",
   "83cc75ef1d145ff7": "gradespace connect relay token outros computadores acesso remoto sem tailscale",
   "a8e86d9361030806": "Envia a atividade dos agentes deste computador para o seu celular como notificações e Atividades ao Vivo."

@@ -24783,7 +24783,7 @@
   "9d6158054f35c929": "Wklej token właściciela",
   "31ffb17ee7863a00": "Połącz",
   "05cc24bb5367bc11": "Usunąć token właściciela?",
-  "ea1c62676f115b56": "Twoje inne komputery znikną ze Środowisk na tym komputerze, dopóki ponownie nie wkleisz tokenu.",
+  "2829b5c8499e16bd": "Komputery, do których ta aplikacja łączy się tylko przez Gradespace Connect, znikną ze Środowisk, dopóki ponownie nie wkleisz tokenu. Ich inne trasy, takie jak Tailscale, pozostaną.",
   "795f6b613f378165": "Usuń",
   "83cc75ef1d145ff7": "gradespace connect przekaźnik token inne komputery zdalny dostęp bez tailscale",
   "a8e86d9361030806": "Wysyła aktywność agentów z tego komputera na telefon jako powiadomienia i Aktywności na żywo."
