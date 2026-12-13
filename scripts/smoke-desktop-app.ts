@@ -133,9 +133,23 @@ try {
   if (child && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
-    child.kill("SIGTERM");
+    if (process.platform === "win32" && child.pid !== undefined) {
+      // Windows has no SIGTERM, and killing only the app would leave its backend running with
+      // the seeded home's files open. taskkill /T ends the whole process tree.
+      NodeChildProcess.spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
+    } else {
+      child.kill("SIGTERM");
+    }
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
-  NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+  try {
+    NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  } catch (error) {
+    // Windows can hold a file open for a moment after its process ends; a leftover temp folder
+    // must not fail a check that passed.
+    console.warn(`Could not remove ${home}: ${error instanceof Error ? error.message : error}`);
+  }
 }

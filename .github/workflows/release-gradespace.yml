@@ -187,6 +187,26 @@ jobs:
           $signature | Format-List Status, SignerCertificate
           if ($signature.Status -ne "Valid") { throw "Installer signature is $($signature.Status)" }
 
+      # A build can package fine and still not install or open; this runs the shipped installer
+      # and opens a thread in the installed app.
+      - name: Install and launch check
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter "Gradespace-IDE-*-x64.exe" | Select-Object -First 1
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S" -Wait
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Gradespace IDE\Gradespace IDE.exe"
+          if (-not (Test-Path $exe)) { Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs"); throw "Missing $exe" }
+          node scripts/smoke-desktop-app.ts --artifacts-dir (Join-Path $env:RUNNER_TEMP "desktop-launch-check") --executable $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload launch check output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-launch-check-win-x64
+          path: ${{ runner.temp }}/desktop-launch-check
+          if-no-files-found: ignore
+
       - name: Upload to the draft release
         if: needs.prepare.outputs.can_publish == 'true'
         env:
