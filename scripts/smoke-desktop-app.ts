@@ -133,7 +133,7 @@ try {
   if (child && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
-    if (process.platform === "win32" && child.pid !== undefined) {
+    if (NodeOS.platform() === "win32" && child.pid !== undefined) {
       // Windows has no SIGTERM, and killing only the app would leave its backend running with
       // the seeded home's files open. taskkill /T ends the whole process tree.
       NodeChildProcess.spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
