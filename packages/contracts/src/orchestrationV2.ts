@@ -66,6 +66,7 @@ import {
   OrchestrationGetTurnDiffInput,
   OrchestrationGetTurnDiffResult,
 } from "./checkpointDiff.ts";
+import { AutoModelChoice } from "./autoModel.ts";
 import { ModelSelection } from "./modelSelection.ts";
 import { ThreadIssueKey, ThreadIssueLink, ThreadIssueLinkSource } from "./issue.ts";
 import {
@@ -1640,6 +1641,8 @@ export const OrchestrationV2ConversationMessage = Schema.Struct({
   device: ForwardCompatibleOptional(MessageDevice),
   linkedSender: Schema.optional(OrchestrationV2LinkedSender),
   idleCompaction: Schema.optional(OrchestrationV2IdleCompaction),
+  /** Auto picked this message's model. Kept here so a queued message still has it when it starts. */
+  autoModel: ForwardCompatibleOptional(AutoModelChoice),
   /**
    * The message is the script a provider-native workflow run executes, not prose. Clients show
    * the workflow's opening instead and keep the script behind a disclosure.
@@ -2112,6 +2115,7 @@ export const OrchestrationV2TurnItem = Schema.Union([
     context: Schema.optional(OrchestrationMessageContext),
     attachments: Schema.Array(ChatAttachment),
     modelSwitch: Schema.optional(OrchestrationV2ModelSwitch),
+    autoModel: ForwardCompatibleOptional(AutoModelChoice),
   }),
   Schema.Struct({
     ...OrchestrationV2TurnItemBaseFields,
@@ -3174,6 +3178,7 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
     context: Schema.optional(OrchestrationMessageContext),
     attachments: Schema.Array(ChatAttachment),
     modelSwitch: Schema.optional(OrchestrationV2ModelSwitch),
+    autoModel: ForwardCompatibleOptional(AutoModelChoice),
   }),
   Schema.Struct({
     ...OrchestrationV2TurnItemJsonBaseFields,
@@ -3711,6 +3716,7 @@ export const OrchestrationV2Command = Schema.Union([
         scheduledTaskId: Schema.optional(ScheduledTaskId),
         senderThreadId: Schema.optional(ThreadId),
         device: ForwardCompatibleOptional(MessageDevice),
+        autoModel: ForwardCompatibleOptional(AutoModelChoice),
         outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
         workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
       }),
@@ -3999,6 +4005,8 @@ export const OrchestrationV2Command = Schema.Union([
     attachments: Schema.Array(ChatAttachment),
     titleSeed: Schema.optional(TrimmedNonEmptyString),
     modelSelection: Schema.optional(ModelSelection),
+    /** Set by a client whose Auto mode picked `modelSelection`. Shown on the message, never acted on. */
+    autoModel: ForwardCompatibleOptional(AutoModelChoice),
     sourcePlanRef: Schema.optional(Schema.Struct({ threadId: ThreadId, planId: PlanId })),
     restartContinuationOfRunId: Schema.optional(RunId),
     usageLimitContinuationOfRunId: Schema.optional(RunId),
@@ -4635,6 +4643,7 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
       text: Schema.String,
       context: Schema.optional(OrchestrationMessageContext),
       attachments: Schema.Array(ChatAttachment),
+      autoModel: ForwardCompatibleOptional(AutoModelChoice),
     }),
   ),
 });

@@ -80,6 +80,10 @@
       "types": "./src/modelSearch.ts",
       "default": "./src/modelSearch.ts"
     },
+    "./auto-model": {
+      "types": "./src/autoModel.ts",
+      "default": "./src/autoModel.ts"
+    },
     "./upload-progress": {
       "types": "./src/uploadProgress.ts",
       "default": "./src/uploadProgress.ts"

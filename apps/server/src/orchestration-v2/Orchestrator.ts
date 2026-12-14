@@ -3358,6 +3358,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ...(queuedMessage.idleCompaction === undefined
             ? {}
             : { idleCompaction: queuedMessage.idleCompaction }),
+          ...(queuedMessage.autoModel === undefined ? {} : { autoModel: queuedMessage.autoModel }),
         }),
         ...(freshContext ? { freshContext: true } : {}),
         providerThreadId: queuedProviderThread.id,
@@ -6962,6 +6963,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     readonly device?: OrchestrationV2ConversationMessage["device"];
     readonly linkedSender?: OrchestrationV2ConversationMessage["linkedSender"];
     readonly idleCompaction?: OrchestrationV2ConversationMessage["idleCompaction"];
+    readonly autoModel?: OrchestrationV2ConversationMessage["autoModel"];
     readonly delegatedCompletion?: OrchestrationV2ConversationMessage["delegatedCompletion"];
     readonly notification?: OrchestrationV2ConversationMessage["notification"];
     readonly forceRestart: boolean;
@@ -7118,6 +7120,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ...(input.device === undefined ? {} : { device: input.device }),
           ...(input.linkedSender === undefined ? {} : { linkedSender: input.linkedSender }),
           ...(input.idleCompaction === undefined ? {} : { idleCompaction: input.idleCompaction }),
+          ...(input.autoModel === undefined ? {} : { autoModel: input.autoModel }),
           id: input.messageId,
           threadId: input.command.threadId,
           runId: messageInput.runId,
@@ -7140,6 +7143,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ...(input.device === undefined ? {} : { device: input.device }),
           ...(input.linkedSender === undefined ? {} : { linkedSender: input.linkedSender }),
           ...(input.idleCompaction === undefined ? {} : { idleCompaction: input.idleCompaction }),
+          ...(input.autoModel === undefined ? {} : { autoModel: input.autoModel }),
           id: idAllocator.derive.userTurnItem({ messageId: input.messageId }),
           threadId: input.command.threadId,
           runId: messageInput.runId,
@@ -8579,6 +8583,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.device === undefined ? {} : { device: command.device }),
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+        ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
         forceRestart: dispatchMode.type === "restart_active",
       });
       return;
@@ -8906,6 +8911,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.device === undefined ? {} : { device: command.device }),
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+        ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
         ...(followsThreadSelection ? { followsThreadSelection: true as const } : {}),
         id: command.messageId,
         threadId: command.threadId,
@@ -9338,6 +9344,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.device === undefined ? {} : { device: command.device }),
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+        ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
         ...(followsThreadSelection ? { followsThreadSelection: true as const } : {}),
         id: command.messageId,
         threadId: command.threadId,
@@ -9363,6 +9370,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.device === undefined ? {} : { device: command.device }),
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+        ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
         id: idAllocator.derive.userTurnItem({ messageId: command.messageId }),
         threadId: command.threadId,
         runId,
@@ -10193,6 +10201,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...(command.device === undefined ? {} : { device: command.device }),
       ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
       ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+      ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
       id: command.messageId,
       threadId: command.threadId,
       runId,
@@ -10217,6 +10226,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...(command.device === undefined ? {} : { device: command.device }),
       ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
       ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+      ...(command.autoModel === undefined ? {} : { autoModel: command.autoModel }),
       id: idAllocator.derive.userTurnItem({ messageId: command.messageId }),
       threadId: command.threadId,
       runId,
@@ -13343,6 +13353,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...(queuedMessage.idleCompaction === undefined
         ? {}
         : { idleCompaction: queuedMessage.idleCompaction }),
+      ...(queuedMessage.autoModel === undefined ? {} : { autoModel: queuedMessage.autoModel }),
       forceRestart: false,
     });
   });
@@ -13650,7 +13661,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
     const editedAttachments =
       command.attachments === undefined ? {} : { attachments: command.attachments };
-    const { followsThreadSelection: _followsThreadSelection, ...pinnedMessage } = queuedMessage;
+    // An edit that names a model replaces whatever Auto picked.
+    const {
+      followsThreadSelection: _followsThreadSelection,
+      autoModel: _autoModel,
+      ...pinnedMessage
+    } = queuedMessage;
     yield* emitEvent({
       type: "message.updated",
       threadId: command.threadId,

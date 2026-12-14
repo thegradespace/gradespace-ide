@@ -3044,6 +3044,9 @@ export const layerWsRpc = (
                                   ? {}
                                   : { context: input.initialMessage.context }),
                                 ...(clientDevice === undefined ? {} : { device: clientDevice }),
+                                ...(input.initialMessage.autoModel === undefined
+                                  ? {}
+                                  : { autoModel: input.initialMessage.autoModel }),
                               },
                             }),
                         createdBy: "user",

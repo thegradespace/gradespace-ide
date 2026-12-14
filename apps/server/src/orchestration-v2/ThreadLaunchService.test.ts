@@ -623,7 +623,7 @@ it.effect("retains automation and sender attribution while a message waits in th
 });
 
 it.effect(
-  "keeps the sending device on the first message, its turn item, and a queued message",
+  "keeps the sending device and Auto's choice on the first message, its turn item, and a queued message",
   () => {
     const harness = makeHarness({ runSetup: () => Effect.never });
     return Effect.gen(function* () {
@@ -631,6 +631,7 @@ it.effect(
       const threads = yield* ThreadManagement.ThreadManagementService;
       const air = { id: "device-air", name: "John's MacBook Air", kind: "desktop" } as const;
       const phone = { id: "device-phone", name: "iPhone", kind: "mobile" } as const;
+      const autoModel = { level: "heavy", reason: "complex_task" } as const;
       const base = launchInput({
         command: "command:device:launch",
         thread: "thread:device:launch",
@@ -639,7 +640,19 @@ it.effect(
       });
       const launched = yield* launches.launch({
         ...base,
-        initialMessage: { ...base.initialMessage!, device: air },
+        initialMessage: { ...base.initialMessage!, device: air, autoModel },
+      });
+      yield* threads.dispatch({
+        type: "message.dispatch",
+        commandId: CommandId.make("command:auto:queued"),
+        threadId: launched.threadId,
+        messageId: MessageId.make("message:auto:queued"),
+        text: "Queued by Auto",
+        attachments: [],
+        autoModel,
+        dispatchMode: { type: "queue_after_active" },
+        createdBy: "user",
+        creationSource: "web",
       });
       const queued = yield* threads.sendToThread({
         projectId,
@@ -667,6 +680,11 @@ it.effect(
           item.type === "user_message" && item.messageId === first?.id,
       );
       assert.deepStrictEqual(firstItem?.device, air);
+      assert.deepStrictEqual(firstItem?.autoModel, autoModel);
+      assert.deepStrictEqual(
+        projection.messages.find((item) => item.text === "Queued by Auto")?.autoModel,
+        autoModel,
+      );
     }).pipe(Effect.provide(harness.layer));
   },
 );

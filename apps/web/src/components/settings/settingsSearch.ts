@@ -381,6 +381,14 @@ const SETTINGS_SEARCH_ITEMS = [
     environmentOnly: true,
   },
   {
+    id: "auto-model",
+    title: msg("Auto model"),
+    to: "/settings/threads",
+    scope: "environment-defaults",
+    searchTerms: [msg("auto automatic model light standard heavy pick each message")],
+    environmentOnly: true,
+  },
+  {
     id: "default-permissions",
     title: msg("Permissions"),
     to: "/settings/threads",

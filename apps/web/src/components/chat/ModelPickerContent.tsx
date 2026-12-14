@@ -370,6 +370,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   onFocusEffort?: () => void;
   /** Closes the list column, inside the popup's fixed height. */
   listFooter?: ReactNode;
+  /** A choice that is not a model, shown above the list. */
+  listHeader?: ReactNode;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -1139,6 +1141,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onTouchStart={(e) => e.stopPropagation()}
             />
 
+            {props.listHeader}
             <ModelPickerList
               listRef={modelListRef}
               itemKeys={filteredItemKeys}

@@ -3,6 +3,7 @@ import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
+  type AutoModelChoice,
   CommandId,
   type ChatAttachment,
   type MessageDevice,
@@ -97,6 +98,7 @@ export interface ThreadLaunchInitialMessage {
   readonly scheduledTaskId?: ScheduledTaskId;
   readonly senderThreadId?: ThreadId;
   readonly device?: MessageDevice;
+  readonly autoModel?: AutoModelChoice | undefined;
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly context?: import("@t3tools/contracts").OrchestrationMessageContext | undefined;
@@ -1602,6 +1604,9 @@ const make = Effect.gen(function* () {
                 ...(input.initialMessage.device === undefined
                   ? {}
                   : { device: input.initialMessage.device }),
+                ...(input.initialMessage.autoModel === undefined
+                  ? {}
+                  : { autoModel: input.initialMessage.autoModel }),
                 attachments: input.initialMessage.attachments,
                 ...(input.initialMessage.context ? { context: input.initialMessage.context } : {}),
                 ...(input.initialMessage.outputSchema === undefined
