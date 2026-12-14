@@ -1314,7 +1314,7 @@ describe("extractMcpToolCallIdentity", () => {
     } as EffectAcpSchema.SessionNotification["update"]);
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
+      server: "gradespace",
       tool: "html_render",
     });
   });
@@ -1338,7 +1338,7 @@ describe("extractMcpToolCallIdentity", () => {
     } as EffectAcpSchema.SessionNotification["update"]);
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
+      server: "gradespace",
       tool: "html_render",
       input: { height: 109, title: "Counter Demo 2", path: "/tmp/demo2.html" },
     });
@@ -1500,7 +1500,7 @@ describe("extractMcpToolCallIdentity", () => {
         }),
       ),
     ).toEqual({
-      server: "t3-code",
+      server: "gradespace",
       tool: "html_render",
       input: htmlArgs,
     });

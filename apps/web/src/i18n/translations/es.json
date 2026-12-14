@@ -212,11 +212,11 @@
   "883d489d2c10e9c0": ["Aceptado para ", ["machine"]],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de GS.",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "Los agentes locales y sus herramientas usan unos ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    ". macOS puede incluirlos en el consumo de memoria de GS."
   ],
   "cd1f04ec5213bc69": ["cerró esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "cerró esta issue",
@@ -274,8 +274,8 @@
   "36f90da0385c22bf": ["Conectando con ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " aún no ha aprobado este dispositivo."],
   "9a0dec0467a9d35e": ["No se pudo conectar con ", ["target"], "."],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " no está en línea en GS."],
+  "86b9476ab9e89770": "Inicia GS allí y vuelve a conectar para vincular sin un código de emparejamiento.",
   "3286abe604774ebb": "Esperando una respuesta en el hilo original",
   "c2214771bde36125": "Se vinculó una máquina",
   "2cf067643b7be5e5": ["Se vinculó ", ["target"]],
@@ -2742,9 +2742,13 @@
   "1264a8595d7f54c0": "El reloj de este dispositivo no está en hora",
   "4b3c32488aeb6888": ["La sesión de este dispositivo en ", ["host"], " caducó"],
   "4f999b756625e3c9": ["El acceso de este dispositivo a ", ["host"], " fue revocado"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": ["GS en ", ["host"], " no recibió el inicio de sesión de este dispositivo"],
+  "6964370910803d0f": "Gradespace Connect rechazó la prueba de inicio de sesión de este dispositivo",
+  "b173a08b2db148c6": [
+    "GS en ",
+    ["host"],
+    " rechazó la prueba de inicio de sesión de este dispositivo"
+  ],
   "d6ddc2acf515dc53": [["host"], " no está vinculado a tu cuenta de Gradespace Connect"],
   "eaaa6473e6b78789": "Gradespace Connect devolvió un error",
   "9cb566bb725d2984": ["El túnel de ", ["host"], " aún se está configurando"],
@@ -2798,9 +2802,9 @@
     ", y vuelve a intentarlo."
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "La sesión de este dispositivo en ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " caducó. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "296de0abdaad2844": [
     "La sesión de este dispositivo en ",
@@ -2823,7 +2827,7 @@
     ["host"],
     "."
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "Reintenta. Si sigue fallando, cierra sesión en Gradespace Connect y vuelve a iniciar sesión.",
   "16c7db717f07a9cc": [
     "Comprueba si un proxy inverso delante de ",
     ["host"],
@@ -2869,9 +2873,9 @@
   "78e71c35396e1200": "Una VPN, un firewall o un filtro DNS en este dispositivo puede bloquear el túnel.",
   "1a91e028fcc66d25": "Prueba otra red o añade una ruta directa, como una dirección de Tailscale.",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "El inicio de sesión de este dispositivo en ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " no concede el acceso necesario. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "be9c037310085460": [
     "El inicio de sesión de este dispositivo en ",
@@ -2881,9 +2885,9 @@
     " que incluya los permisos necesarios."
   ],
   "d92239588bf55a6d": [
-    "GS on ",
+    "GS en ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "a13e24621d73dee1": [
     "El inicio de sesión de este dispositivo en ",
@@ -2948,14 +2952,14 @@
     ["host"],
     ", otra máquina. Añádela como un entorno propio."
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "Solo se puede emparejar directamente una dirección que haya encontrado Gradespace Connect.",
   "3706b4712aa54731": "Conéctate a este entorno antes de emparejar directamente.",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "Conéctate a este entorno mediante Gradespace Connect antes de emparejar directamente.",
+  "6c5f5b8b0ce952d9": "Actualiza GS en este entorno para emparejar directamente.",
   "2f27f3ecb9bf8c15": ["El entorno no pudo emitir un código de emparejamiento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este entorno ya no está guardado.",
   "515cd49a93147b17": "Este dispositivo no pudo firmar la solicitud de emparejamiento.",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "Cerraste sesión en Gradespace Connect durante el emparejamiento.",
   "9e0bfb0117e752dd": "La URL del entorno no es válida.",
   "78b74c9039fcde9a": "Solo se pueden editar los entornos bearer guardados.",
   "3aebd53b885b54da": "La credencial bearer guardada no está disponible.",
@@ -10374,7 +10378,7 @@
       "v": "v"
     }
   ],
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["Desactivar ", ["server"], " para los agentes en GS"],
   "44217ed844aab32e": ["No volver a pedir iniciar sesión en ", ["server"]],
   "247271111f0b1553": ["Iniciar sesión en ", ["server"]],
   "f43fa890850a3e27": "Desactivado",
@@ -13512,7 +13516,7 @@
   "02b46c0369b573ca": "Iniciar sesión con una llave de acceso",
   "271368293f28803c": "Te damos la bienvenida",
   "47707c446d5d4f6b": "Omitir por ahora",
-  "a360dea9f26b8a30": "Welcome to Gradespace IDE",
+  "a360dea9f26b8a30": "Te damos la bienvenida a Gradespace IDE",
   "f932a5c20cca3fa7": "Inicia sesión abajo para disfrutar de la mejor experiencia",
   "4c55f95d7bf70897": "No se pudieron leer los ajustes",
   "a88b5d1676f9a308": "Aún conectando",
@@ -17467,9 +17471,9 @@
   "ead3fcfb887f845b": "Añadir ruta",
   "cc0b642bad761dcd": "En uso",
   "9270e2da9105b813": "Inicio de sesión rechazado",
-  "83c84e7eaed4d5ed": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "83c84e7eaed4d5ed": "Se elimina cuando cierras sesión en Gradespace Connect o cambias de cuenta.",
   "191fa21f1cfda1ef": "El host rechazó el inicio de sesión de este dispositivo. Vuelve a emparejar esta dirección con Añadir ruta.",
-  "1350c4c790c30162": "Pair this address so it keeps working without Gradespace Connect. The host lists this device under Sharing & access.",
+  "1350c4c790c30162": "Empareja esta dirección para que siga funcionando sin Gradespace Connect. El host muestra este dispositivo en Compartir y acceso.",
   "7fb949a3145125c8": "Emparejando…",
   "621b9cb6cfa5b290": "Emparejar directamente",
   "219bc3612d646a01": "Quitar ruta",
@@ -21538,13 +21542,13 @@
   "30a9a76e5bc07697": ["No se pudo iniciar en ", ["provider"]],
   "50c4ca8304c74866": ["No se pudo quitar ", ["server"]],
   "e63d54d19bfab6c5": [["server"], " quitado"],
-  "e51d1c2bc449bbce": ["Remove ", ["server"], " from GS"],
+  "e51d1c2bc449bbce": ["Quitar ", ["server"], " de GS"],
   "68175de4e6df4d1d": ["¿Quitar ", ["server"], "?"],
   "f0636125267e255b": ["No se pudo cerrar la sesión en ", ["server"]],
   "7f29049c25857579": ["Sesión cerrada en ", ["server"]],
   "3945df5ce3096fc9": ["Cerrar sesión en ", ["server"]],
   "ca1bdac0c5379462": ["Volver a comprobar ", ["server"]],
-  "9fb17e6d57ba27fb": ["Turn ", ["server"], " back on for agents in GS"],
+  "9fb17e6d57ba27fb": ["Volver a activar ", ["server"], " para los agentes en GS"],
   "ed16b7112186fcee": "Encontrados en tus agentes",
   "ac0e43322ffe0fa7": "Mostrar servidores de",
   "3b57168cdee188bf": "Ya está en GS.",
@@ -21578,8 +21582,8 @@
   "1513719fec2eab1c": "Con sesión iniciada",
   "09699211838572a5": "Requiere inicio de sesión",
   "4cfc9c05b5b568d7": "Otros servidores",
-  "5033a0805cb4f639": "Agents in GS will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
-  "3b8b815e00c4fd1d": "GS signs out unless another configuration uses this sign-in.",
+  "5033a0805cb4f639": "Los agentes de GS dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
+  "3b8b815e00c4fd1d": "GS cierra la sesión a menos que otra configuración la use.",
   "a193edbbeb9af504": "Los agentes dejan de recibirlo de GS.",
   "ce3e67b64d87bb9c": "Cerrando sesión…",
   "6e033e6754f40bdd": "Activar",
@@ -22469,7 +22473,7 @@
   "f2b9f0ec0a0cdd88": "No se pudo iniciar la descarga de la actualización",
   "090e7070ddac5217": "Buscando actualizaciones…",
   "8c7ca771b5379228": "No se pudo actualizar todo",
-  "ea3248588ce2ccef": ["Update GS to ", ["version"], " manually on this machine."],
+  "ea3248588ce2ccef": ["Actualiza GS a la versión ", ["version"], " manualmente en este equipo."],
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
   "27800417c1db21cd": "Notas de la versión de la actualización",
   "9dd53d8800e2c835": "Compilación para Intel en Apple Silicon",
@@ -22961,7 +22965,7 @@
   "82f94ffdb2c10992": "¿Usar un crédito de restablecimiento?",
   "2ddc8e12899a5f25": "Usar crédito",
   "809a44f7d19a7a67": "Gestionar uso",
-  "b45519d03fb69750": "GS cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+  "b45519d03fb69750": "GS no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí.",
   "d57eef71f53204b9": "Coste",
   "794c799ae95f95cd": "Sin precio",
   "f22f04439026c7a9": "Tokens",

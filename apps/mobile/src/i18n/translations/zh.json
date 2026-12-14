@@ -4723,11 +4723,11 @@
   "883d489d2c10e9c0": ["已接受，移至 ", ["machine"]],
   "9438f05ee269d191": "已拒绝",
   "d507ee6caf81d7fd": "已关闭",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS 可能会将本地智能体及其工具占用的内存计入 GS 的内存总量。",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "本地智能体及其工具约占用 ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    " 内存。macOS 可能会将其计入 GS 的内存总量。"
   ],
   "cd1f04ec5213bc69": ["以“", ["reason"], "”关闭了此 issue"],
   "37e7b53aa3d58048": "关闭了此 issue",
@@ -4774,8 +4774,8 @@
   "36f90da0385c22bf": ["正在连接到 ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " 尚未批准此设备。"],
   "9a0dec0467a9d35e": ["无法连接到 ", ["target"], "。"],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " 在 GS 中不在线。"],
+  "86b9476ab9e89770": "请在那里启动 GS，然后重新连接，即可无需配对码直接关联。",
   "3286abe604774ebb": "正在等待原会话中的回答",
   "c2214771bde36125": "已关联一台机器",
   "2cf067643b7be5e5": ["已关联 ", ["target"]],
@@ -6905,9 +6905,9 @@
   "1264a8595d7f54c0": "此设备的时钟不准确",
   "4b3c32488aeb6888": ["此设备在 ", ["host"], " 上的登录状态已过期"],
   "4f999b756625e3c9": ["此设备对 ", ["host"], " 的访问权限已被撤销"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": [["host"], " 上的 GS 未收到此设备的登录信息"],
+  "6964370910803d0f": "Gradespace Connect 拒绝了此设备的登录证明",
+  "b173a08b2db148c6": [["host"], " 上的 GS 拒绝了此设备的登录证明"],
   "d6ddc2acf515dc53": [["host"], " 未关联到你的 Gradespace Connect 账户"],
   "eaaa6473e6b78789": "Gradespace Connect 返回了错误",
   "9cb566bb725d2984": [["host"], " 的隧道仍在设置中"],
@@ -6953,9 +6953,9 @@
   "98b2f580c2b0ed8a": ["请更新 ", ["host"], " 上的 GS。"],
   "1bac9f2b328d0f1a": ["请在此设备和 ", ["host"], " 上开启自动日期与时间，然后重试。"],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "此设备在 ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " 上的登录状态已过期。请重试，或退出 Gradespace Connect 后重新登录。"
   ],
   "296de0abdaad2844": [
     "此设备在 ",
@@ -6978,7 +6978,7 @@
     ["host"],
     " 提供的新配对链接重新配对。"
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "请重试。如果仍然失败，请退出 Gradespace Connect 后重新登录。",
   "16c7db717f07a9cc": [
     "请检查 ",
     ["host"],
@@ -7015,9 +7015,9 @@
   "78e71c35396e1200": "此设备上的 VPN、防火墙或 DNS 过滤器可能会阻止隧道连接。",
   "1a91e028fcc66d25": "请尝试其他网络，或添加 Tailscale 地址等直连线路。",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "此设备在 ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " 上的登录未授予所需的访问权限。请重试，或退出 Gradespace Connect 后重新登录。"
   ],
   "be9c037310085460": [
     "此设备在 ",
@@ -7027,9 +7027,8 @@
     " 提供且包含所需权限的配对链接重新配对。"
   ],
   "d92239588bf55a6d": [
-    "GS on ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " 上的 GS 未接受此设备的登录。请重试，或退出 Gradespace Connect 后重新登录。"
   ],
   "a13e24621d73dee1": [
     "此设备在 ",
@@ -7076,14 +7075,14 @@
   "ff97bcea62c0b8b5": [["host"], " 上的 GS 太忙，未能响应。"],
   "8abbb805af80b2a5": "配对信息无效。",
   "f0d1a3ad1f6a872f": ["该地址指向另一台机器 ", ["host"], "。请将其添加为独立环境。"],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "只有 Gradespace Connect 找到的地址才能直接配对。",
   "3706b4712aa54731": "请先连接到此环境，再进行直接配对。",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "请先通过 Gradespace Connect 连接到此环境，再进行直接配对。",
+  "6c5f5b8b0ce952d9": "请在此环境中更新 GS 以直接配对。",
   "2f27f3ecb9bf8c15": ["环境无法签发配对码：", ["cause"]],
   "fdf05ae83a79abfe": "此环境已不再保存。",
   "515cd49a93147b17": "此设备无法签署配对请求。",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "你在配对过程中退出了 Gradespace Connect。",
   "9e0bfb0117e752dd": "环境 URL 无效。",
   "78b74c9039fcde9a": "只能编辑已保存的 bearer 环境。",
   "3aebd53b885b54da": "已保存的 bearer 凭据不可用。",
@@ -11470,7 +11469,7 @@
   "7b7075fbefa09a51": ["移除 ", ["route"], " 线路"],
   "8b2c656056276495": "自动发现",
   "e5b172ccc7d67441": "已直接配对",
-  "f8b20e97332a3f7d": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "f8b20e97332a3f7d": "退出 Gradespace Connect 或切换账号时会被移除。",
   "3d4be11b053efa4a": ["线路 ", ["position"], "/", ["count"]],
   "ebecc712208e02ad": [["address"], " · 自动发现"],
   "5a6ecd53c23f1ef1": [["address"], " · 已直接配对"],
@@ -12138,7 +12137,7 @@
     " 应用"
   ],
   "22061afc7cad5f74": "浏览器打开的页面地址",
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["在 GS 中为智能体停用 ", ["server"]],
   "8aecbd38f1facf71": "请在浏览器中批准访问。之后浏览器会打开一个可能无法加载的页面：复制该页面的地址并粘贴到这里。",
   "4740c38b2edd194d": "只读。这些子智能体无法接收消息。",
   "5a0125dd9241cdec": "加载中…",

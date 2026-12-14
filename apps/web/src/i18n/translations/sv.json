@@ -217,11 +217,11 @@
   "883d489d2c10e9c0": ["Godkänd för ", ["machine"]],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för GS.",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "Lokala agenter och deras verktyg använder cirka ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    ". macOS kan räkna in detta i minnesanvändningen för GS."
   ],
   "cd1f04ec5213bc69": ["stängde det här som ", ["reason"]],
   "37e7b53aa3d58048": "stängde det här",
@@ -276,8 +276,8 @@
   "36f90da0385c22bf": ["Ansluter till ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " har inte godkänt den här enheten än."],
   "9a0dec0467a9d35e": ["Kunde inte ansluta till ", ["target"], "."],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " är inte online i GS."],
+  "86b9476ab9e89770": "Starta GS där och återanslut sedan för att länka utan parkopplingskod.",
   "3286abe604774ebb": "Väntar på svar i den ursprungliga tråden",
   "c2214771bde36125": "Länkade en dator",
   "2cf067643b7be5e5": ["Länkade ", ["target"]],
@@ -2743,9 +2743,9 @@
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": ["GS på ", ["host"], " tog inte emot den här enhetens inloggning"],
+  "6964370910803d0f": "Gradespace Connect avvisade den här enhetens inloggningsbevis",
+  "b173a08b2db148c6": ["GS på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
   "d6ddc2acf515dc53": [["host"], " är inte länkad till ditt Gradespace Connect-konto"],
   "eaaa6473e6b78789": "Gradespace Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
@@ -2799,9 +2799,9 @@
     " och försök sedan igen."
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "Den här enhetens session på ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " har gått ut. Försök igen, eller logga ut från Gradespace Connect och logga in igen."
   ],
   "296de0abdaad2844": [
     "Den här enhetens session på ",
@@ -2824,7 +2824,7 @@
     ["host"],
     "."
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "Försök igen. Om det fortsätter att misslyckas, logga ut från Gradespace Connect och logga in igen.",
   "16c7db717f07a9cc": [
     "Kontrollera om en omvänd proxy framför ",
     ["host"],
@@ -2866,9 +2866,9 @@
   "78e71c35396e1200": "Ett VPN, en brandvägg eller ett DNS-filter på den här enheten kan blockera tunneln.",
   "1a91e028fcc66d25": "Prova ett annat nätverk eller lägg till en direkt rutt, till exempel en Tailscale-adress.",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "Den här enhetens inloggning till ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " ger inte den åtkomst som krävs. Försök igen, eller logga ut från Gradespace Connect och logga in igen."
   ],
   "be9c037310085460": [
     "Den här enhetens inloggning till ",
@@ -2878,9 +2878,9 @@
     " som ger de behörigheter som behövs."
   ],
   "d92239588bf55a6d": [
-    "GS on ",
+    "GS på ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från Gradespace Connect och logga in igen."
   ],
   "a13e24621d73dee1": [
     "Den här enhetens inloggning till ",
@@ -2949,14 +2949,14 @@
     ["host"],
     ", en annan dator. Lägg till den som en egen miljö i stället."
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "Bara en adress som Gradespace Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "Anslut till den här miljön via Gradespace Connect innan du parkopplar direkt.",
+  "6c5f5b8b0ce952d9": "Uppdatera GS i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": ["Miljön kunde inte utfärda en parkopplingskod: ", ["cause"]],
   "fdf05ae83a79abfe": "Den här miljön är inte längre sparad.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "Du loggade ut från Gradespace Connect under parkopplingen.",
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
@@ -10335,7 +10335,7 @@
       "v": "v"
     }
   ],
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["Stäng av ", ["server"], " för agenter i GS"],
   "44217ed844aab32e": ["Fråga inte igen om inloggning till ", ["server"]],
   "247271111f0b1553": ["Logga in på ", ["server"]],
   "f43fa890850a3e27": "Avstängd",
@@ -13459,7 +13459,7 @@
   "02b46c0369b573ca": "Logga in med en nyckel",
   "271368293f28803c": "Välkommen",
   "47707c446d5d4f6b": "Hoppa över nu",
-  "a360dea9f26b8a30": "Welcome to Gradespace IDE",
+  "a360dea9f26b8a30": "Välkommen till Gradespace IDE",
   "f932a5c20cca3fa7": "Logga in nedan för bästa upplevelse",
   "4c55f95d7bf70897": "Kunde inte läsa inställningarna",
   "a88b5d1676f9a308": "Ansluter fortfarande",
@@ -17390,9 +17390,9 @@
   "ead3fcfb887f845b": "Lägg till rutt",
   "cc0b642bad761dcd": "Används",
   "9270e2da9105b813": "Inloggning nekad",
-  "83c84e7eaed4d5ed": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "83c84e7eaed4d5ed": "Tas bort när du loggar ut från Gradespace Connect eller byter konto.",
   "191fa21f1cfda1ef": "Värden nekade den här enhetens inloggning. Parkoppla adressen igen med Lägg till rutt.",
-  "1350c4c790c30162": "Pair this address so it keeps working without Gradespace Connect. The host lists this device under Sharing & access.",
+  "1350c4c790c30162": "Parkoppla adressen så att den fortsätter fungera utan Gradespace Connect. Värden listar enheten under Delning och åtkomst.",
   "7fb949a3145125c8": "Parkopplar…",
   "621b9cb6cfa5b290": "Parkoppla direkt",
   "219bc3612d646a01": "Ta bort rutt",
@@ -21443,13 +21443,13 @@
   "30a9a76e5bc07697": ["Kunde inte starta i ", ["provider"]],
   "50c4ca8304c74866": ["Det gick inte att ta bort ", ["server"]],
   "e63d54d19bfab6c5": [["server"], " togs bort"],
-  "e51d1c2bc449bbce": ["Remove ", ["server"], " from GS"],
+  "e51d1c2bc449bbce": ["Ta bort ", ["server"], " från GS"],
   "68175de4e6df4d1d": ["Ta bort ", ["server"], "?"],
   "f0636125267e255b": ["Kunde inte logga ut från ", ["server"]],
   "7f29049c25857579": ["Utloggad från ", ["server"]],
   "3945df5ce3096fc9": ["Logga ut från ", ["server"]],
   "ca1bdac0c5379462": ["Kontrollera ", ["server"], " igen"],
-  "9fb17e6d57ba27fb": ["Turn ", ["server"], " back on for agents in GS"],
+  "9fb17e6d57ba27fb": ["Slå på ", ["server"], " igen för agenter i GS"],
   "ed16b7112186fcee": "Hittade i dina agenter",
   "ac0e43322ffe0fa7": "Visa servrar från",
   "3b57168cdee188bf": "Redan i GS.",
@@ -21483,8 +21483,8 @@
   "1513719fec2eab1c": "Inloggad",
   "09699211838572a5": "Kräver inloggning",
   "4cfc9c05b5b568d7": "Andra servrar",
-  "5033a0805cb4f639": "Agents in GS will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
-  "3b8b815e00c4fd1d": "GS signs out unless another configuration uses this sign-in.",
+  "5033a0805cb4f639": "Agenter i GS slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
+  "3b8b815e00c4fd1d": "GS loggar ut dig om ingen annan konfiguration använder inloggningen.",
   "a193edbbeb9af504": "Agenterna slutar få den från GS.",
   "ce3e67b64d87bb9c": "Loggar ut …",
   "6e033e6754f40bdd": "Slå på",
@@ -22365,7 +22365,7 @@
   "f2b9f0ec0a0cdd88": "Kunde inte starta nedladdningen av uppdateringen",
   "090e7070ddac5217": "Söker efter uppdateringar…",
   "8c7ca771b5379228": "Kunde inte uppdatera allt",
-  "ea3248588ce2ccef": ["Update GS to ", ["version"], " manually on this machine."],
+  "ea3248588ce2ccef": ["Uppdatera GS till ", ["version"], " manuellt på den här datorn."],
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
   "27800417c1db21cd": "Versionsinformation för uppdateringen",
   "9dd53d8800e2c835": "Intel-version på Apple Silicon",
@@ -22846,7 +22846,7 @@
   "82f94ffdb2c10992": "Använda en återställningskredit?",
   "2ddc8e12899a5f25": "Använd kredit",
   "809a44f7d19a7a67": "Hantera användning",
-  "b45519d03fb69750": "GS cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+  "b45519d03fb69750": "GS kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
   "d57eef71f53204b9": "Kostnad",
   "794c799ae95f95cd": "Utan pris",
   "f22f04439026c7a9": "Token",

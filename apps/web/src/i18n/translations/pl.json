@@ -229,11 +229,11 @@
   "883d489d2c10e9c0": ["Zaakceptowano dla ", ["machine"]],
   "9438f05ee269d191": "Odrzucono",
   "d507ee6caf81d7fd": "Zamknięto",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS może wliczać pamięć lokalnych agentów i ich narzędzi do pamięci używanej przez GS.",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "Lokalni agenci i ich narzędzia używają około ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    ". macOS może wliczać tę pamięć do zużycia GS."
   ],
   "cd1f04ec5213bc69": ["zamknął to jako ", ["reason"]],
   "37e7b53aa3d58048": "zamknął to",
@@ -291,8 +291,8 @@
   "36f90da0385c22bf": ["Łączenie z ", ["target"], "…"],
   "a225a064cdcfc41a": ["Urządzenie nie zostało jeszcze zatwierdzone na ", ["target"], "."],
   "9a0dec0467a9d35e": ["Nie udało się połączyć z ", ["target"], "."],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " nie jest online w GS."],
+  "86b9476ab9e89770": "Uruchom tam GS, a następnie połącz się ponownie, aby połączyć bez kodu parowania.",
   "3286abe604774ebb": "Oczekiwanie na odpowiedź w pierwotnym wątku",
   "c2214771bde36125": "Powiązano komputer",
   "2cf067643b7be5e5": ["Powiązano ", ["target"]],
@@ -3390,9 +3390,9 @@
   "1264a8595d7f54c0": "Zegar tego urządzenia jest źle ustawiony",
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": ["GS na ", ["host"], " nie otrzymał logowania tego urządzenia"],
+  "6964370910803d0f": "Gradespace Connect odrzuciło dowód logowania tego urządzenia",
+  "b173a08b2db148c6": ["GS na ", ["host"], " odrzucił dowód logowania tego urządzenia"],
   "d6ddc2acf515dc53": [["host"], " nie jest powiązany z Twoim kontem Gradespace Connect"],
   "eaaa6473e6b78789": "Gradespace Connect zwróciło błąd",
   "9cb566bb725d2984": ["Tunel hosta ", ["host"], " jest jeszcze konfigurowany"],
@@ -3446,9 +3446,9 @@
     ", a następnie spróbuj ponownie."
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "Sesja tego urządzenia na ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " wygasła. Spróbuj ponownie albo wyloguj się z Gradespace Connect i zaloguj się ponownie."
   ],
   "296de0abdaad2844": [
     "Sesja tego urządzenia na ",
@@ -3471,7 +3471,7 @@
     ["host"],
     "."
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "Spróbuj ponownie. Jeśli błąd nadal występuje, wyloguj się z Gradespace Connect i zaloguj się ponownie.",
   "16c7db717f07a9cc": [
     "Sprawdź, czy reverse proxy przed ",
     ["host"],
@@ -3513,9 +3513,9 @@
   "78e71c35396e1200": "VPN, zapora sieciowa lub filtr DNS na tym urządzeniu może blokować tunel.",
   "1a91e028fcc66d25": "Spróbuj innej sieci lub dodaj bezpośrednią trasę, na przykład adres Tailscale.",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "Logowanie tego urządzenia do ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " nie przyznaje wymaganego dostępu. Spróbuj ponownie albo wyloguj się z Gradespace Connect i zaloguj się ponownie."
   ],
   "be9c037310085460": [
     "Logowanie tego urządzenia do ",
@@ -3525,9 +3525,9 @@
     ", który przyznaje potrzebne uprawnienia."
   ],
   "d92239588bf55a6d": [
-    "GS on ",
+    "GS na ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " nie zaakceptował logowania tego urządzenia. Spróbuj ponownie albo wyloguj się z Gradespace Connect i zaloguj się ponownie."
   ],
   "a13e24621d73dee1": [
     "Logowanie tego urządzenia do ",
@@ -3594,14 +3594,14 @@
     ["host"],
     ", innej maszyny. Dodaj go zamiast tego jako osobne środowisko."
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "Bezpośrednio można sparować tylko adres znaleziony przez Gradespace Connect.",
   "3706b4712aa54731": "Połącz się z tym środowiskiem przed bezpośrednim parowaniem.",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "Połącz się z tym środowiskiem przez Gradespace Connect przed bezpośrednim parowaniem.",
+  "6c5f5b8b0ce952d9": "Zaktualizuj GS w tym środowisku, aby sparować bezpośrednio.",
   "2f27f3ecb9bf8c15": ["Środowisko nie mogło wydać kodu parowania: ", ["cause"]],
   "fdf05ae83a79abfe": "To środowisko nie jest już zapisane.",
   "515cd49a93147b17": "To urządzenie nie mogło podpisać żądania parowania.",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "Wylogowano z Gradespace Connect podczas parowania.",
   "9e0bfb0117e752dd": "Adres URL środowiska jest nieprawidłowy.",
   "78b74c9039fcde9a": "Edytować można tylko środowiska z zapisanym tokenem bearer.",
   "3aebd53b885b54da": "Zapisane poświadczenie bearer jest niedostępne.",
@@ -3736,11 +3736,11 @@
     ")."
   ],
   "08edbd89e5e1c112": [
-    "Relay refused the link: this account already has its maximum of ",
+    "Relay odmówiło powiązania: to konto ma już maksimum ",
     ["maxTunnels"],
-    " managed tunnels. Unlink an environment, or link a paid T3 Chat account in your Gradespace Connect account settings on web or desktop. Pro raises the default limit to ",
+    " zarządzanych tuneli. Usuń powiązanie jakiegoś środowiska albo powiąż płatne konto T3 Chat w ustawieniach konta Gradespace Connect w wersji webowej lub desktopowej. Pro podnosi domyślny limit do ",
     ["pro"],
-    " and Premier to ",
+    ", a Premier do ",
     ["premier"],
     "."
   ],
@@ -3824,8 +3824,8 @@
   "cba8e3b4b440520e": "Przekroczono limit czasu podczas uzyskiwania tokena sesji Gradespace Connect.",
   "791fba69254770c6": "Token sesji Gradespace Connect jest niedostępny.",
   "dd018695331ca135": "Zaloguj się do Gradespace Connect przed wyrejestrowaniem środowiska.",
-  "90f36aee53b5b5f8": "Sign in to Gradespace Connect before linking T3 Chat.",
-  "0d048cf2eaf9e464": "Sign in to Gradespace Connect before unlinking T3 Chat.",
+  "90f36aee53b5b5f8": "Zaloguj się do Gradespace Connect przed powiązaniem T3 Chat.",
+  "0d048cf2eaf9e464": "Zaloguj się do Gradespace Connect przed usunięciem powiązania T3 Chat.",
   "2aff635e29018802": "Zaloguj się do Gradespace Connect, zanim dodasz lub odrzucisz komputer.",
   "021fe07e7d79ad86": "Zaloguj się do Gradespace Connect przed załadowaniem danych relay.",
   "b8dbf8bb4109d074": "Nie udało się załadować danych Gradespace Connect.",
@@ -11384,7 +11384,7 @@
     },
     " "
   ],
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["Wyłącz ", ["server"], " dla agentów w GS"],
   "44217ed844aab32e": ["Nie pytaj ponownie o logowanie do ", ["server"]],
   "247271111f0b1553": ["Zaloguj się do ", ["server"]],
   "f43fa890850a3e27": "Wyłączony",
@@ -13257,11 +13257,11 @@
   ],
   "3bd17825c03a079e": "Usuń z tego urządzenia",
   "a7a265aafac1a447": [
-    "Link a paid T3 Chat account for more Gradespace Connect tunnels: up to ",
+    "Powiąż płatne konto T3 Chat, aby mieć więcej tuneli Gradespace Connect: do ",
     ["pro"],
-    " with Pro, ",
+    " z Pro, ",
     ["premier"],
-    " with Premier."
+    " z Premier."
   ],
   "b585750ca136f35d": "Niepowiązane",
   "9a17753b519411c1": "Powiązanie potwierdzisz na t3.chat.",
@@ -13308,7 +13308,7 @@
     "po więcej tuneli"
   ],
   "c62b030942233a2e": "Nie udało się wczytać powiązania T3 Chat",
-  "99ce2fa798e191d0": "This Gradespace Connect server does not support T3 Chat linking.",
+  "99ce2fa798e191d0": "Ten serwer Gradespace Connect nie obsługuje powiązania z T3 Chat.",
   "ac298836b1483a1a": [
     "Potwierdź na",
     " ",
@@ -14629,7 +14629,7 @@
   "02b46c0369b573ca": "Zaloguj się kluczem dostępu",
   "271368293f28803c": "Witamy",
   "47707c446d5d4f6b": "Pomiń na razie",
-  "a360dea9f26b8a30": "Welcome to Gradespace IDE",
+  "a360dea9f26b8a30": "Witamy w Gradespace IDE",
   "f932a5c20cca3fa7": "Zaloguj się poniżej, aby w pełni korzystać z aplikacji",
   "4c55f95d7bf70897": "Nie udało się odczytać ustawień",
   "a88b5d1676f9a308": "Nadal trwa łączenie",
@@ -18881,9 +18881,9 @@
   "ead3fcfb887f845b": "Dodaj trasę",
   "cc0b642bad761dcd": "W użyciu",
   "9270e2da9105b813": "Logowanie odrzucone",
-  "83c84e7eaed4d5ed": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "83c84e7eaed4d5ed": "Usuwane po wylogowaniu z Gradespace Connect lub zmianie konta.",
   "191fa21f1cfda1ef": "Host odrzucił logowanie tego urządzenia. Sparuj ten adres ponownie przez Dodaj trasę.",
-  "1350c4c790c30162": "Pair this address so it keeps working without Gradespace Connect. The host lists this device under Sharing & access.",
+  "1350c4c790c30162": "Sparuj ten adres, aby działał także bez Gradespace Connect. Host pokaże to urządzenie w sekcji Udostępnianie i dostęp.",
   "7fb949a3145125c8": "Parowanie…",
   "621b9cb6cfa5b290": "Sparuj bezpośrednio",
   "219bc3612d646a01": "Usuń trasę",
@@ -23067,13 +23067,13 @@
   "30a9a76e5bc07697": ["Nie udało się uruchomić w ", ["provider"]],
   "50c4ca8304c74866": ["Nie udało się usunąć ", ["server"]],
   "e63d54d19bfab6c5": ["Usunięto ", ["server"]],
-  "e51d1c2bc449bbce": ["Remove ", ["server"], " from GS"],
+  "e51d1c2bc449bbce": ["Usuń ", ["server"], " z GS"],
   "68175de4e6df4d1d": ["Usunąć ", ["server"], "?"],
   "f0636125267e255b": ["Nie udało się wylogować z ", ["server"]],
   "7f29049c25857579": ["Wylogowano z ", ["server"]],
   "3945df5ce3096fc9": ["Wyloguj z ", ["server"]],
   "ca1bdac0c5379462": ["Sprawdź ponownie ", ["server"]],
-  "9fb17e6d57ba27fb": ["Turn ", ["server"], " back on for agents in GS"],
+  "9fb17e6d57ba27fb": ["Włącz ponownie ", ["server"], " dla agentów w GS"],
   "ed16b7112186fcee": "Znalezione u Twoich agentów",
   "ac0e43322ffe0fa7": "Pokaż serwery z",
   "3b57168cdee188bf": "Już w GS.",
@@ -23107,8 +23107,8 @@
   "1513719fec2eab1c": "Zalogowane",
   "09699211838572a5": "Wymagają logowania",
   "4cfc9c05b5b568d7": "Inne serwery",
-  "5033a0805cb4f639": "Agents in GS will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
-  "3b8b815e00c4fd1d": "GS signs out unless another configuration uses this sign-in.",
+  "5033a0805cb4f639": "Agenci w GS przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
+  "3b8b815e00c4fd1d": "GS wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
   "a193edbbeb9af504": "Agenci przestają go dostawać od GS.",
   "ce3e67b64d87bb9c": "Wylogowywanie…",
   "6e033e6754f40bdd": "Włącz",
@@ -24083,7 +24083,7 @@
   "f2b9f0ec0a0cdd88": "Nie udało się rozpocząć pobierania aktualizacji",
   "090e7070ddac5217": "Sprawdzanie aktualizacji…",
   "8c7ca771b5379228": "Nie udało się zaktualizować wszystkiego",
-  "ea3248588ce2ccef": ["Update GS to ", ["version"], " manually on this machine."],
+  "ea3248588ce2ccef": ["Zaktualizuj ręcznie GS do wersji ", ["version"], " na tym komputerze."],
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
   "27800417c1db21cd": "Informacje o wydaniu aktualizacji",
   "9dd53d8800e2c835": "Wersja Intel na Apple Silicon",
@@ -24628,7 +24628,7 @@
   "82f94ffdb2c10992": "Wykorzystać kredyt resetu?",
   "2ddc8e12899a5f25": "Wykorzystaj kredyt",
   "809a44f7d19a7a67": "Zarządzaj użyciem",
-  "b45519d03fb69750": "GS cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+  "b45519d03fb69750": "GS nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
   "d57eef71f53204b9": "Koszt",
   "794c799ae95f95cd": "Bez ceny",
   "f22f04439026c7a9": "Tokeny",

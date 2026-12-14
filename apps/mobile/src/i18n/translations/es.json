@@ -5055,11 +5055,11 @@
   "883d489d2c10e9c0": ["Aceptado para ", ["machine"]],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de GS.",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "Los agentes locales y sus herramientas usan unos ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    ". macOS puede incluirlos en el consumo de memoria de GS."
   ],
   "cd1f04ec5213bc69": ["cerró esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "cerró esta issue",
@@ -5117,8 +5117,8 @@
   "36f90da0385c22bf": ["Conectando con ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " aún no ha aprobado este dispositivo."],
   "9a0dec0467a9d35e": ["No se pudo conectar con ", ["target"], "."],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " no está en línea en GS."],
+  "86b9476ab9e89770": "Inicia GS allí y vuelve a conectar para vincular sin un código de emparejamiento.",
   "3286abe604774ebb": "Esperando una respuesta en el hilo original",
   "c2214771bde36125": "Se vinculó una máquina",
   "2cf067643b7be5e5": ["Se vinculó ", ["target"]],
@@ -7569,9 +7569,13 @@
   "1264a8595d7f54c0": "El reloj de este dispositivo no está en hora",
   "4b3c32488aeb6888": ["La sesión de este dispositivo en ", ["host"], " caducó"],
   "4f999b756625e3c9": ["El acceso de este dispositivo a ", ["host"], " fue revocado"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": ["GS en ", ["host"], " no recibió el inicio de sesión de este dispositivo"],
+  "6964370910803d0f": "Gradespace Connect rechazó la prueba de inicio de sesión de este dispositivo",
+  "b173a08b2db148c6": [
+    "GS en ",
+    ["host"],
+    " rechazó la prueba de inicio de sesión de este dispositivo"
+  ],
   "d6ddc2acf515dc53": [["host"], " no está vinculado a tu cuenta de Gradespace Connect"],
   "eaaa6473e6b78789": "Gradespace Connect devolvió un error",
   "9cb566bb725d2984": ["El túnel de ", ["host"], " aún se está configurando"],
@@ -7625,9 +7629,9 @@
     ", y vuelve a intentarlo."
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "La sesión de este dispositivo en ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " caducó. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "296de0abdaad2844": [
     "La sesión de este dispositivo en ",
@@ -7650,7 +7654,7 @@
     ["host"],
     "."
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "Reintenta. Si sigue fallando, cierra sesión en Gradespace Connect y vuelve a iniciar sesión.",
   "16c7db717f07a9cc": [
     "Comprueba si un proxy inverso delante de ",
     ["host"],
@@ -7696,9 +7700,9 @@
   "78e71c35396e1200": "Una VPN, un firewall o un filtro DNS en este dispositivo puede bloquear el túnel.",
   "1a91e028fcc66d25": "Prueba otra red o añade una ruta directa, como una dirección de Tailscale.",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "El inicio de sesión de este dispositivo en ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " no concede el acceso necesario. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "be9c037310085460": [
     "El inicio de sesión de este dispositivo en ",
@@ -7708,9 +7712,9 @@
     " que incluya los permisos necesarios."
   ],
   "d92239588bf55a6d": [
-    "GS on ",
+    "GS en ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en Gradespace Connect y vuelve a iniciar sesión."
   ],
   "a13e24621d73dee1": [
     "El inicio de sesión de este dispositivo en ",
@@ -7774,14 +7778,14 @@
     ["host"],
     ", otra máquina. Añádela como un entorno propio."
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "Solo se puede emparejar directamente una dirección que haya encontrado Gradespace Connect.",
   "3706b4712aa54731": "Conéctate a este entorno antes de emparejar directamente.",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "Conéctate a este entorno mediante Gradespace Connect antes de emparejar directamente.",
+  "6c5f5b8b0ce952d9": "Actualiza GS en este entorno para emparejar directamente.",
   "2f27f3ecb9bf8c15": ["El entorno no pudo emitir un código de emparejamiento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este entorno ya no está guardado.",
   "515cd49a93147b17": "Este dispositivo no pudo firmar la solicitud de emparejamiento.",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "Cerraste sesión en Gradespace Connect durante el emparejamiento.",
   "9e0bfb0117e752dd": "La URL del entorno no es válida.",
   "78b74c9039fcde9a": "Solo se pueden editar los entornos bearer guardados.",
   "3aebd53b885b54da": "La credencial bearer guardada no está disponible.",
@@ -12541,7 +12545,7 @@
   "7b7075fbefa09a51": ["Quitar la ruta ", ["route"]],
   "8b2c656056276495": "Encontrada automáticamente",
   "e5b172ccc7d67441": "Emparejado directamente",
-  "f8b20e97332a3f7d": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "f8b20e97332a3f7d": "Se elimina cuando cierras sesión en Gradespace Connect o cambias de cuenta.",
   "3d4be11b053efa4a": ["Ruta ", ["position"], " de ", ["count"]],
   "ebecc712208e02ad": [["address"], " · encontrada automáticamente"],
   "5a6ecd53c23f1ef1": [["address"], " · emparejado directamente"],
@@ -13231,7 +13235,7 @@
     }
   ],
   "22061afc7cad5f74": "Dirección de la página que abrió tu navegador",
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["Desactivar ", ["server"], " para los agentes en GS"],
   "8aecbd38f1facf71": "Aprueba el acceso en tu navegador. Después abrirá una página que puede no cargar: copia la dirección de esa página y pégala aquí.",
   "4740c38b2edd194d": "Solo lectura. Estos subagentes no pueden recibir mensajes.",
   "5a0125dd9241cdec": "Cargando…",

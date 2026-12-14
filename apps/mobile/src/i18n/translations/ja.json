@@ -4873,11 +4873,11 @@
   "883d489d2c10e9c0": [["machine"], " への移動を承認"],
   "9438f05ee269d191": "拒否しました",
   "d507ee6caf81d7fd": "終了",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS では、ローカルエージェントとそのツールのメモリ使用量が GS の合計に含まれることがあります。",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "ローカルエージェントとそのツールは約 ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    " を使用しています。macOS では、この使用量が GS の合計に含まれることがあります。"
   ],
   "cd1f04ec5213bc69": [["reason"], " としてクローズしました"],
   "37e7b53aa3d58048": "クローズしました",
@@ -4935,8 +4935,8 @@
   "36f90da0385c22bf": [["target"], " に接続中…"],
   "a225a064cdcfc41a": [["target"], " はまだこのデバイスを承認していません。"],
   "9a0dec0467a9d35e": [["target"], " に接続できませんでした。"],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], " は GS でオンラインではありません。"],
+  "86b9476ab9e89770": "そちらで GS を起動して再接続すると、ペアリングコードなしでリンクできます。",
   "3286abe604774ebb": "元のスレッドで回答を待っています",
   "c2214771bde36125": "マシンをリンクしました",
   "2cf067643b7be5e5": [["target"], " をリンクしました"],
@@ -7107,9 +7107,9 @@
   "1264a8595d7f54c0": "このデバイスの時計がずれています",
   "4b3c32488aeb6888": ["このデバイスの ", ["host"], " でのセッションが期限切れになりました"],
   "4f999b756625e3c9": ["このデバイスの ", ["host"], " へのアクセスが取り消されました"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": [["host"], " の GS がこのデバイスのサインインを受け取れませんでした"],
+  "6964370910803d0f": "Gradespace Connect がこのデバイスのサインイン証明を拒否しました",
+  "b173a08b2db148c6": [["host"], " の GS がこのデバイスのサインイン証明を拒否しました"],
   "d6ddc2acf515dc53": [["host"], " はあなたの Gradespace Connect アカウントにリンクされていません"],
   "eaaa6473e6b78789": "Gradespace Connect がエラーを返しました",
   "9cb566bb725d2984": [["host"], " のトンネルはまだ設定中です"],
@@ -7160,9 +7160,9 @@
     " で日付と時刻の自動設定をオンにしてから、再試行してください。"
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "このデバイスの ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " でのセッションが期限切れになりました。再試行するか、Gradespace Connect からサインアウトして再度サインインしてください。"
   ],
   "296de0abdaad2844": [
     "このデバイスの ",
@@ -7185,7 +7185,7 @@
     ["host"],
     " の新しいペアリングリンクでもう一度ペアリングしてください。"
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "再試行してください。失敗が続く場合は、Gradespace Connect からサインアウトして再度サインインしてください。",
   "16c7db717f07a9cc": [
     ["host"],
     " の前にあるリバースプロキシが Authorization ヘッダーを削除していないか確認するか、",
@@ -7227,9 +7227,9 @@
   "78e71c35396e1200": "このデバイスの VPN、ファイアウォール、DNS フィルターがトンネルをブロックしている可能性があります。",
   "1a91e028fcc66d25": "別のネットワークを試すか、Tailscale アドレスなどの直接ルートを追加してください。",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "このデバイスの ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " へのサインインに必要なアクセス権がありません。再試行するか、Gradespace Connect からサインアウトして再度サインインしてください。"
   ],
   "be9c037310085460": [
     "このデバイスの ",
@@ -7239,9 +7239,8 @@
     " のペアリングリンクでもう一度ペアリングしてください。"
   ],
   "d92239588bf55a6d": [
-    "GS on ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    " の GS がこのデバイスのサインインを受け付けませんでした。再試行するか、Gradespace Connect からサインアウトして再度サインインしてください。"
   ],
   "a13e24621d73dee1": [
     "このデバイスの ",
@@ -7292,14 +7291,14 @@
     ["host"],
     " につながります。代わりに独立した環境として追加してください。"
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "直接ペアリングできるのは Gradespace Connect が見つけたアドレスだけです。",
   "3706b4712aa54731": "直接ペアリングする前に、この環境に接続してください。",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "直接ペアリングする前に、Gradespace Connect 経由でこの環境に接続してください。",
+  "6c5f5b8b0ce952d9": "直接ペアリングするには、この環境の GS を更新してください。",
   "2f27f3ecb9bf8c15": ["環境がペアリングコードを発行できませんでした: ", ["cause"]],
   "fdf05ae83a79abfe": "この環境はもう保存されていません。",
   "515cd49a93147b17": "このデバイスはペアリング要求に署名できませんでした。",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "ペアリング中に Gradespace Connect からサインアウトしました。",
   "9e0bfb0117e752dd": "環境の URL が無効です。",
   "78b74c9039fcde9a": "編集できるのは保存済みのベアラー環境のみです。",
   "3aebd53b885b54da": "保存済みのベアラー資格情報は利用できません。",
@@ -11848,7 +11847,7 @@
   "7b7075fbefa09a51": ["ルート ", ["route"], " を削除"],
   "8b2c656056276495": "自動検出",
   "e5b172ccc7d67441": "直接ペアリング済み",
-  "f8b20e97332a3f7d": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "f8b20e97332a3f7d": "Gradespace Connect からサインアウトするか、アカウントを切り替えると削除されます。",
   "3d4be11b053efa4a": ["ルート ", ["position"], " / ", ["count"]],
   "ebecc712208e02ad": [["address"], " · 自動検出"],
   "5a6ecd53c23f1ef1": [["address"], " · 直接ペアリング済み"],
@@ -12521,7 +12520,7 @@
     " アプリを読み込めません"
   ],
   "22061afc7cad5f74": "ブラウザーが開いたページのアドレス",
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["GS のエージェントで ", ["server"], " をオフにする"],
   "8aecbd38f1facf71": "ブラウザーでアクセスを許可してください。その後、読み込まれない場合があるページが開きます。そのページのアドレスをコピーして、ここに貼り付けてください。",
   "4740c38b2edd194d": "読み取り専用です。これらのサブエージェントはメッセージを受け付けません。",
   "5a0125dd9241cdec": "読み込んでいます…",

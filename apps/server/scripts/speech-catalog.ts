@@ -44,7 +44,7 @@ const RECOMMENDED = new Set([
 const COMMUNITY_LICENSED_MOONSHINE = /^moonshine-(?:(?:base|tiny)-(?:ar|ja|ko|uk|vi|zh)|base-es)$/;
 
 /** The transcribe-cpp engine the bundled catalog targets; Gradespace IDE does not install it yet. */
-export const SPEECH_ENGINE_VERSION = "0.4.1";
+export const SPEECH_ENGINE_VERSION = "0.6.0";
 
 export function generateSpeechCatalog(
   data: CatalogData,

@@ -4862,11 +4862,11 @@
   "883d489d2c10e9c0": [["machine"], "(으)로 이동 수락됨"],
   "9438f05ee269d191": "거부됨",
   "d507ee6caf81d7fd": "닫힘",
-  "8ca230a0c19efb15": "macOS can include local agents and their tools in GS’s memory total.",
+  "8ca230a0c19efb15": "macOS는 로컬 에이전트와 도구의 메모리 사용량을 GS의 총 사용량에 포함할 수 있습니다.",
   "c2796b01908c166b": [
-    "Local agents and their tools use about ",
+    "로컬 에이전트와 도구가 약 ",
     ["usage"],
-    ". macOS can include this in GS’s memory total."
+    "의 메모리를 사용합니다. macOS는 이를 GS의 총 사용량에 포함할 수 있습니다."
   ],
   "cd1f04ec5213bc69": [["reason"], "(으)로 닫음"],
   "37e7b53aa3d58048": "닫음",
@@ -4924,8 +4924,8 @@
   "36f90da0385c22bf": [["target"], "에 연결 중…"],
   "a225a064cdcfc41a": [["target"], "에서 아직 이 기기를 승인하지 않았습니다."],
   "9a0dec0467a9d35e": [["target"], "에 연결할 수 없습니다."],
-  "b635721518ab17f4": [["target"], " is not online in GS."],
-  "86b9476ab9e89770": "Start GS there, then reconnect to link without a pairing code.",
+  "b635721518ab17f4": [["target"], "이(가) GS에서 온라인 상태가 아닙니다."],
+  "86b9476ab9e89770": "해당 기기에서 GS를 시작한 뒤 다시 연결하면 페어링 코드 없이 연결할 수 있습니다.",
   "3286abe604774ebb": "원래 스레드에서 답변을 기다리는 중",
   "c2214771bde36125": "머신 연결됨",
   "2cf067643b7be5e5": [["target"], " 연결됨"],
@@ -7077,9 +7077,9 @@
   "1264a8595d7f54c0": "이 기기의 시계가 맞지 않습니다",
   "4b3c32488aeb6888": ["이 기기의 ", ["host"], " 세션이 만료되었습니다"],
   "4f999b756625e3c9": ["이 기기의 ", ["host"], " 액세스 권한이 취소되었습니다"],
-  "c31eee222c4ea7b1": ["GS on ", ["host"], " did not receive this device's sign-in"],
-  "6964370910803d0f": "Gradespace Connect rejected this device's sign-in proof",
-  "b173a08b2db148c6": ["GS on ", ["host"], " rejected this device's sign-in proof"],
+  "c31eee222c4ea7b1": [["host"], "의 GS가 이 기기의 로그인 정보를 받지 못했습니다"],
+  "6964370910803d0f": "Gradespace Connect가 이 기기의 로그인 증명을 거부했습니다",
+  "b173a08b2db148c6": [["host"], "의 GS가 이 기기의 로그인 증명을 거부했습니다"],
   "d6ddc2acf515dc53": [["host"], "이(가) Gradespace Connect 계정에 연결되어 있지 않습니다"],
   "eaaa6473e6b78789": "Gradespace Connect에서 오류를 반환했습니다",
   "9cb566bb725d2984": [["host"], "의 터널을 아직 설정하는 중입니다"],
@@ -7130,9 +7130,9 @@
     "에서 날짜 및 시간 자동 설정을 켠 다음 다시 시도하세요."
   ],
   "91c3a616136fc4fc": [
-    "This device's session on ",
+    "이 기기의 ",
     ["host"],
-    " expired. Retry, or sign out of Gradespace Connect and sign in again."
+    " 세션이 만료되었습니다. 다시 시도하거나 Gradespace Connect에서 로그아웃한 후 다시 로그인하세요."
   ],
   "296de0abdaad2844": [
     "이 기기의 ",
@@ -7155,7 +7155,7 @@
     ["host"],
     "의 새 페어링 링크로 다시 페어링하세요."
   ],
-  "be0ebde525ee79e4": "Retry. If it keeps failing, sign out of Gradespace Connect and sign in again.",
+  "be0ebde525ee79e4": "다시 시도하세요. 계속 실패하면 Gradespace Connect에서 로그아웃한 후 다시 로그인하세요.",
   "16c7db717f07a9cc": [
     ["host"],
     " 앞의 리버스 프록시가 Authorization 헤더를 제거하고 있는지 확인하거나, ",
@@ -7187,9 +7187,9 @@
   "78e71c35396e1200": "이 기기의 VPN, 방화벽 또는 DNS 필터가 터널을 차단할 수 있습니다.",
   "1a91e028fcc66d25": "다른 네트워크를 사용하거나 Tailscale 주소 같은 직접 경로를 추가하세요.",
   "c33d97d0f3c1bdb3": [
-    "This device's sign-in to ",
+    "이 기기의 ",
     ["host"],
-    " does not grant the required access. Retry, or sign out of Gradespace Connect and sign in again."
+    " 로그인에 필요한 액세스 권한이 없습니다. 다시 시도하거나 Gradespace Connect에서 로그아웃한 후 다시 로그인하세요."
   ],
   "be9c037310085460": [
     "이 기기의 ",
@@ -7199,9 +7199,8 @@
     "의 페어링 링크로 다시 페어링하세요."
   ],
   "d92239588bf55a6d": [
-    "GS on ",
     ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of Gradespace Connect and sign in again."
+    "의 GS가 이 기기의 로그인을 수락하지 않았습니다. 다시 시도하거나 Gradespace Connect에서 로그아웃한 후 다시 로그인하세요."
   ],
   "a13e24621d73dee1": [
     "이 기기의 ",
@@ -7258,14 +7257,14 @@
     ["host"],
     "에 연결됩니다. 대신 별도의 환경으로 추가하세요."
   ],
-  "a702a4bd338bf526": "Only an address Gradespace Connect found can be paired directly.",
+  "a702a4bd338bf526": "Gradespace Connect가 찾은 주소만 직접 페어링할 수 있습니다.",
   "3706b4712aa54731": "직접 페어링하기 전에 이 환경에 연결하세요.",
-  "8c39a4bcc612b2b1": "Connect to this environment through Gradespace Connect before pairing directly.",
-  "6c5f5b8b0ce952d9": "Update GS on this environment to pair directly.",
+  "8c39a4bcc612b2b1": "직접 페어링하기 전에 Gradespace Connect로 이 환경에 연결하세요.",
+  "6c5f5b8b0ce952d9": "직접 페어링하려면 이 환경의 GS를 업데이트하세요.",
   "2f27f3ecb9bf8c15": ["환경에서 페어링 코드를 발급하지 못했습니다: ", ["cause"]],
   "fdf05ae83a79abfe": "이 환경은 더 이상 저장되어 있지 않습니다.",
   "515cd49a93147b17": "이 기기에서 페어링 요청에 서명하지 못했습니다.",
-  "57c65f80b279aa81": "You signed out of Gradespace Connect while pairing.",
+  "57c65f80b279aa81": "페어링 중에 Gradespace Connect에서 로그아웃했습니다.",
   "9e0bfb0117e752dd": "환경 URL이 올바르지 않습니다.",
   "78b74c9039fcde9a": "저장된 bearer 환경만 편집할 수 있습니다.",
   "3aebd53b885b54da": "저장된 bearer 자격 증명을 사용할 수 없습니다.",
@@ -11765,7 +11764,7 @@
   "7b7075fbefa09a51": [["route"], " 경로 제거"],
   "8b2c656056276495": "자동으로 찾음",
   "e5b172ccc7d67441": "직접 페어링됨",
-  "f8b20e97332a3f7d": "Removed when you sign out of Gradespace Connect or switch accounts.",
+  "f8b20e97332a3f7d": "Gradespace Connect에서 로그아웃하거나 계정을 전환하면 제거됩니다.",
   "3d4be11b053efa4a": ["경로 ", ["count"], "개 중 ", ["position"], "번째"],
   "ebecc712208e02ad": [["address"], " · 자동으로 찾음"],
   "5a6ecd53c23f1ef1": [["address"], " · 직접 페어링됨"],
@@ -12438,7 +12437,7 @@
     " 앱을 불러올 수 없습니다"
   ],
   "22061afc7cad5f74": "브라우저가 연 페이지의 주소",
-  "88977baf0b85ba07": ["Turn off ", ["server"], " for agents in GS"],
+  "88977baf0b85ba07": ["GS 에이전트에서 ", ["server"], " 끄기"],
   "8aecbd38f1facf71": "브라우저에서 액세스를 승인하세요. 그러면 로드되지 않을 수 있는 페이지가 열립니다. 그 페이지의 주소를 복사해 여기에 붙여넣으세요.",
   "4740c38b2edd194d": "읽기 전용입니다. 이 서브에이전트는 메시지를 받을 수 없습니다.",
   "5a0125dd9241cdec": "불러오는 중…",
