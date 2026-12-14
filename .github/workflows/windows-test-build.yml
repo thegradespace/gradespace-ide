@@ -64,14 +64,24 @@ jobs:
           if (-not (Test-Path $exe)) { Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs"); throw "Missing $exe" }
           Get-Content (Join-Path $env:LOCALAPPDATA "Programs\Gradespace IDE\resources\app-update.yml")
 
+      # Opens a thread in the installed app, as the release build does.
+      - name: Launch check
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Gradespace IDE\Gradespace IDE.exe"
+          node scripts/smoke-desktop-app.ts --artifacts-dir (Join-Path $env:RUNNER_TEMP "desktop-launch-check") --executable $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: gradespace-ide-${{ env.VERSION }}-win-x64
           path: |
             release/*.exe
             release/*.blockmap
             release/latest*.yml
-          if-no-files-found: error
+            ${{ runner.temp }}/desktop-launch-check
+          if-no-files-found: warn
           retention-days: 14
 
   build-linux:
