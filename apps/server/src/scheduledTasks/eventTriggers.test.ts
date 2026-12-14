@@ -308,14 +308,22 @@ it.effect("starts runs only for what happens after an event task first looks", (
         ),
       }),
       Layer.mock(ProjectionStore.ProjectionStoreV2)({
-        getThreadsWithPullRequests: () =>
-          Effect.succeed([
-            {
-              id: ThreadId.make("thread:already-failing"),
-              projectId: "project-checks",
-              pullRequests: [linkOf(1, "failing")],
-            },
-          ] as never),
+        getThreadsWithPullRequests: (threadId) =>
+          Effect.succeed(
+            [
+              {
+                id: ThreadId.make("thread:already-failing"),
+                projectId: "project-checks",
+                pullRequests: [linkOf(1, "failing")],
+              },
+              // Stored as passing: a refresh event's own link has to win over it.
+              {
+                id: ThreadId.make("thread:refreshed"),
+                projectId: "project-checks",
+                pullRequests: [linkOf(9, "passing")],
+              },
+            ].filter((thread) => threadId === undefined || thread.id === threadId) as never,
+          ),
       }),
     );
     const layerService = ScheduledTaskService.layer.pipe(Layer.provide(layerDependencies));
@@ -351,6 +359,18 @@ it.effect("starts runs only for what happens after an event task first looks", (
             type: "thread.pull-request-synced",
             threadId,
             payload: { projectId: "project-checks", pullRequests: [link] },
+          } as never);
+          yield* Queue.offer(events, marker);
+          yield* Queue.take(handled);
+          yield* Queue.offer(events, marker);
+          yield* Queue.take(handled);
+        });
+      const refresh = (threadId: string, link: ThreadPullRequestLink) =>
+        Effect.gen(function* () {
+          yield* Queue.offer(events, {
+            type: "thread.pull-request-link-updated",
+            threadId,
+            payload: link,
           } as never);
           yield* Queue.offer(events, marker);
           yield* Queue.take(handled);
@@ -451,6 +471,12 @@ it.effect("starts runs only for what happens after an event task first looks", (
         "thread:work",
         "thread:work",
       ]);
+
+      // An ordinary snapshot refresh names one link and no project, and still sends.
+      yield* refresh("thread:refreshed", linkOf(9, "failing"));
+      yield* runLook;
+      expect((yield* Ref.get(sends)).at(-1)?.threadId).toBe("thread:refreshed");
+      expect(yield* Ref.get(sends)).toHaveLength(3);
 
       // Changing a task's event starts it fresh.
       yield* save("scheduled-task:issues", "project-issues", "pull_request_opened");

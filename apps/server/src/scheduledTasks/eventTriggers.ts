@@ -704,18 +704,42 @@ const make = Effect.gen(function* () {
 
   yield* forkParked(
     Stream.runForEach(orchestrator.streamDomainEvents, (event) => {
-      if (
-        event.type !== "thread.pull-request-synced" ||
-        !checksProjects.has(event.payload.projectId)
-      ) {
-        return Effect.void;
-      }
-      return Effect.sync(() => {
-        synced.set(event.threadId, {
-          projectId: event.payload.projectId,
-          observations: checksObservations(event.threadId, event.payload.pullRequests ?? []),
+      if (checksProjects.size === 0) return Effect.void;
+      if (event.type === "thread.pull-request-synced") {
+        if (!checksProjects.has(event.payload.projectId)) return Effect.void;
+        return Effect.sync(() => {
+          synced.set(event.threadId, {
+            projectId: event.payload.projectId,
+            observations: checksObservations(event.threadId, event.payload.pullRequests ?? []),
+          });
         });
-      });
+      }
+      if (event.type !== "thread.pull-request-link-updated") return Effect.void;
+      // An ordinary snapshot refresh carries one link and no project, so the thread is read for
+      // both. The event's link wins: the stored thread may not hold it yet.
+      const updated = event.payload;
+      return projections.getThreadsWithPullRequests(event.threadId).pipe(
+        Effect.map((threads) => {
+          const thread = threads[0];
+          if (thread === undefined || !checksProjects.has(thread.projectId)) return;
+          const key = threadPullRequestKeyOf(updated);
+          const others = (thread.pullRequests ?? []).filter(
+            (link) => threadPullRequestKeyOf(link) !== key,
+          );
+          synced.set(event.threadId, {
+            projectId: thread.projectId,
+            observations: checksObservations(event.threadId, [...others, updated]),
+          });
+        }),
+        Effect.catchCause((cause) =>
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.interrupt
+            : Effect.logWarning("An event task could not read a refreshed pull request", {
+                threadId: event.threadId,
+                cause,
+              }),
+        ),
+      );
     }).pipe(
       Effect.catchCause((cause) =>
         Cause.hasInterruptsOnly(cause)
