@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The broker speaks over a private Unix socket it names.
+// oxlint-disable effecttsgo/node-builtin-import -- The broker speaks over a private Unix socket it names.
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 
@@ -436,7 +436,7 @@ const make = Effect.gen(function* () {
       yield* write(message, id);
       const answer = yield* Deferred.await(reply).pipe(
         Effect.timeout(REPLY_TIMEOUT),
-        Effect.mapError(() => new SafeAgentSecretsError({ reason: "no_answer" })),
+        Effect.mapError((cause) => new SafeAgentSecretsError({ reason: "no_answer", cause })),
         Effect.ensuring(
           Effect.sync(() => {
             const rest = (waiters.get(waiterKey) ?? []).filter((waiter) => waiter !== reply);

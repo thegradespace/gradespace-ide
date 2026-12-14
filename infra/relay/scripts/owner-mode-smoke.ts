@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - This developer command runs Docker, an HTTP/2 fake of Apple's push server and throwaway keys.
+// oxlint-disable effecttsgo/node-builtin-import -- This developer command runs Docker, an HTTP/2 fake of Apple's push server and throwaway keys.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";

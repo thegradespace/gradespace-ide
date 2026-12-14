@@ -9,7 +9,7 @@ Gradespace IDE takes T3 Code's work in once a week, on a branch, so `mine` only 
 1. `git fetch origin upstream`. If `upstream/main` is already in `origin/mine`, stop: there is nothing to sync.
 2. Start `sync/upstream-<YYYY-MM-DD>` from `origin/mine`. If an earlier `sync/upstream-*` branch is not yet merged into `mine`, start from that branch instead, so its resolutions are not redone.
 3. `git merge --no-commit --no-ff upstream/main`, then resolve.
-4. `vp i`, then `vp run check:gs-wording`, `vp run typecheck`, `vp run lint` and `vp run fmt:check`. Run the tests beside the files you resolved by hand.
+4. `vp i`, then `vp run check:gs-wording` and `vp run check` (format, lint and type errors in one pass). Run the tests beside the files you resolved by hand.
 5. Commit, push the branch, and start **Gradespace CI** on it (`gh workflow run gradespace-ci.yml --ref <branch>`).
 6. Report what came in, what you decided, and what was not verified. Merging into `mine` and building a release wait for John's go.
 

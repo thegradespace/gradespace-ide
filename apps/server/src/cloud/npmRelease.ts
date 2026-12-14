@@ -20,12 +20,14 @@ export class NpmRelease extends Context.Service<
 export const NPM_RELEASE_UNAVAILABLE_REASON =
   "Release lookups are not available: Gradespace IDE updates through its desktop app from https://thegradespace.com/ide.";
 
-export const make = Effect.fn("NpmRelease.make")(function* () {
-  return NpmRelease.of({
-    get: Effect.fn("NpmRelease.get")(function* () {
-      return yield* new ServerNpmReleaseError({ reason: NPM_RELEASE_UNAVAILABLE_REASON });
+export const make = Effect.fn("NpmRelease.make")(() =>
+  Effect.succeed(
+    NpmRelease.of({
+      get: Effect.fn("NpmRelease.get")(function* () {
+        return yield* new ServerNpmReleaseError({ reason: NPM_RELEASE_UNAVAILABLE_REASON });
+      }),
     }),
-  });
-});
+  ),
+);
 
 export const layer = Layer.effect(NpmRelease, make());

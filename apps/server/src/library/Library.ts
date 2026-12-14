@@ -357,10 +357,9 @@ const make = Effect.gen(function* () {
         thread,
       ]),
     );
-    const items: LibraryItem[] = [];
-    for (const set of sets) {
-      items.push(yield* studioItem(set, threads.get(threadBySet.get(set.name) ?? "")));
-    }
+    const items: LibraryItem[] = yield* Effect.forEach(sets, (set) =>
+      studioItem(set, threads.get(threadBySet.get(set.name) ?? "")),
+    );
 
     const applications = Option.flatMap(
       yield* readText(path.join(careerRoot(home), "applications.json")),
@@ -441,30 +440,36 @@ const make = Effect.gen(function* () {
     return { items, trash: trashView(kept) };
   }).pipe(Effect.withSpan("Library.list"));
 
+  const moveFailed = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.tapError((cause) => Effect.logWarning("Library could not move files", { cause })),
+      Effect.mapError(() => new LibraryError({ reason: "moveFailed" })),
+    );
+
   /** Rename, or copy then remove when the trash is on another disk. */
   const move = (from: string, to: string) =>
     fs.rename(from, to).pipe(
       Effect.catch(() =>
         fs.copy(from, to).pipe(Effect.andThen(fs.remove(from, { recursive: true }))),
       ),
-      Effect.mapError(() => new LibraryError({ reason: "moveFailed" })),
+      moveFailed,
     );
 
-  const editApplications = Effect.fn("Library.editApplications")(
-    function* (home: string, edit: (list: unknown[]) => unknown[]) {
-      const file = path.join(careerRoot(home), "applications.json");
-      const document = Option.flatMap(yield* readText(file), (text) =>
-        Option.fromNullishOr(parseObject(text)),
-      );
-      if (Option.isNone(document)) return;
-      const current = Array.isArray(document.value.applications) ? document.value.applications : [];
-      document.value.applications = edit(current);
-      yield* fs
-        .writeFileString(`${file}.tmp`, prettyJson(document.value))
-        .pipe(Effect.andThen(fs.rename(`${file}.tmp`, file)));
-    },
-    Effect.mapError(() => new LibraryError({ reason: "moveFailed" })),
-  );
+  const editApplications = Effect.fn("Library.editApplications")(function* (
+    home: string,
+    edit: (list: unknown[]) => unknown[],
+  ) {
+    const file = path.join(careerRoot(home), "applications.json");
+    const document = Option.flatMap(yield* readText(file), (text) =>
+      Option.fromNullishOr(parseObject(text)),
+    );
+    if (Option.isNone(document)) return;
+    const current = Array.isArray(document.value.applications) ? document.value.applications : [];
+    document.value.applications = edit(current);
+    yield* fs
+      .writeFileString(`${file}.tmp`, prettyJson(document.value))
+      .pipe(Effect.andThen(fs.rename(`${file}.tmp`, file)));
+  }, moveFailed);
 
   const remove = Effect.fn("Library.remove")(function* (input: LibraryIdsInput) {
     const { items, home } = yield* collect;
@@ -488,9 +493,7 @@ const make = Effect.gen(function* () {
       for (let copy = 2; yield* fs.exists(folder).pipe(Effect.orElseSucceed(() => false)); copy++) {
         folder = path.join(trashRoot(home), `${stamp}-${copy}`);
       }
-      yield* fs
-        .makeDirectory(folder, { recursive: true })
-        .pipe(Effect.mapError(() => new LibraryError({ reason: "moveFailed" })));
+      yield* fs.makeDirectory(folder, { recursive: true }).pipe(moveFailed);
       let careerEntry: unknown;
       if (item.source === "career") {
         const id = item.id.slice("career:".length);
@@ -515,9 +518,7 @@ const make = Effect.gen(function* () {
         source: item.source,
         ...(careerEntry === undefined ? {} : { careerEntry }),
       };
-      yield* fs
-        .writeFileString(path.join(folder, "meta.json"), prettyJson(meta))
-        .pipe(Effect.mapError(() => new LibraryError({ reason: "moveFailed" })));
+      yield* fs.writeFileString(path.join(folder, "meta.json"), prettyJson(meta)).pipe(moveFailed);
     }
     return yield* list;
   });
@@ -540,9 +541,7 @@ const make = Effect.gen(function* () {
       if (yield* fs.exists(original).pipe(Effect.orElseSucceed(() => false))) {
         return yield* new LibraryError({ reason: "restoreConflict" });
       }
-      yield* fs
-        .makeDirectory(path.dirname(original), { recursive: true })
-        .pipe(Effect.mapError(() => new LibraryError({ reason: "moveFailed" })));
+      yield* fs.makeDirectory(path.dirname(original), { recursive: true }).pipe(moveFailed);
       yield* move(path.join(entry.folder, "content"), original);
       if (entry.meta.source === "career" && entry.meta.careerEntry !== undefined) {
         const careerEntry = entry.meta.careerEntry;
@@ -560,7 +559,7 @@ const make = Effect.gen(function* () {
         (error) => error._tag === "PlatformError" && error.reason._tag === "NotFound",
         () => Effect.void,
       ),
-      Effect.mapError(() => new LibraryError({ reason: "moveFailed" })),
+      moveFailed,
     );
     return yield* list;
   }).pipe(Effect.withSpan("Library.emptyTrash"));

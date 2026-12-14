@@ -30,16 +30,13 @@ jobs:
       - uses: ./.github/actions/setup-ci-deps
 
       # Each check runs even if an earlier one fails, so one run reports everything.
-      - name: Format and lint
-        run: vp run fmt:check && vp run lint
+      # Format, lint and type errors in one pass, as T3's CI now does.
+      - name: Format, lint and type check
+        run: vp run check
 
       - name: Gradespace wording
         if: ${{ !cancelled() }}
         run: vp run check:gs-wording
-
-      - name: Type check
-        if: ${{ !cancelled() }}
-        run: vp run typecheck
 
   server-tests:
     runs-on: ubuntu-24.04

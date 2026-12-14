@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - This developer command runs Docker, the built server CLI and a local TLS proxy.
+// oxlint-disable effecttsgo/node-builtin-import -- This developer command runs Docker, the built server CLI and a local TLS proxy.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";

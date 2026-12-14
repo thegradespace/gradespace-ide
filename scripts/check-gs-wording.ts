@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off - A synchronous walk over source files, with no services to compose.
+// oxlint-disable effecttsgo/node-builtin-import -- A synchronous walk over source files, with no services to compose.
 
 // Upstream merges bring back "T3 Code" wording in text users read. This fails when a source
 // file names T3 more often than scripts/gs-wording-baseline.json allows. The baseline holds

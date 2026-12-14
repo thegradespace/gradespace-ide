@@ -11,8 +11,7 @@
     "start": "node src/node/main.ts",
     "smoke:owner": "node scripts/owner-mode-smoke.ts",
     "e2e:owner": "node scripts/owner-mode-e2e.ts",
-    "test": "vp test run --config ../../vite.config.ts --dir .",
-    "typecheck": "effect-tsgo tsrs --noEmit"
+    "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {
     "@alchemy.run/axiom": "catalog:",
@@ -40,6 +39,7 @@
     "@electric-sql/pglite": "0.3.15",
     "@types/node": "catalog:",
     "drizzle-kit": "1.0.0-rc.5",
+    "pg": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

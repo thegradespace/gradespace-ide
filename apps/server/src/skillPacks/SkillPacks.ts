@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- sha256 of downloaded bytes and random staging suffixes are synchronous.
 import * as NodeCrypto from "node:crypto";
 
 import {

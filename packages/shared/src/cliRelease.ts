@@ -113,6 +113,11 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
   return cliReleaseChannelOf(version) === "nightly" ? "nightly" : "latest";
 }
 
+/** Gradespace IDE has one download page for every channel. */
+export function desktopDownloadPage(_channel: "latest" | "nightly"): string {
+  return "https://thegradespace.com/ide";
+}
+
 /** Whether a track switch may install `found` after its database check cleared `checked`: any build
  * on the switch's track at least as new, since later releases only add migrations. */
 export function acceptsTrackSwitchRelease(

@@ -1,4 +1,5 @@
 import { ClerkProvider, getClerkInstance } from "@clerk/expo";
+import { resourceCache } from "@clerk/expo/resource-cache";
 import { tokenCache } from "@clerk/expo/token-cache";
 import type { ReactNode } from "react";
 
@@ -23,8 +24,14 @@ const publishableKey = cloudConfig.relay.url ? cloudConfig.clerk.publishableKey 
 
 if (publishableKey) {
   // The same native singleton ClerkProvider renders with, so the service
-  // observes it for the app's lifetime without a React subscription.
-  cloudAccountService.attach(clerkAccountSource(getClerkInstance({ publishableKey })));
+  // observes it for the app's lifetime without a React subscription. Clerk
+  // reads the resource cache only when this creates the singleton; without
+  // it, a launch load that fails offline is never retried.
+  cloudAccountService.attach(
+    clerkAccountSource(
+      getClerkInstance({ publishableKey, __experimental_resourceCache: resourceCache }),
+    ),
+  );
 } else if (cloudConfig.relay.url) {
   cloudAccountService.attach(ownerAccountSource);
   void settlePromise(loadOwnerCredential).then((result) =>
@@ -50,7 +57,11 @@ export function CloudAuthProvider(props: { readonly children: ReactNode }) {
   }
 
   return (
-    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+    <ClerkProvider
+      publishableKey={publishableKey}
+      tokenCache={tokenCache}
+      __experimental_resourceCache={resourceCache}
+    >
       {props.children}
     </ClerkProvider>
   );

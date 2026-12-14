@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - A fake `gsafe` broker runs as a real process on a real socket.
+// oxlint-disable effecttsgo/node-builtin-import -- A fake `gsafe` broker runs as a real process on a real socket.
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";

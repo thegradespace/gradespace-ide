@@ -6,6 +6,7 @@ import * as Schema from "effect/Schema";
 export class RelayEnvInvalid extends Schema.TaggedError<RelayEnvInvalid>()("RelayEnvInvalid", {
   variable: Schema.String,
   problem: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
 }) {
   override get message(): string {
     return `${this.variable} ${this.problem}`;
@@ -16,7 +17,7 @@ export class RelayEnvInvalid extends Schema.TaggedError<RelayEnvInvalid>()("Rela
 export const read = <A>(variable: string, config: (name: string) => Config.Config<A>) =>
   Effect.mapError(
     config(variable),
-    () => new RelayEnvInvalid({ variable, problem: "is missing or not valid" }),
+    (cause) => new RelayEnvInvalid({ variable, problem: "is missing or not valid", cause }),
   );
 
 // Compose passes unset variables as empty strings, so empty counts as unset.

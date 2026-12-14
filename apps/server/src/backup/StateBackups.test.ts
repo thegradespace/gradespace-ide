@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- opens real SQLite files and compares the database bytes on disk synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeSqlite from "node:sqlite";
 

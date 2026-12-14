@@ -254,7 +254,10 @@ const make = Effect.gen(function* () {
         ? [write(path.join(root, "profile.json"), next.profile)]
         : []),
       write(path.join(root, "applications.json"), next.applications),
-    ]).pipe(Effect.mapError(() => new CareerError({ reason: "writeFailed" })));
+    ]).pipe(
+      Effect.tapError((cause) => Effect.logWarning("Career could not save answers", { cause })),
+      Effect.mapError(() => new CareerError({ reason: "writeFailed" })),
+    );
     return yield* status;
   });
 

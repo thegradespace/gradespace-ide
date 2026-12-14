@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Only scutil knows the name macOS shows its owner.
+// oxlint-disable effecttsgo/node-builtin-import -- Only scutil knows the name macOS shows its owner.
 import * as NodeChildProcess from "node:child_process";
 
 let cached: string | undefined;

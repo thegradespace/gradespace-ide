@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalFetch:off processEnvInEffect:off - Live developer check: Docker, the built server CLI, a local TLS proxy and the Cloudflare API.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch, effecttsgo/process-env-in-effect -- Live developer check: Docker, the built server CLI, a local TLS proxy and the Cloudflare API.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeDnsPromises from "node:dns/promises";
 import * as NodeFS from "node:fs";

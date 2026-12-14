@@ -64,23 +64,34 @@ export function filterPullRequestList<
   query: string,
   localSearchHosts: ReadonlySet<string>,
   connectedEnvironmentIds?: ReadonlySet<string>,
+  coveredRepositories?: ReadonlyMap<string, ReadonlySet<string>>,
 ) {
-  const listed =
-    controls.involvement === "mine"
-      ? entries.filter((entry) => {
-          if (entry.viewerReviewRequested) return true;
-          const viewer =
-            viewers[entry.environmentId ? `${entry.environmentId} ${entry.host}` : entry.host];
-          return !!viewer && (entry.author?.login ?? "").toLowerCase() === viewer.toLowerCase();
-        })
-      : entries;
-  return filterSharedPullRequestList(
-    listed,
-    sharedPullRequestListControls(controls),
-    viewers,
-    query,
-    localSearchHosts,
-    connectedEnvironmentIds,
+  const filter = (
+    listed: readonly Entry[],
+    involvement: SharedPullRequestListControls["involvement"],
+    covered: typeof coveredRepositories,
+  ) =>
+    filterSharedPullRequestList(
+      listed,
+      { ...controls, involvement },
+      viewers,
+      query,
+      localSearchHosts,
+      connectedEnvironmentIds,
+      covered,
+    );
+  if (controls.involvement !== "mine") {
+    return filter(entries, controls.involvement, coveredRepositories);
+  }
+  // Each half is the list one request answered, so a connected environment covers an offline
+  // one's rows per viewer, as it does for the server's own involvements.
+  return filter(
+    [
+      ...filter(entries, "authored", coveredRepositories),
+      ...filter(entries, "reviewing", coveredRepositories),
+    ],
+    "all",
+    undefined,
   );
 }
 
@@ -106,6 +117,7 @@ export {
   pullRequestFilterChoices,
   pullRequestLabelColor,
   pullRequestLabelColors,
+  pullRequestListCoveredRepositories,
   pullRequestListFacets,
   pullRequestListKey,
   pullRequestListRowsAreEqual,

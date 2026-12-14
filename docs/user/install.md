@@ -23,6 +23,7 @@ or take the Mac `.dmg`, the Windows `.exe` installer, or the Linux `.AppImage` o
 [latest release](https://github.com/johnkoko/gradespace-ide-releases/releases/latest).
 On Linux, make the AppImage executable (`chmod +x Gradespace-IDE-x86_64.AppImage`)
 and run it, or install the `.deb` with `sudo apt install ./Gradespace-IDE-amd64.deb`.
+An extracted AppImage cannot update itself, so keep running the original file.
 The app updates itself from its GitHub releases; see [Updating](./updating.md).
 
 ### The `gs` command

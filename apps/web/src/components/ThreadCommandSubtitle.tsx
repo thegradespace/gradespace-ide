@@ -4,6 +4,7 @@ import { FolderGit2Icon, FolderIcon, GitBranchIcon } from "lucide-react";
 import { ProjectFavicon, type ProjectFaviconProject } from "./ProjectFavicon";
 import { ProviderInstanceIcon } from "./chat/ProviderInstanceIcon";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import { WORKSPACE_ICONS } from "~/workspaces/workspaceIcons";
 import { workspaceDefinition, type WorkspaceId } from "~/workspaces/workspaces.logic";
 
@@ -89,24 +90,26 @@ export function ThreadCommandSubtitle(props: {
         </>
       ) : null}
 
-      {projectLabel || environmentLabel ? (
-        <span className="inline-flex min-w-0 items-center gap-1">
-          {projectLabel && props.project ? (
-            <ProjectFavicon project={props.project} className="size-3 shrink-0" />
-          ) : null}
-          {projectLabel ? <span className="min-w-0 truncate">{projectLabel}</span> : null}
-          {projectLabel && environmentLabel ? <CommandPaletteMetaDot /> : null}
-          {environmentLabel ? <span className="shrink-0">{environmentLabel}</span> : null}
+      {projectLabel && props.project ? (
+        <ProjectFavicon project={props.project} className="size-3 shrink-0" />
+      ) : null}
+      {projectLabel ? (
+        <span className="max-w-max flex-1 truncate" dir={textDirection(projectLabel)}>
+          {projectLabel}
+        </span>
+      ) : null}
+      {projectLabel && environmentLabel ? <CommandPaletteMetaDot /> : null}
+      {environmentLabel ? (
+        <span className="max-w-max flex-1 truncate" dir={textDirection(environmentLabel)}>
+          {environmentLabel}
         </span>
       ) : null}
 
       {branchLabel ? (
         <>
           {projectLabel || environmentLabel ? <CommandPaletteMetaDot /> : null}
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <WorkspaceIcon variant={variant} isWorktree={isWorktree} />
-            <MiddleTruncate value={branchLabel} />
-          </span>
+          <WorkspaceIcon variant={variant} isWorktree={isWorktree} />
+          <MiddleTruncate value={branchLabel} className="max-w-max flex-1" />
         </>
       ) : null}
 
@@ -128,7 +131,7 @@ export function ThreadCommandSubtitle(props: {
           {projectLabel || environmentLabel || branchLabel || showHarness ? (
             <CommandPaletteMetaDot />
           ) : null}
-          <span className="shrink-0">
+          <span className="max-w-max flex-1 truncate">
             <T>Current thread</T>
           </span>
         </>

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Launches a GUI editor detached; it must outlive this request.
+// oxlint-disable effecttsgo/node-builtin-import -- Launches a GUI editor detached; it must outlive this request.
 import {
   DesktopOpenInVideoEditorRequest,
   DesktopOpenInVideoEditorResult,

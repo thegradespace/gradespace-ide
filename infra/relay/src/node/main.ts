@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The Node entry point owns the HTTP listener and checks PEM keys at boot.
+// oxlint-disable effecttsgo/node-builtin-import -- The Node entry point owns the HTTP listener and checks PEM keys at boot.
 import * as NodeCrypto from "node:crypto";
 import * as NodeHttp from "node:http";
 import * as NodeURL from "node:url";
