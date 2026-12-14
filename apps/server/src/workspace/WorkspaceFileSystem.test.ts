@@ -104,10 +104,10 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
             ],
           });
           expect(result.entries).toEqual([
-            { kind: "file", byteLength: 5 },
-            { kind: "file", byteLength: 13 },
+            { kind: "file", byteLength: 5, modifiedAtMs: expect.any(Number) },
+            { kind: "file", byteLength: 13, modifiedAtMs: expect.any(Number) },
             { kind: "directory" },
-            { kind: "file", byteLength: 5 },
+            { kind: "file", byteLength: 5, modifiedAtMs: expect.any(Number) },
             null,
             null,
           ]);
