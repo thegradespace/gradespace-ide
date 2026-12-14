@@ -58,15 +58,20 @@ const state = vi.hoisted(() => ({
 vi.mock("~/state/server", () => ({
   serverEnvironment: { configValueAtom: () => state.config },
 }));
-vi.mock("~/state/review", () => ({
-  reviewEnvironment: {
-    diffPreview: ({ input }: { input: { baseRef?: string } }) =>
-      state.previews.get(input.baseRef ?? null)!,
-    branchCommits: () => state.commits,
-    diffFilePatch: () => state.patch,
-    diffFileContents: {},
-  },
-}));
+vi.mock("~/state/review", async () => {
+  const { Atom } = await import("effect/reactivity");
+  const denied = Atom.make(false);
+  return {
+    reviewEnvironment: {
+      reviewChanges: { permissionAtom: () => denied },
+      diffPreview: ({ input }: { input: { baseRef?: string } }) =>
+        state.previews.get(input.baseRef ?? null)!,
+      branchCommits: () => state.commits,
+      diffFilePatch: () => state.patch,
+      diffFileContents: {},
+    },
+  };
+});
 vi.mock("~/state/vcs", () => ({
   vcsEnvironment: {
     status: ({ input }: { input: { cwd: string } }) =>
