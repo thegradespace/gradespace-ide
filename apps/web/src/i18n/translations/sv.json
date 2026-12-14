@@ -6638,6 +6638,7 @@
   "6e63446be265174c": "Öppna ärenden",
   "fb0c94a002aa3027": "Använd GS i en annan app (MCP)",
   "c4a57796810f295b": "Öppna arbetsflöden",
+  "6a725327493f7e12": "Open skills",
   "cb786d50180baabf": "Öppna användning",
   "23be6875d6936cca": "Snabbåtgärder…",
   "1e6469c8098d26e7": "Namnlös åtgärd",
@@ -9076,6 +9077,77 @@
       }
     ]
   ],
+  "693ea2b78c273b2a": "Installed",
+  "bc180ba81f137d59": "Uppdatering tillgänglig",
+  "0ff2465b58b32b0c": "Inte installerad",
+  "f126ccd51dfa214d": "Added outside the app",
+  "8e6c8c07eba842cb": ["Det gick inte att installera ", ["name"]],
+  "558f3f297f08986b": ["Installed ", ["name"]],
+  "6a0224fa9658cf74": "Open a project first, then try the skill",
+  "bdc632a3d69bfd35": "Could not start a chat with this skill",
+  "3625049ca3119da9": "Färdigheter",
+  "56b74515b80d312a": "Search skills",
+  "5355a488ca80c030": "Jobs",
+  "4656cf0b372727ed": [["count"], " found"],
+  "a23b624c8a817173": "Copy the install command",
+  "26a612ffdaad845b": ["A real run · ", ["date"]],
+  "6e9895854503d824": "A real run",
+  "d913fee24d268b8f": ["Examples from ", ["name"]],
+  "84750c72c68b5700": "Examples",
+  "be95b4c992836ceb": "Update Gradespace on this machine to browse and install skills.",
+  "4ebad3a0708124a9": "Skills",
+  "48c9f7a8987e8cc2": "Loading skills…",
+  "2c58c95a7e6f134e": "Could not load skills.",
+  "2a4ea5a2928c4f71": "No skills match that search.",
+  "fc23b7ecaf635480": [
+    "~",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "1acb66f59e0c423f": "All skills",
+  "91cc8c4e0e555329": [
+    "by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "e1aaa3ac82b7f697": "Try it",
+  "3913279874e4010a": "Recreate this run",
+  "e7588632064e0364": "Kopierat",
+  "7943a27613e9c822": "Copy prompt",
+  "d756424ac3140109": [
+    "This run took about ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "06b22f6361c5fba6": "Try it installs the skill for your agents first.",
+  "995c2c215a1caf7e": "No recorded run yet.",
+  "fcb824ea503192da": "Use it in another agent",
+  "52db8162577c307c": [
+    "Skills by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", MIT licence"
+  ],
+  "8022d52daa032f4d": "Works well with",
+  "c69da6dbee24f395": "Asked",
+  "bf884283a0c0f030": [
+    "Using skill · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "0b5da43b5a664624": "Result",
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Rösttranskribering är inte förberedd.",
   "23b31ad724242aba": "Mikrofonbearbetningen misslyckades.",
@@ -9526,7 +9598,6 @@
   "71d8b593668d2106": "Inga matchande språk.",
   "f7801b67d901b54d": "Filer och mappar",
   "a1959ad320a84f28": "Kommandon",
-  "3625049ca3119da9": "Färdigheter",
   "8f8e68974908693e": "App",
   "1d6a28301430f480": "Appfärdighet",
   "5dbdd54325665f31": "Repo",
@@ -11145,7 +11216,6 @@
   "149ee5dbbc24d470": "Agenten läser GS:s loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "275a97b4af3c6482": "Kopiera kommando, för en terminal",
-  "e7588632064e0364": "Kopierat",
   "b5d49146d29126c6": [
     "eller kör",
     {
@@ -12196,7 +12266,6 @@
   "ad766ee78d4207ae": [["tool"], ": version ", ["version"], ". Visa detaljer"],
   "31ad731a32e4dfe4": [["tool"], ": inte installerad. Visa detaljer"],
   "95dc8e41958f66ae": [["tool"], ": okänd version. Visa detaljer"],
-  "0ff2465b58b32b0c": "Inte installerad",
   "43958d41c4759e96": "Okänd version",
   "75fbeae8ec601c58": "Versioner är inte tillgängliga",
   "43fcfd1dcb02d09d": "Versioner",
@@ -16282,7 +16351,6 @@
       "v": "v"
     }
   ],
-  "8e6c8c07eba842cb": ["Det gick inte att installera ", ["name"]],
   "bba3252b2b943b5d": ["Det gick inte att ta bort ", ["name"]],
   "98e1ec8c183f02a4": ["Det gick inte att lägga till ", ["name"], " i PATH"],
   "199aaaa2db531811": "Ghostscript eller ett annat program använder redan gs, så kommandot är installerat som t3.",
@@ -16529,7 +16597,6 @@
   "7435b85fbb6eabfe": ["Laddar ned uppdateringen ", ["version"]],
   "ebe3d7c09c1fc470": ["Uppdateringen ", ["version"], " har laddats ned"],
   "44493efcb69fb407": ["Uppdateringen ", ["version"], " är tillgänglig"],
-  "bc180ba81f137d59": "Uppdatering tillgänglig",
   "9cbd84a5ede57a8d": "SSH-värd eller alias krävs.",
   "f3e39020b6a86231": "SSH-porten måste vara mellan 1 och 65535.",
   "55db22de95835682": "Ange en backend-värd.",

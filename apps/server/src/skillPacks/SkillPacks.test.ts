@@ -306,3 +306,33 @@ it.effect("updates on its own only when turned on, at most once a day", () => {
     }),
   ).pipe(Effect.provide(layerFor(pack)));
 });
+
+it("resolves catalogue image URLs against the manifest, and never fails on a bad entry", () => {
+  const manifestUrl = "https://thegradespace.com/ide/skills/manifest.json";
+  const showcase = SkillPacks.resolveShowcase(
+    {
+      job: "Ship",
+      line: "Turn a change into tested, screenshotted proof",
+      prompt: "Check it works.",
+      related: [],
+      demo: {
+        kind: "run",
+        images: [
+          { url: "_showcase/gs-qa/1-before.jpg", label: "Before" },
+          { url: "javascript:alert(1)", label: "Bad" },
+        ],
+      },
+    },
+    manifestUrl,
+  );
+  expect(showcase?.demo?.images).toEqual([
+    { url: "https://thegradespace.com/ide/skills/_showcase/gs-qa/1-before.jpg", label: "Before" },
+  ]);
+  expect(SkillPacks.resolveShowcase(undefined, manifestUrl)).toBeNull();
+  expect(SkillPacks.resolveShowcase({ job: 1 }, manifestUrl)).toBeNull();
+  const noImages = SkillPacks.resolveShowcase(
+    { job: "Ship", line: "x", prompt: "y", related: [], demo: { kind: "run", images: [] } },
+    manifestUrl,
+  );
+  expect(noImages).toEqual({ job: "Ship", line: "x", prompt: "y", related: [] });
+});

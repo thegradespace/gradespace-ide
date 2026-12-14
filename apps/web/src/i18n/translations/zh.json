@@ -6071,6 +6071,7 @@
   "6e63446be265174c": "打开 issue",
   "fb0c94a002aa3027": "在其他应用中使用 GS（MCP）",
   "c4a57796810f295b": "打开工作流",
+  "6a725327493f7e12": "Open skills",
   "cb786d50180baabf": "打开用量",
   "23be6875d6936cca": "快捷操作…",
   "1e6469c8098d26e7": "未命名操作",
@@ -8336,6 +8337,77 @@
       }
     ]
   ],
+  "693ea2b78c273b2a": "Installed",
+  "bc180ba81f137d59": "有可用更新",
+  "0ff2465b58b32b0c": "未安装",
+  "f126ccd51dfa214d": "Added outside the app",
+  "8e6c8c07eba842cb": ["无法安装 ", ["name"]],
+  "558f3f297f08986b": ["Installed ", ["name"]],
+  "6a0224fa9658cf74": "Open a project first, then try the skill",
+  "bdc632a3d69bfd35": "Could not start a chat with this skill",
+  "3625049ca3119da9": "技能",
+  "56b74515b80d312a": "Search skills",
+  "5355a488ca80c030": "Jobs",
+  "4656cf0b372727ed": [["count"], " found"],
+  "a23b624c8a817173": "Copy the install command",
+  "26a612ffdaad845b": ["A real run · ", ["date"]],
+  "6e9895854503d824": "A real run",
+  "d913fee24d268b8f": ["Examples from ", ["name"]],
+  "84750c72c68b5700": "Examples",
+  "be95b4c992836ceb": "Update Gradespace on this machine to browse and install skills.",
+  "4ebad3a0708124a9": "Skills",
+  "48c9f7a8987e8cc2": "Loading skills…",
+  "2c58c95a7e6f134e": "Could not load skills.",
+  "2a4ea5a2928c4f71": "No skills match that search.",
+  "fc23b7ecaf635480": [
+    "~",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "1acb66f59e0c423f": "All skills",
+  "91cc8c4e0e555329": [
+    "by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "e1aaa3ac82b7f697": "Try it",
+  "3913279874e4010a": "Recreate this run",
+  "e7588632064e0364": "已复制",
+  "7943a27613e9c822": "Copy prompt",
+  "d756424ac3140109": [
+    "This run took about ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "06b22f6361c5fba6": "Try it installs the skill for your agents first.",
+  "995c2c215a1caf7e": "No recorded run yet.",
+  "fcb824ea503192da": "Use it in another agent",
+  "52db8162577c307c": [
+    "Skills by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", MIT licence"
+  ],
+  "8022d52daa032f4d": "Works well with",
+  "c69da6dbee24f395": "Asked",
+  "bf884283a0c0f030": [
+    "Using skill · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "0b5da43b5a664624": "Result",
   "81f473568aa60ee9": ["麦克风 ", ["number"]],
   "a4f79a86f16abbaf": "语音转写尚未准备好。",
   "23b31ad724242aba": "麦克风处理失败。",
@@ -8773,7 +8845,6 @@
   "71d8b593668d2106": "没有匹配的语言。",
   "f7801b67d901b54d": "文件和文件夹",
   "a1959ad320a84f28": "命令",
-  "3625049ca3119da9": "技能",
   "8f8e68974908693e": "应用",
   "1d6a28301430f480": "应用技能",
   "5dbdd54325665f31": "仓库",
@@ -10317,7 +10388,6 @@
   "149ee5dbbc24d470": "智能体会在这里读取 GS 的日志和源码，并在应用修复或发布任何内容前先询问你。",
   "b29e1856c4aab31f": "本机",
   "275a97b4af3c6482": "复制命令，在终端中运行",
-  "e7588632064e0364": "已复制",
   "b5d49146d29126c6": [
     "或运行 ",
     {
@@ -11306,7 +11376,6 @@
   "ad766ee78d4207ae": [["tool"], "：版本 ", ["version"], "。显示详情"],
   "31ad731a32e4dfe4": [["tool"], "：未安装。显示详情"],
   "95dc8e41958f66ae": [["tool"], "：版本未知。显示详情"],
-  "0ff2465b58b32b0c": "未安装",
   "43958d41c4759e96": "版本未知",
   "75fbeae8ec601c58": "无法获取版本",
   "43fcfd1dcb02d09d": "版本",
@@ -15185,7 +15254,6 @@
       "v": "v"
     }
   ],
-  "8e6c8c07eba842cb": ["无法安装 ", ["name"]],
   "bba3252b2b943b5d": ["无法移除 ", ["name"]],
   "98e1ec8c183f02a4": ["无法将 ", ["name"], " 添加到 PATH"],
   "199aaaa2db531811": "Ghostscript 或其他程序已占用 gs，因此该命令已安装为 t3。",
@@ -15429,7 +15497,6 @@
   "7435b85fbb6eabfe": ["正在下载更新 ", ["version"]],
   "ebe3d7c09c1fc470": ["已下载更新 ", ["version"]],
   "44493efcb69fb407": ["有可用更新 ", ["version"]],
-  "bc180ba81f137d59": "有可用更新",
   "9cbd84a5ede57a8d": "请输入 SSH 主机或别名。",
   "f3e39020b6a86231": "SSH 端口必须在 1 到 65535 之间。",
   "55db22de95835682": "请输入后端主机。",

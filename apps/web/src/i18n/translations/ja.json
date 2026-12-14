@@ -6345,6 +6345,7 @@
   "6e63446be265174c": "Issue を開く",
   "fb0c94a002aa3027": "他のアプリで GS を使用 (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
+  "6a725327493f7e12": "Open skills",
   "cb786d50180baabf": "使用量を開く",
   "23be6875d6936cca": "クイックアクション…",
   "1e6469c8098d26e7": "無題のアクション",
@@ -8638,6 +8639,77 @@
       }
     ]
   ],
+  "693ea2b78c273b2a": "Installed",
+  "bc180ba81f137d59": "更新があります",
+  "0ff2465b58b32b0c": "未インストール",
+  "f126ccd51dfa214d": "Added outside the app",
+  "8e6c8c07eba842cb": [["name"], " をインストールできませんでした"],
+  "558f3f297f08986b": ["Installed ", ["name"]],
+  "6a0224fa9658cf74": "Open a project first, then try the skill",
+  "bdc632a3d69bfd35": "Could not start a chat with this skill",
+  "3625049ca3119da9": "スキル",
+  "56b74515b80d312a": "Search skills",
+  "5355a488ca80c030": "Jobs",
+  "4656cf0b372727ed": [["count"], " found"],
+  "a23b624c8a817173": "Copy the install command",
+  "26a612ffdaad845b": ["A real run · ", ["date"]],
+  "6e9895854503d824": "A real run",
+  "d913fee24d268b8f": ["Examples from ", ["name"]],
+  "84750c72c68b5700": "Examples",
+  "be95b4c992836ceb": "Update Gradespace on this machine to browse and install skills.",
+  "4ebad3a0708124a9": "Skills",
+  "48c9f7a8987e8cc2": "Loading skills…",
+  "2c58c95a7e6f134e": "Could not load skills.",
+  "2a4ea5a2928c4f71": "No skills match that search.",
+  "fc23b7ecaf635480": [
+    "~",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "1acb66f59e0c423f": "All skills",
+  "91cc8c4e0e555329": [
+    "by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "e1aaa3ac82b7f697": "Try it",
+  "3913279874e4010a": "Recreate this run",
+  "e7588632064e0364": "コピーしました",
+  "7943a27613e9c822": "Copy prompt",
+  "d756424ac3140109": [
+    "This run took about ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min"
+  ],
+  "06b22f6361c5fba6": "Try it installs the skill for your agents first.",
+  "995c2c215a1caf7e": "No recorded run yet.",
+  "fcb824ea503192da": "Use it in another agent",
+  "52db8162577c307c": [
+    "Skills by ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", MIT licence"
+  ],
+  "8022d52daa032f4d": "Works well with",
+  "c69da6dbee24f395": "Asked",
+  "bf884283a0c0f030": [
+    "Using skill · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "0b5da43b5a664624": "Result",
   "81f473568aa60ee9": ["マイク ", ["number"]],
   "a4f79a86f16abbaf": "音声の文字起こしの準備ができていません。",
   "23b31ad724242aba": "マイクの処理に失敗しました。",
@@ -9082,7 +9154,6 @@
   "71d8b593668d2106": "一致する言語はありません。",
   "f7801b67d901b54d": "ファイルとフォルダー",
   "a1959ad320a84f28": "コマンド",
-  "3625049ca3119da9": "スキル",
   "8f8e68974908693e": "アプリ",
   "1d6a28301430f480": "アプリのスキル",
   "5dbdd54325665f31": "リポジトリ",
@@ -10675,7 +10746,6 @@
   "149ee5dbbc24d470": "エージェントはここで GS のログとソースを読み取り、修正の適用や投稿の前に確認します。",
   "b29e1856c4aab31f": "このマシン",
   "275a97b4af3c6482": "ターミナル用のコマンドをコピー",
-  "e7588632064e0364": "コピーしました",
   "b5d49146d29126c6": [
     "または次を実行: ",
     {
@@ -11713,7 +11783,6 @@
   "ad766ee78d4207ae": [["tool"], ": バージョン ", ["version"], "。詳細を表示"],
   "31ad731a32e4dfe4": [["tool"], ": 未インストール。詳細を表示"],
   "95dc8e41958f66ae": [["tool"], ": バージョン不明。詳細を表示"],
-  "0ff2465b58b32b0c": "未インストール",
   "43958d41c4759e96": "バージョン不明",
   "75fbeae8ec601c58": "バージョンを取得できません",
   "43fcfd1dcb02d09d": "バージョン",
@@ -15536,7 +15605,6 @@
     },
     ")"
   ],
-  "8e6c8c07eba842cb": [["name"], " をインストールできませんでした"],
   "bba3252b2b943b5d": [["name"], " を削除できませんでした"],
   "98e1ec8c183f02a4": [["name"], " を PATH に追加できませんでした"],
   "199aaaa2db531811": "Ghostscript などのプログラムがすでに gs を使っているため、コマンドは t3 としてインストールされています。",
@@ -15782,7 +15850,6 @@
   "7435b85fbb6eabfe": ["更新 ", ["version"], " をダウンロードしています"],
   "ebe3d7c09c1fc470": ["更新 ", ["version"], " をダウンロードしました"],
   "44493efcb69fb407": ["更新 ", ["version"], " があります"],
-  "bc180ba81f137d59": "更新があります",
   "9cbd84a5ede57a8d": "SSH ホストまたはエイリアスは必須です。",
   "f3e39020b6a86231": "SSH ポートは 1 から 65535 の範囲で指定してください。",
   "55db22de95835682": "バックエンドのホストを入力してください。",
