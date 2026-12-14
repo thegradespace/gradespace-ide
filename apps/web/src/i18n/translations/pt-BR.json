@@ -13939,6 +13939,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Revisar ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "esta solicitação de alteração",
+        "mr": "este MR",
+        "other": "este PR"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Escrevendo o guia...",
   "c91c01fe3601b4bb": "Escrever guia",
   "809ad4bcb44ffae0": "Reescrever guia",
@@ -13969,6 +13981,8 @@
   "7cbc47dbf1db8280": "Reconecte para excluir este branch",
   "1a573846e5637317": "Atualizar",
   "15eb78d09462585e": "Um passeio pelo diff e pelo que ler com atenção.",
+  "fd70eccd9591ce66": "Adiciona uma tarefa de revisão ao editor de mensagens desta thread.",
+  "0184147d023ae700": "Faz o checkout em uma thread e procura bugs, problemas de segurança e testes que faltam.",
   "8b4eec0d51aba17c": "Permitir edições dos mantenedores",
   "536e6b51857fe979": "Os mantenedores podem fazer push neste branch. Se o seu fork tiver workflows, isso também pode dar acesso aos segredos dele.",
   "23ffc2d4097c7026": "Desativar merge automático",

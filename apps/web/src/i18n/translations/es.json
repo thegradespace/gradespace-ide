@@ -13901,6 +13901,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Revisar esta ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "solicitud de cambios",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Escribiendo la guía...",
   "c91c01fe3601b4bb": "Escribir guía",
   "809ad4bcb44ffae0": "Reescribir guía",
@@ -13931,6 +13943,8 @@
   "7cbc47dbf1db8280": "Vuelve a conectar para eliminar esta rama",
   "1a573846e5637317": "Actualizar",
   "15eb78d09462585e": "Un recorrido por el diff y lo que conviene leer con atención.",
+  "fd70eccd9591ce66": "Añade una tarea de revisión al cuadro de mensaje de este hilo.",
+  "0184147d023ae700": "La descarga en un hilo y busca errores, problemas de seguridad y pruebas que falten.",
   "8b4eec0d51aba17c": "Permitir ediciones de los mantenedores",
   "536e6b51857fe979": "Los mantenedores pueden hacer push a esta rama. Si tu fork tiene flujos de trabajo, esto también puede dar acceso a sus secretos.",
   "23ffc2d4097c7026": "Desactivar la fusión automática",

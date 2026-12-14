@@ -14038,6 +14038,17 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Diese Änderungsanfrage prüfen",
+        "mr": "Diesen MR prüfen",
+        "other": "Diesen PR prüfen"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Leitfaden wird geschrieben...",
   "c91c01fe3601b4bb": "Leitfaden schreiben",
   "809ad4bcb44ffae0": "Leitfaden neu schreiben",
@@ -14067,6 +14078,8 @@
   "7cbc47dbf1db8280": "Verbinde dich neu, um diesen Branch zu löschen",
   "1a573846e5637317": "Aktualisieren",
   "15eb78d09462585e": "Ein Rundgang durch den Diff und was du genau lesen solltest.",
+  "fd70eccd9591ce66": "Fügt dem Eingabefeld dieses Threads eine Prüfaufgabe hinzu.",
+  "0184147d023ae700": "Checkt ihn in einem Thread aus und sucht nach Fehlern, Sicherheitsproblemen und fehlenden Tests.",
   "8b4eec0d51aba17c": "Änderungen durch Maintainer erlauben",
   "536e6b51857fe979": "Maintainer können auf diesen Branch pushen. Wenn dein Fork Workflows hat, kann das auch Zugriff auf seine Geheimnisse geben.",
   "23ffc2d4097c7026": "Auto-Merge deaktivieren",

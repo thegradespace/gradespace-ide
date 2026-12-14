@@ -15022,6 +15022,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Przejrzyj ten ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Pisanie przewodnika...",
   "c91c01fe3601b4bb": "Napisz przewodnik",
   "809ad4bcb44ffae0": "Przepisz przewodnik",
@@ -15052,6 +15064,8 @@
   "7cbc47dbf1db8280": "Połącz się ponownie, aby usunąć tę gałąź",
   "1a573846e5637317": "Odśwież",
   "15eb78d09462585e": "Przewodnik po różnicach i wskazówki, co czytać uważnie.",
+  "fd70eccd9591ce66": "Dodaje zadanie przeglądu do edytora tego wątku.",
+  "0184147d023ae700": "Pobiera go w wątku i szuka błędów, problemów z bezpieczeństwem i brakujących testów.",
   "8b4eec0d51aba17c": "Zezwalaj opiekunom na edycje",
   "536e6b51857fe979": "Opiekunowie mogą wykonywać push do tej gałęzi. Jeśli Twój fork ma przepływy pracy, może to dać także dostęp do jego sekretów.",
   "23ffc2d4097c7026": "Wyłącz automatyczne scalanie",

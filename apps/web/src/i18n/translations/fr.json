@@ -13981,6 +13981,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Vérifier cette ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "demande de modification",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Rédaction du guide...",
   "c91c01fe3601b4bb": "Rédiger le guide",
   "809ad4bcb44ffae0": "Réécrire le guide",
@@ -14011,6 +14023,8 @@
   "7cbc47dbf1db8280": "Reconnectez-vous pour supprimer cette branche",
   "1a573846e5637317": "Actualiser",
   "15eb78d09462585e": "Un parcours du diff et des points à lire attentivement.",
+  "fd70eccd9591ce66": "Ajoute une tâche de vérification à la zone de saisie de ce fil.",
+  "0184147d023ae700": "La récupère dans un fil et cherche les bugs, les problèmes de sécurité et les tests manquants.",
   "8b4eec0d51aba17c": "Autoriser les modifications des mainteneurs",
   "536e6b51857fe979": "Les mainteneurs peuvent pousser sur cette branche. Si votre fork a des workflows, cela peut aussi donner accès à ses secrets.",
   "23ffc2d4097c7026": "Désactiver la fusion automatique",

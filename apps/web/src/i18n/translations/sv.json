@@ -13837,6 +13837,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Granska den här ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "ändringsbegäran",
+        "mr": "MR:en",
+        "other": "PR:en"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Skriver guide...",
   "c91c01fe3601b4bb": "Skriv guide",
   "809ad4bcb44ffae0": "Skriv om guide",
@@ -13867,6 +13879,8 @@
   "7cbc47dbf1db8280": "Återanslut för att ta bort den här grenen",
   "1a573846e5637317": "Uppdatera",
   "15eb78d09462585e": "En genomgång av diffen och vad som är värt att läsa noga.",
+  "fd70eccd9591ce66": "Lägger till en granskningsuppgift i inmatningsfältet för den här tråden.",
+  "0184147d023ae700": "Checkar ut den i en tråd och letar efter buggar, säkerhetsproblem och saknade tester.",
   "8b4eec0d51aba17c": "Tillåt ändringar från underhållare",
   "536e6b51857fe979": "Underhållare kan pusha till den här grenen. Om din fork har arbetsflöden kan det också ge åtkomst till dess hemligheter.",
   "23ffc2d4097c7026": "Inaktivera automatisk merge",

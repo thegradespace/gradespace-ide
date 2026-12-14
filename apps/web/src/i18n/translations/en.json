@@ -13694,6 +13694,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Review this ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "af9995aeed81e353": "Writing guide...",
   "c91c01fe3601b4bb": "Write guide",
   "809ad4bcb44ffae0": "Rewrite guide",
@@ -13724,6 +13736,8 @@
   "7cbc47dbf1db8280": "Reconnect to delete this branch",
   "1a573846e5637317": "Refresh",
   "15eb78d09462585e": "A walk through the diff and what to read closely.",
+  "fd70eccd9591ce66": "Adds a review task to this thread's composer.",
+  "0184147d023ae700": "Checks it out in a thread and looks for bugs, security problems and missing tests.",
   "8b4eec0d51aba17c": "Allow edits from maintainers",
   "536e6b51857fe979": "Maintainers can push to this branch. If your fork has workflows, this can also give access to its secrets.",
   "23ffc2d4097c7026": "Disable auto-merge",
