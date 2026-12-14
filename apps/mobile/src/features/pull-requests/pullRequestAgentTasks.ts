@@ -62,6 +62,14 @@ export function pullRequestAgentActions(
       disabled: false,
     },
     {
+      task: "review",
+      title: resolve(
+        msg`Review this ${select({ term }, { mr: "MR", cr: "change request", other: "PR" })}`,
+      ),
+      icon: "text.magnifyingglass",
+      disabled: false,
+    },
+    {
       task: "feedback",
       title: resolve(msg("Address feedback")),
       icon: "wrench.and.screwdriver",

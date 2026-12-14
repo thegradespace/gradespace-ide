@@ -1965,6 +1965,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Granska den här ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "ändringsbegäran",
+        "mr": "MR:en",
+        "other": "PR:en"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Åtgärda feedback",
   "ea920c951eb5d3d8": "Lös konflikter",
   "219dc1b1762b8f07": [
@@ -11548,6 +11560,7 @@
   "c8d9ad531533cb32": [["status"], " pull request ", ["number"], ", ", ["title"]],
   "ef739f0494c3851b": ["Öppna tråden ", ["title"]],
   "ccb1bd8c7385aa66": "Läser in ärende",
+  "263ab8779a823d5a": "Starta en tråd",
   "dd9fcfe87ea82d44": [
     "Stängdes för",
     " ",
@@ -11586,6 +11599,7 @@
   "ceb3277ddbff1866": "Läs in fler ärenden",
   "b03d9b2283eefaba": "Uppdatera miljöns GS-server för att bläddra bland ärenden.",
   "c0a2d58ea50122a3": "Ärendehanteraren nekade.",
+  "53ed925b476e251c": ["Arbeta med ", ["issue"]],
   "1f4b6d3f5d320942": "Öppna webbläsaren",
   "f101ed3586e8039c": "Stäng kommandopaletten",
   "fc080539514cc277": "Sök kommandon, projekt och trådar",

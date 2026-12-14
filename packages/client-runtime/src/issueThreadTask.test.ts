@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildIssueThreadPrompt } from "./issueThreadTask";
+import { buildIssueThreadPrompt } from "./issueThreadTask.ts";
 
 const issue = {
   displayKey: "#412",

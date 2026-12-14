@@ -1996,6 +1996,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Vérifier cette ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "demande de modification",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Traiter les retours",
   "ea920c951eb5d3d8": "Résoudre les conflits",
   "219dc1b1762b8f07": [
@@ -11696,6 +11708,7 @@
   "c8d9ad531533cb32": ["Pull request ", ["number"], " ", ["status"], ", ", ["title"]],
   "ef739f0494c3851b": ["Ouvrir le fil ", ["title"]],
   "ccb1bd8c7385aa66": "Chargement du ticket",
+  "263ab8779a823d5a": "Démarrer un fil",
   "dd9fcfe87ea82d44": [
     "Fermé il y a",
     " ",
@@ -11730,6 +11743,7 @@
   "ceb3277ddbff1866": "Charger plus de tickets",
   "b03d9b2283eefaba": "Mettez à jour le serveur GS de l’environnement pour parcourir les tickets.",
   "c0a2d58ea50122a3": "Le gestionnaire de tickets l’a refusé.",
+  "53ed925b476e251c": ["Travailler sur ", ["issue"]],
   "1f4b6d3f5d320942": "Ouvrir le navigateur",
   "f101ed3586e8039c": "Fermer la palette de commandes",
   "fc080539514cc277": "Rechercher des commandes, des projets et des fils",

@@ -1969,6 +1969,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Review this ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Address feedback",
   "ea920c951eb5d3d8": "Resolve conflicts",
   "219dc1b1762b8f07": [
@@ -11436,6 +11448,7 @@
   "c8d9ad531533cb32": [["status"], " pull request ", ["number"], ", ", ["title"]],
   "ef739f0494c3851b": ["Open thread ", ["title"]],
   "ccb1bd8c7385aa66": "Loading issue",
+  "263ab8779a823d5a": "Start a thread",
   "dd9fcfe87ea82d44": [
     "Closed",
     " ",
@@ -11474,6 +11487,7 @@
   "ceb3277ddbff1866": "Load more issues",
   "b03d9b2283eefaba": "Update the environment's GS server to browse issues.",
   "c0a2d58ea50122a3": "The tracker refused it.",
+  "53ed925b476e251c": ["Work on ", ["issue"]],
   "1f4b6d3f5d320942": "Open browser",
   "f101ed3586e8039c": "Close command palette",
   "fc080539514cc277": "Search commands, projects, and threads",

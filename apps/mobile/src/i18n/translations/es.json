@@ -1983,6 +1983,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Revisar esta ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "solicitud de cambios",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Atender los comentarios",
   "ea920c951eb5d3d8": "Resolver conflictos",
   "219dc1b1762b8f07": [
@@ -11646,6 +11658,7 @@
   "c8d9ad531533cb32": ["Pull request ", ["number"], " ", ["status"], ", ", ["title"]],
   "ef739f0494c3851b": ["Abrir el hilo ", ["title"]],
   "ccb1bd8c7385aa66": "Cargando issue",
+  "263ab8779a823d5a": "Iniciar un hilo",
   "dd9fcfe87ea82d44": [
     "Cerrada hace",
     " ",
@@ -11680,6 +11693,7 @@
   "ceb3277ddbff1866": "Cargar más issues",
   "b03d9b2283eefaba": "Actualiza el servidor de GS del entorno para explorar las issues.",
   "c0a2d58ea50122a3": "El gestor de issues lo rechazó.",
+  "53ed925b476e251c": ["Trabajar en ", ["issue"]],
   "1f4b6d3f5d320942": "Abrir navegador",
   "f101ed3586e8039c": "Cerrar paleta de comandos",
   "fc080539514cc277": "Buscar comandos, proyectos e hilos",

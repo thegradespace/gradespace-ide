@@ -1,3 +1,4 @@
+import { buildIssueThreadPrompt } from "@t3tools/client-runtime/issue-thread-task";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { AuthOrchestrationOperateScope, threadIssueKeysEqual } from "@t3tools/contracts";
 import type { EnvironmentId, IssueDetail, IssueRef, ScopedThreadRef } from "@t3tools/contracts";
@@ -24,7 +25,6 @@ import { writeHandoffToComposer } from "../pullRequest/usePullRequestActions";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
-import { buildIssueThreadPrompt } from "./issueThreadTask";
 
 /** Starts work on an issue: a new thread with the issue in its composer, linked on first send. */
 export function IssueStartThread({

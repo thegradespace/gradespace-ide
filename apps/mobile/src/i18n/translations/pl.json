@@ -2110,6 +2110,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Przejrzyj ten ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "MR",
+        "other": "PR"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Odpowiedz na uwagi",
   "ea920c951eb5d3d8": "Rozwiąż konflikty",
   "219dc1b1762b8f07": [
@@ -12640,6 +12652,7 @@
   "c8d9ad531533cb32": [["status"], " pull request ", ["number"], ", ", ["title"]],
   "ef739f0494c3851b": ["Otwórz wątek ", ["title"]],
   "ccb1bd8c7385aa66": "Wczytywanie zgłoszenia",
+  "263ab8779a823d5a": "Rozpocznij wątek",
   "dd9fcfe87ea82d44": [
     "Zamknięte",
     " ",
@@ -12678,6 +12691,7 @@
   "ceb3277ddbff1866": "Wczytaj więcej zgłoszeń",
   "b03d9b2283eefaba": "Zaktualizuj serwer GS środowiska, aby przeglądać zgłoszenia.",
   "c0a2d58ea50122a3": "Tracker to odrzucił.",
+  "53ed925b476e251c": ["Praca nad ", ["issue"]],
   "1f4b6d3f5d320942": "Otwórz przeglądarkę",
   "f101ed3586e8039c": "Zamknij paletę poleceń",
   "fc080539514cc277": "Szukaj poleceń, projektów i wątków",

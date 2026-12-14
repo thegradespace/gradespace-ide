@@ -720,6 +720,10 @@
       "types": "./src/pullRequestStack.ts",
       "default": "./src/pullRequestStack.ts"
     },
+    "./issue-thread-task": {
+      "types": "./src/issueThreadTask.ts",
+      "default": "./src/issueThreadTask.ts"
+    },
     "./pull-request-agent-tasks": {
       "types": "./src/pullRequestAgentTasks.ts",
       "default": "./src/pullRequestAgentTasks.ts"

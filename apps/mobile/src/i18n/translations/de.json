@@ -1969,6 +1969,17 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Diese Änderungsanfrage prüfen",
+        "mr": "Diesen MR prüfen",
+        "other": "Diesen PR prüfen"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Feedback umsetzen",
   "ea920c951eb5d3d8": "Konflikte auflösen",
   "219dc1b1762b8f07": [
@@ -11672,6 +11683,7 @@
   "c8d9ad531533cb32": [["status"], " Pull Request ", ["number"], ", ", ["title"]],
   "ef739f0494c3851b": ["Thread ", ["title"], " öffnen"],
   "ccb1bd8c7385aa66": "Issue wird geladen",
+  "263ab8779a823d5a": "Thread starten",
   "dd9fcfe87ea82d44": [
     "Vor",
     " ",
@@ -11710,6 +11722,7 @@
   "ceb3277ddbff1866": "Weitere Issues laden",
   "b03d9b2283eefaba": "Aktualisiere den GS-Server der Umgebung, um Issues zu durchsuchen.",
   "c0a2d58ea50122a3": "Der Tracker hat es abgelehnt.",
+  "53ed925b476e251c": ["An ", ["issue"], " arbeiten"],
   "1f4b6d3f5d320942": "Browser öffnen",
   "f101ed3586e8039c": "Befehlspalette schließen",
   "fc080539514cc277": "Befehle, Projekte und Threads durchsuchen",

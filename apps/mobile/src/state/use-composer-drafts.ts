@@ -72,6 +72,7 @@ import {
   QueuedThreadMessageSchema,
   type QueuedThreadMessage,
 } from "./thread-outbox-model";
+import { PendingThreadIssueSchema, type PendingThreadIssue } from "./pending-thread-issue";
 import { flushThreadOutbox, threadOutboxManager } from "./thread-outbox";
 import { composerDraftEnvironmentId } from "../lib/composerAttachmentUploadQueue";
 
@@ -457,6 +458,8 @@ export interface ComposerDraft {
   /** `/clear` armed this draft: its next message starts a fresh provider session. */
   readonly freshContext?: boolean;
   readonly workspaceSelection?: ComposerDraftWorkspaceSelection;
+  /** Linked to the thread this draft becomes; dropped when the draft moves to another project. */
+  readonly pendingIssue?: PendingThreadIssue;
   readonly project?: ComposerDraftProject;
 }
 
@@ -499,6 +502,7 @@ export type ComposerDraftSettingsUpdate = Pick<
   | "interactionMode"
   | "freshContext"
   | "workspaceSelection"
+  | "pendingIssue"
   | "project"
 >;
 
@@ -534,6 +538,7 @@ const ComposerDraftSchema = Schema.Struct({
   interactionMode: Schema.optional(ProviderInteractionModeSchema),
   freshContext: Schema.optional(Schema.Boolean),
   workspaceSelection: Schema.optional(ComposerDraftWorkspaceSelectionSchema),
+  pendingIssue: Schema.optional(PendingThreadIssueSchema),
   project: Schema.optional(ComposerDraftProjectSchema),
 });
 
@@ -1938,7 +1943,8 @@ export function sameComposerDraftState(a: ComposerDraft, b: ComposerDraft): bool
     a.runtimeMode === b.runtimeMode &&
     a.interactionMode === b.interactionMode &&
     a.freshContext === b.freshContext &&
-    a.workspaceSelection === b.workspaceSelection
+    a.workspaceSelection === b.workspaceSelection &&
+    a.pendingIssue === b.pendingIssue
   );
 }
 
@@ -2101,7 +2107,11 @@ export function retargetNewTaskDraft(
     ) {
       return current;
     }
-    const { workspaceSelection, ...retained } = normalizeDraft(existing);
+    const {
+      workspaceSelection,
+      pendingIssue: _pendingIssue,
+      ...retained
+    } = normalizeDraft(existing);
     // The PR checkout is recreated on the target machine, so only the old local path is dropped.
     const keptWorkspaceSelection =
       options?.keepPullRequestWorkspace && workspaceSelection?.pullRequestReference !== undefined

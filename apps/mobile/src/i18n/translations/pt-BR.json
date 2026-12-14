@@ -1979,6 +1979,18 @@
       }
     ]
   ],
+  "53fed617f860f45c": [
+    "Revisar ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "esta solicitação de alteração",
+        "mr": "este MR",
+        "other": "este PR"
+      }
+    ]
+  ],
   "5bf0e73a149fca8c": "Tratar feedback",
   "ea920c951eb5d3d8": "Resolver conflitos",
   "219dc1b1762b8f07": [
@@ -11625,6 +11637,7 @@
   "c8d9ad531533cb32": ["Pull request ", ["number"], " ", ["status"], ", ", ["title"]],
   "ef739f0494c3851b": ["Abrir a thread ", ["title"]],
   "ccb1bd8c7385aa66": "Carregando issue",
+  "263ab8779a823d5a": "Iniciar uma thread",
   "dd9fcfe87ea82d44": [
     "Fechada há",
     " ",
@@ -11659,6 +11672,7 @@
   "ceb3277ddbff1866": "Carregar mais issues",
   "b03d9b2283eefaba": "Atualize o servidor do GS do ambiente para navegar pelas issues.",
   "c0a2d58ea50122a3": "O rastreador recusou.",
+  "53ed925b476e251c": ["Trabalhar em ", ["issue"]],
   "1f4b6d3f5d320942": "Abrir navegador",
   "f101ed3586e8039c": "Fechar paleta de comandos",
   "fc080539514cc277": "Pesquisar comandos, projetos e threads",
