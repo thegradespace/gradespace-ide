@@ -202,6 +202,8 @@ import * as AuthHttp from "./auth/http.ts";
 import * as ReplayMarkers from "./auth/replayMarkers.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as CodexManagedTokenBroker from "./provider/CodexManagedTokenBroker.ts";
+import * as ScheduledTaskEventTriggers from "./scheduledTasks/eventTriggers.ts";
+import * as Scheduler from "./scheduling/Scheduler.ts";
 import * as WebhookRoute from "./scheduledTasks/webhookRoute.ts";
 import * as RelayDeliveryProof from "./scheduledTasks/RelayDeliveryProof.ts";
 import * as HeldHooksWaker from "./relay/HeldHooksWaker.ts";
@@ -805,6 +807,14 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Layer.provide(PullRequestWatchReactor.layer),
     Layer.provide(layerPullRequestService),
     Layer.provide(ProjectionStoreV2.layer),
+  ),
+  ScheduledTaskEventTriggers.layer.pipe(
+    Layer.provide(layerPullRequestService),
+    Layer.provide(layerIssueService),
+    Layer.provide(layerThreadIssueService),
+    Layer.provide(ProjectionStoreV2.layer),
+    // The scheduler the runtime's own sources tick on, by layer memoization.
+    Layer.provide(Scheduler.layer),
   ),
   Layer.effectDiscard(
     Effect.gen(function* () {
