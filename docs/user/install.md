@@ -6,8 +6,9 @@ desktop, web, or mobile app. Set up the machine where the agents will work first
 ## Platforms
 
 - **Mac:** signed and notarized.
-- **Windows:** the installer is not signed yet. Windows SmartScreen warns on
-  first install; choose **More info**, then **Run anyway**.
+- **Windows:** the installer is not signed yet, so Windows SmartScreen shows
+  **Windows protected your PC** the first time you run it. Choose **More info**,
+  check that the app name starts with `Gradespace-IDE`, then choose **Run anyway**.
 - **Linux:** x64 AppImage and `.deb`, not signed. Both update themselves.
 
 ## Requirements
