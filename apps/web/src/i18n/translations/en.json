@@ -12791,9 +12791,21 @@
   "309a68dc21af399d": "Anyone",
   "4dc86e84bb5ece63": "The people could not be read",
   "4103b6b8e0ff3f46": "More people exist than are listed here.",
-  "85da5e5141fa2893": "Could not unlink the issue",
+  "6490280e1b84c742": "Issue added to the composer",
+  "732190abd1dc804f": "Read it over, then send.",
+  "c0ddf3d7c5c08ac1": "Could not open a thread",
+  "6c94b1dc306cf78f": "Try again from the project, or open a thread first.",
   "8b025c5face1b204": "Could not link the issue",
   "6d96e652810e6b8d": "The server refused it.",
+  "263ab8779a823d5a": "Start a thread",
+  "105682e782028eaf": "Start a thread",
+  "443742ebc45e90e4": "In a separate worktree",
+  "bc7ed6c97bdfd87b": "Its own folder and branch. Nothing you have open moves.",
+  "0611af5c77d01f62": "In this repository",
+  "70ed8ec156c538a9": "On the branch that is checked out now.",
+  "37d2d2d11f9bba1c": "Add to this thread",
+  "a55e28c9c4231f8b": "Puts the issue in this thread's composer and links it.",
+  "85da5e5141fa2893": "Could not unlink the issue",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14014,9 +14026,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "In a separate worktree",
   "6035b70e92f126e3": "Its own folder and thread. Nothing you have open moves.",
-  "0611af5c77d01f62": "In this repository",
   "aae4e44328ff5289": "Switches the branch you are working in.",
   "9118979e7d982335": "Ready for review",
   "68be0490e24fc785": "Approve workflows to run",
@@ -14182,8 +14192,6 @@
     ],
     " is in the composer. Type your question, then send."
   ],
-  "c0ddf3d7c5c08ac1": "Could not open a thread",
-  "6c94b1dc306cf78f": "Try again from the project, or open a thread first.",
   "a95055a8bc99c595": "Asked in a thread",
   "7730aee3dee27102": [
     "Preparing the ",

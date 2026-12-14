@@ -14072,9 +14072,21 @@
   "309a68dc21af399d": "Każdy",
   "4dc86e84bb5ece63": "Nie udało się odczytać osób",
   "4103b6b8e0ff3f46": "Istnieje więcej osób niż wymieniono tutaj.",
-  "85da5e5141fa2893": "Nie udało się odlinkować zgłoszenia",
+  "6490280e1b84c742": "Zgłoszenie dodane do edytora",
+  "732190abd1dc804f": "Przeczytaj je, a potem wyślij.",
+  "c0ddf3d7c5c08ac1": "Nie udało się otworzyć wątku",
+  "6c94b1dc306cf78f": "Spróbuj ponownie z poziomu projektu albo najpierw otwórz wątek.",
   "8b025c5face1b204": "Nie udało się podlinkować zgłoszenia",
   "6d96e652810e6b8d": "Serwer go odrzucił.",
+  "263ab8779a823d5a": "Rozpocznij wątek",
+  "105682e782028eaf": "Rozpocznij wątek",
+  "443742ebc45e90e4": "W osobnym worktree",
+  "bc7ed6c97bdfd87b": "Własny folder i gałąź. Nic, co masz otwarte, się nie zmienia.",
+  "0611af5c77d01f62": "W tym repozytorium",
+  "70ed8ec156c538a9": "Na gałęzi, która jest teraz wybrana.",
+  "37d2d2d11f9bba1c": "Dodaj do tego wątku",
+  "a55e28c9c4231f8b": "Wstawia zgłoszenie do edytora tego wątku i je podlinkowuje.",
+  "85da5e5141fa2893": "Nie udało się odlinkować zgłoszenia",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -15385,9 +15397,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "W osobnym worktree",
   "6035b70e92f126e3": "Własny folder i wątek. Nic, co masz otwarte, się nie przesunie.",
-  "0611af5c77d01f62": "W tym repozytorium",
   "aae4e44328ff5289": "Przełącza gałąź, w której pracujesz.",
   "9118979e7d982335": "Gotowy do przeglądu",
   "68be0490e24fc785": "Zatwierdź uruchomienie przepływów pracy",
@@ -15553,8 +15563,6 @@
     ],
     " jest w edytorze. Wpisz swoje pytanie, a następnie wyślij."
   ],
-  "c0ddf3d7c5c08ac1": "Nie udało się otworzyć wątku",
-  "6c94b1dc306cf78f": "Spróbuj ponownie z poziomu projektu albo najpierw otwórz wątek.",
   "a95055a8bc99c595": "Zapytano w wątku",
   "7730aee3dee27102": [
     "Przygotowywanie checkoutu ",

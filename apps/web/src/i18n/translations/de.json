@@ -13116,9 +13116,21 @@
   "309a68dc21af399d": "Beliebig",
   "4dc86e84bb5ece63": "Die Personen konnten nicht gelesen werden",
   "4103b6b8e0ff3f46": "Es gibt mehr Personen, als hier aufgeführt sind.",
-  "85da5e5141fa2893": "Die Verknüpfung des Issues konnte nicht aufgehoben werden",
+  "6490280e1b84c742": "Issue zum Eingabefeld hinzugefügt",
+  "732190abd1dc804f": "Lies es durch und sende es dann.",
+  "c0ddf3d7c5c08ac1": "Thread konnte nicht geöffnet werden",
+  "6c94b1dc306cf78f": "Versuche es erneut aus dem Projekt oder öffne zuerst einen Thread.",
   "8b025c5face1b204": "Das Issue konnte nicht verknüpft werden",
   "6d96e652810e6b8d": "Der Server hat es abgelehnt.",
+  "263ab8779a823d5a": "Thread starten",
+  "105682e782028eaf": "Thread starten",
+  "443742ebc45e90e4": "In einem separaten Worktree",
+  "bc7ed6c97bdfd87b": "Eigener Ordner und eigener Branch. Nichts, was du geöffnet hast, wird verändert.",
+  "0611af5c77d01f62": "In diesem Repository",
+  "70ed8ec156c538a9": "Auf dem Branch, der gerade ausgecheckt ist.",
+  "37d2d2d11f9bba1c": "Zu diesem Thread hinzufügen",
+  "a55e28c9c4231f8b": "Legt das Issue ins Eingabefeld dieses Threads und verknüpft es.",
+  "85da5e5141fa2893": "Die Verknüpfung des Issues konnte nicht aufgehoben werden",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14331,9 +14343,7 @@
     " ",
     "auschecken"
   ],
-  "443742ebc45e90e4": "In einem separaten Worktree",
   "6035b70e92f126e3": "Eigener Ordner und Thread. Nichts, was du geöffnet hast, wird verschoben.",
-  "0611af5c77d01f62": "In diesem Repository",
   "aae4e44328ff5289": "Wechselt den Branch, in dem du arbeitest.",
   "9118979e7d982335": "Bereit für Review",
   "68be0490e24fc785": "Ausführung der Workflows genehmigen",
@@ -14481,8 +14491,6 @@
       }
     ]
   ],
-  "c0ddf3d7c5c08ac1": "Thread konnte nicht geöffnet werden",
-  "6c94b1dc306cf78f": "Versuche es erneut aus dem Projekt oder öffne zuerst einen Thread.",
   "a95055a8bc99c595": "In einem Thread gefragt",
   "7730aee3dee27102": [
     [

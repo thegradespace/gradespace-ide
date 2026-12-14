@@ -11,6 +11,7 @@ import {
   DEFAULT_MODEL_BY_PROVIDER,
   defaultInstanceIdForDriver,
   EnvironmentId,
+  IssueTrackerKind,
   ModelSelection,
   ProjectId,
   ProviderInstanceId,
@@ -29,6 +30,8 @@ import {
   type ScopedProjectRef,
   type ScopedThreadRef,
   ThreadId,
+  type ThreadIssueKey,
+  threadIssueKeysEqual,
   SnapShotSource,
 } from "@t3tools/contracts";
 import {
@@ -421,6 +424,17 @@ const PersistedDraftThreadState = Schema.Struct({
   checkoutPullRequest: Schema.optionalKey(
     Schema.Struct({ url: Schema.String, branch: Schema.String }),
   ),
+  pendingIssue: Schema.optionalKey(
+    Schema.Struct({
+      tracker: IssueTrackerKind,
+      host: Schema.String,
+      scope: Schema.String,
+      key: Schema.String,
+      url: Schema.String,
+      displayKey: Schema.String,
+      title: Schema.String,
+    }),
+  ),
   worktreeRepositories: Schema.optionalKey(Schema.Array(Schema.String)),
   promotedTo: Schema.optionalKey(
     Schema.NullOr(
@@ -522,6 +536,8 @@ export interface DraftSessionState {
   workspaceExplicit?: true;
   /** Linked to the thread when the draft is sent on this branch. */
   checkoutPullRequest?: DraftCheckoutPullRequest;
+  /** Linked to the thread when the draft is sent from the project the issue was read through. */
+  pendingIssue?: DraftPendingIssue;
   /**
    * Tracked repositories a new worktree thread gets a worktree for, by tracked path. Absent
    * until the user chooses, which leaves the choice to the server's default.
@@ -535,6 +551,12 @@ export type DraftThreadState = DraftSessionState;
 export interface DraftCheckoutPullRequest {
   readonly url: string;
   readonly branch: string;
+}
+
+export interface DraftPendingIssue extends ThreadIssueKey {
+  readonly url: string;
+  readonly displayKey: string;
+  readonly title: string;
 }
 
 /**
@@ -635,6 +657,7 @@ interface ComposerDraftStoreState {
       environmentSelection?: "auto" | "manual";
       loadBalancedEnvironmentId?: EnvironmentId | null;
       checkoutPullRequest?: DraftCheckoutPullRequest | null;
+      pendingIssue?: DraftPendingIssue | null;
       worktreeRepositories?: ReadonlyArray<string> | null;
     },
   ) => void;
@@ -1802,6 +1825,9 @@ function createDraftThreadState(
       ? { workspaceExplicit: true as const }
       : {}),
     ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
+    ...(!projectChanged && existingThread?.pendingIssue
+      ? { pendingIssue: existingThread.pendingIssue }
+      : {}),
     ...(!projectChanged && existingThread?.worktreeRepositories !== undefined
       ? { worktreeRepositories: existingThread.worktreeRepositories }
       : {}),
@@ -1867,6 +1893,7 @@ function draftThreadsEqual(left: DraftThreadState | undefined, right: DraftThrea
     left.startFromOrigin === right.startFromOrigin &&
     left.workspaceExplicit === right.workspaceExplicit &&
     checkoutPullRequestsEqual(left.checkoutPullRequest, right.checkoutPullRequest) &&
+    pendingIssuesEqual(left.pendingIssue, right.pendingIssue) &&
     worktreeRepositoriesEqual(left.worktreeRepositories, right.worktreeRepositories) &&
     scopedThreadRefsEqual(left.promotedTo, right.promotedTo)
   );
@@ -1905,6 +1932,38 @@ function removeDraftThreadReferences(
     draftThreadsByThreadKey: restDraftThreadsByThreadKey,
     logicalProjectDraftThreadKeyByLogicalProjectKey: nextLogicalMappings,
   };
+}
+
+function pendingIssuesEqual(
+  left: DraftPendingIssue | undefined,
+  right: DraftPendingIssue | undefined,
+): boolean {
+  if (left === right) return true;
+  if (left === undefined || right === undefined) return false;
+  return (
+    threadIssueKeysEqual(left, right) &&
+    left.url === right.url &&
+    left.displayKey === right.displayKey &&
+    left.title === right.title
+  );
+}
+
+const isIssueTrackerKind = Schema.is(IssueTrackerKind);
+
+function normalizePersistedPendingIssue(value: unknown): DraftPendingIssue | null {
+  if (!value || typeof value !== "object") return null;
+  const { tracker, host, scope, key, url, displayKey, title } = value as Record<string, unknown>;
+  const text = (candidate: unknown): candidate is string =>
+    typeof candidate === "string" && candidate.trim().length > 0;
+  return isIssueTrackerKind(tracker) &&
+    text(host) &&
+    text(scope) &&
+    text(key) &&
+    text(url) &&
+    text(displayKey) &&
+    text(title)
+    ? { tracker, host, scope, key, url, displayKey, title }
+    : null;
 }
 
 function normalizePersistedCheckoutPullRequest(value: unknown): DraftCheckoutPullRequest | null {
@@ -1983,6 +2042,7 @@ function normalizePersistedDraftThreads(
       const checkoutPullRequest = normalizePersistedCheckoutPullRequest(
         candidateDraftThread.checkoutPullRequest,
       );
+      const pendingIssue = normalizePersistedPendingIssue(candidateDraftThread.pendingIssue);
       const promotedToCandidate = candidateDraftThread.promotedTo;
       const promotedToRecord =
         promotedToCandidate && typeof promotedToCandidate === "object"
@@ -2042,6 +2102,7 @@ function normalizePersistedDraftThreads(
             ? { loadBalancedEnvironmentId: null }
             : {}),
         ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
+        ...(pendingIssue ? { pendingIssue } : {}),
         ...(Array.isArray(candidateDraftThread.worktreeRepositories)
           ? {
               worktreeRepositories: candidateDraftThread.worktreeRepositories.filter(
@@ -2833,6 +2894,9 @@ function toHydratedDraftThreadState(
     ...(persistedDraftThread.checkoutPullRequest
       ? { checkoutPullRequest: persistedDraftThread.checkoutPullRequest }
       : {}),
+    ...(persistedDraftThread.pendingIssue
+      ? { pendingIssue: persistedDraftThread.pendingIssue }
+      : {}),
     ...(persistedDraftThread.worktreeRepositories
       ? { worktreeRepositories: persistedDraftThread.worktreeRepositories }
       : {}),
@@ -3102,6 +3166,12 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                   ? undefined
                   : existing.worktreeRepositories
                 : (options.worktreeRepositories ?? undefined);
+            const pendingIssue =
+              options.pendingIssue === undefined
+                ? projectChanged
+                  ? undefined
+                  : existing.pendingIssue
+                : (options.pendingIssue ?? undefined);
             const nextDraftThread: DraftThreadState = {
               threadId: existing.threadId,
               environmentId: nextProjectRef.environmentId,
@@ -3129,6 +3199,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 ? { workspaceExplicit: true as const }
                 : {}),
               ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
+              ...(pendingIssue ? { pendingIssue } : {}),
               ...(worktreeRepositories ? { worktreeRepositories } : {}),
               promotedTo: existing.promotedTo ?? null,
             };
@@ -3150,6 +3221,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 nextDraftThread.checkoutPullRequest,
                 existing.checkoutPullRequest,
               ) &&
+              pendingIssuesEqual(nextDraftThread.pendingIssue, existing.pendingIssue) &&
               worktreeRepositoriesEqual(
                 nextDraftThread.worktreeRepositories,
                 existing.worktreeRepositories,

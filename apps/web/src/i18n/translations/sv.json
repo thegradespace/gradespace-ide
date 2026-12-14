@@ -12938,9 +12938,21 @@
   "309a68dc21af399d": "Vem som helst",
   "4dc86e84bb5ece63": "Personerna kunde inte läsas",
   "4103b6b8e0ff3f46": "Det finns fler personer än som listas här.",
-  "85da5e5141fa2893": "Kunde inte ta bort länken till ärendet",
+  "6490280e1b84c742": "Ärendet har lagts till i inmatningsfältet",
+  "732190abd1dc804f": "Läs igenom det och skicka sedan.",
+  "c0ddf3d7c5c08ac1": "Kunde inte öppna en tråd",
+  "6c94b1dc306cf78f": "Försök igen från projektet eller öppna en tråd först.",
   "8b025c5face1b204": "Kunde inte länka ärendet",
   "6d96e652810e6b8d": "Servern nekade.",
+  "263ab8779a823d5a": "Starta en tråd",
+  "105682e782028eaf": "Starta en tråd",
+  "443742ebc45e90e4": "I en separat worktree",
+  "bc7ed6c97bdfd87b": "Egen mapp och gren. Inget du har öppet flyttas.",
+  "0611af5c77d01f62": "I det här repot",
+  "70ed8ec156c538a9": "På den gren som är utcheckad nu.",
+  "37d2d2d11f9bba1c": "Lägg till i den här tråden",
+  "a55e28c9c4231f8b": "Lägger ärendet i trådens inmatningsfält och länkar det.",
+  "85da5e5141fa2893": "Kunde inte ta bort länken till ärendet",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14142,9 +14154,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "I en separat worktree",
   "6035b70e92f126e3": "En egen mapp och tråd. Inget du har öppet flyttas.",
-  "0611af5c77d01f62": "I det här repot",
   "aae4e44328ff5289": "Byter grenen du arbetar i.",
   "9118979e7d982335": "Redo för granskning",
   "68be0490e24fc785": "Godkänn att arbetsflöden körs",
@@ -14310,8 +14320,6 @@
     ],
     " finns i inmatningsfältet. Skriv din fråga och skicka."
   ],
-  "c0ddf3d7c5c08ac1": "Kunde inte öppna en tråd",
-  "6c94b1dc306cf78f": "Försök igen från projektet eller öppna en tråd först.",
   "a95055a8bc99c595": "Frågade i en tråd",
   "7730aee3dee27102": [
     "Förbereder utcheckning av ",

@@ -13064,9 +13064,21 @@
   "309a68dc21af399d": "N’importe qui",
   "4dc86e84bb5ece63": "Les personnes n’ont pas pu être lues",
   "4103b6b8e0ff3f46": "Il existe plus de personnes que celles listées ici.",
-  "85da5e5141fa2893": "Impossible de dissocier le ticket",
+  "6490280e1b84c742": "Ticket ajouté à la zone de saisie",
+  "732190abd1dc804f": "Relisez-le, puis envoyez.",
+  "c0ddf3d7c5c08ac1": "Impossible d’ouvrir un fil",
+  "6c94b1dc306cf78f": "Réessayez depuis le projet, ou ouvrez d’abord un fil.",
   "8b025c5face1b204": "Impossible d’associer le ticket",
   "6d96e652810e6b8d": "Le serveur l’a refusé.",
+  "263ab8779a823d5a": "Démarrer un fil",
+  "105682e782028eaf": "Démarrer un fil",
+  "443742ebc45e90e4": "Dans un worktree séparé",
+  "bc7ed6c97bdfd87b": "Son propre dossier et sa propre branche. Rien de ce que vous avez ouvert ne bouge.",
+  "0611af5c77d01f62": "Dans ce dépôt",
+  "70ed8ec156c538a9": "Sur la branche actuellement extraite.",
+  "37d2d2d11f9bba1c": "Ajouter à ce fil",
+  "a55e28c9c4231f8b": "Place le ticket dans la zone de saisie de ce fil et le lie.",
+  "85da5e5141fa2893": "Impossible de dissocier le ticket",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14285,9 +14297,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "Dans un worktree séparé",
   "6035b70e92f126e3": "Son propre dossier et son propre fil. Rien de ce que vous avez ouvert ne bouge.",
-  "0611af5c77d01f62": "Dans ce dépôt",
   "aae4e44328ff5289": "Change la branche sur laquelle vous travaillez.",
   "9118979e7d982335": "Prête pour la revue",
   "68be0490e24fc785": "Autoriser l’exécution des workflows",
@@ -14452,8 +14462,6 @@
     ],
     " est dans la zone de saisie. Tapez votre question, puis envoyez."
   ],
-  "c0ddf3d7c5c08ac1": "Impossible d’ouvrir un fil",
-  "6c94b1dc306cf78f": "Réessayez depuis le projet, ou ouvrez d’abord un fil.",
   "a95055a8bc99c595": "Question posée dans un fil",
   "7730aee3dee27102": [
     "Préparation de l’extraction de la ",

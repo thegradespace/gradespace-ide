@@ -12984,9 +12984,21 @@
   "309a68dc21af399d": "Cualquiera",
   "4dc86e84bb5ece63": "No se pudieron leer las personas",
   "4103b6b8e0ff3f46": "Hay más personas de las que se muestran aquí.",
-  "85da5e5141fa2893": "No se pudo desvincular la issue",
+  "6490280e1b84c742": "Issue añadida al cuadro de mensaje",
+  "732190abd1dc804f": "Revísala y luego envíala.",
+  "c0ddf3d7c5c08ac1": "No se pudo abrir un hilo",
+  "6c94b1dc306cf78f": "Vuelve a intentarlo desde el proyecto o abre primero un hilo.",
   "8b025c5face1b204": "No se pudo vincular la issue",
   "6d96e652810e6b8d": "El servidor lo rechazó.",
+  "263ab8779a823d5a": "Iniciar un hilo",
+  "105682e782028eaf": "Iniciar un hilo",
+  "443742ebc45e90e4": "En un worktree separado",
+  "bc7ed6c97bdfd87b": "Su propia carpeta y rama. Nada de lo que tienes abierto se mueve.",
+  "0611af5c77d01f62": "En este repositorio",
+  "70ed8ec156c538a9": "En la rama que está activa ahora.",
+  "37d2d2d11f9bba1c": "Añadir a este hilo",
+  "a55e28c9c4231f8b": "Pone la issue en el cuadro de mensaje de este hilo y la vincula.",
+  "85da5e5141fa2893": "No se pudo desvincular la issue",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14205,9 +14217,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "En un worktree separado",
   "6035b70e92f126e3": "Su propia carpeta y su propio hilo. No se mueve nada de lo que tienes abierto.",
-  "0611af5c77d01f62": "En este repositorio",
   "aae4e44328ff5289": "Cambia la rama en la que estás trabajando.",
   "9118979e7d982335": "Lista para revisión",
   "68be0490e24fc785": "Aprobar la ejecución de los flujos de trabajo",
@@ -14373,8 +14383,6 @@
     ],
     " está en el cuadro de mensaje. Escribe tu pregunta y envíala."
   ],
-  "c0ddf3d7c5c08ac1": "No se pudo abrir un hilo",
-  "6c94b1dc306cf78f": "Vuelve a intentarlo desde el proyecto o abre primero un hilo.",
   "a95055a8bc99c595": "Preguntado en un hilo",
   "7730aee3dee27102": [
     "Preparando el checkout de la ",

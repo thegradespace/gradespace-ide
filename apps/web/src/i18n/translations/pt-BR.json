@@ -13026,9 +13026,21 @@
   "309a68dc21af399d": "Qualquer pessoa",
   "4dc86e84bb5ece63": "Não foi possível ler as pessoas",
   "4103b6b8e0ff3f46": "Há mais pessoas do que as listadas aqui.",
-  "85da5e5141fa2893": "Não foi possível desvincular a issue",
+  "6490280e1b84c742": "Issue adicionada ao editor de mensagens",
+  "732190abd1dc804f": "Leia e depois envie.",
+  "c0ddf3d7c5c08ac1": "Não foi possível abrir uma thread",
+  "6c94b1dc306cf78f": "Tente novamente a partir do projeto ou abra uma thread primeiro.",
   "8b025c5face1b204": "Não foi possível vincular a issue",
   "6d96e652810e6b8d": "O servidor recusou.",
+  "263ab8779a823d5a": "Iniciar uma thread",
+  "105682e782028eaf": "Iniciar uma thread",
+  "443742ebc45e90e4": "Em um worktree separado",
+  "bc7ed6c97bdfd87b": "Pasta e branch próprias. Nada do que você tem aberto muda.",
+  "0611af5c77d01f62": "Neste repositório",
+  "70ed8ec156c538a9": "Na branch que está em uso agora.",
+  "37d2d2d11f9bba1c": "Adicionar a esta thread",
+  "a55e28c9c4231f8b": "Coloca a issue no editor de mensagens desta thread e a vincula.",
+  "85da5e5141fa2893": "Não foi possível desvincular a issue",
   "ce21db997b2c55f4": [
     [
       "count",
@@ -14242,9 +14254,7 @@
       }
     }
   ],
-  "443742ebc45e90e4": "Em um worktree separado",
   "6035b70e92f126e3": "Pasta e thread próprias. Nada do que você tem aberto muda de lugar.",
-  "0611af5c77d01f62": "Neste repositório",
   "aae4e44328ff5289": "Troca o branch em que você está trabalhando.",
   "9118979e7d982335": "Pronto para revisão",
   "68be0490e24fc785": "Aprovar a execução dos workflows",
@@ -14408,8 +14418,6 @@
     ],
     " no editor de mensagens. Digite sua pergunta e envie."
   ],
-  "c0ddf3d7c5c08ac1": "Não foi possível abrir uma thread",
-  "6c94b1dc306cf78f": "Tente novamente a partir do projeto ou abra uma thread primeiro.",
   "a95055a8bc99c595": "Perguntado em uma thread",
   "7730aee3dee27102": [
     "Preparando o checkout ",
