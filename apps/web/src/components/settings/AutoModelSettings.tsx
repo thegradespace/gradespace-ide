@@ -3,6 +3,7 @@ import {
   type AutoModelInstanceLevels,
   type AutoModelLevel,
   type AutoModelLevelSelection,
+  type AutoModelLevels,
   type ProviderInstanceId,
   type UnifiedSettings,
 } from "@t3tools/contracts";
@@ -35,6 +36,20 @@ const LEVEL_DESCRIPTIONS = {
   heavy: msg("Long messages, several attachments, and words like refactor, debug or migrate."),
 } satisfies Record<AutoModelLevel, unknown>;
 
+function withAutoModelLevel(
+  all: AutoModelLevels,
+  instanceId: ProviderInstanceId,
+  level: AutoModelLevel,
+  selection: AutoModelLevelSelection | null,
+): AutoModelLevels {
+  const levels = Object.fromEntries(
+    Object.entries(all[instanceId] ?? {}).filter(([key]) => key !== level),
+  );
+  const next = selection === null ? levels : { ...levels, [level]: selection };
+  const others = Object.fromEntries(Object.entries(all).filter(([key]) => key !== instanceId));
+  return Object.keys(next).length === 0 ? others : { ...others, [instanceId]: next };
+}
+
 /** The models Auto picks from, per provider. Auto never moves a thread to another provider. */
 export function AutoModelSettingsRows({
   environmentId,
@@ -63,12 +78,8 @@ export function AutoModelSettingsRows({
   if (!entry) return null;
   const levels: AutoModelInstanceLevels = settings.autoModelLevels[entry.instanceId] ?? {};
 
-  const setLevel = (level: AutoModelLevel, selection: AutoModelLevelSelection | null) => {
-    const { [level]: _previous, ...rest } = levels;
-    const next = selection === null ? rest : { ...rest, [level]: selection };
-    const { [entry.instanceId]: _instance, ...others } = settings.autoModelLevels;
-    onChange(Object.keys(next).length === 0 ? others : { ...others, [entry.instanceId]: next });
-  };
+  const setLevel = (level: AutoModelLevel, selection: AutoModelLevelSelection | null) =>
+    onChange(withAutoModelLevel(settings.autoModelLevels, entry.instanceId, level, selection));
 
   return (
     <>
