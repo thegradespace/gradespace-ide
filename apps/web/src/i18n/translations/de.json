@@ -10017,9 +10017,6 @@
   "a8175464e9a87042": "Weitere Genehmigungsoptionen",
   "6c11f1262e9345cf": "Frage und Optionen anzeigen",
   "8d81f55316b149aa": "Frage und Optionen ausblenden",
-  "4664bc74668eba7f": "Frage",
-  "495fcf43280549d1": [["provider"], " braucht eine Antwort"],
-  "f2491d1cd8ba6272": "Der Agent braucht eine Antwort",
   "2b5e43938bc6c7cf": "Frage ohne Antwort schließen",
   "22fd06b218d9da8a": "Wird gesendet...",
   "90fb00d7799dd2a1": "Senden",
@@ -13861,6 +13858,7 @@
     ]
   ],
   "e91952ce5869d80c": "jetzt",
+  "3ea437f214bc0c1d": "Zurück",
   "216ab7514aea1d61": "Ohne Agenten starten",
   "bf918c964e3cd55a": [
     "GS sendet keine Nutzungsdaten, sofern kein Analysedienst konfiguriert ist und du in den Einstellungen nicht „Nutzungsdaten teilen“ einschaltest. Lies die",
@@ -21995,6 +21993,7 @@
   "12036a935185b94f": "Verbinde eine Umgebung, um diese Einstellung zu speichern.",
   "a13bf104e9658b64": "Verbinde die ausgewählten Checkouts oder aktualisiere ihre Umgebungen, um diese Überschreibung zurückzusetzen.",
   "ccbf9b85953438d9": "Verbinde die Umgebungen, um diese Überschreibungen zurückzusetzen.",
+  "7a43d66fbc894636": "Diese Einstellung gibt es in der GS-Version dieser Umgebung nicht mehr.",
   "bb07d11abf370eed": "Details zur Hintergrundrichtlinie",
   "0a8e9faa011e7f80": [["title"], " auf Standard zurücksetzen"],
   "c0b6755ebd063022": "Überschreibung auf Standard zurücksetzen",

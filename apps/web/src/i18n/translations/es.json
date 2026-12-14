@@ -9944,9 +9944,6 @@
   "a8175464e9a87042": "Más opciones de aprobación",
   "6c11f1262e9345cf": "Mostrar la pregunta y sus opciones",
   "8d81f55316b149aa": "Ocultar la pregunta y sus opciones",
-  "4664bc74668eba7f": "Pregunta",
-  "495fcf43280549d1": [["provider"], " necesita una respuesta"],
-  "f2491d1cd8ba6272": "El agente necesita una respuesta",
   "2b5e43938bc6c7cf": "Descartar la pregunta sin responder",
   "22fd06b218d9da8a": "Enviando...",
   "90fb00d7799dd2a1": "Enviar",
@@ -13737,6 +13734,7 @@
     ]
   ],
   "e91952ce5869d80c": "ahora",
+  "3ea437f214bc0c1d": "Volver",
   "216ab7514aea1d61": "Empezar sin agente",
   "bf918c964e3cd55a": [
     "GS no envía datos de uso a menos que haya un servicio de analítica configurado y actives Compartir datos de uso en Ajustes. Lee la",
@@ -21912,6 +21910,7 @@
   "12036a935185b94f": "Conecta un entorno para guardar este ajuste.",
   "a13bf104e9658b64": "Conecta los checkouts seleccionados, o actualiza sus entornos, para restablecer esta anulación.",
   "ccbf9b85953438d9": "Conecta los entornos para restablecer estas anulaciones.",
+  "7a43d66fbc894636": "Este ajuste ya no existe en la versión de GS que ejecuta este entorno.",
   "bb07d11abf370eed": "Detalles de la política en segundo plano",
   "0a8e9faa011e7f80": ["Restablecer ", ["title"], " al valor predeterminado"],
   "c0b6755ebd063022": "Restablecer la anulación al valor predeterminado",

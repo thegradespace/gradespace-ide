@@ -9798,9 +9798,6 @@
   "a8175464e9a87042": "More approval options",
   "6c11f1262e9345cf": "Show the question and its options",
   "8d81f55316b149aa": "Hide the question and its options",
-  "4664bc74668eba7f": "Question",
-  "495fcf43280549d1": [["provider"], " needs an answer"],
-  "f2491d1cd8ba6272": "The agent needs an answer",
   "2b5e43938bc6c7cf": "Dismiss question without answering",
   "22fd06b218d9da8a": "Submitting...",
   "90fb00d7799dd2a1": "Submit",
@@ -13518,6 +13515,7 @@
     ]
   ],
   "e91952ce5869d80c": "now",
+  "3ea437f214bc0c1d": "Back",
   "216ab7514aea1d61": "Start without an agent",
   "bf918c964e3cd55a": [
     "GS sends no usage data unless an analytics service is configured and you turn on Share usage data in Settings. Read the",
@@ -21661,6 +21659,7 @@
   "12036a935185b94f": "Connect an environment to save this setting.",
   "a13bf104e9658b64": "Connect the selected checkouts, or update their environments, to reset this override.",
   "ccbf9b85953438d9": "Connect the environments to reset these overrides.",
+  "7a43d66fbc894636": "This setting no longer exists in the GS version this environment runs.",
   "bb07d11abf370eed": "Background policy details",
   "0a8e9faa011e7f80": ["Reset ", ["title"], " to default"],
   "c0b6755ebd063022": "Reset override to default",

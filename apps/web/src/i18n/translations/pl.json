@@ -10932,9 +10932,6 @@
   "a8175464e9a87042": "Więcej opcji zatwierdzenia",
   "6c11f1262e9345cf": "Pokaż pytanie i jego opcje",
   "8d81f55316b149aa": "Ukryj pytanie i jego opcje",
-  "4664bc74668eba7f": "Pytanie",
-  "495fcf43280549d1": [["provider"], " potrzebuje odpowiedzi"],
-  "f2491d1cd8ba6272": "Agent potrzebuje odpowiedzi",
   "2b5e43938bc6c7cf": "Zamknij pytanie bez udzielania odpowiedzi",
   "22fd06b218d9da8a": "Przesyłanie...",
   "90fb00d7799dd2a1": "Prześlij",
@@ -14878,6 +14875,7 @@
     ]
   ],
   "e91952ce5869d80c": "teraz",
+  "3ea437f214bc0c1d": "Wstecz",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "bf918c964e3cd55a": [
     "GS nie wysyła danych o użyciu, chyba że skonfigurowano usługę analityczną i włączysz Udostępniaj dane o użyciu w Ustawieniach. Przeczytaj",
@@ -23450,6 +23448,7 @@
   "12036a935185b94f": "Połącz środowisko, aby zapisać to ustawienie.",
   "a13bf104e9658b64": "Połącz wybrane checkouty albo zaktualizuj ich środowiska, aby zresetować to nadpisanie.",
   "ccbf9b85953438d9": "Połącz środowiska, aby zresetować te nadpisania.",
+  "7a43d66fbc894636": "To ustawienie nie istnieje już w wersji GS działającej w tym środowisku.",
   "bb07d11abf370eed": "Szczegóły zasad w tle",
   "0a8e9faa011e7f80": ["Zresetuj ", ["title"], " do domyślnego"],
   "c0b6755ebd063022": "Zresetuj nadpisanie do domyślnego",

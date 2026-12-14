@@ -10002,9 +10002,6 @@
   "a8175464e9a87042": "Plus d’options d’approbation",
   "6c11f1262e9345cf": "Afficher la question et ses options",
   "8d81f55316b149aa": "Masquer la question et ses options",
-  "4664bc74668eba7f": "Question",
-  "495fcf43280549d1": [["provider"], " attend une réponse"],
-  "f2491d1cd8ba6272": "L’agent attend une réponse",
   "2b5e43938bc6c7cf": "Ignorer la question sans répondre",
   "22fd06b218d9da8a": "Envoi...",
   "90fb00d7799dd2a1": "Envoyer",
@@ -13805,6 +13802,7 @@
     ]
   ],
   "e91952ce5869d80c": "maintenant",
+  "3ea437f214bc0c1d": "Retour",
   "216ab7514aea1d61": "Commencer sans agent",
   "bf918c964e3cd55a": [
     "GS n’envoie aucune donnée d’utilisation sauf si un service d’analyse est configuré et que vous activez Partager les données d’utilisation dans les Paramètres. Consultez la",
@@ -22039,6 +22037,7 @@
   "12036a935185b94f": "Connectez un environnement pour enregistrer ce paramètre.",
   "a13bf104e9658b64": "Connectez les checkouts sélectionnés, ou mettez à jour leurs environnements, pour réinitialiser ce remplacement.",
   "ccbf9b85953438d9": "Connectez les environnements pour réinitialiser ces remplacements.",
+  "7a43d66fbc894636": "Ce paramètre n'existe plus dans la version de GS de cet environnement.",
   "bb07d11abf370eed": "Détails de la règle d’arrière-plan",
   "0a8e9faa011e7f80": ["Réinitialiser ", ["title"], " à la valeur par défaut"],
   "c0b6755ebd063022": "Réinitialiser le remplacement à la valeur par défaut",
