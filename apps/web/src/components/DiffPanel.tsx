@@ -27,6 +27,7 @@ import {
   ChevronRightIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
+  ScanSearchIcon,
 } from "lucide-react";
 import * as Schema from "effect/Schema";
 import { memo, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
@@ -98,6 +99,12 @@ import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
 import { DiffFileTree } from "./diffs/DiffFileTree";
 import { FileExplorerPane } from "./files/FileExplorerPane";
+import { DiffReviewPane } from "./diffReview/DiffReviewPane";
+import { buildFixFindingsPrompt } from "./diffReview/diffReview.logic";
+import { useDiffReviewStore } from "./diffReview/diffReviewStore";
+import { readableFailure } from "./pullRequest/pullRequestDetail.logic";
+import { writeHandoffToComposer } from "./pullRequest/usePullRequestActions";
+import { toastManager } from "./ui/toast";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { Button, InlineButton } from "./ui/button";
@@ -340,6 +347,10 @@ export default function DiffPanel({
     serverConfig?.availableEditors ?? [],
   );
   const getDiffFileContents = useAtomCommand(reviewEnvironment.diffFileContents);
+  const reviewChanges = useAtomCommand(reviewEnvironment.reviewChanges, { reportFailure: false });
+  const canReviewChanges = useAtomValue(
+    reviewEnvironment.reviewChanges.permissionAtom(activeThread?.environmentId ?? null),
+  );
   const atomRegistry = useContext(RegistryContext);
   const gitStatusScopeKey =
     activeThread !== null && activeThread !== undefined && activeCwd != null
@@ -583,6 +594,51 @@ export default function DiffPanel({
         }
       : undefined;
   const canRefreshGitDiff = isGitRepo && isGitSelection && activeThread != null && gitCwd != null;
+  // A review reads the checkout as it is now, so only the two live scopes can be reviewed.
+  const reviewRequest =
+    canReviewChanges && canRefreshGitDiff && canReadFiles && selectedCommitSha === null
+      ? {
+          environmentId: activeThread.environmentId,
+          input: {
+            cwd: gitCwd,
+            sourceKind:
+              selectedGitScope === "unstaged"
+                ? ("working-tree" as const)
+                : ("branch-range" as const),
+            ...(selectedBaseRef ? { baseRef: selectedBaseRef } : {}),
+            ignoreWhitespace: diffIgnoreWhitespace,
+          },
+        }
+      : null;
+  const reviewKey =
+    reviewRequest === null
+      ? null
+      : JSON.stringify([
+          reviewRequest.environmentId,
+          reviewRequest.input.cwd,
+          reviewRequest.input.sourceKind,
+          selectedBaseRef,
+        ]);
+  const reviewEntry = useDiffReviewStore((store) =>
+    reviewKey === null ? undefined : store.entries[reviewKey],
+  );
+  const runReview = async () => {
+    if (reviewRequest === null || reviewKey === null || reviewEntry?.status === "running") return;
+    const store = useDiffReviewStore.getState();
+    store.start(reviewKey);
+    const result = await reviewChanges(reviewRequest);
+    if (result._tag === "Failure") {
+      store.fail(
+        reviewKey,
+        readableFailure(
+          squashAtomCommandFailure(result),
+          gt`The reviewer could not finish. Check that an agent is signed in, then try again.`,
+        ),
+      );
+      return;
+    }
+    store.finish(reviewKey, result.value);
+  };
   // The repository the preview reads; the same query as the thread folder's when they match.
   const gitCwdStatusQuery = useEnvironmentQuery(
     branchDiffPreviewInput && selectedCommitSha === null && activeThread && gitCwd
@@ -1690,6 +1746,27 @@ export default function DiffPanel({
             />
           </span>
         ) : null}
+        {reviewRequest !== null && (
+          <SharedTooltipTrigger
+            render={
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={gt`Review changes`}
+                disabled={reviewEntry?.status === "running"}
+                onClick={() => void runReview()}
+              />
+            }
+            label={
+              reviewEntry?.status === "running"
+                ? gt`Reviewing changes…`
+                : gt`Review changes with a separate reviewer`
+            }
+          >
+            <ScanSearchIcon className="size-3.5" />
+          </SharedTooltipTrigger>
+        )}
         {canRefreshGitDiff && (
           <SharedTooltipTrigger
             render={
@@ -1850,232 +1927,259 @@ export default function DiffPanel({
           </div>
         )
       ) : (
-        <>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
-            {preview?.incomplete && (selectedPatchError || !isLoadingSelectedPatch) && (
-              <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
-                {selectedPatchError
-                  ? gt`Showing tracked changes. Untracked changes could not be loaded. Refresh to retry.`
-                  : gt`Showing tracked changes. Checking untracked files...`}
-              </p>
+        <div className="@container/diff-body flex min-h-0 min-w-0 flex-1">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col @[44rem]/diff-body:flex-row">
+            {reviewKey !== null && reviewEntry !== undefined && (
+              <DiffReviewPane
+                reviewKey={reviewKey}
+                entry={reviewEntry}
+                canFix={panelThreadRef !== null}
+                onReview={() => void runReview()}
+                onRevealFile={revealDiffFile}
+                onClose={() => useDiffReviewStore.getState().clear(reviewKey)}
+                onFix={(findings) => {
+                  writeHandoffToComposer(routeThreadRef ?? composerDraftTarget, {
+                    prompt: buildFixFindingsPrompt(findings),
+                  });
+                  useDiffReviewStore.getState().setState(
+                    reviewKey,
+                    findings.map((finding) => finding.id),
+                    "sent",
+                  );
+                  toastManager.add({
+                    type: "success",
+                    title: gt`Findings added to the composer`,
+                    description: gt`Read it over, then send.`,
+                  });
+                }}
+              />
             )}
-            {isSelectedPatchTruncated && !lazySource && (
-              <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
-                {isGitSelection && selectedGitSource?.files && !preview?.incomplete
-                  ? gt`This preview exceeds the size limit. Changes shown are incomplete. Totals include all changes.`
-                  : gt`This preview exceeds the size limit. Changes shown are incomplete.`}
-              </p>
-            )}
-            {omittedToolCallFiles > 0 && (
-              <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
-                {gt`This tool call changed ${{ recorded: recordedToolCallFileCount }} files. The recorded patch omits ${{ omitted: omittedToolCallFiles }} of them.`}
-              </p>
-            )}
-            {selectedPatchError && !renderablePatch && (
-              <div className="px-3">
-                <p className="mb-2 text-2xs text-error/80">{selectedPatchError}</p>
-              </div>
-            )}
-            {!renderablePatch && toolCallPreview && toolCallPreview.content.length > 0 ? (
-              <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3 text-xs">
-                <p className="text-muted-foreground">
-                  <T>The provider recorded file content without a diff.</T>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
+              {preview?.incomplete && (selectedPatchError || !isLoadingSelectedPatch) && (
+                <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
+                  {selectedPatchError
+                    ? gt`Showing tracked changes. Untracked changes could not be loaded. Refresh to retry.`
+                    : gt`Showing tracked changes. Checking untracked files...`}
                 </p>
-                {toolCallPreview.content.map(({ label, text }) => (
-                  <div key={label} className="space-y-1">
-                    <p className="text-muted-foreground">{label}</p>
+              )}
+              {isSelectedPatchTruncated && !lazySource && (
+                <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
+                  {isGitSelection && selectedGitSource?.files && !preview?.incomplete
+                    ? gt`This preview exceeds the size limit. Changes shown are incomplete. Totals include all changes.`
+                    : gt`This preview exceeds the size limit. Changes shown are incomplete.`}
+                </p>
+              )}
+              {omittedToolCallFiles > 0 && (
+                <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
+                  {gt`This tool call changed ${{ recorded: recordedToolCallFileCount }} files. The recorded patch omits ${{ omitted: omittedToolCallFiles }} of them.`}
+                </p>
+              )}
+              {selectedPatchError && !renderablePatch && (
+                <div className="px-3">
+                  <p className="mb-2 text-2xs text-error/80">{selectedPatchError}</p>
+                </div>
+              )}
+              {!renderablePatch && toolCallPreview && toolCallPreview.content.length > 0 ? (
+                <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3 text-xs">
+                  <p className="text-muted-foreground">
+                    <T>The provider recorded file content without a diff.</T>
+                  </p>
+                  {toolCallPreview.content.map(({ label, text }) => (
+                    <div key={label} className="space-y-1">
+                      <p className="text-muted-foreground">{label}</p>
+                      <pre
+                        className={cn(
+                          "overflow-auto font-mono text-2xs",
+                          wordWrap && "whitespace-pre-wrap wrap-break-word",
+                        )}
+                      >
+                        {text === "" ? gt`Empty content.` : text}
+                      </pre>
+                    </div>
+                  ))}
+                </div>
+              ) : !renderablePatch && !lazySource ? (
+                isLoadingSelectedPatch ? (
+                  <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
+                ) : (
+                  <div className="flex h-full items-center justify-center px-3 py-2 text-xs text-muted-foreground/70">
+                    <p>
+                      {hasNoNetChanges
+                        ? gt`No net changes in this selection.`
+                        : gt`No patch available for this selection.`}
+                    </p>
+                  </div>
+                )
+              ) : shownFileEntries.length === 0 && testFileCount > 0 ? (
+                <div className="flex h-full flex-wrap items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground/70">
+                  <p>
+                    {gt`${plural(
+                      { count: testFileCount },
+                      {
+                        one: part`${{ count: testFileCount }} test file hidden`,
+                        other: part`${{ count: testFileCount }} test files hidden`,
+                      },
+                    )}`}
+                  </p>
+                  <InlineButton onClick={() => setHideTestFiles(false)}>
+                    {gt`Show test files`}
+                  </InlineButton>
+                </div>
+              ) : (lazySource || renderablePatch?.kind === "files") && !workerPoolReady ? (
+                <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
+              ) : lazySource || renderablePatch?.kind === "files" ? (
+                <div className="flex min-h-0 flex-1 overflow-hidden">
+                  <div
+                    className="min-h-0 min-w-0 flex-1"
+                    onClickCapture={(event) => {
+                      const action = getDiffHeaderClickAction(event.nativeEvent);
+                      if (action?.type === "open") openDiffFile(action.filePath);
+                      else if (action?.type === "toggle") toggleDiffFileCollapsed(action.fileKey);
+                    }}
+                    onContextMenuCapture={(event) => {
+                      const composedPath = event.nativeEvent.composedPath?.() ?? [];
+                      const title = composedPath.find(
+                        (node): node is HTMLElement =>
+                          node instanceof HTMLElement && node.hasAttribute("data-title"),
+                      );
+                      const filePath = title?.textContent;
+                      if (!filePath) return;
+                      event.preventDefault();
+                      const repositoryFile = repositoryFileTarget(filePath);
+                      onFileContextMenu(
+                        repositoryFile?.cwd === undefined
+                          ? {
+                              environmentId: activeThread?.environmentId ?? null,
+                              filePath,
+                              workspaceRoot: activeCwd,
+                              repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
+                            }
+                          : {
+                              environmentId: activeThread?.environmentId ?? null,
+                              filePath: repositoryFile.path,
+                              workspaceRoot: repositoryFile.cwd,
+                            },
+                        event,
+                      );
+                    }}
+                  >
+                    <AnnotatableCodeView
+                      key={collapseScopeKey ?? reviewSectionId}
+                      environmentId={activeThread?.environmentId}
+                      projectId={activeThread?.projectId}
+                      viewerRef={attachCodeView}
+                      onScroll={codeViewScroll.onScroll}
+                      codeViewKey={codeViewMountKey}
+                      className="h-full min-h-0 overflow-auto"
+                      files={codeViewFiles}
+                      pendingFiles={pendingFiles}
+                      renderCodeViewFooter={renderLoadingBoundary}
+                      sectionId={reviewSectionId}
+                      sectionTitle={reviewSectionTitle}
+                      composerDraftTarget={composerDraftTarget}
+                      renderHeaderFilenameSuffix={(fileDiff) => {
+                        const path = resolveFileDiffPath(fileDiff);
+                        const state = fileStates.get(path);
+                        return (
+                          <DiffFileHeaderSuffix
+                            filePath={path}
+                            workspaceRoot={activeCwd}
+                            hasStat={fileStats.has(path)}
+                            error={state?.error ?? false}
+                            truncated={state?.truncated ?? false}
+                            onRetry={retry}
+                          />
+                        );
+                      }}
+                      {...(lazySource
+                        ? {
+                            unsafeCSSExtra:
+                              "[data-additions-count], [data-deletions-count] { display: none; }",
+                            renderHeaderMetadata: (fileDiff: FileDiffMetadata) => {
+                              const path = resolveFileDiffPath(fileDiff);
+                              const stat = repeatedStatPaths.has(path)
+                                ? undefined
+                                : fileStats.get(path);
+                              return stat ? (
+                                <DiffStatLabel
+                                  additions={stat.additions}
+                                  deletions={stat.deletions}
+                                />
+                              ) : null;
+                            },
+                          }
+                        : {})}
+                      onFileCollapsedChange={setDiffFileCollapsed}
+                      imagePreviewPath={imagePreviewPath}
+                      renderImagePreview={renderImagePreview}
+                      renderHeaderPrefix={(fileDiff, fileKey, collapsed) => {
+                        return (
+                          <DiffFileCollapseToggle
+                            filePath={resolveFileDiffPath(fileDiff)}
+                            fileKey={fileKey}
+                            collapsed={collapsed}
+                            onToggle={toggleDiffFileCollapsed}
+                            {...(fileDiff.cacheKey?.endsWith(":pending") &&
+                            !collapsedDiffFileKeys.has(fileKey)
+                              ? {
+                                  load: () => requestFile(resolveFileDiffPath(fileDiff)),
+                                }
+                              : {})}
+                          />
+                        );
+                      }}
+                      options={{
+                        diffStyle: diffLayout === "split" ? "split" : "unified",
+                        lineDiffType: "none",
+                        overflow: wordWrap ? "wrap" : "scroll",
+                        theme: diffThemeName,
+                        preferredHighlighter: PREFERRED_HIGHLIGHTER,
+                        themeType: resolvedTheme as DiffThemeType,
+                        stickyHeaders: true,
+                        onPostRender: flushCodeView,
+                        ...(currentLoadDiffFiles ? { loadDiffFiles } : {}),
+                      }}
+                    />
+                  </div>
+                  {fileTreeOpen ? (
+                    <FileExplorerPane
+                      resizable
+                      storageKey="t3code:diff-file-tree-width"
+                      defaultWidthFraction={0.4}
+                      resizeLabel={gt`Resize Changes files`}
+                    >
+                      <DiffFileTree
+                        ariaLabel={gt`${{ section: reviewSectionTitle }} files`}
+                        entries={fileTreeEntries}
+                        selectedPath={selectedFilePath}
+                        revealRequestId={selectedFileRevealRequestId}
+                        onSelectFile={revealDiffFile}
+                      />
+                    </FileExplorerPane>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="min-h-0 flex-1 overflow-auto p-2">
+                  <div className="space-y-2">
+                    <p className="text-2xs text-muted-foreground/75">
+                      {renderablePatch?.kind === "raw" ? renderablePatch.reason : null}
+                    </p>
                     <pre
                       className={cn(
-                        "overflow-auto font-mono text-2xs",
-                        wordWrap && "whitespace-pre-wrap wrap-break-word",
+                        "max-h-[72vh] rounded-md border border-border/70 bg-background/70 p-3 font-mono text-2xs leading-relaxed text-muted-foreground/90",
+                        wordWrap
+                          ? "overflow-auto whitespace-pre-wrap wrap-break-word"
+                          : "overflow-auto",
                       )}
                     >
-                      {text === "" ? gt`Empty content.` : text}
+                      {renderablePatch?.kind === "raw" ? renderablePatch.text : null}
                     </pre>
                   </div>
-                ))}
-              </div>
-            ) : !renderablePatch && !lazySource ? (
-              isLoadingSelectedPatch ? (
-                <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
-              ) : (
-                <div className="flex h-full items-center justify-center px-3 py-2 text-xs text-muted-foreground/70">
-                  <p>
-                    {hasNoNetChanges
-                      ? gt`No net changes in this selection.`
-                      : gt`No patch available for this selection.`}
-                  </p>
                 </div>
-              )
-            ) : shownFileEntries.length === 0 && testFileCount > 0 ? (
-              <div className="flex h-full flex-wrap items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground/70">
-                <p>
-                  {gt`${plural(
-                    { count: testFileCount },
-                    {
-                      one: part`${{ count: testFileCount }} test file hidden`,
-                      other: part`${{ count: testFileCount }} test files hidden`,
-                    },
-                  )}`}
-                </p>
-                <InlineButton onClick={() => setHideTestFiles(false)}>
-                  {gt`Show test files`}
-                </InlineButton>
-              </div>
-            ) : (lazySource || renderablePatch?.kind === "files") && !workerPoolReady ? (
-              <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
-            ) : lazySource || renderablePatch?.kind === "files" ? (
-              <div className="flex min-h-0 flex-1 overflow-hidden">
-                <div
-                  className="min-h-0 min-w-0 flex-1"
-                  onClickCapture={(event) => {
-                    const action = getDiffHeaderClickAction(event.nativeEvent);
-                    if (action?.type === "open") openDiffFile(action.filePath);
-                    else if (action?.type === "toggle") toggleDiffFileCollapsed(action.fileKey);
-                  }}
-                  onContextMenuCapture={(event) => {
-                    const composedPath = event.nativeEvent.composedPath?.() ?? [];
-                    const title = composedPath.find(
-                      (node): node is HTMLElement =>
-                        node instanceof HTMLElement && node.hasAttribute("data-title"),
-                    );
-                    const filePath = title?.textContent;
-                    if (!filePath) return;
-                    event.preventDefault();
-                    const repositoryFile = repositoryFileTarget(filePath);
-                    onFileContextMenu(
-                      repositoryFile?.cwd === undefined
-                        ? {
-                            environmentId: activeThread?.environmentId ?? null,
-                            filePath,
-                            workspaceRoot: activeCwd,
-                            repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
-                          }
-                        : {
-                            environmentId: activeThread?.environmentId ?? null,
-                            filePath: repositoryFile.path,
-                            workspaceRoot: repositoryFile.cwd,
-                          },
-                      event,
-                    );
-                  }}
-                >
-                  <AnnotatableCodeView
-                    key={collapseScopeKey ?? reviewSectionId}
-                    environmentId={activeThread?.environmentId}
-                    projectId={activeThread?.projectId}
-                    viewerRef={attachCodeView}
-                    onScroll={codeViewScroll.onScroll}
-                    codeViewKey={codeViewMountKey}
-                    className="h-full min-h-0 overflow-auto"
-                    files={codeViewFiles}
-                    pendingFiles={pendingFiles}
-                    renderCodeViewFooter={renderLoadingBoundary}
-                    sectionId={reviewSectionId}
-                    sectionTitle={reviewSectionTitle}
-                    composerDraftTarget={composerDraftTarget}
-                    renderHeaderFilenameSuffix={(fileDiff) => {
-                      const path = resolveFileDiffPath(fileDiff);
-                      const state = fileStates.get(path);
-                      return (
-                        <DiffFileHeaderSuffix
-                          filePath={path}
-                          workspaceRoot={activeCwd}
-                          hasStat={fileStats.has(path)}
-                          error={state?.error ?? false}
-                          truncated={state?.truncated ?? false}
-                          onRetry={retry}
-                        />
-                      );
-                    }}
-                    {...(lazySource
-                      ? {
-                          unsafeCSSExtra:
-                            "[data-additions-count], [data-deletions-count] { display: none; }",
-                          renderHeaderMetadata: (fileDiff: FileDiffMetadata) => {
-                            const path = resolveFileDiffPath(fileDiff);
-                            const stat = repeatedStatPaths.has(path)
-                              ? undefined
-                              : fileStats.get(path);
-                            return stat ? (
-                              <DiffStatLabel
-                                additions={stat.additions}
-                                deletions={stat.deletions}
-                              />
-                            ) : null;
-                          },
-                        }
-                      : {})}
-                    onFileCollapsedChange={setDiffFileCollapsed}
-                    imagePreviewPath={imagePreviewPath}
-                    renderImagePreview={renderImagePreview}
-                    renderHeaderPrefix={(fileDiff, fileKey, collapsed) => {
-                      return (
-                        <DiffFileCollapseToggle
-                          filePath={resolveFileDiffPath(fileDiff)}
-                          fileKey={fileKey}
-                          collapsed={collapsed}
-                          onToggle={toggleDiffFileCollapsed}
-                          {...(fileDiff.cacheKey?.endsWith(":pending") &&
-                          !collapsedDiffFileKeys.has(fileKey)
-                            ? {
-                                load: () => requestFile(resolveFileDiffPath(fileDiff)),
-                              }
-                            : {})}
-                        />
-                      );
-                    }}
-                    options={{
-                      diffStyle: diffLayout === "split" ? "split" : "unified",
-                      lineDiffType: "none",
-                      overflow: wordWrap ? "wrap" : "scroll",
-                      theme: diffThemeName,
-                      preferredHighlighter: PREFERRED_HIGHLIGHTER,
-                      themeType: resolvedTheme as DiffThemeType,
-                      stickyHeaders: true,
-                      onPostRender: flushCodeView,
-                      ...(currentLoadDiffFiles ? { loadDiffFiles } : {}),
-                    }}
-                  />
-                </div>
-                {fileTreeOpen ? (
-                  <FileExplorerPane
-                    resizable
-                    storageKey="t3code:diff-file-tree-width"
-                    defaultWidthFraction={0.4}
-                    resizeLabel={gt`Resize Changes files`}
-                  >
-                    <DiffFileTree
-                      ariaLabel={gt`${{ section: reviewSectionTitle }} files`}
-                      entries={fileTreeEntries}
-                      selectedPath={selectedFilePath}
-                      revealRequestId={selectedFileRevealRequestId}
-                      onSelectFile={revealDiffFile}
-                    />
-                  </FileExplorerPane>
-                ) : null}
-              </div>
-            ) : (
-              <div className="min-h-0 flex-1 overflow-auto p-2">
-                <div className="space-y-2">
-                  <p className="text-2xs text-muted-foreground/75">
-                    {renderablePatch?.kind === "raw" ? renderablePatch.reason : null}
-                  </p>
-                  <pre
-                    className={cn(
-                      "max-h-[72vh] rounded-md border border-border/70 bg-background/70 p-3 font-mono text-2xs leading-relaxed text-muted-foreground/90",
-                      wordWrap
-                        ? "overflow-auto whitespace-pre-wrap wrap-break-word"
-                        : "overflow-auto",
-                    )}
-                  >
-                    {renderablePatch?.kind === "raw" ? renderablePatch.text : null}
-                  </pre>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </>
+        </div>
       )}
     </DiffPanelShell>
   );

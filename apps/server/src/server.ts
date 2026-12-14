@@ -186,6 +186,7 @@ import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ReviewService from "./review/ReviewService.ts";
+import * as CodeReviewService from "./review/CodeReviewService.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
 import * as PullRequestReadCache from "./pullRequest/PullRequestReadCache.ts";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
@@ -776,6 +777,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   EmailConnections.layer,
   Career.layer,
   CodeCompletion.layer,
+  CodeReviewService.layer,
   Library.layer.pipe(Layer.provide(Library.layerIndex)),
   DatabaseStorage.layer.pipe(
     Layer.provide(ProjectionMaintenance.layer),

@@ -213,6 +213,9 @@ import {
   TextGenerationError,
 } from "./git.ts";
 import {
+  CodeReviewError,
+  CodeReviewInput,
+  CodeReviewResult,
   ReviewBranchCommitsInput,
   ReviewBranchCommitsResult,
   ReviewDiffFileContentsInput,
@@ -623,6 +626,7 @@ export const WS_METHODS = {
   reviewGetBranchCommits: "review.getBranchCommits",
   reviewGetDiffPreview: "review.getDiffPreview",
   reviewGetDiffFileContents: "review.getDiffFileContents",
+  reviewReviewChanges: "review.reviewChanges",
 
   terminalOpen: "terminal.open",
   terminalAttach: "terminal.attach",
@@ -2311,6 +2315,12 @@ const WsReviewGetDiffPreviewRpc = Rpc.make(WS_METHODS.reviewGetDiffPreview, {
   error: Schema.Union([ReviewDiffPreviewError, EnvironmentAuthorizationError]),
 });
 
+const WsReviewReviewChangesRpc = Rpc.make(WS_METHODS.reviewReviewChanges, {
+  payload: CodeReviewInput,
+  success: CodeReviewResult,
+  error: Schema.Union([CodeReviewError, EnvironmentAuthorizationError]),
+});
+
 const WsReviewGetDiffFileContentsRpc = Rpc.make(WS_METHODS.reviewGetDiffFileContents, {
   payload: ReviewDiffFileContentsInput,
   success: ReviewDiffFileContentsResult,
@@ -3154,6 +3164,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsReviewGetBranchCommitsRpc,
   WsReviewGetDiffPreviewRpc,
   WsReviewGetDiffFileContentsRpc,
+  WsReviewReviewChangesRpc,
   WsTerminalOpenRpc,
   WsTerminalAttachRpc,
   WsTerminalObserveRpc,

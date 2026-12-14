@@ -47,6 +47,7 @@ type TextGenerationOp =
   | "generateBranchName"
   | "generateThreadTitle"
   | "generateReviewGuide"
+  | "generateCodeReview"
   | "generateTranscriptionPostProcessing";
 
 const resolveInstance = (
@@ -67,7 +68,11 @@ const resolveInstance = (
     ),
   );
 
-// Review guides investigate the checkout read-only; the other drivers reject that request.
+// These operations investigate the checkout read-only; the other drivers reject that request.
+const INVESTIGATING_OPERATIONS: ReadonlySet<TextGenerationOp> = new Set([
+  "generateReviewGuide",
+  "generateCodeReview",
+]);
 const INVESTIGATING_DRIVERS = new Set(["codex", "claudeAgent"]);
 
 /** @public */
@@ -87,10 +92,10 @@ export const make = Effect.gen(function* () {
     ) => Effect.Effect<A, TextGenerationError>,
   ) {
     const textGenerator = yield* textGenerators.runner(selection.instanceId);
-    // A review guide reaches a text generator only through a fallback; it needs an agent instead.
+    // An investigation reaches a text generator only through a fallback; it needs an agent instead.
+    const investigates = INVESTIGATING_OPERATIONS.has(operation);
     const textGeneratorId = selection.instanceId;
-    const textGeneratorCannotRun =
-      textGenerator !== undefined && operation === "generateReviewGuide";
+    const textGeneratorCannotRun = textGenerator !== undefined && investigates;
     if (textGenerator !== undefined && !textGeneratorCannotRun) {
       return yield* invoke(
         TextGenerationOperations.fromRunner("TextGenerator", textGenerator),
@@ -143,7 +148,7 @@ export const make = Effect.gen(function* () {
               isProviderTextGenerationCapable(provider) &&
               provider.models.find((candidate) => candidate.slug === model)
                 ?.supportsTextGeneration !== false &&
-              (operation !== "generateReviewGuide" || INVESTIGATING_DRIVERS.has(driver)) &&
+              (!investigates || INVESTIGATING_DRIVERS.has(driver)) &&
               !exhaustedUsageWindow(provider, now, model)
             );
           },
@@ -155,8 +160,9 @@ export const make = Effect.gen(function* () {
     if (textGeneratorCannotRun && selection.instanceId === textGeneratorId) {
       return yield* new TextGenerationError({
         operation,
-        detail:
-          "Review guides need a coding agent that can read the checkout. None is ready. Pick Codex or Claude as the review guide model in Settings → Source control & issues.",
+        detail: `${
+          operation === "generateCodeReview" ? "Reviewing changes needs" : "Review guides need"
+        } a coding agent that can read the checkout. None is ready. Pick Codex or Claude as the review guide model in Settings → Source control & issues.`,
       });
     }
     if (selectedDisabled && selection.instanceId === selected.instanceId) {
@@ -204,6 +210,14 @@ export const make = Effect.gen(function* () {
         input.modelSelection,
         input.projectId,
         (service, modelSelection) => service.generateReviewGuide({ ...input, modelSelection }),
+      );
+    }),
+    generateCodeReview: Effect.fn("TextGeneration.generateCodeReview")(function (input) {
+      return generate(
+        "generateCodeReview",
+        input.modelSelection,
+        input.projectId,
+        (service, modelSelection) => service.generateCodeReview({ ...input, modelSelection }),
       );
     }),
     generateTranscriptionPostProcessing: Effect.fn(

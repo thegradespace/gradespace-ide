@@ -67,6 +67,15 @@ describe("RPC authorization scopes", () => {
     );
   });
 
+  it("lets a session read a diff without letting it spend a model on reviewing it", () => {
+    expect(requiredScopeForRpcMethod(WS_METHODS.reviewGetDiffPreview)).toBe(
+      AuthFilesystemReadScope,
+    );
+    expect(requiredScopeForRpcMethod(WS_METHODS.reviewReviewChanges)).toBe(
+      AuthOrchestrationOperateScope,
+    );
+  });
+
   it("separates passive terminal observation from operations that can change a shell", () => {
     for (const method of [WS_METHODS.terminalObserve, WS_METHODS.subscribeTerminalMetadata]) {
       expect(requiredScopeForRpcMethod(method)).toBe(AuthTerminalReadScope);
