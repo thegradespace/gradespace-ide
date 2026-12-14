@@ -1,8 +1,13 @@
+import { useAtomValue } from "@effect/atom-react";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
+import { studioManifestHostPath, studioSetChangedSince } from "@t3tools/client-runtime/studio";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import { AsyncResult } from "effect/reactivity";
 import { LayoutGrid } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { useRightPanelStore } from "~/rightPanelStore";
+import { filesystemEnvironment } from "~/state/filesystem";
 
 import { useProjectFileQuery } from "../files/projectFilesQueryState";
 import { parseStudioManifest, STUDIO_MANIFEST_NAME } from "./studioManifest";
@@ -57,6 +62,23 @@ function StudioTurnCard(props: {
   );
 }
 
+/** A set the turn's commands named: shown once its manifest is seen to have changed in the turn. */
+function NamedStudioTurnCard(
+  props: Parameters<typeof StudioTurnCard>[0] & { readonly cwd: string; readonly sinceMs: number },
+) {
+  const metadata = useAtomValue(
+    revisionedQuery(
+      filesystemEnvironment.getMetadata({
+        environmentId: props.environmentId,
+        input: { paths: [studioManifestHostPath(props.cwd, props.set.setPath)] },
+      }),
+      props.set.revision,
+    ),
+  );
+  const manifest = AsyncResult.isSuccess(metadata) ? metadata.value.entries[0] : null;
+  return studioSetChangedSince(manifest, props.sinceMs) ? <StudioTurnCard {...props} /> : null;
+}
+
 export function StudioTurnCards(props: {
   readonly environmentId: EnvironmentId;
   readonly cwd: string | undefined;
@@ -64,16 +86,27 @@ export function StudioTurnCards(props: {
   readonly sets: ReadonlyArray<StudioTurnSet>;
 }) {
   return (
-    <div className="mt-2 flex flex-col gap-1.5">
-      {props.sets.map((set) => (
-        <StudioTurnCard
-          key={set.setPath}
-          environmentId={props.environmentId}
-          cwd={props.cwd}
-          threadRef={props.threadRef}
-          set={set}
-        />
-      ))}
+    <div className="mt-2 flex flex-col gap-1.5 empty:hidden">
+      {props.sets.map((set) =>
+        set.sinceMs === undefined ? (
+          <StudioTurnCard
+            key={set.setPath}
+            environmentId={props.environmentId}
+            cwd={props.cwd}
+            threadRef={props.threadRef}
+            set={set}
+          />
+        ) : props.cwd === undefined ? null : (
+          <NamedStudioTurnCard
+            key={set.setPath}
+            environmentId={props.environmentId}
+            cwd={props.cwd}
+            threadRef={props.threadRef}
+            set={set}
+            sinceMs={set.sinceMs}
+          />
+        ),
+      )}
     </div>
   );
 }

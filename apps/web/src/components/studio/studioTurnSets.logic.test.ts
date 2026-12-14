@@ -9,7 +9,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
-import { collectStudioTurnSets, latestStudioSetForRun } from "./studioTurnSets.logic";
+import { collectStudioTurnSets, studioSetsForRun } from "./studioTurnSets.logic";
 
 const threadId = ThreadId.make("thread-studio-sets");
 
@@ -90,10 +90,42 @@ describe("collectStudioTurnSets", () => {
       },
     ]);
     expect(sets.get("m-second")?.map((set) => set.revision)).toEqual(["2026-11-04T10:06:00.000Z"]);
-    expect(latestStudioSetForRun(sets, "run-2")?.setPath).toBe(
-      ".gradespace/studio/2026-11-03-hero",
+    expect(studioSetsForRun(sets, "run-2")[0]?.setPath).toBe(".gradespace/studio/2026-11-03-hero");
+    expect(studioSetsForRun(sets, "run-3")).toEqual([]);
+  });
+
+  it("adds sets a turn's shell commands named, to be checked against the manifest's time", () => {
+    const command = (index: number, input: string) =>
+      row(index, "run-1", { type: "command_execution", input });
+    const sets = collectStudioTurnSets(
+      [
+        command(1, `mkdir -p ${studio}/2026-11-04-nav && python3 gen.py`),
+        write(2, "run-1", `${studio}/2026-11-04-hero/a.html`),
+        command(3, "cat .gradespace/studio/2026-11-04-hero/studio.json"),
+        command(4, "ls .gradespace/studio/2026-11-04-nav/"),
+        reply(5, "run-1", "m-1"),
+      ],
+      cwd,
     );
-    expect(latestStudioSetForRun(sets, "run-3")).toBeNull();
+    expect(sets.get("m-1")).toEqual([
+      {
+        setPath: ".gradespace/studio/2026-11-04-hero",
+        name: "2026-11-04-hero",
+        revision: "2026-11-04T10:02:00.000Z",
+        runId: "run-1",
+      },
+      {
+        setPath: ".gradespace/studio/2026-11-04-nav",
+        name: "2026-11-04-nav",
+        revision: "2026-11-04T10:04:00.000Z",
+        runId: "run-1",
+        sinceMs: Date.parse("2026-11-04T10:01:00.000Z"),
+      },
+    ]);
+    expect(studioSetsForRun(sets, "run-1").map((set) => set.name)).toEqual([
+      "2026-11-04-nav",
+      "2026-11-04-hero",
+    ]);
   });
 
   it("skips files outside a set, inherited rows, turns without a reply, and deleted sets", () => {

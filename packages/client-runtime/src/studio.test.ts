@@ -10,6 +10,7 @@ import {
   studioPinLine,
   studioPlaybackTime,
   studioRunFinishedWhileWatched,
+  studioSetChangedSince,
   studioSetPathForFile,
   studioSetPaths,
   studioShownVariant,
@@ -495,6 +496,15 @@ describe("studioSetPathForFile", () => {
     ["docs/readme.md", null],
   ])("maps %s", (path, expected) => {
     expect(studioSetPathForFile(path, "/repo/")).toBe(expected);
+  });
+});
+
+describe("studioSetChangedSince", () => {
+  it("is true only when the host reports a manifest time at or after the command", () => {
+    expect(studioSetChangedSince({ modifiedAtMs: 5_000 }, 5_400)).toBe(true);
+    expect(studioSetChangedSince({ modifiedAtMs: 1_000 }, 5_400)).toBe(false);
+    expect(studioSetChangedSince({}, 0)).toBe(false);
+    expect(studioSetChangedSince(null, 0)).toBe(false);
   });
 });
 

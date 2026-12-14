@@ -1,3 +1,4 @@
+import { studioSetsNamedInCommands } from "@t3tools/client-runtime/studio";
 import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
 
 import { collectThreadMadeFiles } from "../chat/threadMadeFiles.logic";
@@ -10,19 +11,26 @@ export interface StudioTurnSet {
   /** Changes when the turn touched the set again, so a card rereads its manifest. */
   readonly revision: string;
   readonly runId: string;
+  /**
+   * Set when only shell commands named the set: show or open it once its manifest is seen to have
+   * changed after this time (epoch milliseconds), since a command may only have read it.
+   */
+  readonly sinceMs?: number;
 }
 
 const SET_FOLDER = new RegExp(`^${STUDIO_ROOT.replaceAll(".", "\\.")}/([^/]+)(?:/|$)`, "u");
 
 /**
  * The Studio sets each turn wrote, keyed by the turn's last assistant message so the card sits
- * under the reply. Sets the turn only deleted from are left out.
+ * under the reply. Sets the turn only deleted from are left out. Sets a turn's shell commands
+ * named come with `sinceMs`, as agents often write a set with a script.
  */
 export function collectStudioTurnSets(
   rows: ReadonlyArray<Pick<OrchestrationV2ProjectedTurnItem, "item" | "visibility">>,
   cwd: string | null,
 ): ReadonlyMap<string, ReadonlyArray<StudioTurnSet>> {
   const fileRowsByRun = new Map<string, Array<(typeof rows)[number]>>();
+  const commandRowsByRun = new Map<string, Array<(typeof rows)[number]>>();
   const lastReplyByRun = new Map<string, string>();
   for (const row of rows) {
     const { item } = row;
@@ -37,11 +45,16 @@ export function collectStudioTurnSets(
       const runRows = fileRowsByRun.get(item.runId) ?? [];
       runRows.push(row);
       fileRowsByRun.set(item.runId, runRows);
+    } else if (item.type === "command_execution" && item.input.includes(STUDIO_ROOT)) {
+      const runRows = commandRowsByRun.get(item.runId) ?? [];
+      runRows.push(row);
+      commandRowsByRun.set(item.runId, runRows);
     }
   }
 
   const result = new Map<string, ReadonlyArray<StudioTurnSet>>();
-  for (const [runId, runRows] of fileRowsByRun) {
+  for (const runId of new Set([...fileRowsByRun.keys(), ...commandRowsByRun.keys()])) {
+    const runRows = fileRowsByRun.get(runId) ?? [];
     const messageId = lastReplyByRun.get(runId);
     if (messageId === undefined) continue;
     const sets = new Map<string, { revision: string; live: boolean }>();
@@ -58,24 +71,34 @@ export function collectStudioTurnSets(
         live: (previous?.live ?? false) || file.change !== "deleted",
       });
     }
-    const cards = [...sets].flatMap(([setPath, { revision, live }]) =>
+    const cards: StudioTurnSet[] = [...sets].flatMap(([setPath, { revision, live }]) =>
       live ? [{ setPath, name: setPath.slice(STUDIO_ROOT.length + 1), revision, runId }] : [],
     );
+    for (const named of studioSetsNamedInCommands(commandRowsByRun.get(runId) ?? [])) {
+      if (sets.has(named.setPath)) continue;
+      cards.push({
+        setPath: named.setPath,
+        name: named.setPath.slice(STUDIO_ROOT.length + 1),
+        revision: named.namedAt,
+        runId,
+        sinceMs: named.sinceMs,
+      });
+    }
     if (cards.length > 0) result.set(messageId, cards);
   }
   return result;
 }
 
-/** The set a run wrote most recently, for opening Studio when that run finishes. */
-export function latestStudioSetForRun(
+/** A run's sets, most recently touched first, for opening Studio when that run finishes. */
+export function studioSetsForRun(
   setsByMessageId: ReadonlyMap<string, ReadonlyArray<StudioTurnSet>>,
   runId: string,
-): StudioTurnSet | null {
-  let latest: StudioTurnSet | null = null;
-  for (const sets of setsByMessageId.values()) {
-    for (const set of sets) {
-      if (set.runId === runId && (latest === null || set.revision >= latest.revision)) latest = set;
-    }
-  }
-  return latest;
+): ReadonlyArray<StudioTurnSet> {
+  return [...setsByMessageId.values()]
+    .flat()
+    .filter((set) => set.runId === runId)
+    .toReversed()
+    .toSorted((left, right) =>
+      left.revision < right.revision ? 1 : left.revision > right.revision ? -1 : 0,
+    );
 }

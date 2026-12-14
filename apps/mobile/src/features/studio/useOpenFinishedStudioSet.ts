@@ -3,12 +3,17 @@ import {
   latestStudioSetWrittenByRun,
   STUDIO_ROOT,
   type StudioObservedRun,
+  studioManifestHostPath,
   studioRunFinishedWhileWatched,
+  studioSetChangedSince,
+  studioSetsNamedInCommands,
 } from "@t3tools/client-runtime/studio";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
+import { filesystemEnvironment } from "../../state/filesystem";
+import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import { useSelectedThreadVisibleTurnItems } from "../../state/use-thread-detail";
 
 /** Opens Studio on the set a run wrote when this screen watched that run finish. */
@@ -40,11 +45,34 @@ export function useOpenFinishedStudioSet(input: {
     if (runId !== null) setFinished({ runId });
   }
 
-  const openFinishedSet = useEffectEvent((runId: string) => {
+  const getFilesystemMetadata = useAtomQueryRunner(filesystemEnvironment.getMetadata, {
+    reportFailure: false,
+    refresh: true,
+  });
+  // A set written by a script leaves no file change, so ask the host which named set changed.
+  const setWrittenByCommands = async (ref: ScopedThreadRef, runId: string) => {
+    const cwd = input.cwd;
+    const named = studioSetsNamedInCommands(
+      turnItems.filter((row) => row.item.runId === runId),
+    ).slice(0, 8);
+    if (cwd === null || named.length === 0) return null;
+    const metadata = await getFilesystemMetadata({
+      environmentId: ref.environmentId,
+      input: { paths: named.map((set) => studioManifestHostPath(cwd, set.setPath)) },
+    });
+    if (metadata._tag !== "Success") return null;
+    return (
+      named.find((set, index) => studioSetChangedSince(metadata.value.entries[index], set.sinceMs))
+        ?.setPath ?? null
+    );
+  };
+  const openFinishedSet = useEffectEvent(async (runId: string) => {
     const ref = input.threadRef;
     if (ref === null || !navigation.isFocused()) return;
-    const setPath = latestStudioSetWrittenByRun(turnItems, runId, input.cwd);
-    if (setPath === null) return;
+    const setPath =
+      latestStudioSetWrittenByRun(turnItems, runId, input.cwd) ??
+      (await setWrittenByCommands(ref, runId));
+    if (setPath === null || !navigation.isFocused()) return;
     navigation.navigate("ThreadStudioSet", {
       environmentId: String(ref.environmentId),
       threadId: String(ref.threadId),
@@ -53,6 +81,6 @@ export function useOpenFinishedStudioSet(input: {
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes the Studio route once when a watched run that wrote a set finishes
   useEffect(() => {
-    if (finished !== null) openFinishedSet(finished.runId);
+    if (finished !== null) void openFinishedSet(finished.runId);
   }, [finished]);
 }

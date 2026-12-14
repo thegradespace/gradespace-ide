@@ -3,6 +3,7 @@ import {
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,
 } from "@t3tools/shared/filePreview";
+import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -587,6 +588,61 @@ export function latestStudioSetWrittenByRun(
     }
   }
   return latest;
+}
+
+const STUDIO_SET_IN_COMMAND = new RegExp(
+  `${STUDIO_ROOT.replaceAll(".", "\\.")}/([A-Za-z0-9][\\w.-]*)`,
+  "gu",
+);
+
+export interface StudioSetNamedInCommands {
+  /** Workspace-relative, as Studio lists it. */
+  readonly setPath: string;
+  /** When the first command naming the set started, in epoch milliseconds. */
+  readonly sinceMs: number;
+  /** When the last command naming the set last changed. */
+  readonly namedAt: string;
+}
+
+/**
+ * The Studio sets shell commands in `rows` named, last named first. Agents often write a set with
+ * a script, which leaves no file change; a command may also only have read the set, so open one
+ * only when `studioSetChangedSince` agrees.
+ */
+export function studioSetsNamedInCommands(
+  rows: ReadonlyArray<Pick<OrchestrationV2ProjectedTurnItem, "item" | "visibility">>,
+): ReadonlyArray<StudioSetNamedInCommands> {
+  const named = new Map<string, StudioSetNamedInCommands>();
+  for (const { item, visibility } of rows) {
+    if (item.type !== "command_execution" || visibility === "inherited") continue;
+    const startedMs = DateTime.toEpochMillis(item.startedAt ?? item.updatedAt);
+    const namedAt = DateTime.formatIso(item.updatedAt);
+    for (const match of item.input.matchAll(STUDIO_SET_IN_COMMAND)) {
+      const setPath = `${STUDIO_ROOT}/${match[1]}`;
+      const previous = named.get(setPath);
+      named.delete(setPath);
+      named.set(setPath, {
+        setPath,
+        sinceMs: Math.min(previous?.sinceMs ?? startedMs, startedMs),
+        namedAt,
+      });
+    }
+  }
+  return [...named.values()].reverse();
+}
+
+/** The manifest path to ask the host about, for `studioSetChangedSince`. */
+export function studioManifestHostPath(cwd: string, setPath: string): string {
+  return `${cwd.replace(/[\\/]+$/u, "")}/${setPath}/${STUDIO_MANIFEST_NAME}`;
+}
+
+/** Whether a set's manifest was written after `sinceMs`; false when the host did not say. */
+export function studioSetChangedSince(
+  manifest: { readonly modifiedAtMs?: number | undefined } | null | undefined,
+  sinceMs: number,
+): boolean {
+  // Item times have millisecond precision and some filesystems keep whole seconds.
+  return typeof manifest?.modifiedAtMs === "number" && manifest.modifiedAtMs >= sinceMs - 1000;
 }
 
 const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([

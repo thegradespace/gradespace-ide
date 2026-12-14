@@ -18,6 +18,8 @@ export const FilesystemEntryMetadata = Schema.Struct({
   kind: Schema.Literals(["file", "directory", "other"]),
   byteLength: Schema.optionalKey(NonNegativeInt),
   mimeType: Schema.optionalKey(TrimmedNonEmptyString),
+  /** Files only, in epoch milliseconds; older servers leave it out. */
+  modifiedAtMs: Schema.optionalKey(Schema.Number),
 });
 export type FilesystemEntryMetadata = typeof FilesystemEntryMetadata.Type;
 

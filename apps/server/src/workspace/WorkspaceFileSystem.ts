@@ -252,6 +252,9 @@ export const make = Effect.gen(function* () {
       kind: "file",
       byteLength: Number(stat.value.size),
       ...(mimeType === undefined ? {} : { mimeType }),
+      ...(stat.value.mtime._tag === "Some"
+        ? { modifiedAtMs: stat.value.mtime.value.getTime() }
+        : {}),
     } satisfies FilesystemEntryMetadata;
   });
 

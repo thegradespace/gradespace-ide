@@ -174,7 +174,10 @@ import {
   useStableStudioTurnSets,
 } from "./useTimelineRows";
 import { useRightPanelStore } from "../../rightPanelStore";
-import { latestStudioSetForRun } from "../studio/studioTurnSets.logic";
+import { studioSetsForRun } from "../studio/studioTurnSets.logic";
+import { studioManifestHostPath, studioSetChangedSince } from "@t3tools/client-runtime/studio";
+import { filesystemEnvironment } from "~/state/filesystem";
+import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
@@ -867,15 +870,38 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const runs = useStableHandoffRuns(runsProp);
   const replyDevices = replyDevicesByRowId(rows);
   const studioSetsByMessageId = useStableStudioTurnSets(timelineEntries, workspaceRoot);
-  const openFinishedStudioSet = useEffectEvent((runId: string) => {
-    const set = latestStudioSetForRun(studioSetsByMessageId, runId);
-    if (set !== null && citationThreadRef !== null) {
-      useRightPanelStore.getState().openStudio(citationThreadRef, set.setPath);
+  const getFilesystemMetadata = useAtomQueryRunner(filesystemEnvironment.getMetadata, {
+    reportFailure: false,
+    refresh: true,
+  });
+  const openFinishedStudioSet = useEffectEvent(async (runId: string) => {
+    const threadRef = citationThreadRef;
+    const sets = studioSetsForRun(studioSetsByMessageId, runId);
+    if (threadRef === null || sets.length === 0) return;
+    // Sets only named in shell commands count once the host says their manifest changed.
+    const named = sets.filter((set) => set.sinceMs !== undefined).slice(0, 8);
+    const metadata =
+      named.length === 0 || workspaceRoot === undefined
+        ? null
+        : await getFilesystemMetadata({
+            environmentId: threadRef.environmentId,
+            input: {
+              paths: named.map((set) => studioManifestHostPath(workspaceRoot, set.setPath)),
+            },
+          });
+    const written = sets.find(
+      (set) =>
+        set.sinceMs === undefined ||
+        (metadata?._tag === "Success" &&
+          studioSetChangedSince(metadata.value.entries[named.indexOf(set)], set.sinceMs)),
+    );
+    if (written !== undefined) {
+      useRightPanelStore.getState().openStudio(threadRef, written.setPath);
     }
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- opens the Studio panel store once when a run that wrote a set finishes
   useEffect(() => {
-    if (studioRunToOpen !== null) openFinishedStudioSet(studioRunToOpen);
+    if (studioRunToOpen !== null) void openFinishedStudioSet(studioRunToOpen);
   }, [studioRunToOpen]);
   const minimapItems = deriveTimelineMinimapItems(rows);
   const minimapRowIndices = minimapItems.map((item) => item.rowIndex);
