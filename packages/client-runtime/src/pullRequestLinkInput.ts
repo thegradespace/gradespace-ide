@@ -68,6 +68,19 @@ interface ResolvedLink {
   readonly url: string;
 }
 
+/** The link for a thread started from a change request URL; null when the URL names none. */
+export function pullRequestLinkOfUrl(url: string): ResolvedLink | null {
+  const link = sourceControlClients.parseChangeRequestUrl(url)?.link;
+  return link === undefined
+    ? null
+    : {
+        host: link.host,
+        repository: link.repository,
+        number: link.number,
+        url: canonicalizeGitCafePullRequestUrl(url),
+      };
+}
+
 export function resolveLinkPullRequestInput(
   input: {
     readonly reference: string;

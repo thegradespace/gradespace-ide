@@ -6,6 +6,7 @@
  * @module scheduledTasks/eventTriggers
  */
 import {
+  CommandId,
   type ProjectId,
   type PullRequestListCursors,
   type PullRequestListEntry,
@@ -350,6 +351,42 @@ const make = Effect.gen(function* () {
   });
 
   /**
+   * The new thread is about this pull request, so it is linked to it: the pull request then
+   * shows the thread, and a failing-checks task can follow it.
+   */
+  const linkPullRequest = (
+    task: ScheduledTask,
+    threadId: ThreadId | null,
+    entry: PullRequestListEntry,
+  ) =>
+    threadId === null
+      ? Effect.void
+      : orchestrator
+          .dispatch({
+            type: "thread.pull-request.link",
+            commandId: CommandId.make(
+              `server:event-task-pull-request:${task.id}:${pullRequestKey("pr", entry)}`,
+            ),
+            threadId,
+            host: entry.host,
+            repository: entry.repository,
+            number: entry.number,
+            url: entry.url,
+            source: "agent",
+          })
+          .pipe(
+            Effect.catchCause((cause) =>
+              Cause.hasInterruptsOnly(cause)
+                ? Effect.interrupt
+                : Effect.logWarning("Could not link a pull request to its event task's thread", {
+                    taskId: task.id,
+                    threadId,
+                    cause,
+                  }),
+            ),
+          );
+
+  /**
    * Pull request listings put the most recently updated first, so a new one can sit behind any
    * number of older ones updated since. One is never updated before it was created, so read on
    * until every repository on the page has a row last updated before the mark.
@@ -497,7 +534,7 @@ const make = Effect.gen(function* () {
     });
     for (const { entry, created } of plan.fire) {
       const key = keyOf(entry);
-      yield* fire(
+      const threadId = yield* fire(
         task,
         "pull_request_opened",
         { key, fields: pullRequestFields(entry) },
@@ -506,6 +543,7 @@ const make = Effect.gen(function* () {
       );
       yield* markSeen(task.id, [key], now);
       yield* setMark(task.id, created);
+      yield* linkPullRequest(task, threadId, entry);
     }
     yield* noteLimit(task, plan.limited);
   });
@@ -551,8 +589,15 @@ const make = Effect.gen(function* () {
     });
     for (const entry of plan.fire) {
       const key = keyOf(entry);
-      yield* fire(task, "review_requested", { key, fields: pullRequestFields(entry) }, null, now);
+      const threadId = yield* fire(
+        task,
+        "review_requested",
+        { key, fields: pullRequestFields(entry) },
+        null,
+        now,
+      );
       yield* markSeen(task.id, [key], now);
+      yield* linkPullRequest(task, threadId, entry);
     }
     yield* noteLimit(task, plan.limited);
   });

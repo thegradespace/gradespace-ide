@@ -42,6 +42,7 @@ import { useTheme } from "../../ui/theme.ts";
 import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { ENVIRONMENT_MACHINE_SYMBOLS } from "../home/ThreadListRow.tsx";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
+import { PendingReviewComments } from "../review/PendingReviewComments.tsx";
 import { Composer } from "../thread/Composer.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
 import { ProjectCloneBanner } from "./ProjectCloneBanner.tsx";
@@ -529,6 +530,14 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
           />
         </View>
       ) : null}
+      {threadRef === null ? null : (
+        <PendingReviewComments
+          threadRef={threadRef}
+          paddingLeft={insets.left + 12}
+          paddingRight={insets.right + 12}
+          paddingBottom={8}
+        />
+      )}
       {threadRef === null || project === null ? null : (
         <Composer
           threadRef={threadRef}

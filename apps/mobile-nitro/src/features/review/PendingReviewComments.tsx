@@ -7,16 +7,31 @@ import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 
+const ignorePress = () => {};
+
 /** apps/mobile's review comment chips in the draft: each opens review, or comes out of the draft. */
 export function PendingReviewComments(props: {
   readonly threadRef: ScopedThreadRef;
-  readonly onOpenReview: () => void;
+  /** Absent where there is no review to open, as on a thread not yet sent. */
+  readonly onOpenReview?: () => void;
+  readonly paddingLeft?: number;
+  readonly paddingRight?: number;
+  readonly paddingBottom?: number;
 }) {
   const theme = useTheme();
   const comments = useAtomValue(pendingReviewCommentsAtom(props.threadRef));
   if (comments.length === 0) return null;
   return (
-    <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+    <View
+      layout={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 6,
+        paddingLeft: props.paddingLeft ?? 0,
+        paddingRight: props.paddingRight ?? 0,
+        paddingBottom: props.paddingBottom ?? 0,
+      }}
+    >
       {comments.map(({ record }) => (
         <View
           key={record.contextId}
@@ -24,7 +39,7 @@ export function PendingReviewComments(props: {
           style={{ background: theme.glassFallback, cornerRadius: 18, borderColor: theme.border }}
         >
           <Pressable
-            onPress={props.onOpenReview}
+            onPress={props.onOpenReview ?? ignorePress}
             layout={{ flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12 }}
           >
             <Icon name="text.bubble" size={12} color={theme.foreground} />

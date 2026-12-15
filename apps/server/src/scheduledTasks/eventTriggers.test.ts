@@ -226,6 +226,7 @@ it.effect("starts runs only for what happens after an event task first looks", (
     yield* TestClock.setTime(T0);
     const sql = yield* SqlClient.SqlClient;
     const look = yield* Ref.make<Effect.Effect<void>>(Effect.void);
+    const dispatched = yield* Ref.make<ReadonlyArray<unknown>>([]);
     const launches = yield* Ref.make<
       ReadonlyArray<{
         readonly projectId: string;
@@ -301,6 +302,8 @@ it.effect("starts runs only for what happens after an event task first looks", (
           ),
       }),
       Layer.mock(Orchestrator.OrchestratorV2)({
+        dispatch: (command) =>
+          Ref.update(dispatched, (all) => [...all, command]).pipe(Effect.as({} as never)),
         streamDomainEvents: Stream.fromQueue(events).pipe(
           Stream.tap((event) =>
             event.type === "thread.created" ? Queue.offer(handled, undefined) : Effect.void,
@@ -442,6 +445,20 @@ it.effect("starts runs only for what happens after an event task first looks", (
         "scheduled-task:scheduled-task:reviews:event:review:github.com/acme/reviews#2",
       ]);
       expect(yield* launchedIn("project-broken")).toEqual([]);
+      // The thread a pull request started is linked to it.
+      expect(yield* Ref.get(dispatched)).toEqual([
+        {
+          type: "thread.pull-request.link",
+          commandId:
+            "server:event-task-pull-request:scheduled-task:reviews:pr:github.com/acme/reviews#2",
+          threadId: expect.stringMatching(/^thread:launched-/),
+          host: "github.com",
+          repository: "acme/reviews",
+          number: 2,
+          url: "https://github.com/acme/reviews/pull/2",
+          source: "agent",
+        },
+      ]);
 
       // The next look starts the two the limit left, and after that nothing is new.
       yield* nextLook;
