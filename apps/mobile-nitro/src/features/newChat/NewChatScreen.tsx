@@ -390,10 +390,15 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   const accessory =
     project === null ? null : (
       // The composer stacks this 6pt above the bar; apps/mobile leaves 4.
-      <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
-        {editing ? contextControls : null}
-        {isScratchDraft ? null : workspaceControls}
-      </View>
+      <>
+        {/* Inside the composer's stack, where the thread screen puts it: the composer floats over
+            anything laid out before it. */}
+        {threadRef === null ? null : <PendingReviewComments threadRef={threadRef} />}
+        <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
+          {editing ? contextControls : null}
+          {isScratchDraft ? null : workspaceControls}
+        </View>
+      </>
     );
   const headingText = { fontSize: 24, fontWeight: "medium", color: theme.foreground } as const;
   return (
@@ -530,14 +535,6 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
           />
         </View>
       ) : null}
-      {threadRef === null ? null : (
-        <PendingReviewComments
-          threadRef={threadRef}
-          paddingLeft={insets.left + 12}
-          paddingRight={insets.right + 12}
-          paddingBottom={8}
-        />
-      )}
       {threadRef === null || project === null ? null : (
         <Composer
           threadRef={threadRef}

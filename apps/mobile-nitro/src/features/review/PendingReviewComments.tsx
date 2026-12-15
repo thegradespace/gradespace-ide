@@ -14,24 +14,12 @@ export function PendingReviewComments(props: {
   readonly threadRef: ScopedThreadRef;
   /** Absent where there is no review to open, as on a thread not yet sent. */
   readonly onOpenReview?: () => void;
-  readonly paddingLeft?: number;
-  readonly paddingRight?: number;
-  readonly paddingBottom?: number;
 }) {
   const theme = useTheme();
   const comments = useAtomValue(pendingReviewCommentsAtom(props.threadRef));
   if (comments.length === 0) return null;
   return (
-    <View
-      layout={{
-        flexDirection: "row",
-        flexWrap: "wrap",
-        gap: 6,
-        paddingLeft: props.paddingLeft ?? 0,
-        paddingRight: props.paddingRight ?? 0,
-        paddingBottom: props.paddingBottom ?? 0,
-      }}
-    >
+    <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
       {comments.map(({ record }) => (
         <View
           key={record.contextId}
