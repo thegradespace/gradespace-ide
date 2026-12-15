@@ -392,8 +392,9 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
       // The composer stacks this 6pt above the bar; apps/mobile leaves 4.
       <>
         {/* Inside the composer's stack, where the thread screen puts it: the composer floats over
-            anything laid out before it. */}
-        {threadRef === null ? null : <PendingReviewComments threadRef={threadRef} />}
+            anything laid out before it. The Duo's keyboard leaves no room for it above the pickers:
+            it would sit under the navigation bar, so it waits there for the keyboard to close. */}
+        {threadRef === null || editing ? null : <PendingReviewComments threadRef={threadRef} />}
         <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
           {editing ? contextControls : null}
           {isScratchDraft ? null : workspaceControls}
