@@ -105,10 +105,11 @@ it.each([
         file: expect.stringMatching(/^[a-f0-9]{8}$/),
       },
     ]);
-    expect(
-      NodeFS.statSync(NodePath.join(resources, "server-compile-cache", manifest.entries[0].file))
-        .size,
-    ).toBeGreaterThan(0);
+    for (const entry of manifest.entries) {
+      const stat = NodeFS.statSync(NodePath.join(resources, "server-compile-cache", entry.file));
+      expect(stat.size).toBeGreaterThan(0);
+      expect(stat.mode & 0o044).toBe(0o044);
+    }
   } finally {
     NodeFS.rmSync(root, { recursive: true, force: true });
   }

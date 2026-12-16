@@ -170,6 +170,8 @@ export async function generatePreparedServerCache(resourcesInput: string): Promi
       const key = cacheKey(active, NodePath.join(dist, file));
       if (!NodeFS.existsSync(NodePath.join(active, key))) return [];
       NodeFS.copyFileSync(NodePath.join(active, key), NodePath.join(prepared, key));
+      // Node writes cache files owner-only, but an app installed by an administrator is run by other accounts.
+      NodeFS.chmodSync(NodePath.join(prepared, key), 0o644);
       return [{ module: `${archive}/apps/server/dist/${file}`, file: key }];
     });
   if (![cli, server].every((file) => entries.some((entry) => entry.module.endsWith(`/${file}`))))
