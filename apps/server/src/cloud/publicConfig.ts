@@ -233,6 +233,3 @@ export const cloudAuthMode = resolveCloudAuthMode({
 });
 
 export const hasCloudPublicConfig = cloudAuthMode !== null;
-
-/** An owner-mode relay only delivers agent activity; it provisions no tunnels. */
-export const hasManagedTunnelConfig = cloudAuthMode === "clerk";
