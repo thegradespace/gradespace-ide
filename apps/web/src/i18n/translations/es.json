@@ -6247,6 +6247,8 @@
   "4b7dbf58080ff51b": "Cambiar el tamaño del viewport desde el borde inferior",
   "cf35ea137abe2ac4": "Cambiar el tamaño del viewport desde la esquina inferior izquierda",
   "040f1a995e264cab": "Cambiar el tamaño del viewport desde la esquina inferior derecha",
+  "08b9e2166464b76e": "Las llaves de acceso no funcionan en este navegador",
+  "d59612101bd94b8f": "Elige otra forma de iniciar sesión en esta página, como una contraseña o un código.",
   "3d1db0ef8c9b40a6": "La página copió texto",
   "a8dcf2b2c9819649": "Copiar",
   "58b82eb1b1c08051": ["Se descargó ", ["fileName"]],

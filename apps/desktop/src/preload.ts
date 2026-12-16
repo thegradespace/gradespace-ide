@@ -591,6 +591,17 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       return () =>
         ipcRenderer.removeListener(IpcChannels.PREVIEW_OPEN_LINK_CHANNEL, wrappedListener);
     },
+    onPasskeyUnavailable: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, tabId: unknown) => {
+        if (typeof tabId === "string") listener(tabId);
+      };
+      ipcRenderer.on(IpcChannels.PREVIEW_PASSKEY_UNAVAILABLE_CHANNEL, wrappedListener);
+      return () =>
+        ipcRenderer.removeListener(
+          IpcChannels.PREVIEW_PASSKEY_UNAVAILABLE_CHANNEL,
+          wrappedListener,
+        );
+    },
     onFindResult: (listener) => {
       const wrappedListener = (_event: Electron.IpcRendererEvent, findEvent: unknown) => {
         if (typeof findEvent !== "object" || findEvent === null) return;

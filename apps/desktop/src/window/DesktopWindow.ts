@@ -39,6 +39,7 @@ import {
 } from "../ipc/channels.ts";
 import {
   PASSKEY_BRIDGE_ARGUMENT,
+  PASSKEY_FALLBACK_ARGUMENT,
   PRIMARY_PASTE_DISABLED_ARGUMENT,
 } from "../preview/GuestProtocol.ts";
 import * as PreviewManager from "../preview/Manager.ts";
@@ -654,10 +655,10 @@ export const make = Effect.gen(function* () {
       // Default mode keys zoom by host across the partition and resets it to app zoom on every
       // cross-document commit; isolated keeps each tab's zoom on its own frame across navigations.
       webPreferences.zoomMode = "isolated";
-      if (previewPasskeys.bridgeEnabled) {
+      if (previewPasskeys.bridgeEnabled || previewPasskeys.fallbackEnabled) {
         webPreferences.additionalArguments = [
           ...(webPreferences.additionalArguments ?? []),
-          PASSKEY_BRIDGE_ARGUMENT,
+          previewPasskeys.bridgeEnabled ? PASSKEY_BRIDGE_ARGUMENT : PASSKEY_FALLBACK_ARGUMENT,
         ];
       }
       if (!primaryPaste.enabled) {
