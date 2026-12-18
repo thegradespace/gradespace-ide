@@ -276,13 +276,13 @@
     ["reason"],
     " Für diesen Tab kannst du weiterhin den gestreamten Browser verwenden."
   ],
-  "dfeb121b3d5b58c6": ["T3 Code auf ", ["environment"], " aktualisieren"],
+  "b19b81fb6a8203e5": ["GS auf ", ["environment"], " aktualisieren"],
   "75468727bc97f171": ["Keine Verbindung zu ", ["environment"]],
   "ef0966762e0bc8a2": [["host"], " nicht erreichbar"],
-  "af5b12bdf2165f3d": [
+  "8c1d11c465fa509f": [
     "Auf ",
     ["environment"],
-    " läuft eine T3-Code-Version, die ihre localhost-Seiten nicht auf diesem Gerät öffnen kann. Aktualisiere sie dort und versuche es dann erneut."
+    " läuft eine GS-Version, die ihre localhost-Seiten nicht auf diesem Gerät öffnen kann. Aktualisiere sie dort und versuche es dann erneut."
   ],
   "e0024a2eaf9b5531": [
     "Seiten auf dem localhost von ",
@@ -340,43 +340,53 @@
     ],
     " angemeldet"
   ],
-  "dc169b011b0738a6": [
+  "f6564f57d0cdfab5": [
     ["device"],
     " hat sich über ",
     ["product"],
-    " verbunden. Warst du das nicht, entferne es in T3 Code auf diesem Computer unter Einstellungen → Zugriff."
+    " verbunden. Wenn du das nicht warst, entferne es in GS ",
+    "auf diesem Computer",
+    " unter Einstellungen → Zugriff."
   ],
-  "c8b9648b261cadc6": [
+  "94bca1886899db14": [
+    "Über ",
+    ["product"],
+    " verbunden: ",
     [
       "count",
       "plural",
       {
-        "one": [["count"], " Gerät hat"],
-        "other": [["count"], " Geräte haben"]
+        "one": [["count"], " Gerät"],
+        "other": [["count"], " Geräte"]
       }
     ],
-    " sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne sie in T3 Code auf diesem Computer unter Einstellungen → Zugriff."
+    ". Wenn du das nicht warst, entferne sie in GS ",
+    "auf diesem Computer",
+    " unter Einstellungen → Zugriff."
   ],
-  "264a434905bff2fe": [
+  "67010a5a3f8f2a5b": [
     ["device"],
     " hat sich über ",
     ["product"],
-    " verbunden. Warst du das nicht, entferne es in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
+    " verbunden. Wenn du das nicht warst, entferne es in GS ",
+    "auf jedem Computer",
+    " unter Einstellungen → Zugriff."
   ],
-  "6d9f3fb9c7f97392": [
+  "bce4eca27aa16ff7": [
+    "Über ",
+    ["product"],
+    " verbunden: ",
     [
       "count",
       "plural",
       {
-        "one": [["count"], " Gerät hat"],
-        "other": [["count"], " Geräte haben"]
+        "one": [["count"], " Gerät"],
+        "other": [["count"], " Geräte"]
       }
     ],
-    " sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne sie in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
+    ". Wenn du das nicht warst, entferne sie in GS ",
+    "auf jedem Computer",
+    " unter Einstellungen → Zugriff."
   ],
   "1b724aa461039271": "Ablehnen",
   "24cb27df6ff1c9fc": "Genehmigen",
@@ -638,10 +648,10 @@
   "20de429f218cecde": [["name"], " ist überlastet"],
   "cc68f10e6c5a1150": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt, und reagieren eventuell nicht mehr. Den größten Agent zu stoppen hilft den übrigen.",
   "86bfd4007360f1b2": "Agents schlagen fehl, sobald die Festplatte voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
-  "54088d2b7b56b87b": [
+  "dae7dc4d0d455944": [
     "Noch ",
     ["free"],
-    " frei, wo T3 Code seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
+    " frei, wo GS seine Daten und Worktrees speichert. Agenten schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
   ],
   "79c1175191d93fb9": "Die Arbeit wartet die meiste Zeit auf eine freie CPU, daher laufen Agents und Builds langsam.",
   "a6932d527b6e3772": "Die Arbeit wartet die meiste Zeit auf Lese- und Schreibzugriffe der Festplatte, daher laufen Agents langsam.",
@@ -1085,7 +1095,7 @@
   "06f372b474ad4cc7": "Umgebung offline",
   "d499607681259951": "Verbinde dich erneut, um Issues zu laden.",
   "9d4dd7d1d3c2c1bf": "Issues nicht verfügbar",
-  "129754340233135d": "Aktualisiere den T3-Code-Server der Umgebung, um Issues zu durchsuchen.",
+  "b03d9b2283eefaba": "Aktualisiere den GS-Server der Umgebung, um Issues zu durchsuchen.",
   "a20baba0c6f9c47f": "Umgebung verbinden",
   "6302509a41c43566": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Issues zu durchsuchen.",
   "ee07a37a7d4fa36f": "Die nächste Seite konnte nicht geladen werden.",
@@ -2480,7 +2490,11 @@
   "4453bd64f3953ed4": ["Konfigurationsordner, z. B. ", ["path"]],
   "200b118f02777c45": "Hinzufügen",
   "a7ddc2e3231f2462": "Umgebungen aktualisieren",
-  "b7a9f45c51f95881": ["Melde dich bei deinem T3-Konto an, um ", ["product"], " einzurichten."],
+  "380cc129d048f94c": [
+    "Melde dich bei deinem Gradespace-Konto an, um ",
+    ["product"],
+    " einzurichten."
+  ],
   "ec88a8212d95fe67": "Nicht mehr anzeigen",
   "f340e3b7ed882d90": [
     "Er bleibt in deinem ",
@@ -2586,7 +2600,7 @@
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
   "0c642bfe7530bfda": "Wenn du darum bittest, siehst du einen kurzen Bericht und sendest ihn, wenn du zustimmst.",
   "7649181bd2173f19": "Automatisch",
-  "1c3550ca6f3e631a": "Agenten melden auch selbstständig Probleme mit T3 Code, auf die sie stoßen.",
+  "9d88af63f0207669": "Agenten melden auch selbstständig Probleme mit GS, auf die sie stoßen.",
   "6274c9c302ffafc6": "Seitenleiste",
   "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
   "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
@@ -2594,7 +2608,7 @@
   "1c1929d5704758d3": "Verknüpfte Umgebungen",
   "c7bf5f50c9f01bd4": "Lass Agenten auf einem Rechner auf deinen anderen Rechnern arbeiten und deren Agenten auf ihm. Schalte es für jeden Rechner ein. Solange es aus ist, startet nichts Neues über eine Verknüpfung; laufende Aufgaben werden beendet.",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
-  "852caba091be79ab": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
+  "76aa7104a9b241cb": "Auf einem Mac neue Worktrees aus einem im Gradespace-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
   "e1a4b3a9c01fb95a": "Berichte gehen an das Gradespace-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "e16a9dad2a2b646f": "Verbinde eine Umgebung, um ihre Betas auszuprobieren.",
   "115808deb6cce3ae": "Beta: Agenten-Feedback",
@@ -3040,7 +3054,7 @@
   "ed2b58aa84b4ca1c": "Wach halten, während Agenten arbeiten",
   "6422aaf10e826a7a": "Verhindern, dass der Computer in den Ruhezustand wechselt, während Agenten arbeiten. Das Zuklappen eines Laptops versetzt ihn trotzdem in den Ruhezustand.",
   "b35682794f0edef1": "Verbindungen",
-  "e629567149ce1724": "T3-Konto",
+  "661fa4a26cdb8477": "Gradespace-Konto",
   "d29aa6295b2ed960": "anmelden",
   "15368ca423bc9cd5": "abmelden",
   "d84e696bb1658803": "login",
@@ -3847,7 +3861,7 @@
   "6d49600afc9dede2": "Keine wartenden Nachrichten in dieser Warteschlange.",
   "509a461bc24d0107": "Anhänge",
   "7ac271fd763812bc": "Eingereihte Nachricht",
-  "202218c66cf95127": "Von T3 Code gesendet",
+  "822251bd6c2acd8b": "Von GS gesendet",
   "79dc8f0e03d92a29": "Wird bearbeitet",
   "a4a5a4c55a65e00d": ["Aktionen für eingereihte Nachricht ", ["number"]],
   "30acc752519ca54c": "Jetzt senden",
@@ -11295,12 +11309,6 @@
   "89fa6f877bacfaa4": "Browser-Tab konnte nicht geöffnet werden",
   "c2e9b932ea44799a": "Bild-in-Bild beenden",
   "ae2afe28c1d8d481": "Bild-in-Bild",
-  "b19b81fb6a8203e5": ["GS auf ", ["environment"], " aktualisieren"],
-  "8c1d11c465fa509f": [
-    "Auf ",
-    ["environment"],
-    " läuft eine GS-Version, die ihre localhost-Seiten nicht auf diesem Gerät öffnen kann. Aktualisiere sie dort und versuche es dann erneut."
-  ],
   "ca6caf15eddf0fb3": "Der Upload wurde abgelehnt.",
   "1e1462aa94650d01": "Der Download konnte nicht gespeichert werden",
   "e0dba26c06830eb7": "Dateien auswählen",
@@ -11329,11 +11337,6 @@
       "t": "s"
     }
   },
-  "380cc129d048f94c": [
-    "Melde dich bei deinem Gradespace-Konto an, um ",
-    ["product"],
-    " einzurichten."
-  ],
   "3cdd16c374792c80": "Hilft dem GS-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeitangaben, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, aber nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Info > Diagnose ändern.",
   "53d86c6c1d6bd54c": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
   "ed5a32eddd489a9d": "Warten auf die Verbindung des Rechners",
@@ -11380,54 +11383,6 @@
   "607d719bf7cd6933": [["environment"], " aktivieren"],
   "a35685d9ad9de747": "Verknüpfte Cloud-Umgebungen werden geladen.",
   "91ca3ba7b2f9d6b6": "Keine weiteren verknüpften Cloud-Umgebungen.",
-  "f6564f57d0cdfab5": [
-    ["device"],
-    " hat sich über ",
-    ["product"],
-    " verbunden. Wenn du das nicht warst, entferne es in GS ",
-    "auf diesem Computer",
-    " unter Einstellungen → Zugriff."
-  ],
-  "94bca1886899db14": [
-    "Über ",
-    ["product"],
-    " verbunden: ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Gerät"],
-        "other": [["count"], " Geräte"]
-      }
-    ],
-    ". Wenn du das nicht warst, entferne sie in GS ",
-    "auf diesem Computer",
-    " unter Einstellungen → Zugriff."
-  ],
-  "67010a5a3f8f2a5b": [
-    ["device"],
-    " hat sich über ",
-    ["product"],
-    " verbunden. Wenn du das nicht warst, entferne es in GS ",
-    "auf jedem Computer",
-    " unter Einstellungen → Zugriff."
-  ],
-  "bce4eca27aa16ff7": [
-    "Über ",
-    ["product"],
-    " verbunden: ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Gerät"],
-        "other": [["count"], " Geräte"]
-      }
-    ],
-    ". Wenn du das nicht warst, entferne sie in GS ",
-    "auf jedem Computer",
-    " unter Einstellungen → Zugriff."
-  ],
   "30da3cd3e5597bc9": "Was du versuchen kannst",
   "561f8e3097bf9636": ["Details für ", ["environment"], " einklappen"],
   "e3bd74271920fc48": ["Details für ", ["environment"], " ausklappen"],
@@ -11653,11 +11608,6 @@
   "ef828d970029674c": "Sonstiges",
   "a14aa0dc0c11fb04": "Chats, die du hier auf einem beliebigen Gerät startest, erscheinen in diesem Arbeitsbereich.",
   "da26d922c7e1895b": ["Stopp für ", ["name"], " erzwingen"],
-  "dae7dc4d0d455944": [
-    "Noch ",
-    ["free"],
-    " frei, wo GS seine Daten und Worktrees speichert. Agenten schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
-  ],
   "c4664e872a13bbbb": "Threads nach Umgebung filtern",
   "52df2c66071357de": "Threads nach Projekt filtern",
   "e0b74d6b4e32d3af": "Thread-Filter zurücksetzen",
@@ -11720,7 +11670,6 @@
   "6fe4f3dc8564a2e4": "Weitere Issues werden geladen",
   "916ef61df1b2381a": "Laden weiterer Issues wiederholen",
   "ceb3277ddbff1866": "Weitere Issues laden",
-  "b03d9b2283eefaba": "Aktualisiere den GS-Server der Umgebung, um Issues zu durchsuchen.",
   "c0a2d58ea50122a3": "Der Tracker hat es abgelehnt.",
   "53ed925b476e251c": ["An ", ["issue"], " arbeiten"],
   "1f4b6d3f5d320942": "Browser öffnen",
@@ -12522,7 +12471,6 @@
     " auf der Anmeldeseite ein."
   ],
   "b10ae6065e6c2f3f": "Auf dieser Plattform nicht verfügbar",
-  "661fa4a26cdb8477": "Gradespace-Konto",
   "2c4a1f91841daf05": "Ein Thread, gleiche Unterhaltung",
   "f6073c3a3b8a7b7a": "Ein Thread, neue Sitzung",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -12622,8 +12570,6 @@
   "1c86fec6cd534e04": [["item"], " nach hinten verschieben"],
   "7a9aecbb0df4bf6b": [["item"], " nach ", ["line"], " verschieben"],
   "2c1b72057929c0eb": [["item"], " entfernen"],
-  "76aa7104a9b241cb": "Auf einem Mac neue Worktrees aus einem im Gradespace-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
-  "9d88af63f0207669": "Agenten melden auch selbstständig Probleme mit GS, auf die sie stoßen.",
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
@@ -13189,7 +13135,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " Tokens"],
   "a2195e7a986c1341": "Ausstehend",
   "c2cd1abeed1da46d": "Kontextkomprimierung",
-  "822251bd6c2acd8b": "Von GS gesendet",
   "c37f986818531665": "Ausstehende Nachricht bearbeiten",
   "de5331276861cb54": "Nachricht kopieren",
   "afe99176d9110617": "Ab dieser Antwort forken",

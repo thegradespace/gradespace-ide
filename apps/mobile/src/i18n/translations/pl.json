@@ -278,12 +278,12 @@
   "82bcca755b3375da": "Tunel podglądu jest tam wyłączony, więc jego lokalne serwery otwierają się tylko w przesyłanej przeglądarce.",
   "02149a5e94cf92b9": "To urządzenie nie może otwierać stron localhost",
   "01e9eeba94f16e47": [["reason"], " Nadal możesz używać przesyłanej przeglądarki dla tej karty."],
-  "dfeb121b3d5b58c6": ["Zaktualizuj T3 Code na ", ["environment"]],
+  "b19b81fb6a8203e5": ["Update GS on ", ["environment"]],
   "75468727bc97f171": ["Brak połączenia z ", ["environment"]],
   "ef0966762e0bc8a2": ["Nie można połączyć się z ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "8c1d11c465fa509f": [
     ["environment"],
-    " uruchamia wersję T3 Code, która nie może otwierać swoich stron localhost na tym urządzeniu. Zaktualizuj ją tam, a następnie spróbuj ponownie."
+    " runs a version of GS that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     "Strony na localhoście ",
@@ -342,47 +342,55 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "f6564f57d0cdfab5": [
     ["device"],
     " połączyło się przez ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na tamtym komputerze",
+    " w Ustawienia → Dostęp."
   ],
-  "c8b9648b261cadc6": [
+  "94bca1886899db14": [
     [
       "count",
       "plural",
       {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
+        "one": [["count"], " urządzenie połączyło się"],
+        "few": [["count"], " urządzenia połączyły się"],
+        "many": [["count"], " urządzeń połączyło się"],
+        "other": [["count"], " urządzenia połączyło się"]
       }
     ],
     " przez ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na tamtym komputerze",
+    " w Ustawienia → Dostęp."
   ],
-  "264a434905bff2fe": [
+  "67010a5a3f8f2a5b": [
     ["device"],
     " połączyło się przez ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na każdym komputerze",
+    " w Ustawienia → Dostęp."
   ],
-  "6d9f3fb9c7f97392": [
+  "bce4eca27aa16ff7": [
     [
       "count",
       "plural",
       {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
+        "one": [["count"], " urządzenie połączyło się"],
+        "few": [["count"], " urządzenia połączyły się"],
+        "many": [["count"], " urządzeń połączyło się"],
+        "other": [["count"], " urządzenia połączyło się"]
       }
     ],
     " przez ",
     ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+    ". Jeśli to nie Ty, usuń je w GS ",
+    "na każdym komputerze",
+    " w Ustawienia → Dostęp."
   ],
   "1b724aa461039271": "Odmów",
   "24cb27df6ff1c9fc": "Zatwierdź",
@@ -691,10 +699,10 @@
   "20de429f218cecde": [["name"], " jest przeciążona"],
   "cc68f10e6c5a1150": "Agenci ciągle czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego agenta pomoże pozostałym.",
   "86bfd4007360f1b2": "Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.",
-  "54088d2b7b56b87b": [
-    "Zostało ",
+  "dae7dc4d0d455944": [
+    "Pozostało ",
     ["free"],
-    " tam, gdzie T3 Code trzyma dane i worktree. Gdy miejsce się skończy, agenci przestaną działać. Usuń niepotrzebne worktree."
+    " w miejscu, gdzie GS przechowuje dane i worktree. Agenci przestaną działać, gdy miejsce się skończy. Usuń worktree, których już nie potrzebujesz."
   ],
   "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
   "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
@@ -1178,7 +1186,7 @@
   "06f372b474ad4cc7": "Środowisko offline",
   "d499607681259951": "Połącz ponownie, aby wczytać zgłoszenia.",
   "9d4dd7d1d3c2c1bf": "Zgłoszenia niedostępne",
-  "129754340233135d": "Zaktualizuj serwer T3 Code środowiska, aby przeglądać zgłoszenia.",
+  "b03d9b2283eefaba": "Zaktualizuj serwer GS środowiska, aby przeglądać zgłoszenia.",
   "a20baba0c6f9c47f": "Połącz środowisko",
   "6302509a41c43566": "Dodaj środowisko w Ustawieniach, aby przeglądać jego zgłoszenia.",
   "ee07a37a7d4fa36f": "Pobranie następnej strony nie powiodło się.",
@@ -2650,7 +2658,7 @@
   "4453bd64f3953ed4": ["Folder konfiguracji, np. ", ["path"]],
   "200b118f02777c45": "Dodaj",
   "a7ddc2e3231f2462": "Odśwież środowiska",
-  "b7a9f45c51f95881": ["Zaloguj się do swojego konta T3, aby skonfigurować ", ["product"], "."],
+  "380cc129d048f94c": ["Sign in to your Gradespace account to set up ", ["product"], "."],
   "ec88a8212d95fe67": "Nie pokazuj tego ponownie",
   "f340e3b7ed882d90": [
     "Pozostaje na Twoim koncie ",
@@ -2754,7 +2762,7 @@
   "67b629d0f2dcabdb": "Gdy zapytam",
   "0c642bfe7530bfda": "Gdy zapytasz, widzisz krótki raport i wysyłasz go po zatwierdzeniu.",
   "7649181bd2173f19": "Automatycznie",
-  "1c3550ca6f3e631a": "Agenci zgłaszają też samodzielnie problemy T3 Code, na które trafiają.",
+  "9d88af63f0207669": "Agents also report GS problems they hit on their own.",
   "6274c9c302ffafc6": "Pasek boczny",
   "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",
   "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
@@ -2762,7 +2770,7 @@
   "1c1929d5704758d3": "Powiązane środowiska",
   "c7bf5f50c9f01bd4": "Pozwól agentom na maszynie pracować na Twoich innych maszynach, a ich agentom na niej. Włącz to dla każdej maszyny. Gdy wyłączone, nic nowego nie startuje przez łącze; działające zadania się kończą.",
   "eaa192350a5a77de": "Szybki checkout worktree",
-  "852caba091be79ab": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym T3 zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
+  "76aa7104a9b241cb": "On a Mac, clone new worktrees from a checkout cached in the Gradespace home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "e1a4b3a9c01fb95a": "Raporty trafiają do zespołu Gradespace. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "115808deb6cce3ae": "Beta: Feedback agentów",
@@ -3194,7 +3202,7 @@
   "ed2b58aa84b4ca1c": "Nie usypiaj, gdy pracują agenci",
   "6422aaf10e826a7a": "Powstrzymuj komputer przed usypianiem, gdy pracują agenci. Zamknięcie pokrywy laptopa nadal go usypia.",
   "b35682794f0edef1": "Połączenia",
-  "e629567149ce1724": "Konto T3",
+  "661fa4a26cdb8477": "Konto Gradespace",
   "d29aa6295b2ed960": "zaloguj się",
   "15368ca423bc9cd5": "wyloguj się",
   "d84e696bb1658803": "logowanie",
@@ -4016,7 +4024,7 @@
   "6d49600afc9dede2": "Brak wiadomości czekających w tej kolejce.",
   "509a461bc24d0107": "Załączniki",
   "7ac271fd763812bc": "Wiadomość w kolejce",
-  "202218c66cf95127": "Wysłane przez T3 Code",
+  "822251bd6c2acd8b": "Sent by GS",
   "79dc8f0e03d92a29": "Edytowanie",
   "a4a5a4c55a65e00d": ["Działania dla wiadomości w kolejce ", ["number"]],
   "30acc752519ca54c": "Wyślij teraz",
@@ -12265,11 +12273,6 @@
   "89fa6f877bacfaa4": "Nie można otworzyć karty przeglądarki",
   "c2e9b932ea44799a": "Wyjdź z obrazu w obrazie",
   "ae2afe28c1d8d481": "Obraz w obrazie",
-  "b19b81fb6a8203e5": ["Update GS on ", ["environment"]],
-  "8c1d11c465fa509f": [
-    ["environment"],
-    " runs a version of GS that can't open its localhost pages on this device. Update it there, then try again."
-  ],
   "ca6caf15eddf0fb3": "Wysyłka została odrzucona.",
   "1e1462aa94650d01": "Nie udało się zapisać pobrania",
   "e0dba26c06830eb7": "Wybierz pliki",
@@ -12298,7 +12301,6 @@
       "t": "s"
     }
   },
-  "380cc129d048f94c": ["Sign in to your Gradespace account to set up ", ["product"], "."],
   "3cdd16c374792c80": "Pomaga zespołowi GS naprawiać problemy z połączeniem. Trace zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O aplikacji > Diagnostyka.",
   "53d86c6c1d6bd54c": "Dodaj go tylko wtedy, gdy komputer pokazuje ten kod.",
   "ed5a32eddd489a9d": "Oczekiwanie na połączenie komputera",
@@ -12340,56 +12342,6 @@
   "607d719bf7cd6933": ["Włącz ", ["environment"]],
   "a35685d9ad9de747": "Wczytywanie połączonych środowisk chmurowych.",
   "91ca3ba7b2f9d6b6": "Brak dodatkowych połączonych środowisk chmurowych.",
-  "f6564f57d0cdfab5": [
-    ["device"],
-    " połączyło się przez ",
-    ["product"],
-    ". Jeśli to nie Ty, usuń je w GS ",
-    "na tamtym komputerze",
-    " w Ustawienia → Dostęp."
-  ],
-  "94bca1886899db14": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " urządzenie połączyło się"],
-        "few": [["count"], " urządzenia połączyły się"],
-        "many": [["count"], " urządzeń połączyło się"],
-        "other": [["count"], " urządzenia połączyło się"]
-      }
-    ],
-    " przez ",
-    ["product"],
-    ". Jeśli to nie Ty, usuń je w GS ",
-    "na tamtym komputerze",
-    " w Ustawienia → Dostęp."
-  ],
-  "67010a5a3f8f2a5b": [
-    ["device"],
-    " połączyło się przez ",
-    ["product"],
-    ". Jeśli to nie Ty, usuń je w GS ",
-    "na każdym komputerze",
-    " w Ustawienia → Dostęp."
-  ],
-  "bce4eca27aa16ff7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " urządzenie połączyło się"],
-        "few": [["count"], " urządzenia połączyły się"],
-        "many": [["count"], " urządzeń połączyło się"],
-        "other": [["count"], " urządzenia połączyło się"]
-      }
-    ],
-    " przez ",
-    ["product"],
-    ". Jeśli to nie Ty, usuń je w GS ",
-    "na każdym komputerze",
-    " w Ustawienia → Dostęp."
-  ],
   "30da3cd3e5597bc9": "Co spróbować",
   "561f8e3097bf9636": ["Zwiń szczegóły ", ["environment"]],
   "e3bd74271920fc48": ["Rozwiń szczegóły ", ["environment"]],
@@ -12622,11 +12574,6 @@
   "ef828d970029674c": "Inne",
   "a14aa0dc0c11fb04": "Czaty rozpoczęte tutaj, na dowolnym urządzeniu, pojawiają się w tym Workspace.",
   "da26d922c7e1895b": ["Wymuś zatrzymanie ", ["name"]],
-  "dae7dc4d0d455944": [
-    "Pozostało ",
-    ["free"],
-    " w miejscu, gdzie GS przechowuje dane i worktree. Agenci przestaną działać, gdy miejsce się skończy. Usuń worktree, których już nie potrzebujesz."
-  ],
   "c4664e872a13bbbb": "Filtruj wątki według środowiska",
   "52df2c66071357de": "Filtruj wątki według projektu",
   "e0b74d6b4e32d3af": "Resetuj filtry wątków",
@@ -12689,7 +12636,6 @@
   "6fe4f3dc8564a2e4": "Wczytywanie kolejnych zgłoszeń",
   "916ef61df1b2381a": "Ponów wczytywanie kolejnych zgłoszeń",
   "ceb3277ddbff1866": "Wczytaj więcej zgłoszeń",
-  "b03d9b2283eefaba": "Zaktualizuj serwer GS środowiska, aby przeglądać zgłoszenia.",
   "c0a2d58ea50122a3": "Tracker to odrzucił.",
   "53ed925b476e251c": ["Praca nad ", ["issue"]],
   "1f4b6d3f5d320942": "Otwórz przeglądarkę",
@@ -13534,7 +13480,6 @@
     " na stronie logowania."
   ],
   "b10ae6065e6c2f3f": "Niedostępne na tej platformie",
-  "661fa4a26cdb8477": "Konto Gradespace",
   "2c4a1f91841daf05": "Jeden wątek, ta sama rozmowa",
   "f6073c3a3b8a7b7a": "Jeden wątek, świeża sesja",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -13634,8 +13579,6 @@
   "1c86fec6cd534e04": ["Przesuń ", ["item"], " dalej"],
   "7a9aecbb0df4bf6b": ["Przenieś ", ["item"], " do: ", ["line"]],
   "2c1b72057929c0eb": ["Usuń: ", ["item"]],
-  "76aa7104a9b241cb": "On a Mac, clone new worktrees from a checkout cached in the Gradespace home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
-  "9d88af63f0207669": "Agents also report GS problems they hit on their own.",
   "c8c52fccfab3ed12": "Dni bezczynności",
   "bd1801b4c1402c9f": "Domyślne automatyczne dokańczanie różni się",
   "a39859173ceced06": "Składaj wątki robocze i monitorujące do Sekcji roboczej. Wracają na górę listy, gdy Cię potrzebują. Gdy to jest włączone, aktywne wątki są uporządkowane według czasu i nie można ich przenosić.",
@@ -14206,7 +14149,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokenów"],
   "a2195e7a986c1341": "Oczekujące",
   "c2cd1abeed1da46d": "Kompaktowanie kontekstu",
-  "822251bd6c2acd8b": "Sent by GS",
   "c37f986818531665": "Edytuj oczekującą wiadomość",
   "de5331276861cb54": "Kopiuj wiadomość",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",

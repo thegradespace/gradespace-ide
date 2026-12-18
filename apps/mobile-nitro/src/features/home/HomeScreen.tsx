@@ -1477,7 +1477,7 @@ function ChatsContent() {
     <View layout={{ flex: 1 }} style={{ background: inSidebar ? theme.drawer : theme.screen }}>
       <NavigationBar
         title={{
-          text: "T3 Code",
+          text: "Gradespace IDE",
           brand: true,
           ...(connectionStatus === null
             ? {}
