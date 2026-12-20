@@ -6,6 +6,7 @@ import {
   THREAD_LIST_V2_ROW_CONTENT_CLASS_NAME,
   THREAD_LIST_V2_ROW_DIVIDERS,
   THREAD_LIST_V2_SIDEBAR_FOLDER_ROW_CONTENT_CLASS_NAME,
+  THREAD_LIST_V2_SIDEBAR_ROW_STYLE,
   selectedThreadRowColors,
   getThreadListV2NewBranchMenuTitle,
   getThreadListV2RowAppearance,
@@ -1075,16 +1076,21 @@ export interface ThreadRowDeviceColor {
 }
 
 // Overlays the row's leading edge, so the stripe takes no layout space and content stays aligned.
-function DeviceStripe(props: { readonly color: ThreadRowDeviceColor | undefined }) {
+// A sidebar card pads itself, so there the stripe reaches back out over that padding to the edge.
+function DeviceStripe(props: {
+  readonly color: ThreadRowDeviceColor | undefined;
+  readonly overCardPadding?: boolean;
+}) {
   if (!props.color) return null;
+  const inset = props.overCardPadding ? THREAD_LIST_V2_SIDEBAR_ROW_STYLE : undefined;
   return (
     <View
       pointerEvents="none"
       style={{
         position: "absolute",
-        left: 0,
-        top: 0,
-        bottom: 0,
+        left: -(inset?.paddingHorizontal ?? 0),
+        top: -(inset?.paddingVertical ?? 0),
+        bottom: -(inset?.paddingVertical ?? 0),
         width: 3,
         backgroundColor: props.color.stripe,
       }}
@@ -2103,7 +2109,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         {sidebarPane ? (
           <View>
             {selectableCardContent}
-            <DeviceStripe color={props.deviceColor} />
+            <DeviceStripe color={props.deviceColor} overCardPadding />
           </View>
         ) : (
           <View>
