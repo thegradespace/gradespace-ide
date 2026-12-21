@@ -10,10 +10,17 @@ import * as NodePath from "node:path";
 
 const ROOT = process.cwd();
 const BASELINE_PATH = NodePath.join(import.meta.dirname, "gs-wording-baseline.json");
-const SOURCE_ROOTS = ["apps/web", "apps/server", "apps/desktop", "apps/mobile", "packages"];
+const SOURCE_ROOTS = [
+  "apps/web",
+  "apps/server",
+  "apps/desktop",
+  "apps/mobile",
+  "apps/mobile-nitro",
+  "packages",
+];
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist", "testkit", "fixtures", "locales"]);
 const T3_WORDING =
-  /\bT3 (?:Code|Connect|home|threads?|server|environment|service)\b|\b(?:npx t3|t3 (?:pair|serve|start|update|service|app|connect|browser|doctor|up|uninstall|open|auth|config))\b/g;
+  /\bT3 (?:Code|Connect|home|threads?|server|environment|service|team)\b|\b(?:npx t3|t3 (?:pair|serve|start|update|service|app|connect|browser|doctor|up|uninstall|open|auth|config|triage|policy))\b/g;
 
 function isCheckedFile(name: string): boolean {
   return /\.tsx?$/.test(name) && !/\.(?:test|d)\.tsx?$/.test(name);

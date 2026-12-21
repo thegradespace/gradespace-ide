@@ -116,9 +116,19 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
           paths: Object.keys(fixtures).map((name) => path.join(cwd, name)),
         });
         expect(result.entries).toEqual([
-          { kind: "file", byteLength: 19, mimeType: "text/x-shellscript" },
-          { kind: "file", byteLength: 21, mimeType: "text/x-shellscript" },
-          { kind: "file", byteLength: 29 },
+          {
+            kind: "file",
+            byteLength: 19,
+            mimeType: "text/x-shellscript",
+            modifiedAtMs: expect.any(Number),
+          },
+          {
+            kind: "file",
+            byteLength: 21,
+            mimeType: "text/x-shellscript",
+            modifiedAtMs: expect.any(Number),
+          },
+          { kind: "file", byteLength: 29, modifiedAtMs: expect.any(Number) },
         ]);
       }),
     );
@@ -140,9 +150,19 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
           paths: Object.keys(fixtures).map((name) => path.join(cwd, name)),
         });
         expect(result.entries).toEqual([
-          { kind: "file", byteLength: fixtures.direct.length, mimeType: "text/x-ruby" },
-          { kind: "file", byteLength: fixtures.env.length, mimeType: "text/x-ruby" },
-          { kind: "file", byteLength: fixtures.other.length },
+          {
+            kind: "file",
+            byteLength: fixtures.direct.length,
+            mimeType: "text/x-ruby",
+            modifiedAtMs: expect.any(Number),
+          },
+          {
+            kind: "file",
+            byteLength: fixtures.env.length,
+            mimeType: "text/x-ruby",
+            modifiedAtMs: expect.any(Number),
+          },
+          { kind: "file", byteLength: fixtures.other.length, modifiedAtMs: expect.any(Number) },
         ]);
       }),
     );

@@ -1732,7 +1732,13 @@ describe("SSH launch during desktop update", () => {
   const bothLaunchers = Effect.gen(function* () {
     return [
       { archive: false, script: yield* captureLauncher },
-      { archive: true, script: yield* captureLauncherFor({ archiveVersion: "1.2.3" }) },
+      {
+        archive: true,
+        script: yield* captureLauncherFor({
+          archiveVersion: "1.2.3",
+          releaseBaseUrl: "https://releases.example.com/t3",
+        }),
+      },
     ];
   });
 

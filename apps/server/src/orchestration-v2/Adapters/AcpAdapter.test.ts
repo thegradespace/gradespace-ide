@@ -5476,7 +5476,7 @@ describe("AcpAdapter", () => {
       assert.equal(lookups, 2);
       assert.deepEqual(
         opened.runtimeInputs[0]?.mcpServers?.flatMap((server) =>
-          "command" in server && server.name !== "t3-code" ? [server.command] : [],
+          "command" in server && server.name !== "gradespace" ? [server.command] : [],
         ),
         ["/resolved/srv1-bin", "missing-bin"],
       );

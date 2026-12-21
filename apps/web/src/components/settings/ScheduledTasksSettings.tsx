@@ -7,16 +7,13 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { AsyncResult } from "effect/reactivity";
 import {
   AlarmClockIcon,
-  ArrowRightIcon,
   CalendarClockIcon,
   ChevronDownIcon,
   Clock3Icon,
   CopyIcon,
-  FlaskConicalIcon,
   InboxIcon,
   MessageSquareIcon,
   MoreHorizontalIcon,
-  PackageIcon,
   PencilIcon,
   PlayIcon,
   GitBranchIcon,
@@ -148,7 +145,6 @@ import {
   weekdayShortLabel,
   taskToDraft,
   unbindDraftFromThread,
-  type AutomationPreset,
   type DraftState,
   type ScheduleMode,
   type WorkspaceMode,
@@ -259,12 +255,6 @@ const EMPTY_DRAFT: DraftState = {
   coalesceWindowSeconds: "",
   filters: [],
   savedFilters: [],
-};
-
-const TASK_TEMPLATE_ICONS: Record<ScheduledTaskTemplate["id"], ReactNode> = {
-  "dependency-check": <PackageIcon />,
-  "triage-issues": <InboxIcon />,
-  "flaky-tests": <FlaskConicalIcon />,
 };
 
 function templateDraft(template: ScheduledTaskTemplate): Partial<DraftState> {
@@ -442,7 +432,7 @@ export function ScheduledTasksSettings(target: {
     environmentId: EnvironmentId;
     task: ScheduledTask | null;
     template?: Partial<DraftState>;
-    preset?: AutomationPreset;
+    templateId?: string;
   } | null>(null);
   const openForEdit = (environmentId: EnvironmentId, task: ScheduledTask) => {
     setEditor({ environmentId, task });
@@ -499,10 +489,6 @@ export function ScheduledTasksSettings(target: {
     permittedEnvironments.find(
       (entry) => entry.environmentId === defaultEnvironment?.environmentId,
     ) ?? permittedEnvironments[0];
-  const openCreationTemplate = creationEnvironment
-    ? (template: Partial<DraftState>) =>
-        setEditor({ environmentId: creationEnvironment.environmentId, task: null, template })
-    : undefined;
   const offersEvents =
     creationEnvironment?.serverConfig?.environment.capabilities.scheduledTaskEvents === true;
   const presets = AUTOMATION_PRESETS.filter((preset) => preset.event === undefined || offersEvents);
@@ -527,7 +513,36 @@ export function ScheduledTasksSettings(target: {
                     setEditor({
                       environmentId: creationEnvironment.environmentId,
                       task: null,
-                      preset,
+                      template: automationPresetDraft(preset, messages),
+                      templateId: preset.id,
+                    })
+                  }
+                >
+                  <T>Set up</T>
+                </Button>
+              }
+            />
+          ))}
+          {SCHEDULED_TASK_TEMPLATES.map((template) => (
+            <SettingsRow
+              key={template.id}
+              title={messages(template.title)}
+              description={messages(template.description)}
+              control={
+                <Button
+                  size="xs"
+                  variant="outline"
+                  aria-label={gt`Set up ${{ title: messages(template.title) }}`}
+                  onClick={() =>
+                    setEditor({
+                      environmentId: creationEnvironment.environmentId,
+                      task: null,
+                      template: {
+                        ...templateDraft(template),
+                        title: messages(template.title),
+                        prompt: template.description,
+                      },
+                      templateId: template.id,
                     })
                   }
                 >
@@ -580,7 +595,6 @@ export function ScheduledTasksSettings(target: {
               environmentId={linkedEnvironmentId}
               taskId={target.taskId}
               onEdit={openForEdit}
-              onUseTemplate={openCreationTemplate}
             />
           </div>
         ) : (
@@ -591,7 +605,6 @@ export function ScheduledTasksSettings(target: {
                 environment={entry}
                 taskId={linkedEnvironmentId === entry.environmentId ? target.taskId : undefined}
                 onEdit={openForEdit}
-                onUseTemplate={openCreationTemplate}
               />
             ))}
           </div>
@@ -599,11 +612,10 @@ export function ScheduledTasksSettings(target: {
       </SettingsSection>
       {editor ? (
         <ScheduledTaskEditorDialog
-          key={`${editor.environmentId}:${editor.task?.id ?? editor.preset?.id ?? "new"}`}
+          key={`${editor.environmentId}:${editor.task?.id ?? editor.templateId ?? "new"}`}
           initialEnvironmentId={editor.environmentId}
           task={editor.task}
           template={editor.template}
-          preset={editor.preset}
           onClose={closeEditor}
         />
       ) : null}
@@ -624,12 +636,10 @@ function ScheduledTaskEnvironmentList({
   environmentId,
   taskId,
   onEdit,
-  onUseTemplate,
 }: {
   readonly environmentId: EnvironmentId | undefined;
   readonly taskId: ScheduledTaskId | undefined;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
-  readonly onUseTemplate: ((template: Partial<DraftState>) => void) | undefined;
 }) {
   const messages = useMessages();
   const gt = useGT();
@@ -761,9 +771,6 @@ function ScheduledTaskEnvironmentList({
           );
         })}
       </SettingsGroup>
-      {empty && !hiddenBySelection && onUseTemplate ? (
-        <ScheduledTaskTemplates onUseTemplate={onUseTemplate} />
-      ) : null}
       {empty && !hiddenBySelection ? <ScheduledTaskRunTiles /> : null}
     </>
   );
@@ -791,12 +798,10 @@ function ScheduledTaskEnvironmentSection({
   environment,
   taskId,
   onEdit,
-  onUseTemplate,
 }: {
   readonly environment: EnvironmentPresentation;
   readonly taskId?: ScheduledTaskId | undefined;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
-  readonly onUseTemplate: ((template: Partial<DraftState>) => void) | undefined;
 }) {
   const gt = useGT();
   const { scope } = useSettingsScope();
@@ -874,50 +879,10 @@ function ScheduledTaskEnvironmentSection({
           </>
         )}
       </SettingsSection>
-      {connected && !tasksQuery.error && tasks?.length === 0 && !hasAnyTask && onUseTemplate ? (
-        <ScheduledTaskTemplates onUseTemplate={onUseTemplate} />
-      ) : null}
       {connected && !tasksQuery.error && tasks?.length === 0 && !hasAnyTask ? (
         <ScheduledTaskRunTiles />
       ) : null}
     </>
-  );
-}
-
-function ScheduledTaskTemplates({
-  onUseTemplate,
-}: {
-  readonly onUseTemplate: (template: Partial<DraftState>) => void;
-}) {
-  const gt = useGT();
-  const messages = useMessages();
-  return (
-    <PageEmptyTiles title={gt`Start from an example`} wide>
-      {SCHEDULED_TASK_TEMPLATES.map((template) => (
-        <PageEmptyTile
-          key={template.id}
-          icon={TASK_TEMPLATE_ICONS[template.id]}
-          title={messages(template.title)}
-          description={messages(template.description)}
-          aside={<Badge variant="secondary">{messages(template.badge)}</Badge>}
-        >
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={() =>
-              onUseTemplate({
-                ...templateDraft(template),
-                title: messages(template.title),
-                prompt: template.description,
-              })
-            }
-          >
-            <T>Use template</T>
-            <ArrowRightIcon />
-          </Button>
-        </PageEmptyTile>
-      ))}
-    </PageEmptyTiles>
   );
 }
 
@@ -1471,13 +1436,11 @@ function ScheduledTaskEditorDialog({
   initialEnvironmentId,
   task,
   template,
-  preset,
   onClose,
 }: {
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
   readonly template?: Partial<DraftState> | undefined;
-  readonly preset?: AutomationPreset | undefined;
   readonly onClose: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -1496,7 +1459,6 @@ function ScheduledTaskEditorDialog({
           initialEnvironmentId={initialEnvironmentId}
           task={task}
           template={template}
-          preset={preset}
           saving={saving}
           onSavingChange={setSaving}
           onClose={onClose}
@@ -1696,7 +1658,6 @@ function ScheduledTaskEditorForm({
   initialEnvironmentId,
   task,
   template,
-  preset,
   saving,
   onSavingChange: setSaving,
   onClose,
@@ -1704,7 +1665,6 @@ function ScheduledTaskEditorForm({
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
   readonly template?: Partial<DraftState> | undefined;
-  readonly preset?: AutomationPreset | undefined;
   readonly saving: boolean;
   readonly onSavingChange: (saving: boolean) => void;
   readonly onClose: () => void;
@@ -1754,7 +1714,6 @@ function ScheduledTaskEditorForm({
       : {
           ...EMPTY_DRAFT,
           ...template,
-          ...(preset ? automationPresetDraft(preset, messages) : {}),
           projectId: defaultScheduledTaskProjectId(scopedProjects, scope),
         },
   );

@@ -9,8 +9,8 @@ Gradespace IDE takes T3 Code's work in once a week, on a branch, so `mine` only 
 1. `git fetch --multiple origin upstream`. If `upstream/main` is already in `origin/mine`, stop: there is nothing to sync.
 2. Start `sync/upstream-<YYYY-MM-DD>` from `origin/mine`. If an earlier `sync/upstream-*` branch is not yet merged into `mine`, start from that branch instead, so its resolutions are not redone.
 3. `git merge --no-commit --no-ff upstream/main`, then resolve.
-4. `vp i`, then `vp run check:gs-wording` and `vp run check` (format, lint and type errors in one pass). Run the tests beside the files you resolved by hand.
-5. Commit, push the branch, and start **Gradespace CI** on it (`gh workflow run gradespace-ci.yml --ref <branch>`).
+4. `vp i`, then `vp run check:gs-wording` and `vp run check` (format, lint and type errors in one pass). Run the tests beside the files you resolved by hand. Upstream's new tests fail here too, so also run the test files it added or changed in the areas the fork renames (wording, the `gs` command, the `gradespace` MCP server, the `mine` branch).
+5. Commit, push the branch, and start **Gradespace CI** on it (`gh workflow run gradespace-ci.yml --ref <branch>`). Read the run when it ends and fix what fails before reporting; a red run is not a finished sync.
 6. Report what came in, what you decided, and what was not verified. Merging into `mine` and building a release wait for John's go.
 
 ## Resolving conflicts
@@ -22,6 +22,7 @@ Where the two sides disagree, Gradespace's behaviour wins. [MY-CHANGES.md](../..
 - **`pnpm-lock.yaml`.** Take upstream's, then `vp i`.
 - **Translation catalogs.** Take upstream's `apps/*/src/i18n/translations`, resolve the source, then run `vp run i18n:generate` in `apps/web`, `apps/mobile` and `apps/desktop`. Copy the fork's translations onto keys that still hold their English, and finish with `vp run i18n:check`.
 - **Migrations.** Upstream owns the numbered list in `Migrations.ts`; take its entries as they are. A Gradespace schema change goes in `Migrations/gradespace/` with its own numbering, never in that list, or the next sync collides with it.
+- **MCP server name.** Agents get this app's tools from a server named `gradespace` (`gradespace-direct` for Codex). New upstream code that names `t3-code` as the live server is changed to `gradespace`; `t3-code` stays only where it reads saved threads.
 - **Upstream tests.** A new upstream test that asserts T3 names, or behaviour this fork changed on purpose, is changed to expect the fork's value. Remove a case only when the fork does not have the behaviour at all.
 - **Both sides built it.** Keep the fork's version working and note the overlap in the report so one can be dropped later.
 
