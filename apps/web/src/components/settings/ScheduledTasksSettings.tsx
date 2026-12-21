@@ -492,6 +492,11 @@ export function ScheduledTasksSettings(target: {
   const offersEvents =
     creationEnvironment?.serverConfig?.environment.capabilities.scheduledTaskEvents === true;
   const presets = AUTOMATION_PRESETS.filter((preset) => preset.event === undefined || offersEvents);
+  // Upstream's examples follow ours in one list; one that shares a preset's name would read as a duplicate.
+  const presetTitles = new Set(presets.map((preset) => messages(preset.title)));
+  const templates = SCHEDULED_TASK_TEMPLATES.filter(
+    (template) => !presetTitles.has(messages(template.title)),
+  );
   return (
     <SettingsPageContainer>
       {creationEnvironment && scope.kind !== "unavailable" ? (
@@ -523,7 +528,7 @@ export function ScheduledTasksSettings(target: {
               }
             />
           ))}
-          {SCHEDULED_TASK_TEMPLATES.map((template) => (
+          {templates.map((template) => (
             <SettingsRow
               key={template.id}
               title={messages(template.title)}
