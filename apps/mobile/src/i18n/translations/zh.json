@@ -11288,10 +11288,28 @@
   "a96c8598ac960564": "放弃更改",
   "ca125bcb6f054c11": "连接一个环境以创建定时任务。",
   "6736b8861264ef69": "没有与当前筛选条件匹配的环境。请更改筛选条件以创建任务。",
+  "070e0dbb3eda4c9f": "此处无法使用事件",
+  "11a9d6ccb36f3900": [
+    "This environment runs an older ",
+    ["product"],
+    ". Update it to start a task on an event, or pick another schedule."
+  ],
+  "c10e595d06646bdd": "事件触发",
   "88371b74f569f3ce": ["时间，", ["time"], " ", ["zone"]],
   "a274f39c481a4760": ["时间，", ["time"]],
   "350a8c37a8518226": "重复",
   "cc181225a24c3e9a": ["日期，", ["date"]],
+  "4c1effa647ffe7e9": "事件",
+  "eed7f713805029ce": [
+    "The prompt is sent to the thread linked to the pull request, with the pull request's details added. Checked while the computer running ",
+    ["product"],
+    " is on."
+  ],
+  "b59710ef12f117da": [
+    "Each one starts a new thread in the project, with its title and link added to the prompt. Checked about once a minute while the computer running ",
+    ["product"],
+    " is on."
+  ],
   "6fd2a4b4beb6fdc4": "任务已启用",
   "240d74d5b3cc8755": "复制 webhook URL",
   "79d270b92d8840c2": "将 URL 复制到剪贴板",

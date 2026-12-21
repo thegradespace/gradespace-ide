@@ -840,6 +840,10 @@ function TaskForm({
   const offersOnce =
     config?.environment.capabilities.oneTimeSchedules === true ||
     draft.task?.schedule.type === "once";
+  const offersEvents =
+    config?.environment.capabilities.scheduledTaskEvents === true ||
+    draft.task?.schedule.type === "event";
+  const isEvent = draft.schedule.mode === "event";
   const offersThreadModes = config?.environment.capabilities.scheduledTaskThreadModes === true;
   const offersGateScripts = config?.environment.capabilities.scheduledTaskGateScripts === true;
   const save = async () => {
@@ -885,6 +889,13 @@ function TaskForm({
       );
       return;
     }
+    if (draft.schedule.mode === "event" && !offersEvents) {
+      Dialog.alert(
+        gt`Events are not available here`,
+        gt`This environment runs an older ${{ product: "GS" }}. Update it to start a task on an event, or pick another schedule.`,
+      );
+      return;
+    }
     if (
       draft.schedule.mode === "webhook" &&
       (sendWebhookSettings ||
@@ -921,6 +932,7 @@ function TaskForm({
       Dialog.alert(gt`Project unavailable`, gt`Choose a project in this environment.`);
       return;
     }
+    const savingEvent = draft.schedule.mode === "event";
     const input: ScheduledTaskUpsertInput = {
       ...(draft.task ? { id: draft.task.id, requireExisting: true } : {}),
       title: draft.title.trim(),
@@ -929,10 +941,15 @@ function TaskForm({
       modelSelection: withImplicitFastModeSelection(draft.modelSelection, config?.providers ?? []),
       schedule,
       enabled: draft.enabled,
-      threadId: draft.threadId,
-      ...(draft.threadId === null && draft.task?.threadId != null ? { unbindThread: true } : {}),
-      ...(offersThreadModes ? { threadMode: draft.threadMode } : {}),
-      ...(draft.sendMode === (draft.task?.sendMode ?? "queue") ? {} : { sendMode: draft.sendMode }),
+      // An event task picks its own destination, so a bound thread does not apply.
+      threadId: savingEvent ? null : draft.threadId,
+      ...((draft.threadId === null || savingEvent) && draft.task?.threadId != null
+        ? { unbindThread: true }
+        : {}),
+      ...(offersThreadModes ? { threadMode: savingEvent ? "new_thread" : draft.threadMode } : {}),
+      ...(savingEvent || draft.sendMode === (draft.task?.sendMode ?? "queue")
+        ? {}
+        : { sendMode: draft.sendMode }),
       workspaceStrategy:
         draft.workspace === "root"
           ? { type: "root" }
@@ -1086,7 +1103,7 @@ function TaskForm({
           />
         </SettingsSection>
 
-        {offersThreadModes || draft.threadMode !== "new_thread" ? (
+        {!isEvent && (offersThreadModes || draft.threadMode !== "new_thread") ? (
           <SettingsSection
             title={gt`Destination`}
             footer={
@@ -1139,7 +1156,8 @@ function TaskForm({
           </SettingsSection>
         ) : null}
 
-        {draft.threadMode === "continue" &&
+        {!isEvent &&
+        draft.threadMode === "continue" &&
         config?.environment.capabilities.scheduledTaskSendMode === true ? (
           <SettingsSection
             title={gt`Thread`}
@@ -1247,6 +1265,16 @@ function TaskForm({
                 { value: "interval", label: gt`Interval` },
                 ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
                   ? [{ value: "webhook" as const, label: gt`On webhook` }]
+                  : []),
+                ...(offersEvents
+                  ? [
+                      {
+                        value: "event" as const,
+                        label: gt({
+                          context: "schedule option, runs when something happens on GitHub",
+                        })`On event`,
+                      },
+                    ]
                   : []),
               ]}
               selected={draft.schedule.mode}
@@ -1412,6 +1440,34 @@ function TaskForm({
                 </View>
               );
             })
+          ) : draft.schedule.mode === "event" ? (
+            <>
+              <SelectRow
+                label={gt`Event`}
+                borderTop
+                value={m(EVENT_LABELS[draft.schedule.event])}
+                actions={(Object.keys(EVENT_LABELS) as ScheduledTaskEvent[]).map((event) => ({
+                  id: event,
+                  title: m(EVENT_LABELS[event]),
+                  state: draft.schedule.event === event ? "on" : undefined,
+                }))}
+                onSelect={(id) => {
+                  const event = (Object.keys(EVENT_LABELS) as ScheduledTaskEvent[]).find(
+                    (candidate) => candidate === id,
+                  );
+                  if (event)
+                    setDraft((current) => ({
+                      ...current,
+                      schedule: { ...current.schedule, event },
+                    }));
+                }}
+              />
+              <Text className="px-4 pb-3 text-sm text-foreground-muted">
+                {draft.schedule.event === "linked_pr_checks_failed"
+                  ? gt`The prompt is sent to the thread linked to the pull request, with the pull request's details added. Checked while the computer running ${{ product: "GS" }} is on.`
+                  : gt`Each one starts a new thread in the project, with its title and link added to the prompt. Checked about once a minute while the computer running ${{ product: "GS" }} is on.`}
+              </Text>
+            </>
           ) : draft.schedule.mode === "webhook" ? (
             <>
               <WebhookScheduleDetails

@@ -12317,10 +12317,28 @@
   "a96c8598ac960564": "Descartar alterações",
   "ca125bcb6f054c11": "Conecte um ambiente para criar uma tarefa agendada.",
   "6736b8861264ef69": "Nenhum ambiente corresponde aos filtros atuais. Altere os filtros para criar uma tarefa.",
+  "070e0dbb3eda4c9f": "Eventos não estão disponíveis aqui",
+  "11a9d6ccb36f3900": [
+    "This environment runs an older ",
+    ["product"],
+    ". Update it to start a task on an event, or pick another schedule."
+  ],
+  "c10e595d06646bdd": "Em um evento",
   "88371b74f569f3ce": ["Horário, ", ["time"], " ", ["zone"]],
   "a274f39c481a4760": ["Horário, ", ["time"]],
   "350a8c37a8518226": "Repetição",
   "cc181225a24c3e9a": ["Data, ", ["date"]],
+  "4c1effa647ffe7e9": "Evento",
+  "eed7f713805029ce": [
+    "The prompt is sent to the thread linked to the pull request, with the pull request's details added. Checked while the computer running ",
+    ["product"],
+    " is on."
+  ],
+  "b59710ef12f117da": [
+    "Each one starts a new thread in the project, with its title and link added to the prompt. Checked about once a minute while the computer running ",
+    ["product"],
+    " is on."
+  ],
   "6fd2a4b4beb6fdc4": "Tarefa ativada",
   "240d74d5b3cc8755": "Copiar URL do webhook",
   "79d270b92d8840c2": "Copia a URL para a área de transferência",
