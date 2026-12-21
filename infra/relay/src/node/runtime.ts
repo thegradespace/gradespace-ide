@@ -43,6 +43,7 @@ import * as MobileRegistrations from "../agentActivity/MobileRegistrations.ts";
 import * as CloudMintSigner from "../auth/CloudMintSigner.ts";
 import * as DpopProofs from "../auth/DpopProofs.ts";
 import * as RelayTokens from "../auth/RelayTokens.ts";
+import * as IdentityProvider from "../auth/IdentityProvider.ts";
 import * as RelayConfiguration from "../Config.ts";
 import * as RelayDb from "../db.ts";
 import * as CloudflareApiPause from "../environments/CloudflareApiPause.ts";
@@ -122,6 +123,9 @@ const layerManagedEndpointsOff = Layer.succeed(ManagedEndpointProvider.ManagedEn
   release: Effect.fn("ManagedEndpointProvider.release")(function () {
     return Effect.succeed(false);
   }),
+  releaseWithOutcome: Effect.fn("ManagedEndpointProvider.releaseWithOutcome")(function () {
+    return Effect.succeed("kept" as const);
+  }),
 });
 
 // Webhooks arrive through tunnels, so nothing is ever held.
@@ -188,6 +192,7 @@ const layerPersistence = (options: NodeRelayOptions) =>
     Layer.provideMerge(
       RelayDb.RelayTransactions.layer.pipe(Layer.provideMerge(layerDatabase(options))),
     ),
+    Layer.provideMerge(IdentityProvider.layerClerk),
     Layer.provideMerge(Layer.succeed(RelayConfiguration.RelayConfiguration, options.configuration)),
     Layer.provideMerge(layerCrypto),
     // APNs only speaks HTTP/2, which undici negotiates when asked to.
@@ -206,7 +211,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
         Layer.provideMerge(
           Layer.mergeAll(
             HostRequests.layerStore,
-            HostRequests.layerClerkAccountAddresses,
+            HostRequests.layerAccountAddresses,
             HostRequests.layerAllowAllRateLimiter,
           ),
         ),

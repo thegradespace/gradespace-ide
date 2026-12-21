@@ -41,6 +41,7 @@ import {
 } from "../panelAnimations";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
+import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
 import { SidebarCollapsedSlot, useEdgePeek } from "./sidebar/SidebarCollapsedRail";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
@@ -87,7 +88,7 @@ function readViewportWidth(): number {
 let windowFullscreenSnapshot: boolean | null = null;
 
 function macosDesktopBridge() {
-  if (!isElectron || !isMacPlatform(navigator.platform)) return null;
+  if (!isMacPlatform(navigator.platform)) return null;
   return window.desktopBridge ?? null;
 }
 
@@ -446,7 +447,7 @@ export function AppSidebarLayout({
     panelAnimationsActive,
   );
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
-  const isMacosDesktop = isElectron && isMacPlatform(navigator.platform);
+  const isMacosDesktop = macosDesktopBridge() !== null;
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // The Welcome page hides the sidebar, and the rail with it.
   const workspaceRailEnabled =
@@ -501,6 +502,7 @@ export function AppSidebarLayout({
         data-collapsed-style={collapsedStyle}
         data-workspace-rail={workspaceRailEnabled ? "" : undefined}
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
+        data-window-fullscreen={isWindowFullscreen ? "" : undefined}
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
@@ -541,6 +543,7 @@ export function AppSidebarLayout({
         ) : null}
         {children}
         <BackgroundThreadAnnouncer />
+        <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>

@@ -6,7 +6,7 @@ Gradespace IDE takes T3 Code's work in once a week, on a branch, so `mine` only 
 
 ## Steps
 
-1. `git fetch origin upstream`. If `upstream/main` is already in `origin/mine`, stop: there is nothing to sync.
+1. `git fetch --multiple origin upstream`. If `upstream/main` is already in `origin/mine`, stop: there is nothing to sync.
 2. Start `sync/upstream-<YYYY-MM-DD>` from `origin/mine`. If an earlier `sync/upstream-*` branch is not yet merged into `mine`, start from that branch instead, so its resolutions are not redone.
 3. `git merge --no-commit --no-ff upstream/main`, then resolve.
 4. `vp i`, then `vp run check:gs-wording` and `vp run check` (format, lint and type errors in one pass). Run the tests beside the files you resolved by hand.
@@ -21,6 +21,7 @@ Where the two sides disagree, Gradespace's behaviour wins. [MY-CHANGES.md](../..
 - **Workflows.** T3's workflows live in `.github/t3-workflows`, where GitHub does not run them. Move any that upstream adds to `.github/workflows` there. Only `gradespace-ci.yml`, `release-gradespace.yml` and `windows-test-build.yml` run.
 - **`pnpm-lock.yaml`.** Take upstream's, then `vp i`.
 - **Translation catalogs.** Take upstream's `apps/*/src/i18n/translations`, resolve the source, then run `vp run i18n:generate` in `apps/web`, `apps/mobile` and `apps/desktop`. Copy the fork's translations onto keys that still hold their English, and finish with `vp run i18n:check`.
+- **Migrations.** Upstream owns the numbered list in `Migrations.ts`; take its entries as they are. A Gradespace schema change goes in `Migrations/gradespace/` with its own numbering, never in that list, or the next sync collides with it.
 - **Upstream tests.** A new upstream test that asserts T3 names, or behaviour this fork changed on purpose, is changed to expect the fork's value. Remove a case only when the fork does not have the behaviour at all.
 - **Both sides built it.** Keep the fork's version working and note the overlap in the report so one can be dropped later.
 

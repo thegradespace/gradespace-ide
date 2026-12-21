@@ -1,6 +1,6 @@
 {
   "8bcded579726d3bd": "Gradespace IDE konnte nicht gestartet werden",
-  "3d37494b56bfde29": "Dieses Gradespace-Home ist nicht verfügbar",
+  "5ed369d829341c89": "This GS home is unavailable",
   "a296e790f9a214aa": ["Zu ", ["requestedApp"], " wechseln?"],
   "0ce4afa127b42905": [
     "Beim Wechsel wird ",
@@ -8,7 +8,6 @@
     " geschlossen. Befehle in lokalen Terminals werden beendet, und laufende Agenten können unterbrochen werden."
   ],
   "ca6445ddae9080f7": ["Zu ", ["requestedApp"], " wechseln"],
-  "744985ab3a0d1e4e": "Abbrechen",
   "a1f25b9eb19f653d": ["Wechsel zu ", ["requestedApp"], " nicht möglich"],
   "e596d72661bcd5cc": "Prüfe, ob die App noch installiert ist und du sie öffnen darfst.",
   "bc6141a0927f0417": [
@@ -29,19 +28,15 @@
     " ist verfügbar. Sie enthält möglicherweise eine Korrektur."
   ],
   "72dea87608e4858d": ["Auf ", ["version"], " aktualisieren"],
-  "089b9f466af4ac3a": [
-    ["version"],
-    " wird heruntergeladen. Gradespace IDE startet neu, wenn der Download fertig ist."
-  ],
-  "39f9bfe267f6940c": [
-    ["version"],
-    " wird heruntergeladen (",
-    ["percent"],
-    " %). Gradespace IDE startet neu, wenn der Download fertig ist."
-  ],
+  "6c20f0e321c37953": [["version"], " wird heruntergeladen."],
+  "c94fd55a1205c79a": [["version"], " wird heruntergeladen (", ["percent"], " %)."],
   "542df728e6d87def": "Auf der Releases-Seite findest du Updates.",
   "c53bda742e62e95f": "Releases öffnen",
   "70f38f3fc70e4955": "Die verwaltete Richtlinie deiner Organisation hat den Start von Gradespace IDE verhindert. Sende die folgenden Details an deinen IT-Administrator.",
+  "2a1bb6d6e945a5e9": "Details kopieren",
+  "36376190a4b2e0fa": "Beenden",
+  "8ac85f6f6b935f15": "Der Server hat keine Ausgabe geschrieben.",
+  "8bc5d93c97a3ad1f": "Diese Version von GS unterstützt den Migrationsverlauf der Datenbank nicht. Verwende den Build, der zuletzt in die Datenbank geschrieben hat, oder installiere ein kompatibles Update.",
   "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "ad85aad6751431de": [
     "Version ",
@@ -50,30 +45,35 @@
     ["logDir"]
   ],
   "2f5b15409b664921": "Gradespace IDE konnte nicht starten",
-  "2a1bb6d6e945a5e9": "Details kopieren",
-  "36376190a4b2e0fa": "Beenden",
-  "8ac85f6f6b935f15": "Der Server hat keine Ausgabe geschrieben.",
-  "8bc5d93c97a3ad1f": "Diese Version von GS unterstützt den Migrationsverlauf der Datenbank nicht. Verwende den Build, der zuletzt in die Datenbank geschrieben hat, oder installiere ein kompatibles Update.",
   "4f12f349194f1c68": "Das WSL-Backend ist weiterhin nicht verfügbar",
   "0ce0ff8d04e433d9": "GS verwendet für diesen Start das Windows-Backend und versucht es beim nächsten App-Start erneut mit WSL.",
   "1d2cdba7f33a334f": "Das WSL-Backend konnte nicht starten",
   "e3d490617389e80d": "Es wird auf das Windows-Backend ausgewichen, damit Gradespace IDE sich öffnen kann. Aktiviere das WSL-Backend unter Einstellungen > Freigabe & Zugriff wieder, sobald die WSL-Distribution repariert ist.",
   "f4d9250870d07511": "Ein anderer GS-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder dafür ist ein älterer Hintergrunddienst eingerichtet. Stoppe diesen Server oder führe `gs service uninstall` aus und installiere ihn optional mit `gs service install` neu, wobei du jedem Befehl `--base-dir` mit dem Gradespace-Home-Ordner des Dienstes übergibst. Öffne dann Gradespace IDE erneut. Du kannst auch ein separates T3CODE_HOME festlegen und dich mit dem laufenden Server koppeln.",
-  "4deefc51bd3c3b08": [
-    "Der T3-Code-Hintergrunddienst verwendet dieses T3-Home (PID ",
-    ["pid"],
-    ", Port ",
-    ["port"],
-    ", Version ",
-    ["version"],
-    "). Stoppe ihn mit `gs service uninstall` und übergib dabei `--base-dir` mit diesem T3-Home, und öffne GS dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+  "429b6d2d748915d2": [
+    "Another GS server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server, or run `gs service uninstall` and optionally reinstall with `gs service install`, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "939b623b803c8972": [
-    "Der T3-Code-Hintergrunddienst verwendet dieses T3-Home (PID ",
+  "11ac83860c542dc1": [
+    "The GS background service is using this Gradespace home (PID ",
     ["pid"],
-    ", Port ",
+    ", port ",
     ["port"],
-    "). Stoppe ihn mit `gs service uninstall` und übergib dabei `--base-dir` mit diesem T3-Home, und öffne GS dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    ", version ",
+    ["version"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "cafd426453689857": [
+    "The GS background service is using this Gradespace home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Gradespace IDE. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "a398bcd0b97aabf2": [
     "Ein anderer Gradespace-Code-Server (zum Beispiel `gs serve` oder einer, der über SSH gestartet wurde) verwendet dieses Gradespace-Home (PID ",
@@ -91,6 +91,11 @@
     ["port"],
     "). Wenn eine Gradespace-Code-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne GS erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
+  "8d0e24a49eef1cd1": "Prüfe den Entwicklungsserver und versuche es erneut.",
+  "84da4a267b180590": "Baue die Web-App in diesen Ordner. Das Fenster lädt neu, sobald index.html erscheint.",
+  "248cca9d2ff58753": "Eigenes Frontend nicht verfügbar",
+  "54aa046892677e0e": "Erneut versuchen",
+  "986a47a9a75b3176": "Mitgeliefertes Frontend verwenden",
   "90ccaf218f2b1927": "Bildschirmaufnahme einrichten",
   "bec9cd92b8557fb9": "Bedienungshilfen einrichten",
   "b4083a48aa3b4572": "Festplattenvollzugriff einrichten",
@@ -107,6 +112,7 @@
   "44581cfba8abe2c6": "macOS hat Gradespace IDE den Zugriff auf dein Mikrofon verweigert",
   "2198a4ca9306ec9a": "macOS hat Gradespace IDE den Zugriff auf deine Kamera verweigert",
   "c345d00924a92be1": "Öffnen",
+  "744985ab3a0d1e4e": "Abbrechen",
   "7fbe6d61df6b59b8": ["Diesen ", ["protocol"], "-Link öffnen?"],
   "e2bde7802b0fb8b2": ["Eine Seite im Browser möchte eine andere Anwendung öffnen:\n\n", ["url"]],
   "c4e4ae0b8fe1b147": "Vertrauen und merken",
@@ -140,15 +146,11 @@
     ["version"],
     " ist derzeit die neueste verfügbare Version."
   ],
-  "c38ec1ad5100c82e": "Manuelles Update erforderlich",
-  "4f3c411fc52dd9a2": ["Gradespace IDE ", ["version"], " ist verfügbar."],
-  "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
-  "9836bb67559ddebc": "Downloads öffnen",
-  "e821adbeb7085e2f": "Später",
   "bc180ba81f137d59": "Update verfügbar",
   "44d7799597b86c49": "Eine neue Version von Gradespace IDE ist verfügbar.",
   "eb22424f4c8645f9": ["Du verwendest Gradespace IDE ", ["version"], "."],
   "716c7a6c7bba40ad": "Herunterladen",
+  "e821adbeb7085e2f": "Später",
   "6b1b0f96f8c91702": "Update wird heruntergeladen",
   "2450f4ce33c824b1": "Eine neue Version von Gradespace IDE wird bereits heruntergeladen.",
   "e84d1f6783dc14fd": ["Gradespace IDE ", ["version"], " wird bereits heruntergeladen."],
@@ -225,19 +227,18 @@
   "5b9857a9cd0e7a6f": "Nutzungsbedingungen",
   "da5fddb339325f89": "Anleitung für eigene Frontends",
   "cb27bf7770f47446": "Vertrauen und verwenden",
-  "248cca9d2ff58753": "Eigenes Frontend nicht verfügbar",
-  "8d0e24a49eef1cd1": "Prüfe den Entwicklungsserver und versuche es erneut.",
-  "84da4a267b180590": "Baue die Web-App in diesen Ordner. Das Fenster lädt neu, sobald index.html erscheint.",
-  "54aa046892677e0e": "Erneut versuchen",
-  "986a47a9a75b3176": "Mitgeliefertes Frontend verwenden",
-  "b98a6454af6f04d4": "Über unverschlüsseltes HTTP können andere deinen Code und den Hot-Reload-Datenverkehr mitlesen. Nutze in gemeinsam genutzten Netzwerken HTTPS oder Tailscale.",
-  "4a406815f8830c75": "Vergleiche diesen Fingerabdruck mit der Ausgabe im Serverterminal. Fahre nur fort, wenn beide übereinstimmen und du dem Netzwerk vertraust.",
   "0b5b18ce5695dd0c": "Die Identität des Frontend-Servers hat sich geändert",
   "15966797423d9820": "Diesem Frontend-Server vertrauen?",
+  "b98a6454af6f04d4": "Über unverschlüsseltes HTTP können andere deinen Code und den Hot-Reload-Datenverkehr mitlesen. Nutze in gemeinsam genutzten Netzwerken HTTPS oder Tailscale.",
+  "4a406815f8830c75": "Vergleiche diesen Fingerabdruck mit der Ausgabe im Serverterminal. Fahre nur fort, wenn beide übereinstimmen und du dem Netzwerk vertraust.",
   "45e4a6de6b15817b": "Keine Vorschläge",
   "65f3b974446a77d7": "Link kopieren",
   "699e785bd8e7ccee": "E-Mail-Adresse kopieren",
   "7b82ecc522028dbb": "Bild kopieren",
   "a99041bf11de0677": "Desktop-Konfiguration",
-  "4188ef53a7b02ef1": "Bilder"
+  "4188ef53a7b02ef1": "Bilder",
+  "c38ec1ad5100c82e": "Manuelles Update erforderlich",
+  "4f3c411fc52dd9a2": ["Gradespace IDE ", ["version"], " ist verfügbar."],
+  "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
+  "9836bb67559ddebc": "Downloads öffnen"
 }

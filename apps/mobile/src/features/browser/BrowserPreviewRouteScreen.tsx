@@ -13,7 +13,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { ControlPill } from "../../components/ui/ControlPill";
 import { Menu } from "../../components/ui/Menu";
 import { useContentTopInset } from "../../components/ui/useBarInset";
-import { m } from "../../i18n/messages";
+
 import { useAppForeground } from "../../lib/appState";
 
 import { previewEnvironment, useThreadServerBrowserTabs } from "../../state/preview";
@@ -116,13 +116,23 @@ function BrowserPreviewScreen({
     openRequested.current = true;
     void openTab({ environmentId, input: { threadId, runtime: "server" } }).then((result) => {
       if (result._tag !== "Failure") return;
-      Dialog.alert(m(msg("Could not open a browser tab")));
+      Dialog.alert(resolveMessage(msg("Could not open a browser tab")));
       onClose();
     });
-  }, [focused, loaded, tabs.length, hadTab, onClose, openTab, environmentId, threadId]);
+  }, [
+    focused,
+    loaded,
+    tabs.length,
+    hadTab,
+    onClose,
+    openTab,
+    environmentId,
+    threadId,
+    resolveMessage,
+  ]);
   const onPictureInPicture = (state: PreviewPictureInPictureState, detail?: string) => {
     setPictureInPicture({ supported: state.supported, active: state.active });
-    if (detail) Dialog.alert(m(msg("Picture in picture is unavailable")), detail);
+    if (detail) Dialog.alert(resolveMessage(msg("Picture in picture is unavailable")), detail);
   };
   const selectTab = (next: string) => {
     setPictureInPicture(NO_PICTURE_IN_PICTURE);
@@ -158,8 +168,8 @@ function BrowserPreviewScreen({
             const url = normalizedOrNull(value);
             if (url === null)
               Dialog.alert(
-                m(msg("Could not open this address")),
-                m(msg("Enter an http or https URL.")),
+                resolveMessage(msg("Could not open this address")),
+                resolveMessage(msg("Enter an http or https URL.")),
               );
             else command({ type: "navigate", url });
           },

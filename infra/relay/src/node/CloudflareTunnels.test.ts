@@ -275,6 +275,7 @@ function harness(options?: { readonly rateLimited?: boolean }) {
   const cloudflare = fakeCloudflare(options);
   const allocations = memoryAllocations();
   const layer = ManagedEndpointReaper.layer.pipe(
+    Layer.provideMerge(CloudflareTunnels.layerReleaseInProcess),
     Layer.provideMerge(ManagedEndpointProvider.layer),
     Layer.provideMerge(CloudflareTunnels.layerClients(settings)),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -345,7 +346,7 @@ describe("Node relay Cloudflare tunnels", () => {
 
       const result = yield* (yield* ManagedEndpointReaper.ManagedEndpointReaper).sweep;
 
-      expect(result).toMatchObject({ mode: "enabled", deleted: 1, failed: 0 });
+      expect(result).toMatchObject({ mode: "enabled", enqueued: 1 });
       expect(cloudflare.tunnels.size).toBe(0);
       // The hostname stays reserved, so the computer comes back at the same address.
       expect(cloudflare.records.size).toBe(1);

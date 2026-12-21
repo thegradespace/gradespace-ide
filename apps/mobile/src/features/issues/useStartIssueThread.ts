@@ -4,11 +4,10 @@ import { buildIssueThreadPrompt } from "@t3tools/client-runtime/issue-thread-tas
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { AuthOrchestrationOperateScope, type IssueDetail } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { useEnvironmentScope } from "../../state/session";
 import {
   createNewTaskDraft,
@@ -25,6 +24,7 @@ import { issueTarget, type IssueParams } from "./issueParams";
  */
 export function useStartIssueThread(params: IssueParams, detail: IssueDetail | null | undefined) {
   const gt = useGT();
+  const m = useMessages();
   const navigation = useNavigation();
   const target = issueTarget(params);
   const connected = usePullRequestConnected(params.environmentId);

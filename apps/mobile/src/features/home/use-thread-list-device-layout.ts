@@ -3,7 +3,7 @@ import { AsyncResult } from "effect/reactivity";
 import { useMemo } from "react";
 
 import type { ThreadListDeviceLayout } from "../../persistence/mobile-preferences";
-import type { ThreadRowDeviceColor } from "../threads/thread-list-v2-items";
+import type { ThreadRowDeviceColor } from "../threads/thread-list-items";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { DEFAULT_THREAD_LIST_DEVICE_LAYOUT } from "./deviceGrouping";

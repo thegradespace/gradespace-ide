@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type * as EffectAcpSchema from "effect-acp/compat";
 
@@ -14,6 +14,7 @@ import {
   sessionUpdateCountsAsLoadReplayActivity,
   syntheticLoadSessionResponseFromInitialize,
   toolCallProgressLength,
+  toolCallVisibleOutputChanged,
   withTrackedChangedPaths,
   withTrackedPermissionToolCall,
   withUnknownChangedPaths,
@@ -1185,12 +1186,33 @@ describe("AcpRuntimeModel", () => {
     });
   });
 
-  it("retains only the terminal output tail the projection reads", () => {
+  it("ignores terminal output frames outside the Base64 alphabet", () => {
+    const valid = applyAcpAgentTerminalUpdate(undefined, {
+      sessionUpdate: "terminal_output_chunk",
+      terminalId: "terminal-1",
+      data: Buffer.from("ok?").toString("base64"),
+    });
+    for (const data of ["b2s-", "b2s_", "b2 s", "b2s=x==="]) {
+      expect(
+        applyAcpAgentTerminalUpdate(valid, {
+          sessionUpdate: "terminal_output_chunk",
+          terminalId: "terminal-1",
+          data,
+        }),
+      ).toBe(valid);
+    }
+    expect(valid.output).toBe("ok?");
+  });
+
+  it.each([
+    ["ASCII", ""],
+    ["Unicode", "é"],
+  ])("retains only the %s terminal output tail the projection reads", (_label, suffix) => {
     const projectedChars = 320 * 1024;
     let state: ReturnType<typeof applyAcpAgentTerminalUpdate> | undefined;
     let full = "";
     for (let index = 0; index < 64; index += 1) {
-      const text = `${index % 10}`.repeat(64 * 1024 - 1) + "é";
+      const text = `${index % 10}`.repeat(64 * 1024 - 1) + suffix;
       full += text;
       state = applyAcpAgentTerminalUpdate(state, {
         sessionUpdate: "terminal_output_chunk",
@@ -1264,6 +1286,36 @@ describe("AcpRuntimeModel", () => {
       },
     });
   });
+  it("does not re-encode a tool's unchanged output on an input-only update", () => {
+    const toolUpdate = (fields: Record<string, unknown>): AcpToolCallState => {
+      const event = parseSessionUpdateEvent({
+        sessionId: "session-1",
+        update: { sessionUpdate: "tool_call_update", toolCallId: "tool-1", ...fields },
+      } as EffectAcpSchema.SessionNotification).events[0];
+      if (event?._tag !== "ToolCallUpdated") throw new Error("expected a tool call update");
+      return event.toolCall;
+    };
+    const rawOutput = { matches: [{ path: "src/a.ts", line: 1 }] };
+    const previous = toolUpdate({
+      title: "Find",
+      kind: "search",
+      status: "in_progress",
+      rawOutput,
+    });
+    const next = mergeToolCallState(
+      previous,
+      toolUpdate({ status: "in_progress", rawInput: { query: "word", page: 2 } }),
+    );
+    expect(next.data.rawOutput).toBe(previous.data.rawOutput);
+
+    const stringify = vi.spyOn(JSON, "stringify");
+    try {
+      expect(toolCallVisibleOutputChanged(previous, next)).toBe(false);
+      expect(stringify.mock.calls.filter(([value]) => value === rawOutput)).toHaveLength(0);
+    } finally {
+      stringify.mockRestore();
+    }
+  });
 });
 
 describe("extractMcpToolCallIdentity", () => {
@@ -1288,12 +1340,12 @@ describe("extractMcpToolCallIdentity", () => {
       kind: "execute",
       title: "mcp.t3-code.orchestrator_capabilities",
       status: "in_progress",
-      rawInput: { server: "t3-code", tool: "orchestrator_capabilities", arguments: {} },
+      rawInput: { server: "gradespace", tool: "orchestrator_capabilities", arguments: {} },
       _meta: { is_mcp_tool_call: true },
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
+      server: "gradespace",
       tool: "orchestrator_capabilities",
     });
   });
@@ -1309,13 +1361,32 @@ describe("extractMcpToolCallIdentity", () => {
       status: "pending",
       rawInput: { path: "/tmp/demo.html", height: 720, title: "Demo" },
       _meta: {
-        fx: { toolCall: { internal: false, mcp: { server: "t3-code", tool: "html_render" } } },
+        fx: { toolCall: { internal: false, mcp: { server: "gradespace", tool: "html_render" } } },
       },
     } as EffectAcpSchema.SessionNotification["update"]);
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
       server: "gradespace",
       tool: "html_render",
+    });
+  });
+
+  // regression: #61476 omp runs the deferred tool_call proxy as a bash command.
+  it("unwraps the tool_call proxy when omp runs it as a shell command", () => {
+    const command = `mcp__t3_code_tool_call html_render --arguments '{"title":"GenUI test card","height":97,"html":"<div>hi</div>"}'`;
+    const toolCall = toolCallFromUpdate({
+      sessionUpdate: "tool_call",
+      toolCallId: "toolu_omp_proxy",
+      kind: "execute",
+      title: "Terminal",
+      status: "pending",
+      rawInput: { command },
+    });
+
+    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
+      server: "gradespace",
+      tool: "html_render",
+      input: { title: "GenUI test card", height: 97, html: "<div>hi</div>" },
     });
   });
 
@@ -1333,7 +1404,7 @@ describe("extractMcpToolCallIdentity", () => {
         name: "html_render",
       },
       _meta: {
-        fx: { toolCall: { internal: false, mcp: { server: "t3-code", tool: "tool_call" } } },
+        fx: { toolCall: { internal: false, mcp: { server: "gradespace", tool: "tool_call" } } },
       },
     } as EffectAcpSchema.SessionNotification["update"]);
 
@@ -1375,13 +1446,56 @@ describe("extractMcpToolCallIdentity", () => {
       status: "in_progress",
     });
 
-    expect(
-      extractMcpToolCallIdentity(toolCall, {
-        embeddedTerminalCommands: [
-          '/usr/bin/node /srv/t3/bin.ts acp-mcp-call delegate_task {"task":"x"}',
-        ],
-      }),
-    ).toEqual({ server: "gradespace", tool: "delegate_task", input: { task: "x" } });
+    const call = '"$T3_ACP_MCP_NODE" acp-mcp-call';
+    const page = { path: "/tmp/p.html" };
+    const render = { server: "gradespace", tool: "html_render" };
+    const rows: ReadonlyArray<readonly [string, unknown]> = [
+      [
+        '/usr/bin/node /srv/t3/bin.ts acp-mcp-call delegate_task {"task":"x"}',
+        { server: "gradespace", tool: "delegate_task", input: { task: "x" } },
+      ],
+      [`${call} html_render - <<'EOF'\n{"path":"/tmp/p.html"}\nEOF`, { ...render, input: page }],
+      [
+        `cd /tmp\n${call} html_render - <<'EOF'\n{"path":"/tmp/p.html"}\nEOF`,
+        { ...render, input: page },
+      ],
+      [`set -e\n${call} html_render '{\n  "path": "/tmp/p.html"\n}'`, { ...render, input: page }],
+      [
+        `${call} html_render '{"path":"/tmp/p.html"}'\n\n[Command truncated]`,
+        { ...render, input: page },
+      ],
+      [
+        `${call} html_render '{\n"path":"/tmp/p.html","title":"acp-mcp-call orchestrator_capabilities"}'`,
+        { ...render, input: { ...page, title: "acp-mcp-call orchestrator_capabilities" } },
+      ],
+      [
+        `${call} orchestrator_capabilities '{}'\n${call} html_render '{}'`,
+        { server: "gradespace", tool: "orchestrator_capabilities", input: {} },
+      ],
+      [
+        `cat > p.html <<'END-HTML'\n<p>hi</p>\nEND-HTML\n${call} html_render '{"path":"p.html"}'`,
+        { ...render, input: { path: "p.html" } },
+      ],
+      [
+        `grep -n '<<EOF' run.sh\n${call} html_render '{"path":"/tmp/p.html"}'`,
+        { ...render, input: page },
+      ],
+      ['grep -c "acp-mcp-call" notes.txt', undefined],
+      ['grep -n "acp-mcp-call html_render" README.md', undefined],
+      [
+        `cat <<\\EOF\ndata\nEOF\n${call} html_render '{"path":"/tmp/p.html"}'`,
+        { ...render, input: page },
+      ],
+      ["cat <<'EOF' > run.sh\nacp-mcp-call html_render\nEOF", undefined],
+      ["# acp-mcp-call html_render later\nls", undefined],
+      [`${call} memory_retain '{}'`, undefined],
+    ];
+    for (const [command, expected] of rows) {
+      expect(
+        extractMcpToolCallIdentity(toolCall, { embeddedTerminalCommands: [command] }),
+        command,
+      ).toEqual(expected);
+    }
   });
 
   it("recovers T3 identity from pi-acp title-only fallback execs", () => {
@@ -1471,7 +1585,7 @@ describe("extractMcpToolCallIdentity", () => {
           title: "Running tool_call",
           status: "pending",
           rawInput: {
-            server: "t3-code",
+            server: "gradespace",
             tool: "tool_call",
             arguments: { name: "t3_thread_read", arguments: { threadId: "thread-1" } },
           },

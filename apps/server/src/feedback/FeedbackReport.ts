@@ -48,10 +48,16 @@ export const FeedbackReport = Schema.Struct({
   trace: Schema.NullOr(FeedbackTrace),
 });
 
-/** What `t3_feedback` answers: the report, with only the size of what its trace attached. */
+export const automaticFeedbackNote = (sent: boolean) =>
+  sent
+    ? "Queued metadata for delivery, including kind and subject. The report text (expected, actual, workaround), threadId, id and createdAt stayed local. No conversation was sent."
+    : "Saved locally. Nothing was sent.";
+
+/** The local report and delivery status for automatic feedback. */
 export const FeedbackSubmitResult = Schema.Struct({
   ...reportFields,
   ...storedFields,
+  note: Schema.optionalKey(Schema.String),
   trace: Schema.NullOr(FeedbackTrace.mapFields(Struct.omit(["entries"]))),
 });
 
@@ -66,7 +72,7 @@ export const FeedbackAwaitingApproval = Schema.Struct({
 export type FeedbackAwaitingApproval = typeof FeedbackAwaitingApproval.Type;
 
 export const FEEDBACK_OFF_MESSAGE =
-  "Agent feedback is off. Turn it on in GS under Settings > Labs, then try again.";
+  "Agent feedback is off. Turn it on in GS under Settings > Maintenance, then try again.";
 
 export class FeedbackOffError extends Schema.TaggedError<FeedbackOffError>()(
   "FeedbackOffError",
@@ -152,7 +158,10 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "gs environment link",
   "gs environment list",
   "gs environment unlink",
+  "gs mcp",
+  "gs mcp url",
   "gs browser",
+  "gs browser open",
   "gs browser setup",
   "gs project",
   "gs project add",
@@ -164,6 +173,10 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "gs thread send",
   "gs thread show",
   "gs thread configure",
+  "gs usage",
+  "gs usage limits",
+  "gs usage tokens",
+  "gs usage cost",
   "gs feedback",
   "gs feedback list",
   "gs workflow",

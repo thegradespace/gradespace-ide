@@ -11,7 +11,8 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { serverEnvironment } from "../../state/server";
 import { shellEnvironment } from "../../state/shell";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import { useMessages } from "gt-react";
 import { isHostedByThisApp } from "../sidebar/useUpdateEverything";
 import {
   AlertDialog,
@@ -64,6 +65,7 @@ function EnvironmentBackups({
   const { environmentId } = environment;
   const nowMinute = useNowMinute();
   const nowMs = Date.parse(`${nowMinute}:00.000Z`);
+  const messages = useMessages();
   const query = useAtomValue(serverEnvironment.backups({ environmentId, input: {} }));
   const [latest, setLatest] = useState<BackupStatus | null>(null);
   const [pending, setPending] = useState<"create" | "restore" | "cancel" | null>(null);
@@ -119,7 +121,7 @@ function EnvironmentBackups({
   const lastBackup =
     status?.lastBackupAt == null
       ? "No backup yet."
-      : `Last backup ${formatRelativeTimeLabel(status.lastBackupAt, nowMs)}.`;
+      : `Last backup ${formatRelativeTimeLabel(status.lastBackupAt, messages, nowMs)}.`;
 
   return (
     <>

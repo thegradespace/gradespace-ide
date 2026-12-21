@@ -82,7 +82,8 @@ what a Linux server updates itself from; other platforms have no such archive.
 Choose a WSL distro in **Settings → Sharing & access** to run agents and projects
 there. Install the provider CLIs inside that distro. The app installs its own
 server runtime there automatically; the first launch after an app update can
-take longer.
+take longer. With **WSL only** on, the command line tool installs inside
+that distro as `t3`, where it uses the same server and data as the app.
 
 ### Open a project from a terminal
 

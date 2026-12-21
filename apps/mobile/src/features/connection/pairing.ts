@@ -2,9 +2,20 @@ import { readHostedPairingRequest } from "@t3tools/shared/remote";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 
 const MOBILE_PAIRING_URL_PARAM = "pairingUrl";
+// Upstream servers print `t3code://pair?…` app links; accept them alongside our own schemes.
+const MOBILE_PAIRING_DEEP_LINK_PROTOCOLS = new Set([
+  "gradespace:",
+  "gradespace-dev:",
+  "gradespace-preview:",
+  "t3code:",
+  "t3code-dev:",
+  "t3code-preview:",
+  "t3nitro:",
+  "t3nitro-dev:",
+]);
 
 function isIpLiteral(host: string): boolean {
   try {
@@ -26,7 +37,11 @@ export class PairingQrPayloadEmptyError extends Schema.TaggedError<PairingQrPayl
   {},
 ) {
   override get message(): string {
-    return m(msg("Scanned QR code did not contain a pairing URL."));
+    return markedTextEnglish(this.i18nMessage);
+  }
+
+  get i18nMessage(): MarkedText {
+    return [msg("Scanned QR code did not contain a pairing URL.")];
   }
 }
 
@@ -75,9 +90,6 @@ export function parsePairingUrl(url: string): { host: string; code: string } {
   }
 }
 
-// Upstream servers print `t3code://pair?…` app links; accept them alongside our own scheme.
-const MOBILE_APP_LINK_PROTOCOL = /^(?:t3code|gradespace)(?:-dev|-preview)?:$/;
-
 export function extractPairingUrlFromQrPayload(payload: string): string {
   const trimmed = payload.trim();
   if (!trimmed) {
@@ -86,7 +98,7 @@ export function extractPairingUrlFromQrPayload(payload: string): string {
 
   try {
     const url = new URL(trimmed);
-    if (MOBILE_APP_LINK_PROTOCOL.test(url.protocol)) {
+    if (MOBILE_PAIRING_DEEP_LINK_PROTOCOLS.has(url.protocol)) {
       const pairingUrl = url.searchParams.get(MOBILE_PAIRING_URL_PARAM)?.trim() ?? "";
       if (pairingUrl.length > 0) {
         return pairingUrl;

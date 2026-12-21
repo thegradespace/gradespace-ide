@@ -21,7 +21,7 @@ import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { m } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { cn } from "../lib/utils";
 import { useThreadShell } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";
@@ -39,7 +39,7 @@ import {
   tryItPrompt,
 } from "./skillsCatalogue";
 
-const failureMessage = (cause: unknown) =>
+const failureMessage = (cause: unknown, m: MessageResolver) =>
   cause instanceof Error && cause.message.length > 0
     ? cause.message
     : m(msg("Something went wrong."));
@@ -361,14 +361,17 @@ function SkillDetail(props: {
           if (!isAtomCommandInterrupted(result)) {
             toastManager.add({
               type: "error",
-              title: m(msg`Could not install ${{ name: skill.name }}`),
-              description: failureMessage(squashAtomCommandFailure(result)),
+              title: messages(msg`Could not install ${{ name: skill.name }}`),
+              description: failureMessage(squashAtomCommandFailure(result), messages),
             });
           }
           return;
         }
         props.onInstalled();
-        toastManager.add({ type: "success", title: m(msg`Installed ${{ name: skill.name }}`) });
+        toastManager.add({
+          type: "success",
+          title: messages(msg`Installed ${{ name: skill.name }}`),
+        });
       }
       // The project behind this modal, else the one New thread would use, else the scratch one.
       const project =
@@ -380,7 +383,7 @@ function SkillDetail(props: {
       if (project === null) {
         toastManager.add({
           type: "error",
-          title: m(msg("Open a project first, then try the skill")),
+          title: messages(msg("Open a project first, then try the skill")),
         });
         return;
       }
@@ -388,8 +391,8 @@ function SkillDetail(props: {
     } catch (cause) {
       toastManager.add({
         type: "error",
-        title: m(msg("Could not start a chat with this skill")),
-        description: failureMessage(cause),
+        title: messages(msg("Could not start a chat with this skill")),
+        description: failureMessage(cause, messages),
       });
     }
   };

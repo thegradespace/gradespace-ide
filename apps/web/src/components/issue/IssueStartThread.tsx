@@ -9,12 +9,11 @@ import {
   GitBranchIcon,
   MessageSquarePlusIcon,
 } from "lucide-react";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { useComposerDraftStore, type DraftThreadEnvMode } from "~/composerDraftStore";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { m } from "~/i18n/messages";
 import { useThreadShell } from "~/state/entities";
 import { useEnvironmentScope } from "~/state/session";
 import { threadEnvironment } from "~/state/threads";
@@ -39,6 +38,7 @@ export function IssueStartThread({
   threadRef: ScopedThreadRef | null;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const newThread = useNewThreadHandler();
   const openThread = useThreadShell(threadRef?.environmentId === environmentId ? threadRef : null);

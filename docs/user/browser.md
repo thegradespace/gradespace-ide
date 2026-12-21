@@ -9,6 +9,7 @@ T3 Code includes a built-in preview browser beside your conversation so you and 
 - **Find on page**: Press `mod+f` inside a desktop browser tab (or use its **⋮** menu if the page intercepts `mod+f`).
 - **Passkeys**: Where passkeys are not available, the browser says so and the site can offer another way to sign in, such as a password or a code. Windows Hello passkeys work on Windows.
 - **Default browser (macOS)**: You can set the desktop app as your [default web browser](./default-browser.md).
+- **From the terminal**: On Linux hosts, pages that commands in a thread's terminal open, like sign-in links, can open as tabs here. On the desktop app this follows **Open links in** ([details](./terminal.md#links-that-open-a-browser)).
 
 ## Profiles, viewports, and settings
 

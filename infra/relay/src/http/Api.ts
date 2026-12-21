@@ -1,4 +1,3 @@
-import { createClerkClient, verifyToken } from "@clerk/backend";
 import { sql as drizzleSql } from "drizzle-orm";
 import * as Digest from "effect/crypto/Digest";
 import * as Mac from "effect/crypto/Mac";
@@ -70,6 +69,7 @@ import {
 import * as DeliveryAttempts from "../agentActivity/DeliveryAttempts.ts";
 import * as AgentActivityRows from "../agentActivity/AgentActivityRows.ts";
 import * as Devices from "../agentActivity/Devices.ts";
+import * as IdentityProvider from "../auth/IdentityProvider.ts";
 import * as DpopProofs from "../auth/DpopProofs.ts";
 import * as RelayTokens from "../auth/RelayTokens.ts";
 import * as EnvironmentCredentials from "../environments/EnvironmentCredentials.ts";
@@ -317,10 +317,11 @@ export const layerClientAuth = Layer.effect(
   Effect.gen(function* () {
     const config = yield* RelayConfiguration.RelayConfiguration;
     const digest = yield* Digest.Digest;
+    const identityProvider = yield* IdentityProvider.IdentityProvider;
     return {
       clientBearer: Effect.fn("relay.auth.client.bearer")(function* (httpEffect, { credential }) {
         const token = readHttpAuthorizationCredential(credential);
-        const verified = yield* verifyRelaySubjectToken(config, token, {
+        const verified = yield* verifyRelaySubjectToken(config, identityProvider, token, {
           acceptClerkOAuthToken: true,
         }).pipe(
           Effect.provideService(Digest.Digest, digest),
@@ -1274,6 +1275,7 @@ export const layerTokenApi = HttpApiBuilder.group(
   "token",
   Effect.fnUntraced(function* (handlers) {
     const config = yield* RelayConfiguration.RelayConfiguration;
+    const identityProvider = yield* IdentityProvider.IdentityProvider;
     const random = yield* SecureRandom.SecureRandom;
     const digest = yield* Digest.Digest;
     const dpopProofs = yield* DpopProofs.DpopProofReplay;
@@ -1296,9 +1298,12 @@ export const layerTokenApi = HttpApiBuilder.group(
           return yield* new HttpApiError.Unauthorized({});
         }
 
-        const verified = yield* verifyRelaySubjectToken(config, args.payload.subject_token, {
-          acceptClerkOAuthToken: false,
-        }).pipe(
+        const verified = yield* verifyRelaySubjectToken(
+          config,
+          identityProvider,
+          args.payload.subject_token,
+          { acceptClerkOAuthToken: false },
+        ).pipe(
           Effect.provideService(Digest.Digest, digest),
           Effect.catch(() => relayAuthInvalidError("invalid_bearer")),
         );
@@ -1949,15 +1954,12 @@ function hasExpectedClerkAudience(audience: unknown, expectedAudience: string): 
         audience.some((entry) => typeof entry === "string" && entry === expectedAudience);
 }
 
-function verifyClerkBearerToken(auth: RelayConfiguration.ClerkAuthSettings, token: string) {
-  return Effect.tryPromise({
-    try: () =>
-      verifyToken(token, {
-        secretKey: Redacted.value(auth.secretKey),
-        audience: auth.jwtAudience,
-      }),
-    catch: (cause) => new ClerkTokenVerificationFailed({ cause }),
-  }).pipe(
+function verifyClerkBearerToken(
+  identityProvider: IdentityProvider.IdentityProvider["Service"],
+  token: string,
+) {
+  return identityProvider.verifySessionToken(token).pipe(
+    Effect.mapError((error) => new ClerkTokenVerificationFailed({ cause: error.cause })),
     Effect.withSpan("verify_clerk_bearer_token", {
       attributes: { "relay.auth.token_length": token.length },
     }),
@@ -1965,30 +1967,12 @@ function verifyClerkBearerToken(auth: RelayConfiguration.ClerkAuthSettings, toke
 }
 
 function verifyClerkOAuthBearerToken(
-  clerk: RelayConfiguration.ClerkAuthSettings,
-  relayIssuer: string,
+  identityProvider: IdentityProvider.IdentityProvider["Service"],
   token: string,
 ) {
-  return Effect.tryPromise({
-    try: async () => {
-      const client = createClerkClient({
-        secretKey: Redacted.value(clerk.secretKey),
-        publishableKey: clerk.publishableKey,
-      });
-      const state = await client.authenticateRequest(
-        new Request(relayIssuer, {
-          headers: { authorization: `Bearer ${token}` },
-        }),
-        { acceptsToken: "oauth_token" },
-      );
-      const auth = state.toAuth();
-      if (!state.isAuthenticated || !auth.userId) {
-        throw new Error("Clerk OAuth token is not authenticated.");
-      }
-      return { sub: auth.userId };
-    },
-    catch: (cause) => new ClerkTokenVerificationFailed({ cause }),
-  });
+  return identityProvider
+    .verifyOAuthToken(token)
+    .pipe(Effect.mapError((error) => new ClerkTokenVerificationFailed({ cause: error.cause })));
 }
 
 class OwnerTokenRejected extends Schema.TaggedError<OwnerTokenRejected>()(
@@ -2025,6 +2009,7 @@ const verifyOwnerToken = Effect.fnUntraced(function* (
  */
 export const verifyRelaySubjectToken = Effect.fnUntraced(function* (
   config: RelayConfiguration.RelayConfiguration["Service"],
+  identityProvider: IdentityProvider.IdentityProvider["Service"],
   token: string,
   options: { readonly acceptClerkOAuthToken: boolean },
 ) {
@@ -2032,7 +2017,7 @@ export const verifyRelaySubjectToken = Effect.fnUntraced(function* (
   if (auth.mode === "owner") {
     return yield* verifyOwnerToken(auth, token);
   }
-  const session = verifyClerkBearerToken(auth, token).pipe(
+  const session = verifyClerkBearerToken(identityProvider, token).pipe(
     Effect.flatMap((verified) =>
       verified.sub && hasExpectedClerkAudience(verified.aud, auth.jwtAudience)
         ? Effect.succeed({ sub: verified.sub, mode: "clerk_session_bearer" as const })
@@ -2044,7 +2029,7 @@ export const verifyRelaySubjectToken = Effect.fnUntraced(function* (
   }
   return yield* session.pipe(
     Effect.catch(() =>
-      verifyClerkOAuthBearerToken(auth, config.relayIssuer, token).pipe(
+      verifyClerkOAuthBearerToken(identityProvider, token).pipe(
         Effect.map((verified) => ({ ...verified, mode: "clerk_oauth_bearer" as const })),
       ),
     ),

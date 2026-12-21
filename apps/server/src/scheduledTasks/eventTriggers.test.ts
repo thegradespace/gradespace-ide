@@ -288,6 +288,7 @@ it.effect("starts runs only for what happens after an event task first looks", (
           Ref.get(issues).pipe(Effect.map((entries) => ({ entries, errors: [] }) as never)),
       }),
       Layer.mock(PullRequestService.PullRequestService)({
+        pollsChecks: () => false,
         list: (input) =>
           input.projectId === "project-broken"
             ? Effect.die(new Error("host is down"))

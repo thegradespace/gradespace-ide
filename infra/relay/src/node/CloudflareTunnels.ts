@@ -15,6 +15,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as RelayConfiguration from "../Config.ts";
 import * as ManagedEndpointProvider from "../environments/ManagedEndpointProvider.ts";
 import * as ManagedEndpointReaper from "../environments/ManagedEndpointReaper.ts";
+import * as ManagedEndpointReleaseQueue from "../environments/ManagedEndpointReleaseQueue.ts";
 import { optionalText, RelayEnvInvalid } from "./env.ts";
 
 /** What the Node relay needs to give each linked computer its own Cloudflare Tunnel. */
@@ -431,6 +432,51 @@ export const reapManagedEndpoints = ManagedEndpointReaper.ManagedEndpointReaper.
   Effect.withSpan("relay.maintenance.reap_managed_endpoints"),
 );
 
+// The Worker queues each expired tunnel for a consumer that deletes it. This relay has no queue,
+// so the reaper's jobs run here, one at a time, with the consumer's checks.
+export const layerReleaseInProcess = Layer.effect(
+  ManagedEndpointReleaseQueue.ManagedEndpointReleaseQueueSender,
+  Effect.gen(function* () {
+    const provider = yield* ManagedEndpointProvider.ManagedEndpointProvider;
+    const config = yield* RelayConfiguration.RelayConfiguration;
+    return ManagedEndpointReleaseQueue.ManagedEndpointReleaseQueueSender.of({
+      sendBatch: Effect.fn("CloudflareTunnels.releaseExpired")(function* (jobs) {
+        for (const job of jobs) {
+          const mode = job.legacy
+            ? config.legacyManagedEndpointCleanupMode
+            : config.managedEndpointCleanupMode;
+          if (mode !== "enabled") continue;
+          const result = yield* provider
+            .releaseWithOutcome({
+              userId: job.userId,
+              environmentId: job.environmentId,
+              expectedTunnelId: job.tunnelId,
+              expectedInactiveBefore: job.inactiveBefore,
+              expectedStatus: job.status,
+              ...(job.legacy ? { markReleased: true } : {}),
+            })
+            .pipe(Effect.result);
+          if (result._tag === "Success") {
+            if (result.success === "deleted") {
+              yield* Effect.logInfo("Deleted an inactive managed tunnel", {
+                tunnelId: job.tunnelId,
+                status: job.status,
+              });
+            }
+            continue;
+          }
+          yield* Effect.logWarning("Failed to delete an inactive managed tunnel", {
+            tunnelId: job.tunnelId,
+            cause: result.failure,
+          });
+          // A 429 pauses every Cloudflare call; the next sweep finds the rest again.
+          if (ManagedEndpointProvider.isCloudflareRateLimited(result.failure)) return;
+        }
+      }),
+    });
+  }),
+);
+
 const REAP_INTERVAL = "5 minutes";
 
 /**
@@ -442,6 +488,7 @@ export const layer = (settings: CloudflareTunnelSettings) =>
     reapManagedEndpoints.pipe(Effect.repeat(Schedule.spaced(REAP_INTERVAL)), Effect.forkScoped),
   ).pipe(
     Layer.provideMerge(ManagedEndpointReaper.layer),
+    Layer.provideMerge(layerReleaseInProcess),
     Layer.provideMerge(ManagedEndpointProvider.layer),
     Layer.provideMerge(layerClients(settings)),
   );

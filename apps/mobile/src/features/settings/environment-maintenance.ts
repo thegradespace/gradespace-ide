@@ -5,9 +5,7 @@ import {
   type ExecutionEnvironmentCapabilities,
   type ServerProvider,
 } from "@t3tools/contracts";
-import { msg } from "gt-react-native";
-
-import { m } from "../../i18n/messages";
+import { getMessages, msg } from "gt-react-native";
 
 export function canMaintainEnvironment(session: AuthSessionState | null, connected: boolean) {
   return (
@@ -44,7 +42,7 @@ export function canUpdateEnvironmentProvider(provider: ServerProvider) {
 /** Gradespace publishes no server releases to check, so a lookup never reaches out. */
 export async function findEnvironmentUpdate(): Promise<string | null> {
   throw new Error(
-    m(
+    (await getMessages())(
       msg`Update checks are not available. Gradespace IDE updates through the Mac app from ${{ url: "https://thegradespace.com/ide" }}.`,
     ),
   );

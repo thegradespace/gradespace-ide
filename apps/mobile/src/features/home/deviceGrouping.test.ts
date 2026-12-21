@@ -1,37 +1,37 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ThreadListV2ListItem } from "../threads/threadListV2";
+import type { ThreadListRowItem } from "../threads/threadList";
 import { groupThreadListByDevice, type HomeThreadListItem } from "./deviceGrouping";
 
 const thread = (id: string, environmentId: string, projectId = "p") =>
   ({
-    type: "v2-thread",
+    type: "list-thread",
     key: id,
     item: { thread: { id, environmentId, projectId } },
     showTrailingDivider: true,
-  }) as unknown as ThreadListV2ListItem;
+  }) as unknown as ThreadListRowItem;
 
 const settledShelf = {
-  type: "v2-settled-shelf",
-  key: "v2-settled-shelf",
+  type: "list-settled-shelf",
+  key: "list-settled-shelf",
   count: 2,
   expanded: true,
   disabled: false,
-} as const satisfies ThreadListV2ListItem;
+} as const satisfies ThreadListRowItem;
 
 const shape = (items: ReadonlyArray<HomeThreadListItem>) =>
   items.map((item) =>
-    item.type === "v2-device-header"
+    item.type === "list-device-header"
       ? `[${item.environmentId} ${item.count}${item.collapsed ? " folded" : ""}]`
-      : item.type === "v2-project-header"
+      : item.type === "list-project-header"
         ? `(${item.projectKey})`
-        : item.type === "v2-thread"
+        : item.type === "list-thread"
           ? `${item.key}${item.showTrailingDivider ? "" : "."}`
           : item.type,
   );
 
-const projectKeyOf = (row: Extract<ThreadListV2ListItem, { type: "v2-thread" | "v2-pending" }>) =>
-  row.type === "v2-thread" ? row.item.thread.projectId : row.pendingTask.projectId;
+const projectKeyOf = (row: Extract<ThreadListRowItem, { type: "list-thread" | "list-pending" }>) =>
+  row.type === "list-thread" ? row.item.thread.projectId : row.pendingTask.projectId;
 
 describe("groupThreadListByDevice", () => {
   const items = [
@@ -55,7 +55,7 @@ describe("groupThreadListByDevice", () => {
       "t3.",
       "[pro 1]",
       "t2.",
-      "v2-settled-shelf",
+      "list-settled-shelf",
       "[air 1]",
       "t5.",
       "[pro 1]",
@@ -74,7 +74,7 @@ describe("groupThreadListByDevice", () => {
       "[air 2 folded]",
       "[pro 1]",
       "t2.",
-      "v2-settled-shelf",
+      "list-settled-shelf",
       "[air 1 folded]",
       "[pro 1]",
       "t4.",

@@ -11,7 +11,8 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { namedClipboardTarget, writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import { useMessages } from "gt-react";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -61,6 +62,7 @@ function EnvironmentShareLinks({
   const { environmentId } = environment;
   const nowMinute = useNowMinute();
   const nowMs = Date.parse(`${nowMinute}:00.000Z`);
+  const messages = useMessages();
   const statusQuery = serverEnvironment.studioShareStatus({ environmentId, input: {} });
   const listQuery = serverEnvironment.studioShareList({ environmentId, input: {} });
   const status = useAtomValue(statusQuery);
@@ -253,7 +255,7 @@ function EnvironmentShareLinks({
           <SettingsRow
             key={share.id}
             title={share.title.length > 0 ? share.title : share.fileName}
-            description={`Shared ${formatRelativeTimeLabel(share.createdAt, nowMs)}. ${shareStatus(share, nowMs)}.`}
+            description={`Shared ${formatRelativeTimeLabel(share.createdAt, messages, nowMs)}. ${shareStatus(share, nowMs)}.`}
             control={
               <div className="flex items-center gap-2">
                 <Button
