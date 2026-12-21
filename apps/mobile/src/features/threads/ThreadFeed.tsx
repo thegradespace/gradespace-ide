@@ -50,6 +50,7 @@ import {
   type ThreadStatusLineModel,
 } from "./thread-context-divider";
 import {
+  ThreadAutoModelDivider,
   ThreadHandoffDivider,
   ThreadMovedDivider,
   ThreadHandoffRow,
@@ -2657,8 +2658,10 @@ function renderFeedEntry(
     const hasWideBlock = hasWideMarkdownBlock(renderedText, WIDE_MARKDOWN_BLOCK_OPTIONS);
     const showAssistantMeta =
       entry.terminalAssistant && message.runId !== props.unsettledTurnId && !message.streaming;
+    // Auto's divider above says which model and why, so the "X → Y" note would only repeat it.
     const modelSwitch =
-      message.projectedItem?.item.type === "user_message"
+      message.projectedItem?.item.type === "user_message" &&
+      !message.projectedItem.item.autoModel
         ? message.projectedItem.item.modelSwitch
         : undefined;
     const modelSwitchNote = modelSwitch ? (
@@ -5355,6 +5358,15 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             <ThreadContextDivider
               label={gt`New session`}
               icon="arrow.clockwise"
+              iconColor={iconSubtleColor}
+            />
+          ) : null}
+          {info.item.type === "message" &&
+          info.item.message.projectedItem?.item.type === "user_message" &&
+          info.item.message.projectedItem.item.autoModel ? (
+            <ThreadAutoModelDivider
+              environmentId={props.environmentId}
+              autoModel={info.item.message.projectedItem.item.autoModel}
               iconColor={iconSubtleColor}
             />
           ) : null}

@@ -14,6 +14,7 @@ import {
 } from "@t3tools/client-runtime/state/provider-instance-display";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import type {
+  AutoModelChoice,
   EnvironmentId,
   OrchestrationV2ModelSwitch,
   OrchestrationV2ProjectedTurnItem,
@@ -117,6 +118,35 @@ export function ThreadModelSwitchNote(props: {
   const label = resolveModelSwitchLabel(props.modelSwitch, providers);
   if (label === null) return null;
   return <Text className="mt-1 pr-0.5 text-right text-xs text-foreground-muted">{label}</Text>;
+}
+
+/** Which model Auto picked for the message below, and why. */
+export function ThreadAutoModelDivider(props: {
+  environmentId: EnvironmentId;
+  autoModel: AutoModelChoice;
+  iconColor: ColorValue;
+}) {
+  const gt = useGT();
+  const providers = useAtomValue(serverEnvironment.providersValueAtom(props.environmentId)) ?? [];
+  const slug = props.autoModel.model;
+  const provider = providers.find((candidate) =>
+    candidate.models.some((model) => model.slug === slug),
+  );
+  const model = provider?.models.find((candidate) => candidate.slug === slug);
+  const modelName =
+    (model ? resolveModelShortName(model, provider?.driver) : undefined) ?? model?.name ?? slug;
+  const reason = {
+    short_message: gt`short message`,
+    long_message: gt`long message`,
+    complex_task: gt`looks like a big task`,
+    default: gt`everyday work`,
+  }[props.autoModel.reason];
+  return (
+    <ThreadContextDivider
+      label={modelName ? gt`Auto chose ${{ modelName }}: ${{ reason }}` : gt`Auto: ${{ reason }}`}
+      iconColor={props.iconColor}
+    />
+  );
 }
 
 export function ThreadHandoffRow(props: {
