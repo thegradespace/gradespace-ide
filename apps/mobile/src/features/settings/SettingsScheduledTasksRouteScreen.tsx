@@ -12,6 +12,7 @@ import type {
   EnvironmentId,
   ProjectId,
   ScheduledTask,
+  ScheduledTaskEvent,
   ScheduledTaskThreadMode,
   ScheduledTaskUpsertInput,
 } from "@t3tools/contracts";
@@ -128,6 +129,13 @@ const THREAD_MODE_LABELS: Record<ScheduledTaskThreadMode, string> = {
   fresh_session: msg("One thread, fresh session"),
 };
 
+const EVENT_LABELS: Record<ScheduledTaskEvent, string> = {
+  issue_opened: msg("When an issue is opened"),
+  pull_request_opened: msg("When a pull request is opened"),
+  review_requested: msg("When my review is requested"),
+  linked_pr_checks_failed: msg("When a linked pull request's checks fail"),
+};
+
 function describeSchedule(
   task: ScheduledTask,
   timeZone: string | undefined,
@@ -135,6 +143,7 @@ function describeSchedule(
   locale: string,
 ): string {
   if (task.schedule.type === "webhook") return resolve(msg("On webhook"));
+  if (task.schedule.type === "event") return resolve(EVENT_LABELS[task.schedule.event]);
   if (task.schedule.type === "once") {
     const runAt = new Date(task.schedule.runAt);
     return resolve(

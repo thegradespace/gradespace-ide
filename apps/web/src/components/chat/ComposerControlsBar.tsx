@@ -3,6 +3,7 @@ import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
+import { AutoModelPickerRow } from "./AutoModelPickerRow";
 import { CircleAlertIcon } from "lucide-react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
 import { ComposerControl } from "./ComposerControl";
@@ -76,6 +77,11 @@ export function ComposerControlsBar(props: {
   onMultipleModelSelectionsChange: ChatComposerProps["onMultipleModelSelectionsChange"];
   selectedModelSelection: ModelSelection;
   onProviderModelSelect: ChatComposerProps["onProviderModelSelect"];
+  autoModel: {
+    readonly chosen: boolean;
+    readonly configured: boolean;
+    readonly onChange: (enabled: boolean) => void;
+  };
   activeThreadModelSelection: ChatComposerProps["activeThreadModelSelection"];
   selectedModelForPickerWithCustomFallback: string;
   lockedProvider: ChatComposerProps["lockedProvider"];
@@ -121,6 +127,7 @@ export function ComposerControlsBar(props: {
     onMultipleModelSelectionsChange,
     selectedModelSelection,
     onProviderModelSelect,
+    autoModel,
     activeThreadModelSelection,
     selectedModelForPickerWithCustomFallback,
     lockedProvider,
@@ -185,6 +192,8 @@ export function ComposerControlsBar(props: {
         },
       ]
     : [];
+  const autoModelActive =
+    autoModel.chosen && autoModel.configured && multipleModelSelections === null;
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
   const composerModelPicker = (
     <ComposerModelPicker
@@ -221,8 +230,22 @@ export function ComposerControlsBar(props: {
         MODEL_TRIGGER_STATES,
         composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
       )}
-      triggerSuffix={effort.suffix}
-      triggerDetail={effort.detail}
+      {...(autoModelActive
+        ? {
+            triggerLabel: gt({
+              context: "model picker choice that selects a model automatically",
+            })`Auto`,
+          }
+        : { triggerSuffix: effort.suffix, triggerDetail: effort.detail })}
+      listHeader={
+        multipleModelSelections === null ? (
+          <AutoModelPickerRow
+            chosen={autoModel.chosen}
+            configured={autoModel.configured}
+            onChange={autoModel.onChange}
+          />
+        ) : undefined
+      }
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }

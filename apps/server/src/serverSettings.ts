@@ -800,6 +800,7 @@ const ATOMIC_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   "providerHealthRefreshInterval",
   "sourceControlWriterModelSelection",
   "reviewGuideModelSelection",
+  "autoModelLevels",
   "textGenerationModelSelection",
   "fallbackModelSelection",
   "pullRequestMergeMethod",

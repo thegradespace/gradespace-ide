@@ -11,6 +11,7 @@ import {
   WS_METHODS,
   type ChatAttachment,
   MessageId,
+  type AutoModelChoice,
   type ModelSelection,
   type NodeId,
   type OrchestrationV2Command,
@@ -229,6 +230,8 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
     readonly idleCompaction?: import("@t3tools/contracts").OrchestrationV2IdleCompaction;
   };
   readonly modelSelection?: ModelSelection;
+  /** Set when Auto picked `modelSelection`; needs the server's `autoModelChoice` capability. */
+  readonly autoModel?: AutoModelChoice;
   readonly titleSeed?: string;
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
@@ -956,6 +959,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         text: input.message.text,
         ...(context ? { context } : {}),
         attachments,
+        ...(input.autoModel === undefined ? {} : { autoModel: input.autoModel }),
       },
     });
     return yield* resend ? resendAfterSocketLoss(launch, maxResends) : launch;
@@ -987,6 +991,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         attachments,
         ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
         ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
+        ...(input.autoModel === undefined ? {} : { autoModel: input.autoModel }),
         ...(input.sourceProposedPlan === undefined
           ? {}
           : { sourcePlanRef: input.sourceProposedPlan }),
@@ -1018,6 +1023,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       attachments,
       ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
       ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
+      ...(input.autoModel === undefined ? {} : { autoModel: input.autoModel }),
       ...(input.sourceProposedPlan === undefined
         ? {}
         : { sourcePlanRef: input.sourceProposedPlan }),

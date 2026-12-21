@@ -148,6 +148,14 @@ describe("fixed-time scheduled tasks", () => {
   });
 });
 
+describe("event scheduled tasks", () => {
+  it("saves an event task back as the same event", () => {
+    const schedule = { type: "event", event: "review_requested" } as const;
+    // The form has no event fields yet; an edit of the title must not change the trigger.
+    expect(scheduleFromDraft(taskToDraft({ ...legacyTask, schedule }))).toEqual(schedule);
+  });
+});
+
 describe("one-time scheduled tasks", () => {
   afterEach(() => vi.unstubAllEnvs());
 

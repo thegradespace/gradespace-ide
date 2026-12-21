@@ -33,6 +33,7 @@ import {
   useQuestionAttachmentPreparation,
 } from "../../questionAttachments";
 import type {
+  AutoModelChoice,
   KeybindingCommand,
   AssistantCitation,
   ComposerContextId,
@@ -70,7 +71,13 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
 import { isPasteAsTextShortcut } from "@t3tools/client-runtime/text-paste";
+import {
+  autoModelConfigured,
+  classifyAutoModel,
+  resolveAutoModelSelection,
+} from "@t3tools/client-runtime/auto-model";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { selectAutoModel, useAutoModelStore } from "../../autoModelStore";
 import { isTriggerAtPromptStart, serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import {
   canFallbackLocalFileToPath,
@@ -450,6 +457,8 @@ export interface ChatComposerHandle {
     environmentContexts: EnvironmentContextRecord[];
     selectedPromptEffort: string | null;
     selectedModelSelection: ModelSelection;
+    /** Set when Auto picked `selectedModelSelection` for this message. */
+    autoModel: AutoModelChoice | null;
     multipleModelSelections: ReadonlyArray<ModelSelection> | null;
     providerAvailable: boolean;
     selectedProvider: ProviderDriverKind;
@@ -1288,6 +1297,30 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       ),
     );
   }
+
+  const autoModelThreadKey = scopedThreadKey(routeThreadRef);
+  const autoModelChosen = useAutoModelStore(selectAutoModel(autoModelThreadKey));
+  const setAutoModel = useAutoModelStore((state) => state.setAuto);
+  const autoModelLevels = settings.autoModelLevels[selectedInstanceId];
+  const isAutoModelAvailable = (model: string) =>
+    (modelOptionsByInstance.get(selectedInstanceId) ?? []).some((option) => option.slug === model);
+  const autoModelIsConfigured = autoModelConfigured(autoModelLevels, isAutoModelAvailable);
+  // Auto reads the message as it is sent, so the level is decided at that moment, not in render.
+  const resolveAutoModelSend = () => {
+    if (!autoModelChosen || !autoModelIsConfigured || multipleModelSelections !== null) return null;
+    const choice = classifyAutoModel({
+      text: promptRef.current,
+      attachmentCount: composerImagesRef.current.length + composerFilesRef.current.length,
+      planMode: false,
+    });
+    const selection = resolveAutoModelSelection({
+      instanceId: selectedInstanceId,
+      levels: autoModelLevels,
+      level: choice.level,
+      isAvailable: isAutoModelAvailable,
+    });
+    return selection === null ? null : { choice: { ...choice, model: selection.model }, selection };
+  };
 
   const selectedModelForPickerWithCustomFallback = (() => {
     const currentOptions = modelOptionsByInstance.get(selectedInstanceId) ?? [];
@@ -3228,7 +3261,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         multipleModelSelections={multipleModelSelections}
         onMultipleModelSelectionsChange={handleMultipleModelSelectionsChangeStable}
         selectedModelSelection={selectedModelSelection}
-        onProviderModelSelect={onProviderModelSelect}
+        onProviderModelSelect={(...args) => {
+          // Picking a model by hand takes this thread off Auto.
+          if (autoModelChosen) setAutoModel(autoModelThreadKey, false);
+          return onProviderModelSelect(...args);
+        }}
+        autoModel={{
+          chosen: autoModelChosen,
+          configured: autoModelIsConfigured,
+          onChange: (enabled) => setAutoModel(autoModelThreadKey, enabled),
+        }}
         activeThreadModelSelection={activeThreadModelSelection}
         selectedModelForPickerWithCustomFallback={selectedModelForPickerWithCustomFallback}
         lockedProvider={lockedProvider}
@@ -4302,37 +4344,41 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           composerEditorRef.current?.focusAt(nextCollapsedCursor);
         });
       },
-      getSendContext: () => ({
-        answeringPendingUserInput: activePendingProgress !== null,
-        shownPendingApprovalIds: pendingApprovals
-          .map((approval) => approval.requestId)
-          .filter((requestId) => !heldRequestIds.has(requestId)),
-        prompt: promptRef.current,
-        images: composerImagesRef.current,
-        files: composerFilesRef.current,
-        terminalContexts: composerTerminalContextsRef.current,
-        previewAnnotations: composerPreviewAnnotations,
-        reviewComments: composerReviewComments,
-        threadContexts: composerThreadContexts,
-        environmentContexts: composerEnvironmentContexts,
-        selectedPromptEffort,
-        selectedModelSelection,
-        multipleModelSelections:
-          routeKind === "draft" && multipleModelSelections !== null
-            ? multipleModelSelections.map((selection) =>
-                selection.instanceId === selectedModelSelection.instanceId &&
-                selection.model === selectedModelSelection.model
-                  ? selectedModelSelection
-                  : selection,
-              )
-            : null,
-        providerAvailable:
-          multipleModelSelections !== null ||
-          (!noProviderAvailable && providerSendBlockReason === null),
-        selectedProvider,
-        selectedModel,
-        selectedProviderModels,
-      }),
+      getSendContext: () => {
+        const autoSend = resolveAutoModelSend();
+        return {
+          autoModel: autoSend?.choice ?? null,
+          answeringPendingUserInput: activePendingProgress !== null,
+          shownPendingApprovalIds: pendingApprovals
+            .map((approval) => approval.requestId)
+            .filter((requestId) => !heldRequestIds.has(requestId)),
+          prompt: promptRef.current,
+          images: composerImagesRef.current,
+          files: composerFilesRef.current,
+          terminalContexts: composerTerminalContextsRef.current,
+          previewAnnotations: composerPreviewAnnotations,
+          reviewComments: composerReviewComments,
+          threadContexts: composerThreadContexts,
+          environmentContexts: composerEnvironmentContexts,
+          selectedPromptEffort,
+          selectedModelSelection: autoSend?.selection ?? selectedModelSelection,
+          multipleModelSelections:
+            routeKind === "draft" && multipleModelSelections !== null
+              ? multipleModelSelections.map((selection) =>
+                  selection.instanceId === selectedModelSelection.instanceId &&
+                  selection.model === selectedModelSelection.model
+                    ? selectedModelSelection
+                    : selection,
+                )
+              : null,
+          providerAvailable:
+            multipleModelSelections !== null ||
+            (!noProviderAvailable && providerSendBlockReason === null),
+          selectedProvider,
+          selectedModel: autoSend?.selection.model ?? selectedModel,
+          selectedProviderModels,
+        };
+      },
       setMultipleModelSelections,
       validateProviderInput: (providerInput: string) => {
         const validationMessage = getComposerSubmissionValidationMessage({

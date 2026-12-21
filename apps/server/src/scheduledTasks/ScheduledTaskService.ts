@@ -332,6 +332,27 @@ export class ScheduledTaskService extends Context.Service<
     readonly triggerWebhook: (
       request: WebhookTriggerRequest,
     ) => Effect.Effect<WebhookTriggerResult, ScheduledTaskError>;
+    /** The tasks an event can start: enabled, with an event schedule. */
+    readonly enabledEventTasks: () => Effect.Effect<
+      ReadonlyArray<ScheduledTask>,
+      ScheduledTaskError
+    >;
+    /**
+     * Starts one run for one item of an event task. The same `itemKey` gives the same command
+     * and message ids, so a repeat starts nothing new. Fails when the task changed since `task`
+     * was read or is busy; `dispatchFailed` when the run was refused, which the task records.
+     */
+    readonly runEvent: (input: {
+      readonly task: ScheduledTask;
+      readonly itemKey: string;
+      /** Follows the task's prompt. */
+      readonly context: string;
+      /** The thread to send to; null starts a new one. */
+      readonly threadId: ThreadId | null;
+    }) => Effect.Effect<
+      { readonly threadId: ThreadId | null; readonly dispatchFailed: boolean },
+      ScheduledTaskError
+    >;
   }
 >()("t3/scheduledTasks/ScheduledTaskService") {}
 
@@ -1183,13 +1204,18 @@ export const layer = Layer.effect(
 
     const runTask = Effect.fn("ScheduledTaskService.runTask")(function* (
       task: ScheduledTask,
-      trigger: "scheduled" | "manual" | "webhook",
+      trigger: "scheduled" | "manual" | "webhook" | "event",
       webhook?: {
         readonly deliveryId: string;
         readonly prompt: string;
         readonly dispatched: Ref.Ref<boolean>;
       },
       slot?: DateTime.DateTime,
+      event?: {
+        readonly itemKey: string;
+        readonly context: string;
+        readonly threadId: ThreadId | null;
+      },
     ) {
       // Read before reserving: nothing between the reservation and its release may fail.
       const startedAt = yield* localNow;
@@ -1289,6 +1315,15 @@ export const layer = Layer.effect(
                     : null;
           if (reason !== null) return yield* new WebhookDeliverySkipped({ reason });
         }
+        // The look that found this item read the task earlier; an edit since starts it afresh.
+        if (
+          event !== undefined &&
+          (active.createdAt !== task.createdAt ||
+            !active.enabled ||
+            !isSameSchedule(active.schedule, task.schedule))
+        ) {
+          return yield* taskError("The task changed before this event ran.", { taskId: task.id });
+        }
 
         if (webhook === undefined) yield* markRunning(active.id, startedAtIso);
         else
@@ -1309,13 +1344,19 @@ export const layer = Layer.effect(
         yield* notifyChanged;
 
         const fireKey =
-          webhook === undefined
-            ? directRunFireKey(active.id, startedAt, trigger)
-            : `${active.id}:webhook:${webhook.deliveryId}`;
+          webhook !== undefined
+            ? `${active.id}:webhook:${webhook.deliveryId}`
+            : event !== undefined
+              ? `${active.id}:event:${event.itemKey}`
+              : directRunFireKey(active.id, startedAt, trigger);
         const commandId = CommandId.make(`scheduled-task:${fireKey}`);
         const messageId = MessageId.make(`scheduled-task-message:${fireKey}`);
-        const prompt = webhook?.prompt ?? active.prompt;
-        const threadMode = scheduledTaskThreadMode(active);
+        const prompt =
+          webhook?.prompt ??
+          (event === undefined ? active.prompt : `${active.prompt}\n\n${event.context}`);
+        // An event names its own destination: the thread it is about, or a new one.
+        const threadMode = event === undefined ? scheduledTaskThreadMode(active) : "new_thread";
+        const destinationThreadId = event === undefined ? active.threadId : event.threadId;
 
         // A bound thread can move to another project (No project to a project) while
         // this fires. Follow it; one move needs at most two retries. Same ids replay safely.
@@ -1356,7 +1397,7 @@ export const layer = Layer.effect(
 
         // Capture defects and interrupts too so dispatch failures still reach markCompleted.
         const result =
-          active.threadId === null
+          destinationThreadId === null
             ? yield* Effect.exit(
                 resolveWorkspaceStrategy(active.projectId, active.workspaceStrategy).pipe(
                   Effect.flatMap((workspaceStrategy) =>
@@ -1388,8 +1429,8 @@ export const layer = Layer.effect(
             : yield* Effect.exit(
                 // The stored selection only seeds fresh threads. A bound run
                 // follows the thread's current provider, so it passes none.
-                sendBound(ThreadId.make(active.threadId), active.projectId, 2).pipe(
-                  Effect.as(ThreadId.make(active.threadId)),
+                sendBound(ThreadId.make(destinationThreadId), active.projectId, 2).pipe(
+                  Effect.as(ThreadId.make(destinationThreadId)),
                 ),
               );
 
@@ -1786,6 +1827,21 @@ export const layer = Layer.effect(
       },
     );
 
+    // A task whose event changed, or that was paused, starts fresh: what it saw before says
+    // nothing about what is new to it now.
+    const forgetEventProgress = (id: ScheduledTaskId) =>
+      sql
+        .withTransaction(
+          sql`DELETE FROM scheduled_task_event_cursors WHERE task_id = ${id}`.pipe(
+            Effect.andThen(sql`DELETE FROM scheduled_task_event_seen WHERE task_id = ${id}`),
+          ),
+        )
+        .pipe(
+          Effect.mapError((cause) =>
+            taskError("Could not reset the task's event progress.", { taskId: id, cause }),
+          ),
+        );
+
     const upsert: ScheduledTaskService["Service"]["upsert"] = Effect.fn(
       "ScheduledTaskService.upsert",
     )(function* (input) {
@@ -1816,7 +1872,17 @@ export const layer = Layer.effect(
       // keep their run history, and so real load failures propagate instead
       // of silently resetting an existing row.
       const existingTask = yield* findTask(id);
-      const threadMode = resolveThreadMode(input, existingTask);
+      if (
+        input.schedule.type === "event" &&
+        (yield* managedFolders.isScratchProject(input.projectId))
+      ) {
+        return yield* taskError("An event task needs a project to watch. Pick a project.", {
+          taskId: id,
+        });
+      }
+      // An event run goes to the thread its item is about, or to a new one; never a bound one.
+      const threadMode =
+        input.schedule.type === "event" ? "new_thread" : resolveThreadMode(input, existingTask);
       const keptThreadId =
         input.threadId ?? (input.unbindThread === true ? null : (existingTask?.threadId ?? null));
       // A bound thread belongs to its project, so moving the task leaves it for a new one.
@@ -1950,6 +2016,9 @@ export const layer = Layer.effect(
         threadId === null && input.unbindThread === true ? (existingTask?.threadId ?? null) : null,
         webhook,
       );
+      if (existingTask?.schedule.type === "event" && !scheduleUnchanged) {
+        yield* forgetEventProgress(id);
+      }
       yield* notifyChanged;
       return { task: (yield* findTask(id)) ?? task };
     });
@@ -1997,6 +2066,7 @@ export const layer = Layer.effect(
       if (updated.length === 0) {
         return yield* taskError("Schedule task not found.", { taskId: input.id });
       }
+      if (existing.schedule.type === "event") yield* forgetEventProgress(input.id);
       yield* notifyChanged;
       return {
         task: { ...existing, enabled: input.enabled, nextRunAt: next, updatedAt: iso(now) },
@@ -2095,6 +2165,11 @@ export const layer = Layer.effect(
           taskId: input.id,
         });
       }
+      if (task.schedule.type === "event") {
+        return yield* taskError("Event tasks run when their event happens.", {
+          taskId: input.id,
+        });
+      }
       return yield* runTask(task, "manual").pipe(
         Effect.mapError((cause) =>
           isScheduledTaskError(cause)
@@ -2102,6 +2177,49 @@ export const layer = Layer.effect(
             : taskError("Could not run schedule task.", { taskId: input.id, cause }),
         ),
       );
+    });
+
+    // Read on every scheduler tick, so it skips the webhook origin `listRows` resolves.
+    const enabledEventTasks: ScheduledTaskService["Service"]["enabledEventTasks"] = Effect.fn(
+      "ScheduledTaskService.enabledEventTasks",
+      { attributes: routineSpan },
+    )(function* () {
+      // A text match, not json_extract: one malformed row would fail the whole read.
+      const rows = yield* sql<ScheduledTaskRow>`
+        SELECT * FROM scheduled_tasks
+        WHERE enabled = 1 AND schedule_json LIKE '%"type":"event"%'
+        ORDER BY created_at ASC, task_id ASC
+      `.pipe(
+        NodeSqliteClient.readOnly,
+        Effect.mapError((cause) => taskError("Could not list schedule tasks.", { cause })),
+      );
+      const tasks: ScheduledTask[] = [];
+      for (const row of rows) {
+        const decoded = yield* Effect.result(decodeRow(row));
+        if (Result.isSuccess(decoded) && decoded.success.schedule.type === "event") {
+          tasks.push(decoded.success);
+        }
+      }
+      return tasks;
+    });
+
+    const runEvent: ScheduledTaskService["Service"]["runEvent"] = Effect.fn(
+      "ScheduledTaskService.runEvent",
+    )(function* (input) {
+      const { threadId, dispatchFailed } = yield* runTask(
+        input.task,
+        "event",
+        undefined,
+        undefined,
+        { itemKey: input.itemKey, context: input.context, threadId: input.threadId },
+      ).pipe(
+        Effect.mapError((cause) =>
+          isScheduledTaskError(cause)
+            ? cause
+            : taskError("Could not run schedule task.", { taskId: input.task.id, cause }),
+        ),
+      );
+      return { threadId, dispatchFailed };
     });
 
     const rotateWebhookToken: ScheduledTaskService["Service"]["rotateWebhookToken"] = Effect.fn(
@@ -3030,6 +3148,8 @@ export const layer = Layer.effect(
       listWebhookDeliveries,
       getWebhookDelivery,
       triggerWebhook,
+      enabledEventTasks,
+      runEvent,
     });
   }),
 );

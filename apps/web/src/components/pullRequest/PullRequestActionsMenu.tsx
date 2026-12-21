@@ -17,6 +17,7 @@ import type {
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
+  ScanSearchIcon,
   CopyIcon,
   HammerIcon,
   LinkIcon,
@@ -81,6 +82,7 @@ export function PullRequestActionsMenu({
   attachesToComposer,
   askAboutPullRequest,
   explainPullRequest,
+  reviewPullRequest,
   canFixFindings,
   startFixFindings,
   handoffLabels,
@@ -136,6 +138,7 @@ export function PullRequestActionsMenu({
   attachesToComposer: boolean;
   askAboutPullRequest: () => void;
   explainPullRequest: () => void;
+  reviewPullRequest: () => void;
   canFixFindings: boolean;
   startFixFindings: () => void;
   handoffLabels: { readonly fixFindings: string };
@@ -325,6 +328,32 @@ export function PullRequestActionsMenu({
             </span>
             <span className="text-xs text-muted-foreground">
               <T>A walk through the diff and what to read closely.</T>
+            </span>
+          </span>
+        </MenuItem>
+        <MenuItem disabled={handoff !== null || !canFixFindings} onClick={reviewPullRequest}>
+          <ScanSearchIcon className="mt-1 size-3.5 shrink-0 self-start" />
+          <span className="flex min-w-0 flex-col">
+            <span>
+              {handoff === "review"
+                ? gt`Preparing...`
+                : gt`Review this ${select(
+                    { term: changeRequestTermKind(terminology) },
+                    {
+                      mr: "MR",
+                      cr: "change request",
+                      other: "PR",
+                    },
+                  )}`}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {attachesToComposer ? (
+                <T>Adds a review task to this thread's composer.</T>
+              ) : (
+                <T>
+                  Checks it out in a thread and looks for bugs, security problems and missing tests.
+                </T>
+              )}
             </span>
           </span>
         </MenuItem>

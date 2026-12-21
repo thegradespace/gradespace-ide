@@ -28,6 +28,7 @@ import {
   ChevronRightIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
+  ScanSearchIcon,
 } from "lucide-react";
 import * as Schema from "effect/Schema";
 import { memo, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
@@ -100,6 +101,12 @@ import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
 import { DiffFileTree } from "./diffs/DiffFileTree";
 import { FileExplorerPane } from "./files/FileExplorerPane";
+import { DiffReviewPane } from "./diffReview/DiffReviewPane";
+import { buildFixFindingsPrompt } from "./diffReview/diffReview.logic";
+import { useDiffReviewStore } from "./diffReview/diffReviewStore";
+import { readableFailure } from "./pullRequest/pullRequestDetail.logic";
+import { writeHandoffToComposer } from "./pullRequest/usePullRequestActions";
+import { toastManager } from "./ui/toast";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { Button, InlineButton } from "./ui/button";
@@ -350,6 +357,10 @@ export default function DiffPanel({
     serverConfig?.availableEditors ?? [],
   );
   const getDiffFileContents = useAtomCommand(reviewEnvironment.diffFileContents);
+  const reviewChanges = useAtomCommand(reviewEnvironment.reviewChanges, { reportFailure: false });
+  const canReviewChanges = useAtomValue(
+    reviewEnvironment.reviewChanges.permissionAtom(activeThread?.environmentId ?? null),
+  );
   const atomRegistry = useContext(RegistryContext);
   const gitStatusScopeKey =
     activeThread !== null && activeThread !== undefined && activeCwd != null
@@ -623,6 +634,51 @@ export default function DiffPanel({
         }
       : undefined;
   const canRefreshGitDiff = isGitRepo && isGitSelection && activeThread != null && gitCwd != null;
+  // A review reads the checkout as it is now, so only the two live scopes can be reviewed.
+  const reviewRequest =
+    canReviewChanges && canRefreshGitDiff && canReadFiles && selectedCommitSha === null
+      ? {
+          environmentId: activeThread.environmentId,
+          input: {
+            cwd: gitCwd,
+            sourceKind:
+              selectedGitScope === "unstaged"
+                ? ("working-tree" as const)
+                : ("branch-range" as const),
+            ...(selectedBaseRef ? { baseRef: selectedBaseRef } : {}),
+            ignoreWhitespace: diffIgnoreWhitespace,
+          },
+        }
+      : null;
+  const reviewKey =
+    reviewRequest === null
+      ? null
+      : JSON.stringify([
+          reviewRequest.environmentId,
+          reviewRequest.input.cwd,
+          reviewRequest.input.sourceKind,
+          selectedBaseRef,
+        ]);
+  const reviewEntry = useDiffReviewStore((store) =>
+    reviewKey === null ? undefined : store.entries[reviewKey],
+  );
+  const runReview = async () => {
+    if (reviewRequest === null || reviewKey === null || reviewEntry?.status === "running") return;
+    const store = useDiffReviewStore.getState();
+    store.start(reviewKey);
+    const result = await reviewChanges(reviewRequest);
+    if (result._tag === "Failure") {
+      store.fail(
+        reviewKey,
+        readableFailure(
+          squashAtomCommandFailure(result),
+          gt`The reviewer could not finish. Check that an agent is signed in, then try again.`,
+        ),
+      );
+      return;
+    }
+    store.finish(reviewKey, result.value);
+  };
   // The repository the preview reads; the same query as the thread folder's when they match.
   const gitCwdStatusQuery = useEnvironmentQuery(
     branchDiffPreviewInput && selectedCommitSha === null && activeThread && gitCwd
@@ -1742,6 +1798,27 @@ export default function DiffPanel({
             />
           </span>
         ) : null}
+        {reviewRequest !== null && (
+          <SharedTooltipTrigger
+            render={
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={gt`Review changes`}
+                disabled={reviewEntry?.status === "running"}
+                onClick={() => void runReview()}
+              />
+            }
+            label={
+              reviewEntry?.status === "running"
+                ? gt`Reviewing changes…`
+                : gt`Review changes with a separate reviewer`
+            }
+          >
+            <ScanSearchIcon className="size-3.5" />
+          </SharedTooltipTrigger>
+        )}
         {canRefreshGitDiff && (
           <SharedTooltipTrigger
             render={
@@ -1902,7 +1979,33 @@ export default function DiffPanel({
           </div>
         )
       ) : (
-        <>
+        <div className="@container/diff-body flex min-h-0 min-w-0 flex-1">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col @[44rem]/diff-body:flex-row">
+            {reviewKey !== null && reviewEntry !== undefined && (
+              <DiffReviewPane
+                reviewKey={reviewKey}
+                entry={reviewEntry}
+                canFix={panelThreadRef !== null}
+                onReview={() => void runReview()}
+                onRevealFile={revealDiffFile}
+                onClose={() => useDiffReviewStore.getState().clear(reviewKey)}
+                onFix={(findings) => {
+                  writeHandoffToComposer(routeThreadRef ?? composerDraftTarget, {
+                    prompt: buildFixFindingsPrompt(findings),
+                  });
+                  useDiffReviewStore.getState().setState(
+                    reviewKey,
+                    findings.map((finding) => finding.id),
+                    "sent",
+                  );
+                  toastManager.add({
+                    type: "success",
+                    title: gt`Findings added to the composer`,
+                    description: gt`Read it over, then send.`,
+                  });
+                }}
+              />
+            )}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
             {preview?.incomplete && (selectedPatchError || !isLoadingSelectedPatch) && (
               <p className="shrink-0 border-b border-border/70 bg-muted/40 px-3 py-1.5 text-2xs text-muted-foreground">
@@ -2131,7 +2234,8 @@ export default function DiffPanel({
               </div>
             )}
           </div>
-        </>
+          </div>
+        </div>
       )}
     </DiffPanelShell>
   );

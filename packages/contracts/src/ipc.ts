@@ -1507,6 +1507,8 @@ export interface DesktopPreviewBridge {
   onPointerEvent: (listener: (event: DesktopPreviewPointerEvent) => void) => () => void;
   onOpenLink: (listener: (event: DesktopPreviewOpenLinkEvent) => void) => () => void;
   onFindResult: (listener: (event: DesktopPreviewFindResultEvent) => void) => () => void;
+  /** A page asked for a passkey, and this build cannot open the system passkey sheet. */
+  onPasskeyUnavailable: (listener: (tabId: string) => void) => () => void;
 }
 
 export type ConfirmDialogVariant = "default" | "destructive";

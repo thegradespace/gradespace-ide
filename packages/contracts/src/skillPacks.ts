@@ -24,16 +24,46 @@ export const SkillPackFile = Schema.Struct({
 });
 export type SkillPackFile = typeof SkillPackFile.Type;
 
+/** Catalogue details for the Skills screen: a job, a "Turn X into Y" line, an example prompt and a demo. */
+export const SkillPackShowcase = Schema.Struct({
+  job: Schema.String,
+  line: Schema.String,
+  prompt: Schema.String,
+  related: Schema.Array(Schema.String),
+  /** Skills by other authors, with where they come from. */
+  credit: Schema.optional(
+    Schema.Struct({ name: Schema.String, url: Schema.String, install: Schema.String }),
+  ),
+  demo: Schema.optional(
+    Schema.Struct({
+      /** A recorded run, or examples from the skill's author. */
+      kind: Schema.Literals(["run", "example"]),
+      date: Schema.optional(Schema.String),
+      prompt: Schema.optional(Schema.String),
+      steps: Schema.optional(Schema.Array(Schema.String)),
+      result: Schema.optional(Schema.String),
+      minutes: Schema.optional(Schema.Number),
+      /** In the manifest, relative to its URL; in a status, absolute. */
+      images: Schema.Array(Schema.Struct({ url: Schema.String, label: Schema.String })),
+    }),
+  ),
+});
+export type SkillPackShowcase = typeof SkillPackShowcase.Type;
+
 export const SkillPackManifestSkill = Schema.Struct({
   name: SkillPackSkillName,
   version: TrimmedNonEmptyString,
   description: Schema.String,
   files: Schema.Array(SkillPackFile),
+  /** Decoded on its own, so a bad catalogue entry never blocks installs. */
+  showcase: Schema.optional(Schema.Unknown),
 });
 export type SkillPackManifestSkill = typeof SkillPackManifestSkill.Type;
 
 export const SkillPackManifest = Schema.Struct({
   version: Schema.Literal(1),
+  /** The order of jobs on the Skills screen. */
+  jobs: Schema.optional(Schema.Array(Schema.String)),
   skills: Schema.Array(SkillPackManifestSkill),
 });
 export type SkillPackManifest = typeof SkillPackManifest.Type;
@@ -63,6 +93,8 @@ export const SkillPackSkillStatus = Schema.Struct({
   description: Schema.String,
   /** Null when the skill isn't in the pack, or the pack couldn't be loaded. */
   latestVersion: Schema.NullOr(Schema.String),
+  /** Null when the pack has no catalogue entry for it. Image URLs are absolute. */
+  showcase: Schema.optional(Schema.NullOr(SkillPackShowcase)),
   agents: Schema.Array(
     Schema.Struct({
       agent: SkillPackAgent,
@@ -78,6 +110,8 @@ export const SkillPackStatus = Schema.Struct({
   /** Why the pack couldn't be loaded. Installed skills are still listed so they can be removed. */
   manifestError: Schema.NullOr(Schema.String),
   agents: Schema.Array(SkillPackAgentHome),
+  /** The order of jobs on the Skills screen; empty when the pack has none. */
+  jobs: Schema.optional(Schema.Array(Schema.String)),
   skills: Schema.Array(SkillPackSkillStatus),
 });
 export type SkillPackStatus = typeof SkillPackStatus.Type;

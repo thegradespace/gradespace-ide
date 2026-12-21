@@ -33,6 +33,7 @@ import {
 import {
   ProviderDriverKind,
   type ModelSelection,
+  type AutoModelChoice,
   type OrchestrationV2ModelSwitch,
   type OrchestrationV2Notification,
   type OrchestrationV2TurnItem,
@@ -54,6 +55,7 @@ import {
   ArrowRightLeftIcon,
   ArrowRightIcon,
   EraserIcon,
+  RouteIcon,
   GitForkIcon,
   MessageSquareIcon,
 } from "lucide-react";
@@ -705,6 +707,38 @@ export function useModelSwitchNote(
   const label = `${describe(from, change.effort?.from)} → ${describe(to, change.effort?.to)}`;
   return (
     <span className="min-w-0 text-end text-xs text-muted-foreground wrap-break-word">{label}</span>
+  );
+}
+
+const AUTO_MODEL_REASONS = {
+  short_message: msg("short message"),
+  long_message: msg("long message"),
+  complex_task: msg("looks like a big task"),
+  default: msg("everyday work"),
+} satisfies Record<AutoModelChoice["reason"], unknown>;
+
+/** Which model Auto picked for the message below, and the reason. */
+export function AutoModelRow(props: {
+  readonly environmentId: EnvironmentId;
+  readonly autoModel: AutoModelChoice;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const providers =
+    useAtomValue(serverEnvironment.providersValueAtom(props.environmentId)) ??
+    EMPTY_SERVER_PROVIDERS;
+  const slug = props.autoModel.model;
+  const provider = providers.find((candidate) =>
+    candidate.models.some((model) => model.slug === slug),
+  );
+  const model = provider?.models.find((candidate) => candidate.slug === slug);
+  const modelName = model ? getTriggerDisplayModelName(model, provider?.driver) : slug;
+  const reason = m(AUTO_MODEL_REASONS[props.autoModel.reason]);
+  return (
+    <TimelineSystemDivider
+      label={modelName ? gt`Auto chose ${{ modelName }}: ${{ reason }}` : gt`Auto: ${{ reason }}`}
+      icon={RouteIcon}
+    />
   );
 }
 

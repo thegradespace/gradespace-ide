@@ -106,4 +106,16 @@ describe("scheduled task schedule calculation", () => {
       ),
     ).toBe(false);
   });
+
+  it("gives an event task no clock time and tells its events apart", () => {
+    const issueOpened = { type: "event", event: "issue_opened" } as const;
+    expect(nextScheduledRunAt(issueOpened, DateTime.makeUnsafe("2026-07-01T09:00:00.000Z"))).toBe(
+      null,
+    );
+    expect(isSameSchedule(issueOpened, { type: "event", event: "issue_opened" })).toBe(true);
+    // A changed event restarts the task, so it must not read as the same schedule.
+    expect(isSameSchedule(issueOpened, { type: "event", event: "review_requested" })).toBe(false);
+    expect(isSameSchedule(issueOpened, { type: "webhook", signature: null })).toBe(false);
+    expect(isSameSchedule({ type: "webhook", signature: null }, issueOpened)).toBe(false);
+  });
 });

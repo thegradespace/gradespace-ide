@@ -1,10 +1,13 @@
 import { getElementContext } from "react-grab/primitives";
 
 import { installPasskeyBridge } from "./PasskeyBridge.ts";
+import { installPasskeyFallback } from "./PasskeyFallback.ts";
 
 export interface PageWorldHost {
   /** Absent when this guest has no passkey bridge. */
   readonly invokePasskey?: Parameters<typeof installPasskeyBridge>[0];
+  /** Present when nothing on this build can answer a passkey request. */
+  readonly passkeyUnavailable?: () => void;
 }
 
 /**
@@ -15,6 +18,7 @@ export interface PageWorldHost {
  */
 export function installPageWorld(host: PageWorldHost) {
   if (host.invokePasskey) installPasskeyBridge(host.invokePasskey);
+  else if (host.passkeyUnavailable) installPasskeyFallback(host.passkeyUnavailable);
   return {
     elementContext: async (element: Element) => {
       const context = await getElementContext(element);

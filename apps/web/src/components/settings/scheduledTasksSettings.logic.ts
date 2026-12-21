@@ -7,6 +7,7 @@ import {
   type ProjectId,
   ScheduledTaskId,
   type ScheduledTask,
+  type ScheduledTaskEvent,
   type ScheduledTaskSchedule,
   type ScheduledTaskThreadMode,
   type ScheduledTaskUpsertSchedule,
@@ -49,6 +50,79 @@ export function weekdayShortLabel(day: number, locale: string = getActiveLocale(
   );
 }
 
+export const EVENT_LABELS: Record<ScheduledTaskEvent, string | Msg> = {
+  issue_opened: msg("When an issue is opened"),
+  pull_request_opened: msg("When a pull request is opened"),
+  review_requested: msg("When my review is requested"),
+  linked_pr_checks_failed: msg("When a linked pull request's checks fail"),
+};
+
+export interface AutomationPreset {
+  readonly id: string;
+  readonly title: string | Msg;
+  readonly description: string | Msg;
+  readonly prompt: string | Msg;
+  /** Absent for a preset that runs at a time instead of on an event. */
+  readonly event?: ScheduledTaskEvent;
+}
+
+export const AUTOMATION_PRESETS: readonly AutomationPreset[] = [
+  {
+    id: "fix-failing-checks",
+    title: msg("Fix failing checks"),
+    description: msg(
+      "When checks fail on a pull request linked to a thread, ask that thread to find the cause and fix it.",
+    ),
+    prompt: msg(
+      "The checks on this thread's pull request are failing. Read the failing logs, find the cause and fix it. Commit the fix and tell me what you changed. Do not push unless I have already asked you to push in this thread.",
+    ),
+    event: "linked_pr_checks_failed",
+  },
+  {
+    id: "review-when-asked",
+    title: msg("Review when I'm asked"),
+    description: msg(
+      "When my review is requested, start a thread that reviews the pull request and shows me its findings.",
+    ),
+    prompt: msg(
+      "Review this pull request. Read the whole diff and the code around it. List bugs, risks and missing tests by file and line, most serious first. Do not post comments, approve or request changes: show me the review first.",
+    ),
+    event: "review_requested",
+  },
+  {
+    id: "triage-new-issues",
+    title: msg("Triage new issues"),
+    description: msg(
+      "When an issue is opened, start a thread that looks for a duplicate and writes a short plan.",
+    ),
+    prompt: msg(
+      "Read this issue. Look for an existing issue that covers the same thing, find the code it is about, and write a short plan for fixing it. Do not comment on the issue or change it.",
+    ),
+    event: "issue_opened",
+  },
+  {
+    id: "morning-summary",
+    title: msg("Morning summary"),
+    description: msg("Every weekday at 9:00, list what changed overnight and what needs me."),
+    prompt: msg(
+      "List what changed in this project since yesterday: new commits, open pull requests that need me, and new issues. Keep it short.",
+    ),
+  },
+];
+
+/** The part of a new task's form that a preset fills in. The user still picks the project and model. */
+export function automationPresetDraft(
+  preset: AutomationPreset,
+  resolve: MessageResolver = m,
+): Pick<DraftState, "title" | "prompt" | "scheduleMode" | "event"> {
+  return {
+    title: resolve(preset.title),
+    prompt: resolve(preset.prompt),
+    scheduleMode: preset.event === undefined ? "fixed" : "event",
+    event: preset.event ?? "issue_opened",
+  };
+}
+
 export function scheduleLabel(
   schedule: ScheduledTaskSchedule,
   timestampFormat: TimestampFormat,
@@ -58,6 +132,7 @@ export function scheduleLabel(
   locale: string = getActiveLocale(),
 ): string {
   if (schedule.type === "webhook") return resolve(msg("On webhook"));
+  if (schedule.type === "event") return resolve(EVENT_LABELS[schedule.event]);
   if (schedule.type === "once") {
     return resolve(
       msg`Once, ${{ time: formatDateTimeTimestamp(schedule.runAt, timestampFormat) }}`,
@@ -123,7 +198,7 @@ export function validateScheduledTasksSearch(raw: Record<string, unknown>): {
   };
 }
 
-export type ScheduleMode = "fixed" | "once" | "interval" | "webhook";
+export type ScheduleMode = "fixed" | "once" | "interval" | "webhook" | "event";
 export type WorkspaceMode = "root" | "worktree" | "existing_worktree";
 
 export interface DraftState {
@@ -139,6 +214,8 @@ export interface DraftState {
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
   readonly weekdays: ReadonlySet<number>;
+  /** Kept so saving an event task from this form does not turn it into another kind. */
+  readonly event: ScheduledTaskEvent;
   readonly projectId: string;
   readonly threadId: string;
   /** The thread the form opened with, so a save can tell a cleared destination from an unbound one. */
@@ -307,6 +384,7 @@ export function scheduleFromDraft(draft: DraftState): ScheduledTaskUpsertSchedul
         : {}),
     };
   }
+  if (draft.scheduleMode === "event") return { type: "event", event: draft.event };
   if (draft.scheduleMode === "interval") {
     const everyMs = Math.round(Number(draft.intervalMinutes) * 60_000);
     return { type: "interval", everyMs };
@@ -348,6 +426,7 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    event: schedule.type === "event" ? schedule.event : "issue_opened",
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",

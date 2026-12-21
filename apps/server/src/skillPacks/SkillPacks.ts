@@ -11,6 +11,7 @@ import {
   SKILL_PACK_MAX_SKILL_FILES,
   SkillPackError,
   SkillPackManifest,
+  SkillPackShowcase,
   type SkillPackAgent,
   type SkillPackAgentHome,
   type SkillPackInstallState,
@@ -84,10 +85,35 @@ const isSafeSkillFilePath = (path: string) => {
 
 const isHttpUrl = (url: URL) => url.protocol === "https:" || url.protocol === "http:";
 
-type ResolvedSkill = SkillPackManifestSkill & {
+type ResolvedSkill = Omit<SkillPackManifestSkill, "showcase"> & {
   readonly files: ReadonlyArray<
     SkillPackManifestSkill["files"][number] & { readonly href: string }
   >;
+  readonly showcase: SkillPackShowcase | null;
+};
+
+const decodeShowcase = Schema.decodeUnknownOption(SkillPackShowcase);
+
+/**
+ * A skill's catalogue entry with absolute http(s) image URLs, or null when it has none or it
+ * doesn't parse. Never fails: the catalogue is decoration, and a bad entry mustn't block installs.
+ */
+export const resolveShowcase = (raw: unknown, manifestUrl: string): SkillPackShowcase | null => {
+  if (raw === undefined) return null;
+  const decoded = decodeShowcase(raw);
+  if (Option.isNone(decoded)) return null;
+  const showcase = decoded.value;
+  if (showcase.demo === undefined) return showcase;
+  const images = showcase.demo.images.flatMap((image) => {
+    try {
+      const href = new URL(image.url, manifestUrl);
+      return isHttpUrl(href) ? [{ ...image, url: href.toString() }] : [];
+    } catch {
+      return [];
+    }
+  });
+  const { demo, ...rest } = showcase;
+  return images.length === 0 ? rest : { ...rest, demo: { ...demo, images } };
 };
 
 type Inspection =
@@ -224,7 +250,7 @@ const make = Effect.gen(function* () {
         files.push({ ...file, href: href.toString() });
       }
       if (!paths.has("skill.md")) return yield* invalid(skill.name);
-      skills.push({ ...skill, files });
+      skills.push({ ...skill, files, showcase: resolveShowcase(skill.showcase, manifestUrl) });
     }
     return skills;
   });
@@ -247,7 +273,7 @@ const make = Effect.gen(function* () {
       Effect.flatMap(decodeManifest),
       Effect.mapError(fail("invalidManifest")),
     );
-    return { url, skills: yield* validateManifest(manifest, url) };
+    return { url, jobs: manifest.jobs ?? [], skills: yield* validateManifest(manifest, url) };
   }).pipe(Effect.withSpan("SkillPacks.fetchManifest"));
 
   const isSymlink = (target: string) =>
@@ -285,6 +311,7 @@ const make = Effect.gen(function* () {
     manifestUrl: string,
     pack: ReadonlyArray<ResolvedSkill> | null,
     manifestError: string | null,
+    jobs: ReadonlyArray<string> = [],
   ) {
     const agentHomes = yield* homes;
     const available = agentHomes.filter((home) => home.available);
@@ -300,8 +327,11 @@ const make = Effect.gen(function* () {
         name: skill.name,
         description: skill.description,
         latestVersion: skill.version as string | null,
+        showcase: skill.showcase,
       })),
-      ...[...extra].toSorted().map((name) => ({ name, description: "", latestVersion: null })),
+      ...[...extra]
+        .toSorted()
+        .map((name) => ({ name, description: "", latestVersion: null, showcase: null })),
     ];
     const skills = yield* Effect.forEach(
       candidates,
@@ -326,11 +356,20 @@ const make = Effect.gen(function* () {
           ),
         ).pipe(Effect.map((agents) => ({ ...candidate, agents }))),
     );
-    return { manifestUrl, manifestError, agents: agentHomes, skills } satisfies SkillPackStatus;
+    return {
+      manifestUrl,
+      manifestError,
+      agents: agentHomes,
+      jobs,
+      skills,
+    } satisfies SkillPackStatus;
   });
 
-  const statusAfter = (manifest: { readonly url: string; readonly skills: ResolvedSkill[] }) =>
-    buildStatus(manifest.url, manifest.skills, null);
+  const statusAfter = (manifest: {
+    readonly url: string;
+    readonly jobs: ReadonlyArray<string>;
+    readonly skills: ResolvedSkill[];
+  }) => buildStatus(manifest.url, manifest.skills, null, manifest.jobs);
 
   const status: SkillPacks["Service"]["status"] = Effect.gen(function* () {
     const { url } = yield* resolveManifestUrl;

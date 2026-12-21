@@ -1,6 +1,13 @@
 import * as Schema from "effect/Schema";
-import { GitRefName, NonBlankString, TrimmedNonEmptyString } from "./baseSchemas.ts";
-import { GitCommandError } from "./git.ts";
+import {
+  GitRefName,
+  IsoDateTime,
+  NonBlankString,
+  PositiveInt,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
+import { GitCommandError, TextGenerationError } from "./git.ts";
+import { ModelSelection } from "./modelSelection.ts";
 import { VcsError } from "./vcs.ts";
 
 // An object id or HEAD, never an option-looking ref, since it is passed to git as a revision.
@@ -128,3 +135,44 @@ export type ReviewDiffPreviewResult = typeof ReviewDiffPreviewResult.Type;
 
 export const ReviewDiffPreviewError = Schema.Union([VcsError, GitCommandError]);
 export type ReviewDiffPreviewError = typeof ReviewDiffPreviewError.Type;
+
+export const CODE_REVIEW_MAX_FINDINGS = 30;
+export const CODE_REVIEW_TITLE_MAX_CHARS = 200;
+export const CODE_REVIEW_DETAIL_MAX_CHARS = 600;
+
+export const CodeReviewFindingKind = Schema.Literals(["bug", "security", "tests", "nit"]);
+export type CodeReviewFindingKind = typeof CodeReviewFindingKind.Type;
+
+export const CodeReviewFinding = Schema.Struct({
+  /** Stable within one review only. */
+  id: TrimmedNonEmptyString,
+  /** Repo-relative path of a file in the reviewed diff. */
+  file: Schema.NonEmptyString,
+  /** New-side line, or null when the finding is about the file as a whole. */
+  line: Schema.NullOr(PositiveInt),
+  title: TrimmedNonEmptyString.check(Schema.isMaxLength(CODE_REVIEW_TITLE_MAX_CHARS)),
+  detail: TrimmedNonEmptyString.check(Schema.isMaxLength(CODE_REVIEW_DETAIL_MAX_CHARS)),
+  kind: CodeReviewFindingKind,
+});
+export type CodeReviewFinding = typeof CodeReviewFinding.Type;
+
+export const CodeReviewInput = Schema.Struct({
+  cwd: NonBlankString,
+  sourceKind: Schema.Literals(["working-tree", "branch-range"]),
+  baseRef: Schema.optional(GitRefName),
+  ignoreWhitespace: Schema.optionalKey(Schema.Boolean),
+});
+export type CodeReviewInput = typeof CodeReviewInput.Type;
+
+export const CodeReviewResult = Schema.Struct({
+  findings: Schema.Array(CodeReviewFinding).check(Schema.isMaxLength(CODE_REVIEW_MAX_FINDINGS)),
+  reviewedAt: IsoDateTime,
+  /** The review guide model the review was asked of. */
+  modelSelection: ModelSelection,
+  /** The diff was cut to fit, so the reviewer may have missed changes. */
+  truncated: Schema.Boolean,
+});
+export type CodeReviewResult = typeof CodeReviewResult.Type;
+
+export const CodeReviewError = Schema.Union([TextGenerationError, VcsError, GitCommandError]);
+export type CodeReviewError = typeof CodeReviewError.Type;

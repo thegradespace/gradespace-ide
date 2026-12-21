@@ -15,6 +15,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { threadFamilyRead, type ThreadFamilyRead } from "@t3tools/client-runtime/state/threads";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
+import { pullRequestLinkOfUrl } from "@t3tools/client-runtime/pull-request-link-input";
 import { managedRuntimeModeDenial } from "@t3tools/client-runtime/contract-labels";
 import {
   AuthOrchestrationOperateScope,
@@ -547,6 +548,7 @@ export const restoreRejectedQueuedMessage = Effect.fn("ThreadOutbox.restoreRejec
           ? { interactionMode: queuedMessage.interactionMode }
           : {}),
         ...(queuedMessage.freshContext ? { freshContext: true } : {}),
+        ...(queuedMessage.creation?.issue ? { pendingIssue: queuedMessage.creation.issue } : {}),
         ...(queuedMessage.creation
           ? {
               workspaceSelection: {
@@ -1245,6 +1247,29 @@ export function createThreadOutboxDelivery(): {
       return yield* restoreQueuedMessage(persistedMessage, failure.message);
     }
     recordPendingThreadCreationOutcome({ kind: "delivered", message: persistedMessage });
+    // Best effort: the thread exists either way, and the issue can still be linked by hand.
+    if (creation.issue) {
+      yield* deliveryCommand(threadEnvironment.linkIssue, {
+        environmentId: queuedMessage.environmentId,
+        input: {
+          threadId: queuedMessage.threadId,
+          ...creation.issue,
+          projectId: creation.projectId,
+          source: "manual",
+        },
+      });
+    }
+    // Best effort too: a thread started from a pull request is about it, so the pull request
+    // shows the thread and the next helper continues it instead of opening another.
+    const pullRequestLink = creation.pullRequestReference
+      ? pullRequestLinkOfUrl(creation.pullRequestReference)
+      : null;
+    if (pullRequestLink !== null) {
+      yield* deliveryCommand(threadEnvironment.linkPullRequest, {
+        environmentId: queuedMessage.environmentId,
+        input: { threadId: queuedMessage.threadId, ...pullRequestLink, source: "manual" },
+      });
+    }
     const outcome = yield* completeQueuedMessageDelivery(
       persistedMessage,
       deliveryRevision,

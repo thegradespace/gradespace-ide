@@ -394,7 +394,7 @@ describe("serverSettings helpers", () => {
     );
   });
 
-  it("replaces providerInstances maps so omitted instance fields are cleared", () => {
+  it("replaces providerInstances and autoModelLevels maps so omitted fields are cleared", () => {
     const codexId = ProviderInstanceId.make("codex");
     const current = {
       ...DEFAULT_SERVER_SETTINGS,
@@ -407,8 +407,14 @@ describe("serverSettings helpers", () => {
           config: { homePath: "~/.codex" },
         },
       },
+      autoModelLevels: { [codexId]: { light: { model: "mini" }, heavy: { model: "max" } } },
     };
 
+    expect(
+      applyServerSettingsPatch(current, {
+        autoModelLevels: { [codexId]: { light: { model: "mini" } } },
+      }).autoModelLevels,
+    ).toEqual({ [codexId]: { light: { model: "mini" } } });
     expect(
       applyServerSettingsPatch(current, {
         providerInstances: {

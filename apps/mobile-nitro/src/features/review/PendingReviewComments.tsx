@@ -10,10 +10,13 @@ import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 
+const ignorePress = () => {};
+
 /** apps/mobile's review comment chips in the draft: each opens review, or comes out of the draft. */
 export function PendingReviewComments(props: {
   readonly threadRef: ScopedThreadRef;
-  readonly onOpenReview: () => void;
+  /** Absent where there is no review to open, as on a thread not yet sent. */
+  readonly onOpenReview?: () => void;
 }) {
   const theme = useTheme();
   const comments = useAtomValue(pendingReviewCommentsAtom(props.threadRef));
@@ -28,7 +31,7 @@ export function PendingReviewComments(props: {
           layout={{ flexDirection: "row", alignItems: "center", height: 36 }}
         >
           <Pressable
-            onPress={props.onOpenReview}
+            onPress={props.onOpenReview ?? ignorePress}
             layout={{ flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12 }}
           >
             <Icon

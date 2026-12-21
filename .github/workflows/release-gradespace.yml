@@ -379,3 +379,32 @@ jobs:
           gh release delete-asset "$TAG" latest-mac-arm64.yml --repo "$RELEASE_REPO" --yes
           gh release delete-asset "$TAG" latest-mac-x64.yml --repo "$RELEASE_REPO" --yes
           gh release edit "$TAG" --repo "$RELEASE_REPO" --draft=false --latest
+
+      # The app's update check and the download page read /releases/latest, so check what users get.
+      - name: Check the live release
+        if: env.SIGNED == 'true'
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          INCLUDE_WINDOWS: ${{ needs.build-windows.result == 'success' }}
+          INCLUDE_LINUX: ${{ needs.build-linux.result == 'success' }}
+          ARM64_ONLY: ${{ inputs.arm64_only }}
+        run: |
+          base="https://github.com/$RELEASE_REPO/releases/latest/download"
+          live=""
+          for _ in 1 2 3 4 5 6; do
+            live=$(curl -fsSL "$base/latest-mac.yml" | sed -n "s/^version: *'\{0,1\}\([^']*\)'\{0,1\}$/\1/p") || true
+            [[ "$live" == "$VERSION" ]] && break
+            sleep 10
+          done
+          [[ "$live" == "$VERSION" ]] || { echo "::error::latest-mac.yml says '$live', expected $VERSION"; exit 1; }
+          files=(Gradespace-IDE-arm64.dmg)
+          [[ "$ARM64_ONLY" == "true" ]] || files+=(Gradespace-IDE-x64.dmg)
+          [[ "$INCLUDE_WINDOWS" == "true" ]] && files+=(Gradespace-IDE-Setup-x64.exe latest.yml)
+          [[ "$INCLUDE_LINUX" == "true" ]] && files+=(Gradespace-IDE-x86_64.AppImage Gradespace-IDE-amd64.deb latest-linux.yml)
+          failed=0
+          for f in "${files[@]}"; do
+            code=$(curl -sIL -o /dev/null -w '%{http_code}' "$base/$f")
+            echo "$f $code"
+            [[ "$code" == "200" ]] || { echo "::error::$f answered $code"; failed=1; }
+          done
+          exit $failed

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter, type AnyRouter } from "@tanstack/react-router";
-import { LibraryIcon, SettingsIcon } from "lucide-react";
+import { BlocksIcon, LibraryIcon, SettingsIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
@@ -185,6 +185,9 @@ export function WorkspaceRail() {
       <div aria-hidden className="my-1.5 h-px w-6.5 shrink-0 bg-border" />
       <RailButton label="Library" onClick={() => void navigate({ to: "/library" })}>
         <LibraryIcon className="size-[19px]" strokeWidth={1.7} />
+      </RailButton>
+      <RailButton label="Skills" onClick={() => void navigate({ to: "/skills" })}>
+        <BlocksIcon className="size-[19px]" strokeWidth={1.7} />
       </RailButton>
       <div className="flex-1" />
       <RailButton label="Settings" onClick={() => void navigate({ to: "/settings" })}>

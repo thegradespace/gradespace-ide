@@ -303,6 +303,7 @@ import {
   composerDraftHasUserContent,
   type ComposerFileAttachment,
   type ComposerImageAttachment,
+  type DraftPendingIssue,
   type DraftThreadEnvMode,
   composerTargetKey,
   useComposerDraftStore,
@@ -1556,6 +1557,26 @@ export default function ChatView(props: ChatViewProps) {
       console.warn("Failed to link the checked-out pull request to its thread.", error);
     });
   });
+  const linkIssue = useAtomCommand(threadEnvironment.linkIssue, { reportFailure: false });
+  // Best effort, like the pull request above.
+  const linkPendingIssue = useStableCallback(
+    (threadRef: ScopedThreadRef, issue: DraftPendingIssue) => {
+      if (!activeProject) return;
+      void linkIssue({
+        environmentId: threadRef.environmentId,
+        input: {
+          threadId: threadRef.threadId,
+          ...issue,
+          projectId: activeProject.id,
+          source: "manual",
+        },
+      }).then((result) => {
+        if (result._tag === "Failure") {
+          console.warn("Failed to link the issue to its new thread.", result);
+        }
+      });
+    },
+  );
   const { handlePreparedPullRequestThreadStable, openPullRequestDialogStable } =
     usePullRequestDraftThread({
       routeKind,
@@ -3629,6 +3650,7 @@ export default function ChatView(props: ChatViewProps) {
     handleNewThreadInActiveProject,
     persistThreadSettingsForNextTurn,
     linkCheckoutPullRequest,
+    linkPendingIssue,
   });
 
   const onWorktreeSetupWorkLocally = () => {

@@ -137,6 +137,7 @@ import {
   buildAskAboutGuideStopHandoff,
   buildAskAboutPullRequestHandoff,
   buildExplainPullRequestHandoff,
+  buildReviewPullRequestHandoff,
   buildFixFindingHandoff,
   buildFixFindingsHandoff,
   buildPullRequestCommentContext,
@@ -1377,6 +1378,23 @@ export function PullRequestDetailPanel({
     });
   };
 
+  const reviewPullRequest = () => {
+    if (!detail) return;
+    void startHandoff(
+      "review",
+      buildReviewPullRequestHandoff({
+        number: detail.number,
+        title: detail.title,
+        url: detail.url,
+        headBranch: detail.headBranch,
+        baseBranch: detail.baseBranch,
+        state: detail.state,
+        isDraft: detail.isDraft,
+        inThisThread: attachTarget !== null,
+      }),
+    );
+  };
+
   const askAboutGuideStop = (stop: PullRequestReviewGuideStop, index: number, question: string) => {
     if (!detail) return;
     void startAsk(
@@ -1901,6 +1919,7 @@ export function PullRequestDetailPanel({
                 attachesToComposer={attachTarget !== null}
                 askAboutPullRequest={askAboutPullRequest}
                 explainPullRequest={explainPullRequest}
+                reviewPullRequest={reviewPullRequest}
                 canFixFindings={canFixFindings}
                 startFixFindings={startFixFindings}
                 handoffLabels={handoffLabels}

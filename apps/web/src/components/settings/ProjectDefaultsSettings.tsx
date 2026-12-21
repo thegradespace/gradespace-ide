@@ -28,6 +28,7 @@ import { toastManager } from "../ui/toast";
 import { Switch } from "../ui/switch";
 import { resolveDefaultModelSettingsPresentation } from "./ProjectDefaultsSettings.logic";
 import type { ProjectSettingsCategory } from "./ProjectSettingsPanel";
+import { AutoModelSettingsRows } from "./AutoModelSettings";
 import { useSearchableSetting } from "./settingsSearch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
@@ -267,6 +268,17 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
     />
   );
 
+  const autoModelRows = !isProjectScope ? (
+    <AutoModelSettingsRows
+      environmentId={representative?.environmentId ?? null}
+      settings={settings}
+      entries={entries}
+      providers={providers}
+      modelDisabledReason={modelDisabledReason}
+      onChange={(autoModelLevels) => updateSettings({ autoModelLevels })}
+    />
+  ) : null;
+
   const fallbackRow = !isProjectScope ? (
     <SettingsRow
       serverScoped
@@ -357,12 +369,14 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
         <>
           {modelRow}
           {fallbackRow}
+          {autoModelRows}
           {workspaceRow}
         </>
       ) : category === "general" ? (
         <>
           {modelRow}
           {fallbackRow}
+          {autoModelRows}
           <SettingsRow
             serverScoped
             settingKeys={["defaultRuntimeMode"]}

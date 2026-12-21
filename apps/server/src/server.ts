@@ -191,6 +191,7 @@ import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ReviewService from "./review/ReviewService.ts";
+import * as CodeReviewService from "./review/CodeReviewService.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
 import * as PullRequestReadCache from "./pullRequest/PullRequestReadCache.ts";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
@@ -206,6 +207,8 @@ import * as AuthHttp from "./auth/http.ts";
 import * as ReplayMarkers from "./auth/replayMarkers.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as CodexManagedTokenBroker from "./provider/CodexManagedTokenBroker.ts";
+import * as ScheduledTaskEventTriggers from "./scheduledTasks/eventTriggers.ts";
+import * as Scheduler from "./scheduling/Scheduler.ts";
 import * as WebhookRoute from "./scheduledTasks/webhookRoute.ts";
 import * as RelayDeliveryProof from "./scheduledTasks/RelayDeliveryProof.ts";
 import * as HeldHooksWaker from "./relay/HeldHooksWaker.ts";
@@ -801,6 +804,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   EmailConnections.layer,
   Career.layer,
   CodeCompletion.layer,
+  CodeReviewService.layer,
   Library.layer.pipe(Layer.provide(Library.layerIndex)),
   DatabaseStorage.layer.pipe(
     Layer.provide(ProjectionMaintenance.layer),
@@ -828,6 +832,14 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Layer.provide(PullRequestWatchReactor.layer),
     Layer.provide(layerPullRequestService),
     Layer.provide(ProjectionStoreV2.layer),
+  ),
+  ScheduledTaskEventTriggers.layer.pipe(
+    Layer.provide(layerPullRequestService),
+    Layer.provide(layerIssueService),
+    Layer.provide(layerThreadIssueService),
+    Layer.provide(ProjectionStoreV2.layer),
+    // The scheduler the runtime's own sources tick on, by layer memoization.
+    Layer.provide(Scheduler.layer),
   ),
   Layer.effectDiscard(
     Effect.gen(function* () {

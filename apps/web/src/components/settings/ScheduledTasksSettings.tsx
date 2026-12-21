@@ -53,6 +53,8 @@ import {
   MIN_SCHEDULED_TASK_INTERVAL_MS,
   ProviderInstanceId,
   resolveEnvironmentMachineKind,
+  SCHEDULED_TASK_EVENTS,
+  type ScheduledTaskEvent,
   scheduledTaskThreadMode,
   trimAsciiWhitespace,
 } from "@t3tools/contracts";
@@ -106,7 +108,10 @@ import { EnvironmentRow, useEnvironmentTransportLabel } from "./EnvironmentRow";
 import { SettingsGroup } from "./SettingsGroup";
 import { settingsScopeEnvironmentLabel, settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import {
+  AUTOMATION_PRESETS,
+  EVENT_LABELS,
   WEBHOOK_SIGNATURE_DEFAULTS,
+  automationPresetDraft,
   changeDraftProject,
   scheduleDraftErrors,
   toDateTimeLocalValue,
@@ -119,6 +124,7 @@ import {
   weekdayShortLabel,
   taskToDraft,
   unbindDraftFromThread,
+  type AutomationPreset,
   type DraftState,
   type ScheduleMode,
   type WorkspaceMode,
@@ -206,6 +212,7 @@ const EMPTY_DRAFT: DraftState = {
   runAt: "",
   savedRunAt: "",
   weekdays: new Set([1, 2, 3, 4, 5]),
+  event: "issue_opened",
   projectId: "",
   threadId: "",
   savedThreadId: "",
@@ -419,11 +426,13 @@ export function ScheduledTasksSettings(target: {
 }) {
   const setting = useSearchableSetting();
   const gt = useGT();
+  const messages = useMessages();
   const { scope, environments, connectedEnvironments, environment } = useSettingsScope();
   const [editor, setEditor] = useState<{
     environmentId: EnvironmentId;
     task: ScheduledTask | null;
     template?: Partial<DraftState>;
+    preset?: AutomationPreset;
   } | null>(null);
   const openForEdit = (environmentId: EnvironmentId, task: ScheduledTask) => {
     setEditor({ environmentId, task });
@@ -484,8 +493,41 @@ export function ScheduledTasksSettings(target: {
     ? (template: Partial<DraftState>) =>
         setEditor({ environmentId: creationEnvironment.environmentId, task: null, template })
     : undefined;
+  const offersEvents =
+    creationEnvironment?.serverConfig?.environment.capabilities.scheduledTaskEvents === true;
+  const presets = AUTOMATION_PRESETS.filter((preset) => preset.event === undefined || offersEvents);
   return (
     <SettingsPageContainer>
+      {creationEnvironment && scope.kind !== "unavailable" ? (
+        <SettingsSection
+          title={gt`Ready-made automations`}
+          description={gt`Pick one, choose its project and model, and save. You can change the prompt first.`}
+        >
+          {presets.map((preset) => (
+            <SettingsRow
+              key={preset.id}
+              title={messages(preset.title)}
+              description={messages(preset.description)}
+              control={
+                <Button
+                  size="xs"
+                  variant="outline"
+                  aria-label={gt`Set up ${{ title: messages(preset.title) }}`}
+                  onClick={() =>
+                    setEditor({
+                      environmentId: creationEnvironment.environmentId,
+                      task: null,
+                      preset,
+                    })
+                  }
+                >
+                  <T>Set up</T>
+                </Button>
+              }
+            />
+          ))}
+        </SettingsSection>
+      ) : null}
       <SettingsSection
         {...setting("scheduled-tasks")}
         variant="plain"
@@ -547,10 +589,11 @@ export function ScheduledTasksSettings(target: {
       </SettingsSection>
       {editor ? (
         <ScheduledTaskEditorDialog
-          key={`${editor.environmentId}:${editor.task?.id ?? "new"}`}
+          key={`${editor.environmentId}:${editor.task?.id ?? editor.preset?.id ?? "new"}`}
           initialEnvironmentId={editor.environmentId}
           task={editor.task}
           template={editor.template}
+          preset={editor.preset}
           onClose={closeEditor}
         />
       ) : null}
@@ -938,6 +981,7 @@ function ScheduledTaskRow({
   const [busy, setBusy] = useState(false);
   const [deliveriesOpen, setDeliveriesOpen] = useState(false);
   const isWebhook = task.schedule.type === "webhook";
+  const isEvent = task.schedule.type === "event";
   const toggle = useAtomCommand(serverEnvironment.setScheduledTaskEnabled, {
     label: "scheduled task enabled",
   });
@@ -996,6 +1040,8 @@ function ScheduledTaskRow({
               gt`Paused`
             ) : isWebhook ? (
               gt`Listening`
+            ) : isEvent ? (
+              gt`Watching`
             ) : task.nextRunAt ? (
               <T>
                 Next run <ScheduledRelativeLabel value={task.nextRunAt} />
@@ -1046,7 +1092,7 @@ function ScheduledTaskRow({
                   <InboxIcon />
                   <T>Deliveries</T>
                 </MenuItem>
-              ) : (
+              ) : isEvent ? null : (
                 <MenuItem onClick={() => void act("run")}>
                   <PlayIcon />
                   <T>Run now</T>
@@ -1400,11 +1446,13 @@ function ScheduledTaskEditorDialog({
   initialEnvironmentId,
   task,
   template,
+  preset,
   onClose,
 }: {
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
   readonly template?: Partial<DraftState> | undefined;
+  readonly preset?: AutomationPreset | undefined;
   readonly onClose: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -1423,6 +1471,7 @@ function ScheduledTaskEditorDialog({
           initialEnvironmentId={initialEnvironmentId}
           task={task}
           template={template}
+          preset={preset}
           saving={saving}
           onSavingChange={setSaving}
           onClose={onClose}
@@ -1596,6 +1645,7 @@ function ScheduledTaskEditorForm({
   initialEnvironmentId,
   task,
   template,
+  preset,
   saving,
   onSavingChange: setSaving,
   onClose,
@@ -1603,6 +1653,7 @@ function ScheduledTaskEditorForm({
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
   readonly template?: Partial<DraftState> | undefined;
+  readonly preset?: AutomationPreset | undefined;
   readonly saving: boolean;
   readonly onSavingChange: (saving: boolean) => void;
   readonly onClose: () => void;
@@ -1617,6 +1668,9 @@ function ScheduledTaskEditorForm({
   const offersOnce =
     environment?.serverConfig?.environment.capabilities.oneTimeSchedules === true ||
     task?.schedule.type === "once";
+  const offersEvents =
+    environment?.serverConfig?.environment.capabilities.scheduledTaskEvents === true ||
+    task?.schedule.type === "event";
   const offersThreadModes =
     environment?.serverConfig?.environment.capabilities.scheduledTaskThreadModes === true;
   const offersGateScripts =
@@ -1653,6 +1707,7 @@ function ScheduledTaskEditorForm({
       : {
           ...EMPTY_DRAFT,
           ...template,
+          ...(preset ? automationPresetDraft(preset, messages) : {}),
           projectId: defaultScheduledTaskProjectId(scopedProjects, scope),
         },
   );
@@ -1724,6 +1779,9 @@ function ScheduledTaskEditorForm({
     shownModel,
   );
 
+  // An event task picks its own destination, so the thread picker does not apply.
+  const isEvent = draft.scheduleMode === "event";
+
   const reportFailure = (title: string, error: unknown) => {
     toastManager.add(
       stackedThreadToast({
@@ -1783,6 +1841,13 @@ function ScheduledTaskEditorForm({
       reportFailure(gt`Invalid interval`, gt`Enter an interval of at least one minute.`);
       return;
     }
+    if (schedule.type === "event" && !offersEvents) {
+      reportFailure(
+        gt`Events are not available here`,
+        gt`This environment runs an older Gradespace IDE. Update it to start a task on an event, or pick another schedule.`,
+      );
+      return;
+    }
     if (schedule.type === "once" && !offersOnce) {
       reportFailure(
         gt`Once is not available here`,
@@ -1811,9 +1876,11 @@ function ScheduledTaskEditorForm({
       enabled: draft.enabled,
       schedule,
       projectId: selectedProjectId as ProjectId,
-      threadId: draft.threadId ? (draft.threadId as ThreadId) : null,
-      ...(draft.threadId === "" && draft.savedThreadId !== "" ? { unbindThread: true } : {}),
-      ...(offersThreadModes ? { threadMode: draft.threadMode } : {}),
+      threadId: draft.threadId && !isEvent ? (draft.threadId as ThreadId) : null,
+      ...((draft.threadId === "" || isEvent) && draft.savedThreadId !== ""
+        ? { unbindThread: true }
+        : {}),
+      ...(offersThreadModes ? { threadMode: isEvent ? "new_thread" : draft.threadMode } : {}),
       workspaceStrategy,
       modelSelection: selection,
       // Tasks have no mode picker; a mode above the administrator's ceiling would fail every run.
@@ -1845,8 +1912,8 @@ function ScheduledTaskEditorForm({
         <DialogTitle>{draft.editingId ? gt`Edit task` : gt`New task`}</DialogTitle>
         <DialogDescription>
           <T>
-            Run a prompt automatically on an interval, at a fixed time, once at a set date, or when
-            a webhook is called.
+            Run a prompt automatically on an interval, at a fixed time, once at a set date, when a
+            webhook is called, or when something happens in a project.
           </T>
         </DialogDescription>
       </DialogHeader>
@@ -1946,24 +2013,26 @@ function ScheduledTaskEditorForm({
             />
           </Field>
 
-          <ScheduledTaskDestination
-            environmentId={environmentId}
-            projectId={selectedProjectId}
-            threadId={draft.threadId ? (draft.threadId as ThreadId) : null}
-            threadMode={draft.threadMode}
-            // Without thread modes there is no way back to a new thread each run, so stay read-only.
-            disabled={saving || !connected || !offersThreadModes}
-            onSelect={(threadId) => setDraft((current) => ({ ...current, threadId }))}
-            onThreadModeChange={
-              offersThreadModes
-                ? (threadMode) =>
-                    setDraft((current) => ({
-                      ...(threadMode === "new_thread" ? unbindDraftFromThread(current) : current),
-                      threadMode,
-                    }))
-                : undefined
-            }
-          />
+          {isEvent ? null : (
+            <ScheduledTaskDestination
+              environmentId={environmentId}
+              projectId={selectedProjectId}
+              threadId={draft.threadId ? (draft.threadId as ThreadId) : null}
+              threadMode={draft.threadMode}
+              // Without thread modes there is no way back to a new thread each run, so stay read-only.
+              disabled={saving || !connected || !offersThreadModes}
+              onSelect={(threadId) => setDraft((current) => ({ ...current, threadId }))}
+              onThreadModeChange={
+                offersThreadModes
+                  ? (threadMode) =>
+                      setDraft((current) => ({
+                        ...(threadMode === "new_thread" ? unbindDraftFromThread(current) : current),
+                        threadMode,
+                      }))
+                  : undefined
+              }
+            />
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={gt`Project`} htmlFor="scheduled-task-project">
@@ -2135,57 +2204,103 @@ function ScheduledTaskEditorForm({
               <Label>
                 <T>Schedule</T>
               </Label>
-              <ToggleGroup
-                aria-label={gt`Schedule type`}
-                value={[draft.scheduleMode]}
-                onValueChange={(values) => {
-                  const mode = values[0] as ScheduleMode | undefined;
-                  if (
-                    mode === "fixed" ||
-                    mode === "once" ||
-                    mode === "interval" ||
-                    mode === "webhook"
-                  )
-                    setDraft((current) => {
-                      const suggested =
-                        mode === "once" && !current.runAt ? nextLocalHour(Date.now()) : null;
-                      return {
-                        ...current,
-                        scheduleMode: mode,
-                        // Keep the instant too, so an hour that repeats when clocks go back stays exact.
-                        ...(suggested === null
-                          ? {}
-                          : {
-                              runAt: toDateTimeLocalValue(suggested),
-                              savedRunAt: suggested.toISOString(),
-                            }),
-                        prompt:
-                          mode === "webhook" && !current.prompt.trim()
-                            ? DEFAULT_WEBHOOK_PROMPT
-                            : current.prompt,
-                      };
-                    });
-                }}
+              {/* Five choices are wider than a phone, so the row scrolls instead of clipping. */}
+              <div
+                className="max-w-full overflow-x-auto [scrollbar-width:none]"
+                ref={(row) =>
+                  row
+                    ?.querySelector("[data-pressed]")
+                    ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+                }
               >
-                <Toggle value="fixed">
-                  <T>At a time</T>
-                </Toggle>
-                {offersOnce || draft.scheduleMode === "once" ? (
-                  <Toggle value="once">
-                    <T>Once</T>
-                  </Toggle>
-                ) : null}
-                <Toggle value="interval">
-                  <T>Every interval</T>
-                </Toggle>
-                <Toggle
-                  value="webhook"
-                  disabled={webhookDenial !== undefined && draft.scheduleMode !== "webhook"}
+                <ToggleGroup
+                  aria-label={gt`Schedule type`}
+                  value={[draft.scheduleMode]}
+                  onValueChange={(values) => {
+                    const mode = values[0] as ScheduleMode | undefined;
+                    if (
+                      mode === "fixed" ||
+                      mode === "once" ||
+                      mode === "interval" ||
+                      mode === "webhook" ||
+                      mode === "event"
+                    )
+                      setDraft((current) => {
+                        const suggested =
+                          mode === "once" && !current.runAt ? nextLocalHour(Date.now()) : null;
+                        return {
+                          ...current,
+                          scheduleMode: mode,
+                          // Keep the instant too, so an hour that repeats when clocks go back stays exact.
+                          ...(suggested === null
+                            ? {}
+                            : {
+                                runAt: toDateTimeLocalValue(suggested),
+                                savedRunAt: suggested.toISOString(),
+                              }),
+                          prompt:
+                            mode === "webhook" && !current.prompt.trim()
+                              ? DEFAULT_WEBHOOK_PROMPT
+                              : current.prompt,
+                        };
+                      });
+                  }}
                 >
-                  <T>On webhook</T>
-                </Toggle>
-              </ToggleGroup>
+                  <Toggle value="fixed">
+                    <T>At a time</T>
+                  </Toggle>
+                  {offersOnce || draft.scheduleMode === "once" ? (
+                    <Toggle value="once">
+                      <T>Once</T>
+                    </Toggle>
+                  ) : null}
+                  <Toggle value="interval">
+                    <T>Every interval</T>
+                  </Toggle>
+                  <Toggle
+                    value="webhook"
+                    disabled={webhookDenial !== undefined && draft.scheduleMode !== "webhook"}
+                  >
+                    <T>On webhook</T>
+                  </Toggle>
+                  {offersEvents ? (
+                    <Toggle value="event">
+                      <T>On event</T>
+                    </Toggle>
+                  ) : null}
+                </ToggleGroup>
+              </div>
             </div>
+
+            {isEvent ? (
+              <div className="space-y-2">
+                <Select
+                  value={draft.event}
+                  onValueChange={(event) =>
+                    setDraft((current) => ({
+                      ...current,
+                      event: (event as ScheduledTaskEvent | null) ?? current.event,
+                    }))
+                  }
+                >
+                  <SelectTrigger size="sm" aria-label={gt`Event`}>
+                    <SelectValue>{messages(EVENT_LABELS[draft.event])}</SelectValue>
+                  </SelectTrigger>
+                  <SelectPopup>
+                    {SCHEDULED_TASK_EVENTS.map((event) => (
+                      <SelectItem key={event} value={event}>
+                        {messages(EVENT_LABELS[event])}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {draft.event === "linked_pr_checks_failed"
+                    ? gt`The prompt is sent to the thread linked to the pull request, with the pull request's details added. Checked while this computer is on.`
+                    : gt`Each one starts a new thread in the project, with its title and link added to the prompt. Checked about once a minute while this computer is on.`}
+                </p>
+              </div>
+            ) : null}
 
             {webhookDenial !== undefined ? (
               <ManagedNotice>
@@ -2371,7 +2486,7 @@ function ScheduledTaskEditorForm({
                   </div>
                 ) : null}
               </div>
-            ) : draft.scheduleMode === "once" ? (
+            ) : isEvent ? null : draft.scheduleMode === "once" ? (
               <div className="flex items-center gap-2">
                 <Label htmlFor="scheduled-task-run-at">
                   <T context="a date and time">Run on</T>

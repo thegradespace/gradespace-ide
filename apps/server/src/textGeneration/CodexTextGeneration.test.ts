@@ -651,6 +651,7 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
           generatePrContent: () => Effect.die("unused"),
           generateBranchName: () => Effect.die("unused"),
           generateReviewGuide: () => Effect.die("unused"),
+          generateCodeReview: () => Effect.die("unused"),
           generateTranscriptionPostProcessing: () => Effect.die("unused"),
           generateThreadTitle: (input) =>
             Effect.sync(() => {
@@ -764,6 +765,11 @@ it.effect.each(["openrouter", "opencode"] as const)(
           generateBranchName: () => Effect.die("unused"),
           generateThreadTitle: () => Effect.die("unused"),
           generateTranscriptionPostProcessing: () => Effect.die("unused"),
+          generateCodeReview: (input) =>
+            Effect.sync(() => {
+              calls.push(input.modelSelection);
+              return { findings: [] };
+            }),
           generateReviewGuide: (input) =>
             Effect.sync(() => {
               calls.push(input.modelSelection);
@@ -842,5 +848,17 @@ it.effect.each(["openrouter", "opencode"] as const)(
       expect(failure.detail).toMatch(
         /^Review guides need a coding agent that can read the checkout/,
       );
+
+      // Reviewing changes investigates too, so it takes the same fallback.
+      calls.length = 0;
+      yield* (yield* serviceWith([instance])).generateCodeReview({
+        cwd: "/tmp",
+        baseRevision: "HEAD",
+        changedFiles: ["a.ts"],
+        patch: "",
+        patchTruncated: false,
+        modelSelection: input.modelSelection,
+      });
+      expect(calls.map((selection) => selection.instanceId)).toEqual([claude]);
     }),
 );

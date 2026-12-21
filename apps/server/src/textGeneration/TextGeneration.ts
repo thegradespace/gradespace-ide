@@ -47,6 +47,7 @@ type TextGenerationOp =
   | "generateBranchName"
   | "generateThreadTitle"
   | "generateReviewGuide"
+  | "generateCodeReview"
   | "generateTranscriptionPostProcessing";
 
 const resolveInstance = (
@@ -67,6 +68,11 @@ const resolveInstance = (
     ),
   );
 
+// These operations investigate the checkout read-only; other agents and text generators cannot.
+const INVESTIGATING_OPERATIONS: ReadonlySet<TextGenerationOp> = new Set([
+  "generateReviewGuide",
+  "generateCodeReview",
+]);
 /** @public */
 export const make = Effect.gen(function* () {
   const registry = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
@@ -84,8 +90,9 @@ export const make = Effect.gen(function* () {
     ) => Effect.Effect<A, TextGenerationError>,
   ) {
     const textGenerator = yield* textGenerators.runner(selection.instanceId);
+    const needsCheckout = INVESTIGATING_OPERATIONS.has(operation);
     const rejectedId = selection.instanceId;
-    if (textGenerator !== undefined && operation !== "generateReviewGuide") {
+    if (textGenerator !== undefined && !needsCheckout) {
       return yield* invoke(
         TextGenerationOperations.fromRunner("TextGenerator", textGenerator),
         selection,
@@ -100,9 +107,9 @@ export const make = Effect.gen(function* () {
     const now = DateTime.toEpochMillis(yield* DateTime.now);
     const selected = snapshots.find((provider) => provider.instanceId === selection.instanceId);
     const selectedDisabled = selected?.enabled === false;
-    // A review guide reaches a text generator or non-investigating agent only through a fallback.
+    // An investigation reaches a text generator or non-investigating agent only through a fallback.
     const cannotInvestigate =
-      operation === "generateReviewGuide" &&
+      needsCheckout &&
       (textGenerator !== undefined ||
         (selected !== undefined && !investigates(selected.instanceId)));
     // Only a failed probe counts: a pending one is also not installed yet.
@@ -143,7 +150,7 @@ export const make = Effect.gen(function* () {
               isProviderTextGenerationCapable(provider) &&
               provider.models.find((candidate) => candidate.slug === model)
                 ?.supportsTextGeneration !== false &&
-              (operation !== "generateReviewGuide" || investigates(instanceId)) &&
+              (!needsCheckout || investigates(instanceId)) &&
               !exhaustedUsageWindow(provider, now, model)
             );
           },
@@ -155,8 +162,9 @@ export const make = Effect.gen(function* () {
     if (cannotInvestigate && selection.instanceId === rejectedId) {
       return yield* new TextGenerationError({
         operation,
-        detail:
-          "Review guides need a coding agent that can read the checkout. None is ready. Pick Codex or Claude as the review guide model in Settings → Source control & issues.",
+        detail: `${
+          operation === "generateCodeReview" ? "Reviewing changes needs" : "Review guides need"
+        } a coding agent that can read the checkout. None is ready. Pick Codex or Claude as the review guide model in Settings → Source control & issues.`,
       });
     }
     if (selectedDisabled && selection.instanceId === selected.instanceId) {
@@ -204,6 +212,14 @@ export const make = Effect.gen(function* () {
         input.modelSelection,
         input.projectId,
         (service, modelSelection) => service.generateReviewGuide({ ...input, modelSelection }),
+      );
+    }),
+    generateCodeReview: Effect.fn("TextGeneration.generateCodeReview")(function (input) {
+      return generate(
+        "generateCodeReview",
+        input.modelSelection,
+        input.projectId,
+        (service, modelSelection) => service.generateCodeReview({ ...input, modelSelection }),
       );
     }),
     generateTranscriptionPostProcessing: Effect.fn(

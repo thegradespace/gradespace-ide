@@ -1,5 +1,6 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { pullRequestLinkOfUrl } from "@t3tools/client-runtime/pull-request-link-input";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -389,6 +390,22 @@ async function deliver(chat: QueuedNewChat) {
       { reportFailure: false },
     );
     if (result._tag === "Success") {
+      // Best effort: the thread exists either way, and the pull request can be linked by hand.
+      const link =
+        chat.pullRequestReference === undefined
+          ? null
+          : pullRequestLinkOfUrl(chat.pullRequestReference);
+      if (link !== null) {
+        await runAtomCommand(
+          appAtomRegistry,
+          threadEnvironment.linkPullRequest,
+          {
+            environmentId: chat.environmentId,
+            input: { threadId: chat.threadId, ...link, source: "manual" },
+          },
+          { reportFailure: false },
+        );
+      }
       await finish(chat);
       return;
     }

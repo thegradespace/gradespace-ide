@@ -249,6 +249,7 @@ export function notificationTurnItem(
     creationSource: _creationSource,
     scheduledTaskId: _scheduledTaskId,
     modelSwitch: _modelSwitch,
+    autoModel: _autoModel,
     ...base
   } = item;
   return { ...base, type: "notification", ...notification };

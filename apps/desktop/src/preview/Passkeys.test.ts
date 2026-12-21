@@ -21,7 +21,11 @@ vi.mock("electron", () => ({
 vi.mock("electron-webauthn", () => webauthn);
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
-import { PASSKEY_CREATE_CHANNEL, PASSKEY_GET_CHANNEL } from "./GuestProtocol.ts";
+import {
+  PASSKEY_CREATE_CHANNEL,
+  PASSKEY_GET_CHANNEL,
+  PASSKEY_UNAVAILABLE_CHANNEL,
+} from "./GuestProtocol.ts";
 import * as PreviewPasskeys from "./Passkeys.ts";
 
 const layerFor = (packageJson: object, isPackaged = true) =>
@@ -48,6 +52,7 @@ type Handler = (event: { readonly senderFrame: object | null }, publicKey: unkno
 
 const makeGuest = (origin = "https://accounts.example.com") => {
   const handlers = new Map<string, Handler>();
+  const listeners = new Map<string, (event: { readonly senderFrame: object }) => void>();
   const state = { focused: true };
   const mainFrame = { origin, isDestroyed: () => false };
   const guest = {
@@ -57,11 +62,23 @@ const makeGuest = (origin = "https://accounts.example.com") => {
     ipc: {
       handle: (channel: string, handler: Handler) => handlers.set(channel, handler),
       removeHandler: (channel: string) => handlers.delete(channel),
+      on: (channel: string, listener: (event: { readonly senderFrame: object }) => void) =>
+        listeners.set(channel, listener),
+      off: (channel: string) => listeners.delete(channel),
     },
   };
   const call = (channel: string, publicKey: unknown, senderFrame: object | null = mainFrame) =>
     Effect.promise(async () => handlers.get(channel)?.({ senderFrame }, publicKey));
-  return { guest: guest as unknown as Electron.WebContents, mainFrame, handlers, state, call };
+  const emit = (channel: string, senderFrame: object = mainFrame) =>
+    listeners.get(channel)?.({ senderFrame });
+  return {
+    guest: guest as unknown as Electron.WebContents,
+    mainFrame,
+    handlers,
+    state,
+    call,
+    emit,
+  };
 };
 
 const bridgeLayer = layerFor({ t3codeWebAuthn: { browserPasskeys: true } });
@@ -106,7 +123,7 @@ describe("PreviewPasskeys", () => {
         errorObject: new Error("native detail"),
       });
 
-      const detach = passkeys.attachGuest(guest);
+      const detach = passkeys.attachGuest(guest, () => {});
       const publicKey = { challenge: new Uint8Array([1]), rpId: "example.com" };
       const result = yield* call(PASSKEY_GET_CHANNEL, publicKey);
 
@@ -138,7 +155,7 @@ describe("PreviewPasskeys", () => {
     Effect.gen(function* () {
       const passkeys = yield* PreviewPasskeys.PreviewPasskeys;
       const { guest, call } = makeGuest();
-      passkeys.attachGuest(guest);
+      passkeys.attachGuest(guest, () => {});
       webauthn.createCredential.mockResolvedValue({
         success: true,
         data: {
@@ -200,7 +217,7 @@ describe("PreviewPasskeys", () => {
     Effect.gen(function* () {
       const passkeys = yield* PreviewPasskeys.PreviewPasskeys;
       const { guest, call } = makeGuest();
-      passkeys.attachGuest(guest);
+      passkeys.attachGuest(guest, () => {});
       const assertion = (credentialId: string) => ({
         success: true,
         data: {
@@ -240,14 +257,14 @@ describe("PreviewPasskeys", () => {
       const publicKey = { challenge: new Uint8Array([1]), rpId: "example.com" };
 
       const lan = makeGuest("http://192.168.1.5:3000");
-      passkeys.attachGuest(lan.guest);
+      passkeys.attachGuest(lan.guest, () => {});
       assert.deepStrictEqual(yield* lan.call(PASSKEY_GET_CHANNEL, publicKey), notAllowed);
       const subdomain = makeGuest("http://app.localhost:3000");
-      passkeys.attachGuest(subdomain.guest);
+      passkeys.attachGuest(subdomain.guest, () => {});
       assert.deepStrictEqual(yield* subdomain.call(PASSKEY_GET_CHANNEL, publicKey), notAllowed);
 
       const page = makeGuest();
-      passkeys.attachGuest(page.guest);
+      passkeys.attachGuest(page.guest, () => {});
       page.state.focused = false;
       assert.deepStrictEqual(yield* page.call(PASSKEY_GET_CHANNEL, publicKey), notAllowed);
       assert.strictEqual(webauthn.getCredential.mock.calls.length, 0);
@@ -286,8 +303,9 @@ describe("PreviewPasskeys", () => {
         [{ touchID: { keychainAccessGroup: "ABC1234567.com.t3tools.t3code.webauthn" } }],
       ]);
       assert.isFalse(entitled.bridgeEnabled);
+      assert.isFalse(entitled.fallbackEnabled);
       const { guest, handlers } = makeGuest();
-      entitled.attachGuest(guest);
+      entitled.attachGuest(guest, () => {});
       assert.strictEqual(handlers.size, 0);
 
       const unpackaged = yield* PreviewPasskeys.PreviewPasskeys.pipe(
@@ -301,7 +319,35 @@ describe("PreviewPasskeys", () => {
       yield* unpackaged.configure;
       assert.strictEqual(electron.configureWebAuthn.mock.calls.length, 1);
       assert.isFalse(unpackaged.bridgeEnabled);
+      assert.isTrue(unpackaged.fallbackEnabled);
     }),
+  );
+
+  it.effect("tells the person once per site, and only from the page they are using", () =>
+    Effect.gen(function* () {
+      const passkeys = yield* PreviewPasskeys.PreviewPasskeys;
+      const { guest, mainFrame, state, emit } = makeGuest();
+      const onUnavailable = vi.fn();
+      const detach = passkeys.attachGuest(guest, onUnavailable);
+
+      state.focused = false;
+      emit(PASSKEY_UNAVAILABLE_CHANNEL);
+      state.focused = true;
+      emit(PASSKEY_UNAVAILABLE_CHANNEL, { origin: "https://frame.example" });
+      assert.strictEqual(onUnavailable.mock.calls.length, 0);
+
+      emit(PASSKEY_UNAVAILABLE_CHANNEL);
+      emit(PASSKEY_UNAVAILABLE_CHANNEL);
+      assert.strictEqual(onUnavailable.mock.calls.length, 1);
+      mainFrame.origin = "https://other.example";
+      emit(PASSKEY_UNAVAILABLE_CHANNEL);
+      assert.strictEqual(onUnavailable.mock.calls.length, 2);
+
+      detach();
+      mainFrame.origin = "https://third.example";
+      emit(PASSKEY_UNAVAILABLE_CHANNEL);
+      assert.strictEqual(onUnavailable.mock.calls.length, 2);
+    }).pipe(Effect.provide(layerFor({}))),
   );
 
   it.effect("asks which passkey to use only when a site has several", () =>

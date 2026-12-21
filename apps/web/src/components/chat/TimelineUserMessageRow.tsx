@@ -53,7 +53,7 @@ import {
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
-import { FreshSessionRow, useModelSwitchNote } from "./V2LifecycleRow";
+import { AutoModelRow, FreshSessionRow, useModelSwitchNote } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
 import { AttachmentImage } from "../media/AttachmentImage";
 import { MediaVideoPlayer } from "../media/MediaVideoPlayer";
@@ -334,7 +334,12 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
   const ctx = use(TimelineRowCtx);
   const item = row.projectedItem?.item;
   const modelSwitch = item?.type === "user_message" ? item.modelSwitch : undefined;
-  const note = useModelSwitchNote(ctx.activeThreadEnvironmentId, modelSwitch);
+  const autoModel = item?.type === "user_message" ? item.autoModel : undefined;
+  // Auto's row says which model and why, so the "X → Y" note would only repeat it.
+  const note = useModelSwitchNote(
+    ctx.activeThreadEnvironmentId,
+    autoModel ? undefined : modelSwitch,
+  );
   const specialRow =
     ctx.workflowOpening?.messageId === row.message.id ? (
       <WorkflowOpeningBlock
@@ -353,6 +358,9 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
   return (
     <>
       {item?.type === "user_message" && item.freshContext ? <FreshSessionRow /> : null}
+      {autoModel ? (
+        <AutoModelRow environmentId={ctx.activeThreadEnvironmentId} autoModel={autoModel} />
+      ) : null}
       {specialRow ? (
         <>
           {specialRow}

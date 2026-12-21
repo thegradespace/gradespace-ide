@@ -255,5 +255,21 @@ export function createReviewEnvironmentAtoms<R, E>(
           ]),
       },
     }),
+    /** A separate model reviews the diff; one review per workspace and scope at a time. */
+    reviewChanges: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:review:review-changes",
+      tag: WS_METHODS.reviewReviewChanges,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) =>
+          JSON.stringify([
+            environmentId,
+            input.cwd,
+            input.sourceKind,
+            input.baseRef,
+            input.ignoreWhitespace,
+          ]),
+      },
+    }),
   };
 }

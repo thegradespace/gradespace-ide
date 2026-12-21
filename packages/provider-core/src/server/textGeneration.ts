@@ -1,6 +1,7 @@
 import type {
   BranchNamingOptions,
   ChatAttachment,
+  CodeReviewFindingKind,
   ModelSelection,
   ProjectId,
   PullRequestReviewGuide,
@@ -111,6 +112,29 @@ export type ReviewGuideGenerationResult = Omit<
   "headSha" | "generatedAt" | "modelSelection"
 >;
 
+export interface CodeReviewGenerationInput {
+  /** The workspace whose local changes are under review. */
+  cwd: string;
+  /** The revision the changes are measured against, for the reviewer's own git diff. */
+  baseRevision: string | null;
+  changedFiles: ReadonlyArray<string>;
+  patch: string;
+  patchTruncated: boolean;
+  modelSelection: ModelSelection;
+  projectId?: ProjectId | null | undefined;
+}
+
+export interface CodeReviewGenerationResult {
+  /** Unbounded model output; the caller normalises it and assigns ids. */
+  findings: ReadonlyArray<{
+    readonly file: string;
+    readonly line: number | null;
+    readonly title: string;
+    readonly detail: string;
+    readonly kind: CodeReviewFindingKind;
+  }>;
+}
+
 export interface TranscriptionPostProcessingInput {
   cwd: string;
   prompt: string;
@@ -145,4 +169,8 @@ export interface ProviderTextGeneration {
   readonly generateReviewGuide: (
     input: ReviewGuideGenerationInput,
   ) => Effect.Effect<ReviewGuideGenerationResult, TextGenerationError>;
+
+  readonly generateCodeReview: (
+    input: CodeReviewGenerationInput,
+  ) => Effect.Effect<CodeReviewGenerationResult, TextGenerationError>;
 }

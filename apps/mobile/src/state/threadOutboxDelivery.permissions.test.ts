@@ -30,6 +30,7 @@ const state = vi.hoisted(() => ({
   checkout: vi.fn(),
   removeStoredMessage: vi.fn(async () => {}),
   pendingTaskConfirm: vi.fn<(request: { onConfirm: () => void }) => void>(),
+  linkPullRequest: vi.fn(),
   // Delivery runs commands as Effects; tests steer them with the settled results the mocks return.
   command: (Effect: typeof import("effect/Effect"), settle: (input: unknown) => unknown) => ({
     label: "command",
@@ -111,6 +112,7 @@ vi.mock("./threads", async () => {
       updateMetadata: state.command(Effect, state.metadata),
       setRuntimeMode: state.command(Effect, state.runtime),
       setInteractionMode: state.command(Effect, state.interaction),
+      linkPullRequest: state.command(Effect, state.linkPullRequest),
     },
     environmentThreadShells: { threadShellsAtom: state.threadShells },
     threadFamilies: {
@@ -278,6 +280,7 @@ beforeEach(() => {
     state.runtime,
     state.interaction,
     state.checkout,
+    state.linkPullRequest,
   ]) {
     command.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   }
@@ -338,6 +341,18 @@ describe("queued PR checkout", () => {
       worktreePath: preparedCheckout.worktreePath,
     });
     expect(bootstrap.prepareWorktree).toBeUndefined();
+    // The thread is about the pull request it started from, so it is linked to it.
+    expect(state.linkPullRequest).toHaveBeenCalledWith({
+      environmentId: "secondary",
+      input: {
+        threadId: "new-pr-thread",
+        host: "github.com",
+        repository: "acme/repo",
+        number: 123,
+        url: "https://github.com/acme/repo/pull/123",
+        source: "manual",
+      },
+    });
     expect(remaining()).toEqual([]);
   });
 

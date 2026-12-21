@@ -68,6 +68,7 @@ import { runQuickAction } from "../quickActions/runQuickAction";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  BlocksIcon,
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -2106,6 +2107,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:skills",
+    searchTerms: ["skills", "skill", "catalogue", "catalog", "install", "gs-qa", "examples"],
+    title: gt`Open skills`,
+    icon: <BlocksIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/skills" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

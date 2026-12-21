@@ -44,6 +44,7 @@ import { useDeviceType, useNativeColumnLayoutMetrics } from "../../native/native
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { issueEnvironment, refreshIssueLists } from "../../state/issues";
+import { useStartIssueThread } from "./useStartIssueThread";
 import { useEnvironmentQuery } from "../../state/query";
 import { environmentThreadShells } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -541,6 +542,7 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
   const detail = detailQuery.data;
   const issue: IssueSummary | null = detail ?? params.initialSummary ?? null;
   const access = useIssueAccess(params, detail);
+  const issueThread = useStartIssueThread(params, detail);
 
   const loadComments = useAtomCommand(issueEnvironment.comments, { reportFailure: false });
   const postComment = useAtomCommand(issueEnvironment.comment, { reportFailure: false });
@@ -626,6 +628,16 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
               title: gt`Issue actions`,
               icon: "ellipsis",
               items: [
+                ...(issueThread.canStart
+                  ? [
+                      {
+                        id: "start-thread",
+                        title: gt`Start a thread`,
+                        icon: "plus.bubble",
+                        onPress: () => void issueThread.start(),
+                      },
+                    ]
+                  : []),
                 ...(access?.edit
                   ? [
                       {

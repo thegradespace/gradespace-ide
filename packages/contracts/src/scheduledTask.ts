@@ -203,12 +203,29 @@ const ScheduledTaskUpsertWebhookSchedule = Schema.Struct({
     "Run per webhook request. Prompt can use {{body.path}}, {{headers.name}}, {{query.name}}, {{body}}, {{request}}.",
 });
 
+export const SCHEDULED_TASK_EVENTS = [
+  "issue_opened",
+  "pull_request_opened",
+  "review_requested",
+  "linked_pr_checks_failed",
+] as const;
+export const ScheduledTaskEvent = Schema.Literals(SCHEDULED_TASK_EVENTS);
+export type ScheduledTaskEvent = typeof ScheduledTaskEvent.Type;
+
+const ScheduledTaskEventSchedule = Schema.Struct({
+  type: Schema.Literal("event"),
+  event: ScheduledTaskEvent,
+}).annotate({
+  description: "Run when this happens in the task's project.",
+});
+
 /** Accept legacy sub-minute schedules so users can still manage them. */
 export const ScheduledTaskSchedule = Schema.Union([
   ScheduledTaskIntervalSchedule,
   ScheduledTaskFixedTimeSchedule,
   ScheduledTaskOnceSchedule,
   ScheduledTaskWebhookSchedule,
+  ScheduledTaskEventSchedule,
 ]);
 export type ScheduledTaskSchedule = typeof ScheduledTaskSchedule.Type;
 
@@ -224,6 +241,7 @@ export const ScheduledTaskUpsertSchedule = Schema.Union([
   ScheduledTaskFixedTimeSchedule,
   ScheduledTaskOnceSchedule,
   ScheduledTaskUpsertWebhookSchedule,
+  ScheduledTaskEventSchedule,
 ]);
 export type ScheduledTaskUpsertSchedule = typeof ScheduledTaskUpsertSchedule.Type;
 

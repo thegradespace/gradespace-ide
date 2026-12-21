@@ -510,9 +510,9 @@ const AGENT_FEEDBACK_MODE_LABELS: Record<AgentFeedbackMode, string> = {
   auto: msg("Automatic"),
 };
 const AGENT_FEEDBACK_MODE_DESCRIPTIONS: Record<AgentFeedbackMode, string> = {
-  off: msg("Agents send no feedback to the T3 team."),
+  off: msg("Agents send no feedback to the Gradespace team."),
   "on-request": msg(
-    "When you ask, agents show you a short report about GS and send it to the T3 team if you approve.",
+    "When you ask, agents show you a short report about GS and send it to the Gradespace team if you approve.",
   ),
   auto: msg("Agents also report GS problems they hit on their own, such as a GS tool that failed."),
 };

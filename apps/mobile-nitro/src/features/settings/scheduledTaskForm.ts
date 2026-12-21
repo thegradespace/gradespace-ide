@@ -9,6 +9,7 @@ import { scheduleTimeZoneLabel } from "@t3tools/client-runtime/scheduled-task-ti
 import {
   isWebhookDedupeTemplate,
   type ScheduledTask,
+  type ScheduledTaskEvent,
   type ScheduledTaskUpsertSchedule,
   type ScheduledTaskWebhookSignature,
 } from "@t3tools/contracts";
@@ -18,7 +19,9 @@ import type { MessageResolver } from "../../i18n/messages.ts";
 
 /** apps/mobile's scheduledTaskDraft ScheduleDraft: every mode's fields, so switching modes keeps them. */
 export type ScheduleDraft = {
-  readonly mode: "fixed_time" | "once" | "interval" | "webhook";
+  readonly mode: "fixed_time" | "once" | "interval" | "webhook" | "event";
+  /** Kept so saving an event task from this form does not turn it into another kind. */
+  readonly event: ScheduledTaskEvent;
   readonly timeOfDay: string;
   /** ISO time for a one-time run. Empty until the user picks the "Once" mode. */
   readonly runAt: string;
@@ -36,6 +39,7 @@ export type ScheduleDraft = {
 
 export const DEFAULT_SCHEDULE: ScheduleDraft = {
   mode: "fixed_time",
+  event: "issue_opened",
   timeOfDay: "09:00",
   runAt: "",
   weekdays: [1, 2, 3, 4, 5],
@@ -85,6 +89,8 @@ export function scheduleDraftForTask(task: Pick<ScheduledTask, "schedule">): Sch
         filters: webhookFilterDrafts(task.schedule.filters),
         savedFilters: webhookFilterDrafts(task.schedule.filters),
       };
+    case "event":
+      return { ...DEFAULT_SCHEDULE, mode: "event", event: task.schedule.event };
   }
 }
 
@@ -94,6 +100,7 @@ export function parseIntervalMinutes(value: string): number {
 
 /** The schedule to save, or null when the draft is not a valid schedule. */
 export function scheduleFromDraft(draft: ScheduleDraft): ScheduledTaskUpsertSchedule | null {
+  if (draft.mode === "event") return { type: "event", event: draft.event };
   if (draft.mode === "webhook") {
     const maxDeliveryAgeMinutes = parseMaxDeliveryAge(draft.maxDeliveryAgeMinutes);
     if (maxDeliveryAgeMinutes === undefined) return null;
@@ -218,6 +225,12 @@ export function formatRunAtTime(value: Date): string {
   return value.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
+const EVENT_LABELS: Record<ScheduledTaskEvent, string> = {
+  issue_opened: msg("When an issue is opened"),
+  pull_request_opened: msg("When a pull request is opened"),
+  review_requested: msg("When my review is requested"),
+  linked_pr_checks_failed: msg("When a linked pull request's checks fail"),
+};
 export function describeSchedule(
   task: Pick<ScheduledTask, "schedule" | "nextRunAt">,
   timeZone: string | undefined,
@@ -225,6 +238,7 @@ export function describeSchedule(
   locale: string,
 ): string {
   if (task.schedule.type === "webhook") return resolve(msg("On webhook"));
+  if (task.schedule.type === "event") return resolve(EVENT_LABELS[task.schedule.event]);
   if (task.schedule.type === "once") {
     const runAt = new Date(task.schedule.runAt);
     return resolve(

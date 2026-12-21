@@ -18,6 +18,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import {
+  IssueTrackerKind,
   defaultInstanceIdForDriver,
   DEFAULT_MODEL_BY_PROVIDER,
   EnvironmentId,
@@ -1856,5 +1857,26 @@ describe("composerDraftStore checkout pull request", () => {
     liveBranchSync("main");
 
     expect(toLink()).toBeNull();
+  });
+
+  it("keeps a pending issue across branch changes and drops it with the project", () => {
+    const issue = {
+      tracker: IssueTrackerKind.make("github"),
+      host: "github.com",
+      scope: "acme/widgets",
+      key: "412",
+      url: "https://github.com/acme/widgets/issues/412",
+      displayKey: "#412",
+      title: "Invoice total ignores quantity",
+    };
+    draftOnMain();
+    store().setDraftThreadContext(draftId, { pendingIssue: issue });
+    liveBranchSync("feature/other");
+    expect(store().getDraftSession(draftId)?.pendingIssue).toEqual(issue);
+
+    store().setDraftThreadContext(draftId, {
+      projectRef: scopeProjectRef(TEST_ENVIRONMENT_ID, ProjectId.make("project-other")),
+    });
+    expect(store().getDraftSession(draftId)?.pendingIssue).toBeUndefined();
   });
 });

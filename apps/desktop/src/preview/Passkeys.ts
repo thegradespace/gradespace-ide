@@ -1,5 +1,11 @@
 // oxlint-disable effecttsgo/global-timers -- Ceremonies settle inside IPC handlers, outside an Effect runtime.
-import type { IpcMainInvokeEvent, Session, WebContents, WebFrameMain } from "electron";
+import type {
+  IpcMainEvent,
+  IpcMainInvokeEvent,
+  Session,
+  WebContents,
+  WebFrameMain,
+} from "electron";
 import { app, BrowserWindow, dialog, webContents as electronWebContents } from "electron";
 import { msg } from "gt-i18n";
 import * as Context from "effect/Context";
@@ -10,7 +16,11 @@ import * as Schema from "effect/Schema";
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import { m } from "../i18n/messages.ts";
-import { PASSKEY_CREATE_CHANNEL, PASSKEY_GET_CHANNEL } from "./GuestProtocol.ts";
+import {
+  PASSKEY_CREATE_CHANNEL,
+  PASSKEY_GET_CHANNEL,
+  PASSKEY_UNAVAILABLE_CHANNEL,
+} from "./GuestProtocol.ts";
 import type { PasskeyBackend, PasskeyCeremonyContext } from "./PasskeyBackend.ts";
 import { macPasskeyBackend } from "./PasskeyBackendMac.ts";
 import type { PasskeyCeremonyResult } from "./PasskeyBridge.ts";
@@ -43,10 +53,12 @@ export class PreviewPasskeys extends Context.Service<
   PreviewPasskeys,
   {
     readonly bridgeEnabled: boolean;
+    /** Nothing on this build can answer a passkey request, so guests refuse them at once. */
+    readonly fallbackEnabled: boolean;
     /** Runs after app ready. */
     readonly configure: Effect.Effect<void>;
     readonly installSessionHandlers: (session: Session) => void;
-    readonly attachGuest: (guest: WebContents) => () => void;
+    readonly attachGuest: (guest: WebContents, onUnavailable: () => void) => () => void;
   }
 >()("@t3tools/desktop/preview/Passkeys/PreviewPasskeys") {}
 
@@ -132,10 +144,13 @@ const make = Effect.gen(function* () {
   const keychainAccessGroup = metadata?.touchIdKeychainAccessGroup;
   const backend = metadata?.browserPasskeys === true ? backendFor(environment.platform) : undefined;
   const bridgeEnabled = backend !== undefined;
+  const fallbackEnabled =
+    !bridgeEnabled && keychainAccessGroup === undefined && environment.platform !== "win32";
   const sessionsWithHandlers = new WeakSet<Session>();
 
   return PreviewPasskeys.of({
     bridgeEnabled,
+    fallbackEnabled,
     configure: Effect.gen(function* () {
       if (keychainAccessGroup === undefined) return;
       yield* Effect.try({
@@ -154,8 +169,21 @@ const make = Effect.gen(function* () {
         );
       });
     },
-    attachGuest: (guest) => {
-      if (backend === undefined) return () => {};
+    attachGuest: (guest, onUnavailable) => {
+      if (backend === undefined) {
+        if (!fallbackEnabled) return () => {};
+        const reportedOrigins = new Set<string>();
+        const unavailable = (event: IpcMainEvent) => {
+          const frame = event.senderFrame;
+          // The page triggers this: tell the person once per site, and only while they are in it.
+          if (!frame || frame !== guest.mainFrame || !guest.isFocused()) return;
+          if (reportedOrigins.has(frame.origin)) return;
+          reportedOrigins.add(frame.origin);
+          onUnavailable();
+        };
+        guest.ipc.on(PASSKEY_UNAVAILABLE_CHANNEL, unavailable);
+        return () => guest.ipc.off(PASSKEY_UNAVAILABLE_CHANNEL, unavailable);
+      }
       let ceremonyPending = false;
       const serve = async (
         event: IpcMainInvokeEvent,

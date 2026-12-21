@@ -43,6 +43,7 @@ import { useTheme } from "../../ui/theme.ts";
 import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { ENVIRONMENT_MACHINE_SYMBOLS } from "../home/ThreadListRow.tsx";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
+import { PendingReviewComments } from "../review/PendingReviewComments.tsx";
 import { Composer } from "../thread/Composer.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
 import { ProjectCloneBanner } from "./ProjectCloneBanner.tsx";
@@ -413,10 +414,16 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   const accessory =
     project === null ? null : (
       // The composer stacks this 6pt above the bar; apps/mobile leaves 4.
-      <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
-        {editing ? contextControls : null}
-        {isScratchDraft ? null : workspaceControls}
-      </View>
+      <>
+        {/* Inside the composer's stack, where the thread screen puts it: the composer floats over
+            anything laid out before it. The Duo's keyboard leaves no room for it above the pickers:
+            it would sit under the navigation bar, so it waits there for the keyboard to close. */}
+        {threadRef === null || editing ? null : <PendingReviewComments threadRef={threadRef} />}
+        <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
+          {editing ? contextControls : null}
+          {isScratchDraft ? null : workspaceControls}
+        </View>
+      </>
     );
   const headingText = { fontSize: 24, fontWeight: "medium", color: theme.foreground } as const;
   return (
