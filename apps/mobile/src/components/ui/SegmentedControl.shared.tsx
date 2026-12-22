@@ -8,37 +8,13 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { cn } from "../../lib/cn";
+import { computeSegmentWidths, longestWord } from "./segmentWidths";
 import { segmentedControlColors } from "./segmentedControlColors";
 import { AppText } from "./AppText";
 import { useControlTheme } from "./useControlTheme";
 import type { SegmentedControlProps } from "./SegmentedControl.types";
 
 export type { SegmentedControlProps } from "./SegmentedControl.types";
-
-function computeSegmentWidths(
-  innerWidth: number,
-  optionCount: number,
-  measuredWidths: ReadonlyArray<number> | null,
-): number[] {
-  if (optionCount === 0 || innerWidth <= 0) return [];
-  const equalWidth = innerWidth / optionCount;
-  if (!measuredWidths || measuredWidths.length !== optionCount) {
-    return Array.from({ length: optionCount }, () => equalWidth);
-  }
-  const widest = Math.max(...measuredWidths);
-  if (widest <= equalWidth) {
-    return Array.from({ length: optionCount }, () => equalWidth);
-  }
-  const totalNatural = measuredWidths.reduce((sum, width) => sum + width, 0);
-  if (totalNatural <= 0) {
-    return Array.from({ length: optionCount }, () => equalWidth);
-  }
-  if (totalNatural <= innerWidth) {
-    const slack = (innerWidth - totalNatural) / optionCount;
-    return measuredWidths.map((width) => width + slack);
-  }
-  return measuredWidths.map((width) => (width / totalNatural) * innerWidth);
-}
 
 export function SegmentedControl<Value extends string | number>(
   props: SegmentedControlProps<Value>,
@@ -49,19 +25,25 @@ export function SegmentedControl<Value extends string | number>(
   const [measured, setMeasured] = useState<{
     readonly key: string;
     readonly widths: Readonly<Record<number, number>>;
-  }>({ key: optionsKey, widths: {} });
+    readonly words: Readonly<Record<number, number>>;
+  }>({ key: optionsKey, widths: {}, words: {} });
   const { width } = layout;
   const innerWidth = Math.max(0, width - 6);
   const reduceMotion = useReducedMotion();
   const selectedIndex = props.options.findIndex((option) => option.value === props.selected);
   const activeWidths = measured.key === optionsKey ? measured.widths : {};
+  const activeWords = measured.key === optionsKey ? measured.words : {};
   const allMeasured =
     props.options.length > 0 &&
     props.options.every((_, index) => typeof activeWidths[index] === "number");
+  const allWordsMeasured =
+    props.options.length > 0 &&
+    props.options.every((_, index) => typeof activeWords[index] === "number");
   const segmentWidths = computeSegmentWidths(
     innerWidth,
     props.options.length,
     allMeasured ? props.options.map((_, index) => activeWidths[index]!) : null,
+    allWordsMeasured ? props.options.map((_, index) => activeWords[index]!) : null,
   );
   const segmentOffsets: number[] = [];
   let runningOffset = 0;
@@ -121,14 +103,51 @@ export function SegmentedControl<Value extends string | number>(
             onLayout={(event) => {
               const nextWidth = Math.ceil(event.nativeEvent.layout.width) + 2;
               setMeasured((current) => {
-                const base = current.key === optionsKey ? current.widths : {};
+                const fresh = current.key === optionsKey;
+                const base = fresh ? current.widths : {};
                 if (base[index] === nextWidth) return current;
-                return { key: optionsKey, widths: { ...base, [index]: nextWidth } };
+                return {
+                  key: optionsKey,
+                  widths: { ...base, [index]: nextWidth },
+                  words: fresh ? current.words : {},
+                };
               });
             }}
           >
             <AppText textRole="footnote" className="font-t3-bold" numberOfLines={1}>
               {option.label}
+            </AppText>
+          </View>
+        ))}
+      </View>
+      <View
+        key={`${optionsKey}\0words`}
+        aria-hidden
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        className="absolute flex-row opacity-0"
+        style={{ width: 10_000 }}
+      >
+        {props.options.map((option, index) => (
+          <View
+            key={`${typeof option.value}:${option.value}`}
+            className="px-2 py-1"
+            onLayout={(event) => {
+              const nextWidth = Math.ceil(event.nativeEvent.layout.width) + 2;
+              setMeasured((current) => {
+                const fresh = current.key === optionsKey;
+                const base = fresh ? current.words : {};
+                if (base[index] === nextWidth) return current;
+                return {
+                  key: optionsKey,
+                  widths: fresh ? current.widths : {},
+                  words: { ...base, [index]: nextWidth },
+                };
+              });
+            }}
+          >
+            <AppText textRole="footnote" className="font-t3-bold" numberOfLines={1}>
+              {longestWord(option.label)}
             </AppText>
           </View>
         ))}
