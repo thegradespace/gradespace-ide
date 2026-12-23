@@ -11,7 +11,7 @@ import packageJson from "../../package.json" with { type: "json" };
 import * as BootService from "../cloud/bootService.ts";
 import * as EnvironmentKeys from "../cloud/environmentKeys.ts";
 import * as HostEnrollment from "../cloud/HostEnrollment.ts";
-import { hasCloudPublicConfig, relayUrlConfig } from "../cloud/publicConfig.ts";
+import { cloudAuthMode, hasCloudPublicConfig, relayUrlConfig } from "../cloud/publicConfig.ts";
 import { projectLocationFlags } from "./config.ts";
 import { acquireRelayClientForLink, requireConnectAllowed, runCloudCommand } from "./connect.ts";
 import { resolveHostCliHint } from "./invocation.ts";
@@ -19,6 +19,9 @@ import * as CliService from "./service.ts";
 
 const ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const ALREADY_LINKED = "This machine is already linked to Gradespace Connect. Nothing changed.";
+// An owner relay has no accounts to ask and answers these routes with 404.
+const OWNER_MODE_HAS_NO_REQUESTS =
+  "This Gradespace Connect service signs computers in with the owner token, so there is nobody to ask. Run `gs connect link` instead.";
 const ALREADY_LINKED_JSON = JSON.stringify({ status: "already_linked", message: ALREADY_LINKED });
 
 const jsonFlag = Flag.Boolean("json").pipe(
@@ -95,6 +98,7 @@ export const requestHostEnrollment = Effect.fn("cli.connect.request_host")(funct
   readonly json: boolean;
 }) {
   if (!hasCloudPublicConfig) return yield* fail("Gradespace Connect is unavailable in this build.");
+  if (cloudAuthMode === "owner") return yield* fail(OWNER_MODE_HAS_NO_REQUESTS);
   yield* requireConnectAllowed;
   const address = flags.address.trim();
   if (!ADDRESS_PATTERN.test(address)) return yield* fail("Enter a valid email address.");
@@ -213,19 +217,23 @@ const requestCancelCommand = Command.make("cancel", {
         const record = yield* requireRecord;
         let next = record;
         if (HostEnrollment.isActiveHostRequestStatus(record.status)) {
-          const status = yield* HostEnrollment.cancelHostRequest(record).pipe(
-            Effect.provide(EnvironmentKeys.layer),
-            Effect.map((view) => view.status),
-            Effect.catchTags({
-              HostEnrollmentRefusedError: (error) =>
-                error.status !== null
-                  ? Effect.succeed(error.status)
-                  : error.code === "host_request_not_found"
-                    ? Effect.succeed("expired" as const)
-                    : fail(error.message),
-              HostEnrollmentUnavailableError: (error) => fail(error.message),
-            }),
-          );
+          // An owner relay no longer has the route, so a request filed earlier ends here.
+          const status =
+            cloudAuthMode === "owner"
+              ? ("cancelled" as const)
+              : yield* HostEnrollment.cancelHostRequest(record).pipe(
+                  Effect.provide(EnvironmentKeys.layer),
+                  Effect.map((view) => view.status),
+                  Effect.catchTags({
+                    HostEnrollmentRefusedError: (error) =>
+                      error.status !== null
+                        ? Effect.succeed(error.status)
+                        : error.code === "host_request_not_found"
+                          ? Effect.succeed("expired" as const)
+                          : fail(error.message),
+                    HostEnrollmentUnavailableError: (error) => fail(error.message),
+                  }),
+                );
           // A spent approval stays with the server, which finishes linking.
           if (status !== "linked") {
             next =

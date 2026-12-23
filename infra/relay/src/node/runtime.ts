@@ -169,6 +169,17 @@ const layerAccountWebhooksOff = HttpApiBuilder.group(RelayApi, "accountWebhooks"
   handlers.handleRaw("clerk", () => Effect.succeed(HttpServerResponse.empty({ status: 404 }))),
 );
 
+// A host request asks a Clerk account to approve a computer, with no credential. One owner has no
+// such account, so a request could never be approved and anyone could file them without limit.
+const layerHostEnrollmentOff = HttpApiBuilder.group(RelayApi, "hostEnrollment", (handlers) => {
+  const absent = () => Effect.succeed(HttpServerResponse.empty({ status: 404 }));
+  return handlers
+    .handleRaw("createHostRequest", absent)
+    .handleRaw("pollHostRequest", absent)
+    .handleRaw("cancelHostRequest", absent)
+    .handleRaw("linkHostRequest", absent);
+});
+
 const layerFcmOff = Layer.succeed(FcmDeliveryQueueSender.FcmDeliveryQueueSender, {
   send: Effect.fn("FcmDeliveryQueueSender.send")(function () {
     return Effect.void;
@@ -209,11 +220,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
       HostRequests.layer.pipe(
         Layer.provideMerge(EnvironmentLinker.layer),
         Layer.provideMerge(
-          Layer.mergeAll(
-            HostRequests.layerStore,
-            HostRequests.layerAccountAddresses,
-            HostRequests.layerAllowAllRateLimiter,
-          ),
+          Layer.mergeAll(HostRequests.layerStore, HostRequests.layerAccountAddresses),
         ),
       ),
     ),
@@ -357,7 +364,7 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
     RelayHttpApi.layerTokenApi,
     RelayHttpApi.layerDpopClientApi,
     RelayHttpApi.layerServerApi,
-    RelayHttpApi.layerHostEnrollmentApi,
+    layerHostEnrollmentOff,
     layerHooksOff,
     layerMobileTelemetryOff,
     layerAccountWebhooksOff,

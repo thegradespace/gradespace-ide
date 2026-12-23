@@ -19,12 +19,15 @@ import type {
   RelayEnvironmentLinkChallengeRequest,
   RelayEnvironmentLinkProofPayload,
   RelayEnvironmentLinkRequest,
+  RelayHostRequestCreateProofPayload,
+  RelayHostRequestProofRequest,
   RelayLiveActivityRegistrationRequest,
 } from "@t3tools/contracts/relay";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   normalizeRelayIssuer,
   RELAY_ACTIVITY_PUBLISH_TYP,
+  RELAY_HOST_REQUEST_TYP,
   RELAY_LINK_PROOF_TYP,
   signRelayJwt,
 } from "@t3tools/shared/relayJwt";
@@ -60,6 +63,7 @@ const APNS_KEY_ID = "SMOKEKEY01";
 const RELAY_DEFAULT_BUNDLE_ID = "com.example.smoke";
 // Differs from the relay's default so the check proves the topic follows the device.
 const DEVICE_BUNDLE_ID = "com.example.smoke.dev";
+const SMOKE_RELAY_IMAGE = "gs-connect-smoke-relay:local";
 const PUSH_WAIT = "20 seconds";
 const STACK_START_TIMEOUT_MS = 30 * 60_000;
 
@@ -311,6 +315,8 @@ export const startComposeStack = Effect.fn("smoke.startComposeStack")(function* 
     [
       "services:",
       "  relay:",
+      // The compose file's own tag is the image that ships; a test build must not replace it.
+      `    image: ${SMOKE_RELAY_IMAGE}`,
       "    environment:",
       "      NODE_EXTRA_CA_CERTS: /smoke/apns-cert.pem",
       "    volumes:",
@@ -678,6 +684,42 @@ const check = Effect.fn("smoke.check")(function* (input: {
     .toString()
     .trim();
   const owner = { authorization: `Bearer ${input.state.ownerToken}` };
+
+  // A stranger with a key of their own: with one owner there is nobody to ask, so the route is absent.
+  const requestedAt = yield* nowSeconds;
+  const hostRequestProof = yield* signRelayJwt({
+    privateKey: environmentPrivateKey,
+    typ: RELAY_HOST_REQUEST_TYP,
+    payload: {
+      iss: `t3-env:${environmentId}`,
+      aud: issuer,
+      sub: environmentId,
+      jti: NodeCrypto.randomUUID(),
+      iat: requestedAt,
+      exp: requestedAt + 300,
+      environmentId,
+      environmentPublicKey,
+      action: "create",
+      address: "stranger@example.com",
+      managedTunnelsEnabled: false,
+      reported: { hostName: "smoke-host", platform: "darwin", arch: "x64", version: "0.0.0-smoke" },
+    } satisfies RelayHostRequestCreateProofPayload,
+  }).pipe(
+    Effect.mapError(
+      (error) => new SmokeFailed({ step: "sign the host request", detail: error.message }),
+    ),
+  );
+  const hostRequest = yield* request("refuse a host request", "/v1/host-requests", {
+    headers: {},
+    json: { proof: hostRequestProof } satisfies RelayHostRequestProofRequest,
+  });
+  yield* expect(
+    "refuse a host request",
+    hostRequest.status === 404,
+    `expected 404, got ${hostRequest.status}`,
+  );
+  yield* Console.log("ok  relay has no host-request route for callers without the owner token");
+
   const capabilities = {
     notificationsEnabled: true,
     liveActivitiesEnabled: true,
