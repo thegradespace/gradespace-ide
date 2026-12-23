@@ -12,7 +12,7 @@ gs connect link
 
 It asks for the owner token in a hidden prompt. Use `gs connect link --publish-only` to get notifications only, without making the computer reachable.
 
-A linked computer asks a device it already trusts to approve any new phone or browser.
+A linked computer asks a device it already trusts to approve any new phone or browser. This is always on: **Require approval for new devices** in **Settings → Sharing & access** cannot be switched off.
 
 ## See your computers in the desktop app
 

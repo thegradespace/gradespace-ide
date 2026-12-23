@@ -25,6 +25,7 @@ import * as CliTokenManager from "./CliTokenManager.ts";
 import * as CloudLink from "./CloudLink.ts";
 import * as ConnectReachability from "./ConnectReachability.ts";
 import * as ManagedEndpointRuntime from "./ManagedEndpointRuntime.ts";
+import { ConnectAuthMode, type CloudAuthMode } from "./publicConfig.ts";
 import {
   AGENT_ACTIVITY_PENDING_REMOVALS_SECRET,
   CLOUD_ENDPOINT_RUNTIME_CONFIG,
@@ -86,7 +87,11 @@ const makeEndpointRuntimeLayer = (
     }),
   );
 
-const makeBaseLayer = (prefix: string, managedPolicy = ManagedPolicy.layerTest()) => {
+const makeBaseLayer = (
+  prefix: string,
+  managedPolicy = ManagedPolicy.layerTest(),
+  connectAuthMode: CloudAuthMode | null = null,
+) => {
   const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix }).pipe(
     Layer.provide(NodeServices.layer),
   );
@@ -94,7 +99,9 @@ const makeBaseLayer = (prefix: string, managedPolicy = ManagedPolicy.layerTest()
     NodeServices.layer,
     NodePlatformCrypto.layer,
     layerConfig,
-    ServerSettings.ServerSettingsService.layerTest(),
+    ServerSettings.ServerSettingsService.layerTest().pipe(
+      Layer.provide(Layer.succeed(ConnectAuthMode, connectAuthMode)),
+    ),
     managedPolicy,
     SqlitePersistence.layerMemory.pipe(Layer.provide(NodeServices.layer)),
     ServerEnvironment.layerIdentity.pipe(
@@ -109,6 +116,7 @@ const withService = <A, E>(
   options: {
     readonly failWriteOf?: string;
     readonly relayFails?: boolean;
+    readonly connectAuthMode?: CloudAuthMode;
     readonly onHttpRequest?: (
       url: string,
       secrets: ServerSecretStore.ServerSecretStore["Service"],
@@ -135,7 +143,7 @@ const withService = <A, E>(
     const connectCredentialRequests: Array<
       Parameters<EnvironmentAuth.EnvironmentAuth["Service"]["issueConnectCredential"]>[0]
     > = [];
-    const layerBase = makeBaseLayer("t3-cloud-link-");
+    const layerBase = makeBaseLayer("t3-cloud-link-", undefined, options.connectAuthMode ?? null);
     const layerRealSecrets = ServerSecretStore.layer.pipe(
       Layer.tap((context) => {
         const store = Context.get(context, ServerSecretStore.ServerSecretStore);
@@ -305,38 +313,46 @@ it.effect("keeps both settings unchanged when the relay refuses the hold change"
   ),
 );
 
-it.effect("mints a T3 Connect credential under the host's device approval setting", () =>
-  withService({}, ({ mintCredential, connectCredentialRequests, listSecretNames }) =>
-    Effect.gen(function* () {
-      const before = new Set(yield* listSecretNames());
-      const proof = yield* signRelayJwt({
-        privateKey: cloudMintKeys.privateKey,
-        typ: RELAY_MINT_REQUEST_TYP,
-        payload: {
-          iss: "https://relay.test",
-          aud: "t3-env:environment-1",
-          sub: "cloud-user-1",
-          // Longer than a file name can be, and not one: the marker is named by a digest.
-          jti: "../mint-jti-1".padEnd(300, "x"),
-          iat: 0,
-          exp: 60,
-          environmentId: "environment-1",
-          clientProofKeyThumbprint: "client-jkt",
-          cnf: { jkt: "client-jkt" },
-          nonce: "mint-nonce-1",
-          scope: ["environment:connect"],
-        },
-      }).pipe(Effect.provide(NodePlatformCrypto.layerSignature));
-      yield* mintCredential({ proof });
-      assert.deepEqual(connectCredentialRequests, [
-        { proofKeyThumbprint: "client-jkt", requireApproval: false },
-      ]);
-      const markers = (yield* listSecretNames()).filter((name) => !before.has(name)).toSorted();
-      assert.lengthOf(markers, 2);
-      assert.match(markers[0]!, /^cloud-mint-jti-[0-9a-f]{64}$/);
-      assert.match(markers[1]!, /^cloud-mint-nonce-[0-9a-f]{64}$/);
-    }),
-  ),
+it.effect.each([
+  { connectAuthMode: "clerk" as const, requireApproval: false },
+  // An owner token is every device's sign-in, so the host's switch cannot be off.
+  { connectAuthMode: "owner" as const, requireApproval: true },
+])(
+  "mints a T3 Connect credential under the host's device approval setting ($connectAuthMode)",
+  ({ connectAuthMode, requireApproval }) =>
+    withService(
+      { connectAuthMode },
+      ({ mintCredential, connectCredentialRequests, listSecretNames }) =>
+        Effect.gen(function* () {
+          const before = new Set(yield* listSecretNames());
+          const proof = yield* signRelayJwt({
+            privateKey: cloudMintKeys.privateKey,
+            typ: RELAY_MINT_REQUEST_TYP,
+            payload: {
+              iss: "https://relay.test",
+              aud: "t3-env:environment-1",
+              sub: "cloud-user-1",
+              // Longer than a file name can be, and not one: the marker is named by a digest.
+              jti: "../mint-jti-1".padEnd(300, "x"),
+              iat: 0,
+              exp: 60,
+              environmentId: "environment-1",
+              clientProofKeyThumbprint: "client-jkt",
+              cnf: { jkt: "client-jkt" },
+              nonce: "mint-nonce-1",
+              scope: ["environment:connect"],
+            },
+          }).pipe(Effect.provide(NodePlatformCrypto.layerSignature));
+          yield* mintCredential({ proof });
+          assert.deepEqual(connectCredentialRequests, [
+            { proofKeyThumbprint: "client-jkt", requireApproval },
+          ]);
+          const markers = (yield* listSecretNames()).filter((name) => !before.has(name)).toSorted();
+          assert.lengthOf(markers, 2);
+          assert.match(markers[0]!, /^cloud-mint-jti-[0-9a-f]{64}$/);
+          assert.match(markers[1]!, /^cloud-mint-nonce-[0-9a-f]{64}$/);
+        }),
+    ),
 );
 
 it.effect("unlinks on startup and refuses to link when the policy turns Connect off", () =>

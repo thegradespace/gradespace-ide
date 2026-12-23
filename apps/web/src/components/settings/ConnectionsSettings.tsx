@@ -1449,6 +1449,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     : {
                         required: accessServerConfig.settings.requireConnectDeviceApproval,
                         canManage: canWriteAccess,
+                        alwaysOn: accessServerConfig.connectDeviceApprovalAlwaysOn === true,
                       }
                 }
               />

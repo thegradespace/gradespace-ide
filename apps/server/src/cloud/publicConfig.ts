@@ -4,6 +4,7 @@ import { isRelayTracingEnabled } from "@t3tools/shared/otelEnvironment";
 import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
 import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
@@ -196,5 +197,11 @@ export function makeCloudCliOAuthConfig({
 }
 
 export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();
+
+/** How this server signs in to Connect. A service reads it here so a test can run it in either mode. */
+export class ConnectAuthMode extends Context.Reference<CloudAuthMode | null>(
+  "t3/cloud/ConnectAuthMode",
+  { defaultValue: () => cloudAuthMode },
+) {}
 
 export { cloudAuthMode, hasCloudPublicConfig, resolveCloudAuthMode, type CloudAuthMode };

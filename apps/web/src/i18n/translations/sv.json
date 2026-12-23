@@ -19002,6 +19002,7 @@
   "5f669fd5872b89f4": "Håll kvar webhook-begäranden medan miljön är offline",
   "864a4b6c1456fa46": "Kräv godkännande för nya Gradespace Connect-enheter",
   "3bcb3fc1a1c35db7": "Din session har inte behörighet att hantera åtkomst.",
+  "4346cb4e13036a27": "Alltid på när datorer loggar in med en ägartoken.",
   "d80ad33ceb0d8e1a": [
     "Nåbar var som helst på ",
     ["hostname"],

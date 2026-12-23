@@ -30,7 +30,10 @@ Deployment and Clerk configuration live in the [Connect setup runbook](../operat
   someone with `access:write` approves the key, and revoking a key revokes all of its sessions and
   pending credentials. Approving admits a device already signed in to the owner's cloud account
   and returns no credential to the approver, so `access:write` alone is enough, as it is for
-  turning the setting off.
+  turning the setting off. A server in owner mode keeps the setting on whatever is saved
+  (`isConnectDeviceApprovalAlwaysOn` in [`serverSettings.ts`](../../apps/server/src/serverSettings.ts)):
+  the owner token is every device's sign-in, so with approval off a copied token would mint a
+  credential that is spendable at once.
 - **Key agreement is delegated; signatures are classical.** Connect has no key exchange of its
   own. Confidentiality is the TLS of each network hop: by default the connector starts cloudflared
   in its post-quantum mode, which refuses a classical handshake with the edge

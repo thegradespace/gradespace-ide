@@ -19172,6 +19172,7 @@
   "5f669fd5872b89f4": "Webhook-Anfragen zurückhalten, solange diese Umgebung offline ist",
   "864a4b6c1456fa46": "Genehmigung für neue Gradespace-Connect-Geräte verlangen",
   "3bcb3fc1a1c35db7": "Deine Sitzung hat keine Berechtigung, den Zugriff zu verwalten.",
+  "4346cb4e13036a27": "Immer aktiv, wenn sich Computer mit einem Owner-Token anmelden.",
   "d80ad33ceb0d8e1a": [
     "Von überall erreichbar unter ",
     ["hostname"],

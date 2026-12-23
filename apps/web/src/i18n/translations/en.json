@@ -18884,6 +18884,7 @@
   "5f669fd5872b89f4": "Hold webhook requests while this environment is offline",
   "864a4b6c1456fa46": "Require approval for new Gradespace Connect devices",
   "3bcb3fc1a1c35db7": "Your session does not have permission to manage access.",
+  "4346cb4e13036a27": "Always on when computers sign in with an owner token.",
   "d80ad33ceb0d8e1a": [
     "Reachable from anywhere at ",
     ["hostname"],

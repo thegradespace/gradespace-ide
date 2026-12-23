@@ -19110,6 +19110,7 @@
   "5f669fd5872b89f4": "Retener las solicitudes de webhook mientras este entorno está sin conexión",
   "864a4b6c1456fa46": "Exigir aprobación para nuevos dispositivos de Gradespace Connect",
   "3bcb3fc1a1c35db7": "Tu sesión no tiene permiso para gestionar el acceso.",
+  "4346cb4e13036a27": "Siempre activado cuando los ordenadores inician sesión con un token de propietario.",
   "d80ad33ceb0d8e1a": [
     "Accesible desde cualquier lugar en ",
     ["hostname"],

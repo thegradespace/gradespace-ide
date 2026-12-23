@@ -31,6 +31,7 @@ import * as SchemaAST from "effect/SchemaAST";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
+import { ConnectAuthMode } from "./cloud/publicConfig.ts";
 import { sourceControlHostSecretName } from "./sourceControl/sourceControlHostSecrets.ts";
 import * as ServerConfig from "./config.ts";
 import * as SqlitePersistence from "./persistence/Sqlite.ts";
@@ -1879,6 +1880,26 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       assert.isTrue(persisted.projectSettingsFolded);
       assert.isUndefined(persisted.projectSettingsOverrides[legacyProject]);
     }).pipe(Effect.provide(layerServerSettings())),
+  );
+
+  it.effect.each([
+    { mode: "owner" as const, required: true },
+    { mode: "clerk" as const, required: false },
+    { mode: null, required: false },
+  ])(
+    "switching Connect device approval off in $mode mode leaves required=$required",
+    ({ mode, required }) =>
+      Effect.gen(function* () {
+        const serverSettings = yield* ServerSettingsModule.ServerSettingsService;
+        assert.equal((yield* serverSettings.getSettings).requireConnectDeviceApproval, required);
+        const saved = yield* serverSettings.updateSettings({ requireConnectDeviceApproval: false });
+        assert.equal(saved.requireConnectDeviceApproval, required);
+        assert.equal((yield* serverSettings.getSettings).requireConnectDeviceApproval, required);
+      }).pipe(
+        Effect.provide(
+          layerServerSettings().pipe(Layer.provide(Layer.succeed(ConnectAuthMode, mode))),
+        ),
+      ),
   );
 
   it.effect.each([

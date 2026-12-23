@@ -20568,6 +20568,7 @@
   "5f669fd5872b89f4": "Wstrzymuj żądania webhooków, gdy to środowisko jest offline",
   "864a4b6c1456fa46": "Wymagaj zatwierdzenia nowych urządzeń Gradespace Connect",
   "3bcb3fc1a1c35db7": "Twoja sesja nie ma uprawnień do zarządzania dostępem.",
+  "4346cb4e13036a27": "Zawsze włączone, gdy komputery logują się tokenem właściciela.",
   "d80ad33ceb0d8e1a": [
     "Dostępne z dowolnego miejsca pod adresem ",
     ["hostname"],

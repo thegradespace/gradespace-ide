@@ -19207,6 +19207,7 @@
   "5f669fd5872b89f4": "Conserver les requêtes webhook pendant que cet environnement est hors ligne",
   "864a4b6c1456fa46": "Exiger l’approbation des nouveaux appareils Gradespace Connect",
   "3bcb3fc1a1c35db7": "Votre session n’est pas autorisée à gérer l’accès.",
+  "4346cb4e13036a27": "Toujours activé lorsque les ordinateurs se connectent avec un jeton propriétaire.",
   "d80ad33ceb0d8e1a": [
     "Accessible de partout à l’adresse ",
     ["hostname"],

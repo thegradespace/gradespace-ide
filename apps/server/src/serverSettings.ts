@@ -62,6 +62,7 @@ import {
   isModelSelectionProviderEnabled,
 } from "@t3tools/shared/serverSettings";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
+import { ConnectAuthMode, type CloudAuthMode } from "./cloud/publicConfig.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import { secretProviderDefinitions } from "./secrets/secretProviderDefinitions.ts";
 import { watchDirectoryReplacements } from "./watchDirectoryReplacements.ts";
@@ -404,6 +405,19 @@ export class ServerSettingsService extends Context.Service<
   ) => layerTest(overrides, managedPolicy);
 }
 
+/**
+ * One owner token signs in every device, so a copied token is a new device. Approval on this
+ * computer is what stops it reaching a terminal, and no session may switch that off.
+ */
+export const isConnectDeviceApprovalAlwaysOn = (mode: CloudAuthMode | null) => mode === "owner";
+
+const withConnectDeviceApprovalRule =
+  (mode: CloudAuthMode | null) =>
+  (settings: ServerSettings): ServerSettings =>
+    isConnectDeviceApprovalAlwaysOn(mode) && !settings.requireConnectDeviceApproval
+      ? { ...settings, requireConnectDeviceApproval: true }
+      : settings;
+
 const makeTest = Effect.fn("serverSettings.makeTest")(function* (
   overrides: DeepPartial<ServerSettings> = {},
   managedPolicy?: ManagedPolicySummary,
@@ -423,7 +437,10 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
   const currentSettingsRef = yield* Ref.make<ServerSettings>(initialSettings);
   const changesPubSub = yield* PubSub.unbounded<ServerSettings>();
   const writeSemaphore = yield* Semaphore.make(1);
-  const getSettings = Ref.get(currentSettingsRef).pipe(Effect.map(resolveTextGenerationProvider));
+  const applyConnectRule = withConnectDeviceApprovalRule(yield* ConnectAuthMode);
+  const toEffective = (settings: ServerSettings) =>
+    applyConnectRule(resolveTextGenerationProvider(settings));
+  const getSettings = Ref.get(currentSettingsRef).pipe(Effect.map(toEffective));
 
   const updateTestSettings = (
     update: (current: ServerSettings) => Effect.Effect<ServerSettings, ServerSettingsError>,
@@ -432,11 +449,11 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
     writeSemaphore.withPermits(1)(
       Effect.gen(function* () {
         const current = yield* Ref.get(currentSettingsRef);
-        if (guard && !guard(current)) return resolveTextGenerationProvider(current);
+        if (guard && !guard(current)) return toEffective(current);
         return yield* update(current).pipe(
           Effect.flatMap(normalizeServerSettings),
           Effect.tap((nextSettings) => Ref.set(currentSettingsRef, nextSettings)),
-          Effect.map(resolveTextGenerationProvider),
+          Effect.map(toEffective),
           Effect.tap((resolved) => PubSub.publish(changesPubSub, resolved)),
         );
       }),
@@ -528,8 +545,10 @@ export const readServerSettingsFromDisk = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const { settings: managed } = yield* ManagedPolicy.ManagedPolicy;
   const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
-  return managed.applyLocks(
-    Option.isNone(raw) ? managed.defaults : decodeSettingsFile(raw.value, managed).settings,
+  return withConnectDeviceApprovalRule(yield* ConnectAuthMode)(
+    managed.applyLocks(
+      Option.isNone(raw) ? managed.defaults : decodeSettingsFile(raw.value, managed).settings,
+    ),
   );
 }).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
 
@@ -980,11 +999,15 @@ const make = Effect.gen(function* () {
     providers: managedProviders,
     summary: managedPolicy,
   } = yield* ManagedPolicy.ManagedPolicy;
-  // Locks are laid over every settings value that leaves this service, never persisted.
+  const applyConnectRule = withConnectDeviceApprovalRule(yield* ConnectAuthMode);
+  // Locks and the owner-mode approval rule are laid over every settings value that leaves this
+  // service, never persisted. A patch that switches approval off is saved and changes nothing.
   const toEffective = (settings: ServerSettings) =>
-    resolveTextGenerationProvider(
-      managedProviders.applyLimits(managed.applyLocks(settings)),
-      managedProviders.isDriverAllowed,
+    applyConnectRule(
+      resolveTextGenerationProvider(
+        managedProviders.applyLimits(managed.applyLocks(settings)),
+        managedProviders.isDriverAllowed,
+      ),
     );
   const writeSemaphore = yield* Semaphore.make(1);
   const cacheKey = "settings" as const;

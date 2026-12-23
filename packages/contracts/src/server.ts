@@ -1136,6 +1136,11 @@ export const ServerConfig = Schema.Struct({
   settings: ServerSettingsFullWire,
   /** Present when an administrator's policy file manages this environment. */
   managedPolicy: Schema.optionalKey(ManagedPolicySummary),
+  /**
+   * This server signs in to Connect with an owner token, so `requireConnectDeviceApproval` is
+   * always true and a patch cannot switch it off. Clients show the switch on and disabled.
+   */
+  connectDeviceApprovalAlwaysOn: Schema.optionalKey(Schema.Boolean),
   shellResumeCompletionMarker: Schema.optionalKey(Schema.Boolean),
   /**
    * The shell can leave idle subagent children out of snapshots (`omitIdleSubagents`), and

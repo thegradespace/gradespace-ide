@@ -22,9 +22,9 @@ GRADESPACE_CONNECT_OWNER_TOKEN=<owner token> gs connect link               # wit
 GRADESPACE_CONNECT_OWNER_TOKEN=<owner token> gs connect link --publish-only # alerts only
 ```
 
-A full link in owner mode also turns on device approval on that computer: whoever holds the owner
-token can reach it through its tunnel, so a new phone or browser waits until a device already
-trusted there approves it.
+Device approval is always on for a server in owner mode, and no setting or session can switch it
+off: whoever holds the owner token can reach a linked computer through its tunnel, so a new phone
+or browser waits until a device already trusted there approves it.
 
 The token is read from that variable, from piped input, or from a hidden prompt, never from an
 argument. A stored token is kept until the variable supplies another. The command asks the relay to

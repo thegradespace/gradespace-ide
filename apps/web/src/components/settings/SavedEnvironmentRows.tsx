@@ -689,7 +689,6 @@ function ConfiguredCloudLinkRow({
 }) {
   const setting = useSearchableSetting();
   const gt = useGT();
-  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
   const {
     isSignedIn,
     linkState: cloudLinkState,
@@ -929,25 +928,10 @@ function ConfiguredCloudLinkRow({
         />
       ) : null}
       {managedTunnelActive && connectDeviceApproval ? (
-        <SettingsRow
-          title={setting("connect-device-approval").title}
-          description={gt`Devices that sign in to your Gradespace Connect account wait until someone already connected here approves them.`}
+        <ConnectDeviceApprovalRow
+          environmentId={environmentId}
+          approval={connectDeviceApproval}
           managed={connectDenial}
-          control={
-            <CloudLinkSwitch
-              ariaLabel={gt`Require approval for new Gradespace Connect devices`}
-              checked={connectDeviceApproval.required}
-              disabled={!connectDeviceApproval.canManage}
-              disabledReason={
-                connectDeviceApproval.canManage
-                  ? null
-                  : gt`Your session does not have permission to manage access.`
-              }
-              onCheckedChange={(enabled) =>
-                updateEnvironmentSettings({ requireConnectDeviceApproval: enabled })
-              }
-            />
-          }
         />
       ) : null}
     </>
@@ -967,7 +951,6 @@ function ServerLinkedCloudLinkRow({
 }) {
   const setting = useSearchableSetting();
   const gt = useGT();
-  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
   const linkState = useServerCloudLinkState(environmentId);
   const canManageRelay = useEnvironmentScope(environmentId, AuthRelayWriteScope);
   const updatePreferences = useAtomCommand(updateEnvironmentPreferences);
@@ -1005,27 +988,49 @@ function ServerLinkedCloudLinkRow({
         }
       />
       {connectDeviceApproval ? (
-        <SettingsRow
-          title={setting("connect-device-approval").title}
-          description={gt`Devices that sign in to your Gradespace Connect account wait until someone already connected here approves them.`}
-          control={
-            <CloudLinkSwitch
-              ariaLabel={gt`Require approval for new Gradespace Connect devices`}
-              checked={connectDeviceApproval.required}
-              disabled={!connectDeviceApproval.canManage}
-              disabledReason={
-                connectDeviceApproval.canManage
-                  ? null
-                  : gt`Your session does not have permission to manage access.`
-              }
-              onCheckedChange={(enabled) =>
-                updateEnvironmentSettings({ requireConnectDeviceApproval: enabled })
-              }
-            />
-          }
-        />
+        <ConnectDeviceApprovalRow environmentId={environmentId} approval={connectDeviceApproval} />
       ) : null}
     </>
+  );
+}
+
+function ConnectDeviceApprovalRow({
+  environmentId,
+  approval,
+  managed,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly approval: ConnectDeviceApprovalControl;
+  readonly managed?: string | undefined;
+}) {
+  const setting = useSearchableSetting();
+  const gt = useGT();
+  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
+  const description = gt`Devices that sign in to your Gradespace Connect account wait until someone already connected here approves them.`;
+  const alwaysOnReason = gt`Always on when computers sign in with an owner token.`;
+  return (
+    <SettingsRow
+      title={setting("connect-device-approval").title}
+      description={approval.alwaysOn ? `${description} ${alwaysOnReason}` : description}
+      managed={managed}
+      control={
+        <CloudLinkSwitch
+          ariaLabel={gt`Require approval for new Gradespace Connect devices`}
+          checked={approval.required || approval.alwaysOn}
+          disabled={!approval.canManage || approval.alwaysOn}
+          disabledReason={
+            approval.alwaysOn
+              ? alwaysOnReason
+              : approval.canManage
+                ? null
+                : gt`Your session does not have permission to manage access.`
+          }
+          onCheckedChange={(enabled) =>
+            updateEnvironmentSettings({ requireConnectDeviceApproval: enabled })
+          }
+        />
+      }
+    />
   );
 }
 
@@ -1033,6 +1038,8 @@ function ServerLinkedCloudLinkRow({
 export interface ConnectDeviceApprovalControl {
   readonly required: boolean;
   readonly canManage: boolean;
+  /** The server signs in with an owner token and keeps approval on, whatever a patch says. */
+  readonly alwaysOn: boolean;
 }
 
 export function CloudLinkRow({
