@@ -115,6 +115,53 @@ describe("RelayTokens", () => {
     }).pipe(Effect.provide(layer)),
   );
 
+  it.effect("in owner mode an access token dies with the owner token it was issued under", () =>
+    Effect.gen(function* () {
+      const ownerLayer = (ownerToken: string) =>
+        RelayTokens.layer.pipe(
+          Layer.provide(CloudMintSigner.layer),
+          Layer.provide(
+            RelayConfiguration.layer({
+              ...config,
+              auth: { mode: "owner", ownerToken: Redacted.make(ownerToken), ownerUserId: "owner" },
+            }),
+          ),
+          Layer.provideMerge(Signature.layerWebCrypto),
+          Layer.provide(SecureRandom.layerWebCrypto),
+        );
+      const first = ownerLayer("first-owner-token-0123456789abcdef0123456789");
+      const second = ownerLayer("second-owner-token-0123456789abcdef012345678");
+      const issue = RelayTokens.RelayTokens.use((relayTokens) =>
+        relayTokens.issueDpopAccessToken({
+          userId: "owner",
+          proofKeyThumbprint: "proof-key-thumbprint",
+          jti: "access-token-1",
+          issuedAtEpochSeconds: 100,
+          expiresAtEpochSeconds: 1_900,
+          clientId: "t3-mobile",
+          scopes: ["mobile:registration"],
+        }),
+      );
+      const verify = (token: string) =>
+        RelayTokens.RelayTokens.use((relayTokens) => relayTokens.verifyDpopAccessToken({ token }));
+      yield* TestClock.setTime(700_000);
+
+      const underFirst = yield* issue.pipe(Effect.provide(first));
+      expect(yield* verify(underFirst).pipe(Effect.provide(first))).toMatchObject({ sub: "owner" });
+      // Same signing key, issuer and lifetime: only the owner token changed.
+      expect(yield* verify(underFirst).pipe(Effect.provide(second))).toBeNull();
+
+      // Issued before the claim existed, or by a relay that signs in with Clerk.
+      const withoutClaim = yield* issue.pipe(Effect.provide(layer));
+      expect(yield* verify(withoutClaim).pipe(Effect.provide(first))).toBeNull();
+      // Clerk mode neither writes nor reads the claim.
+      expect(yield* verify(withoutClaim).pipe(Effect.provide(layer))).toMatchObject({
+        sub: "owner",
+      });
+      expect(yield* verify(underFirst).pipe(Effect.provide(layer))).toMatchObject({ sub: "owner" });
+    }),
+  );
+
   it.effect("issues tunnel-only DPoP access tokens to web public clients", () =>
     Effect.gen(function* () {
       const relayTokens = yield* RelayTokens.RelayTokens;

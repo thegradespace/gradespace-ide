@@ -112,6 +112,16 @@ token, and everything is stored under `RELAY_OWNER_USER_ID`. Anyone holding the 
 Replacing it is the only way to revoke it, and changing the user id orphans existing links and
 devices.
 
+A start with a different `RELAY_OWNER_TOKEN` shuts out whatever the earlier one set up, before the
+relay answers a request ([`src/accounts/OwnerTokenRotation.ts`](./src/accounts/OwnerTokenRotation.ts)):
+it removes every phone and Live Activity registration, revokes every computer credential, unlinks
+every computer through the owner's unlink path (so its tunnel and DNS record go too), and refuses
+access tokens issued under the earlier token. One log line says how many of each. A tunnel
+Cloudflare does not release is logged and left for the reaper; the relay still starts. Afterwards
+every phone needs the new token and every computer needs
+`GRADESPACE_CONNECT_OWNER_TOKEN=<new token> gs connect link`. The relay keeps a short digest of the
+token to notice the change, never the token, and the first start after an upgrade only records it.
+
 ```sh
 cd infra/relay
 cp .env.node.example .env.node   # explains every value and how to generate each secret
@@ -133,7 +143,9 @@ Activity.
 
 To check a build end to end without an Apple key, run the smoke test. It starts the Compose stack
 with throwaway keys and a local stand-in for Apple's push server, plays a server and a phone, checks
-that an alert and a Live Activity push arrive, and removes the stack:
+that an alert and a Live Activity push arrive, restarts the relay with a new owner token to check
+that the old one's phone and computer are shut out, and removes the stack. It builds its own image
+tag (`gs-connect-smoke-relay:local`), so it never replaces the image that ships:
 
 ```sh
 node scripts/owner-mode-smoke.ts

@@ -29,4 +29,9 @@ Paste the same token under **Settings → Notifications**.
 
 ## Revoking access
 
-Changing the relay's owner token is the only way to cut off a device or computer. Afterwards, paste the new token everywhere you still want access.
+Changing the relay's owner token is the only way to cut off a device or computer. When the relay restarts with a new token it signs everything out: every phone is removed and every computer is unlinked.
+
+Afterwards, set everything up again with the new token:
+
+- On each computer, run `GRADESPACE_CONNECT_OWNER_TOKEN=<new token> gs connect link`, then restart Gradespace IDE.
+- In the desktop app and on your phone, paste the new token where the old one was.

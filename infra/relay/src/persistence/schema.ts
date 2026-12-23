@@ -257,3 +257,11 @@ export const relayHostRequests = pgTable(
     index("idx_relay_host_requests_expires").on(table.expiresAt),
   ],
 );
+
+// Owner mode only (the Node relay). `generation` is a short digest of the owner token, never the
+// token. A start-up that finds a different one removes what the earlier token's holders set up.
+export const relayOwnerTokenGenerations = pgTable("relay_owner_token_generations", {
+  userId: varchar("user_id", { length: 191 }).primaryKey(),
+  generation: varchar("generation", { length: 32 }).notNull(),
+  updatedAt: varchar("updated_at", { length: 64 }).notNull(),
+});

@@ -37,7 +37,11 @@ under Settings > Notifications. When the relay offers tunnels, the phone also li
 computers and connects through their tunnels; it remembers the relay's answer for launches without
 a network.
 
-Changing the relay's owner token is the only way to revoke a device or a machine.
+Changing the relay's owner token is the only way to revoke a device or a machine. A relay started
+with a different token removes every phone and unlinks every machine before it answers a request,
+so each phone needs the new token and each machine needs `gs connect link` again with
+`GRADESPACE_CONNECT_OWNER_TOKEN` set to it (see "Run the Node relay with Docker" in
+`infra/relay/README.md`).
 
 ## Public application configuration
 

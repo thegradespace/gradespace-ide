@@ -26,6 +26,7 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { RelayApi } from "@t3tools/contracts/relay";
 import { RELAY_CAPABILITIES_PATH, type RelayCapabilities } from "@t3tools/shared/relayAuth";
 
+import * as OwnerTokenRotation from "../accounts/OwnerTokenRotation.ts";
 import * as AgentActivityPublisher from "../agentActivity/AgentActivityPublisher.ts";
 import * as AgentActivityRows from "../agentActivity/AgentActivityRows.ts";
 import * as ApnsClient from "../agentActivity/ApnsClient.ts";
@@ -129,7 +130,7 @@ const layerManagedEndpointsOff = Layer.succeed(ManagedEndpointProvider.ManagedEn
 });
 
 // Webhooks arrive through tunnels, so nothing is ever held.
-const layerHookInboxOff = Layer.succeed(HookInbox.HookInbox, {
+export const layerHookInboxOff = Layer.succeed(HookInbox.HookInbox, {
   hold: Effect.fn("HookInbox.hold")(function () {
     return Effect.succeed(false);
   }),
@@ -351,6 +352,8 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
   options: NodeRelayOptions,
 ) {
   const runtime = yield* Layer.build(layerRuntime(options));
+  // Before the caller starts listening: nothing an earlier owner token set up may answer a request.
+  yield* OwnerTokenRotation.reconcileOwnerToken().pipe(Effect.provideContext(runtime));
   yield* maintenance.pipe(
     Effect.repeat(Schedule.spaced(MAINTENANCE_INTERVAL)),
     Effect.provideContext(runtime),

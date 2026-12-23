@@ -17,6 +17,7 @@ import * as Schema from "effect/Schema";
 
 import * as RelayConfiguration from "../Config.ts";
 import * as CloudMintSigner from "./CloudMintSigner.ts";
+import { ownerTokenGeneration } from "./ownerTokenGeneration.ts";
 
 const LINK_CHALLENGE_TYP = "t3-link-challenge+jwt";
 const ACCESS_TOKEN_TYP = "t3-relay-dpop-access+jwt";
@@ -47,6 +48,8 @@ const RelayDpopAccessTokenClaims = Schema.Struct({
   client_id: Schema.Literals([RelayMobileClientId, RelayWebClientId]),
   scope: Schema.String,
   cnf: Schema.Struct({ jkt: Schema.String }),
+  /** Owner mode only: the owner token generation the token was issued under. */
+  otg: Schema.optionalKey(Schema.String),
 });
 export type RelayDpopAccessTokenClaims = Omit<typeof RelayDpopAccessTokenClaims.Type, "scope"> & {
   readonly scope: ReadonlyArray<RelayDpopAccessTokenScope>;
@@ -109,6 +112,8 @@ const make = Effect.gen(function* () {
   const config = yield* RelayConfiguration.RelayConfiguration;
   const issuer = normalizeRelayIssuer(config.relayIssuer);
   const mint = yield* CloudMintSigner.CloudMintSigner;
+  // The signing key outlives an owner token, so the token names the one it was issued under.
+  const ownerGeneration = ownerTokenGeneration(config.auth);
 
   const issueLinkChallenge: RelayTokens["Service"]["issueLinkChallenge"] = Effect.fn(
     "relay.tokens.issue_link_challenge",
@@ -169,6 +174,7 @@ const make = Effect.gen(function* () {
         client_id: input.clientId,
         scope: encodeOAuthScope(input.scopes),
         cnf: { jkt: input.proofKeyThumbprint },
+        ...(ownerGeneration === null ? {} : { otg: ownerGeneration }),
       },
     });
   });
@@ -192,6 +198,7 @@ const make = Effect.gen(function* () {
           ),
         ),
         Effect.map((claims): RelayDpopAccessTokenClaims | null => {
+          if (ownerGeneration !== null && claims.otg !== ownerGeneration) return null;
           const scopes = resolveDpopAccessTokenScopes({
             clientId: claims.client_id,
             scope: claims.scope,

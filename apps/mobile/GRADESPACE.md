@@ -171,6 +171,6 @@ The relay runs in owner mode: one owner token takes the place of sign-in. It del
 
 3. On the phone, open Settings → Notifications, paste the same token and tap **Connect**. Then turn on **Device Notifications** and **Live Activity Updates**.
 
-**Remove token** on the same screen stops alerts on that phone. To cut off a lost phone, change the owner token on the relay.
+**Remove token** on the same screen stops alerts on that phone. To cut off a lost phone, change the owner token on the relay. That signs out every phone and unlinks every computer, so paste the new token into each phone you keep and run `gs connect link` again on each computer.
 
 Remote access without Tailscale still needs the relay in `infra/relay` deployed with your own Clerk instance and tunnels. That's a project of its own and isn't needed to ship.

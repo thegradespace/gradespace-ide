@@ -46,7 +46,9 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 const USAGE = `Checks the Node relay in owner mode end to end, with a fake of Apple's push server.
 
   node scripts/owner-mode-smoke.ts
-      Builds and starts docker-compose.yml with throwaway keys, runs the check, removes the stack.
+      Builds and starts docker-compose.yml with throwaway keys, runs the check, then restarts the
+      relay with a new owner token and checks the old one's phone and computer are shut out.
+      Removes the stack.
 
   node scripts/owner-mode-smoke.ts --prepare <dir>
       Writes throwaway keys and <dir>/relay.env for a relay you start yourself with Node.
@@ -351,19 +353,46 @@ export const startComposeStack = Effect.fn("smoke.startComposeStack")(function* 
         Effect.catch((error) => Console.error(`Could not remove ${project}: ${error.message}`)),
       ),
   );
+  const showRelayLogsOnFailure = <A>(effect: Effect.Effect<A, SmokeFailed>) =>
+    effect.pipe(
+      Effect.tapError(() =>
+        run("show relay logs", "docker", compose("logs", "--tail", "60", "relay"), 30_000).pipe(
+          Effect.ignore,
+        ),
+      ),
+    );
   yield* run(
     "start the compose stack",
     "docker",
     compose("up", "--detach", "--build", "--wait"),
     STACK_START_TIMEOUT_MS,
-  ).pipe(
-    Effect.tapError(() =>
-      run("show relay logs", "docker", compose("logs", "--tail", "60", "relay"), 30_000).pipe(
-        Effect.ignore,
-      ),
-    ),
-  );
+  ).pipe(showRelayLogsOnFailure);
+  return {
+    /** Starts the relay again from relay.env as it is now. Postgres and its data stay. */
+    restartRelay: run(
+      "restart the relay",
+      "docker",
+      compose("up", "--detach", "--wait", "--force-recreate", "--no-deps", "relay"),
+      5 * 60_000,
+    ).pipe(showRelayLogsOnFailure),
+  };
 });
+
+/** Gives relay.env a new owner token, as an owner who replaces a leaked one would, and returns it. */
+const replaceOwnerToken = (prepared: PreparedState) =>
+  Effect.sync(() => {
+    const ownerToken = randomToken();
+    const envPath = NodePath.join(prepared.dir, "relay.env");
+    NodeFS.writeFileSync(
+      envPath,
+      NodeFS.readFileSync(envPath, "utf8").replace(
+        /^RELAY_OWNER_TOKEN=.*$/mu,
+        `RELAY_OWNER_TOKEN=${ownerToken}`,
+      ),
+      { mode: 0o600 },
+    );
+    return ownerToken;
+  });
 
 interface JsonResponse {
   readonly status: number;
@@ -486,42 +515,46 @@ export const makePhone = Effect.fn("smoke.makePhone")(function* (input: {
   );
   yield* Console.log("ok  phone exchanged the owner token for a DPoP access token");
 
+  const send = Effect.fn("smoke.phone.send")(function* (step: string, path: string, json: unknown) {
+    return yield* request(step, path, {
+      headers: {
+        authorization: `DPoP ${accessToken}`,
+        dpop: yield* dpopProof("POST", path, accessToken),
+      },
+      json,
+    });
+  });
   const post = Effect.fn("smoke.phone")(function* (step: string, path: string, json: unknown) {
-    return yield* ok(
-      step,
-      yield* request(step, path, {
-        headers: {
-          authorization: `DPoP ${accessToken}`,
-          dpop: yield* dpopProof("POST", path, accessToken),
-        },
-        json,
-      }),
-    );
+    return yield* ok(step, yield* send(step, path, json));
   });
   const deviceId = `device-smoke-${NodeCrypto.randomBytes(4).toString("hex")}`;
   const pushToken = randomDeviceToken();
   const activityPushToken = randomDeviceToken();
+  const registration = {
+    deviceId,
+    label: "Smoke iPhone",
+    platform: "ios",
+    iosMajorVersion: 18,
+    appVersion: "0.0.0-smoke",
+    bundleId: DEVICE_BUNDLE_ID,
+    apsEnvironment: "sandbox",
+    pushToken,
+    preferences: {
+      liveActivitiesEnabled: true,
+      notificationsEnabled: true,
+      notifyOnApproval: true,
+      notifyOnInput: true,
+      notifyOnCompletion: true,
+      notifyOnFailure: true,
+    },
+  } satisfies RelayDeviceRegistrationRequest;
   return {
+    deviceId,
     pushToken,
     activityPushToken,
-    registerDevice: post("register the device", "/v1/mobile/devices", {
-      deviceId,
-      label: "Smoke iPhone",
-      platform: "ios",
-      iosMajorVersion: 18,
-      appVersion: "0.0.0-smoke",
-      bundleId: DEVICE_BUNDLE_ID,
-      apsEnvironment: "sandbox",
-      pushToken,
-      preferences: {
-        liveActivitiesEnabled: true,
-        notificationsEnabled: true,
-        notifyOnApproval: true,
-        notifyOnInput: true,
-        notifyOnCompletion: true,
-        notifyOnFailure: true,
-      },
-    } satisfies RelayDeviceRegistrationRequest).pipe(
+    /** The answer to registering again with the access token this phone already holds. */
+    registerAgain: (step: string) => send(step, "/v1/mobile/devices", registration),
+    registerDevice: post("register the device", "/v1/mobile/devices", registration).pipe(
       Effect.andThen(Console.log(`ok  phone registered ${deviceId}`)),
     ),
     registerLiveActivity: post("register the Live Activity", "/v1/mobile/live-activities", {
@@ -789,7 +822,7 @@ const check = Effect.fn("smoke.check")(function* (input: {
   );
   yield* Console.log(`ok  server linked ${environmentId} as user ${OWNER_USER_ID}`);
 
-  const publish = Effect.fn("smoke.publish")(function* (
+  const sendPublish = Effect.fn("smoke.sendPublish")(function* (
     step: string,
     thread: string,
     phase: RelayAgentActivityState["phase"],
@@ -823,17 +856,17 @@ const check = Effect.fn("smoke.check")(function* (input: {
         state,
       } satisfies RelayAgentActivityPublishProofPayload,
     }).pipe(Effect.mapError((error) => new SmokeFailed({ step, detail: error.message })));
-    return yield* ok(
+    return yield* request(
       step,
-      yield* request(
-        step,
-        `/v1/environments/${environmentId}/threads/${encodeURIComponent(thread)}/agent-activity`,
-        {
-          headers: { authorization: `Bearer ${environmentCredential}` },
-          json: { state, proof } satisfies RelayAgentActivityPublishRequest,
-        },
-      ),
+      `/v1/environments/${environmentId}/threads/${encodeURIComponent(thread)}/agent-activity`,
+      {
+        headers: { authorization: `Bearer ${environmentCredential}` },
+        json: { state, proof } satisfies RelayAgentActivityPublishRequest,
+      },
     );
+  });
+  const publish = Effect.fn("smoke.publish")(function* (...args: Parameters<typeof sendPublish>) {
+    return yield* ok(args[0], yield* sendPublish(...args));
   });
 
   const phone = yield* makePhone({
@@ -861,6 +894,95 @@ const check = Effect.fn("smoke.check")(function* (input: {
     activityPushToken: phone.activityPushToken,
     threadId: "thread-running",
   });
+  return { relay, phone, sendPublish };
+});
+
+const listedDeviceIds = Effect.fn("smoke.listedDeviceIds")(function* (
+  relay: RelayRequests,
+  step: string,
+  ownerToken: string,
+) {
+  const devices = field(
+    yield* relay.ok(
+      step,
+      yield* relay.request(step, "/v2/client/devices", {
+        method: "GET",
+        headers: { authorization: `Bearer ${ownerToken}` },
+      }),
+    ),
+    "devices",
+  );
+  return Array.isArray(devices) ? devices.map((device) => field(device, "deviceId")) : [];
+});
+
+/**
+ * The owner replaces the token and restarts the relay. Everything the earlier token set up must
+ * stop working: the token, the phone's access token and registration, and the computer's credential.
+ */
+const checkOwnerTokenChange = Effect.fn("smoke.checkOwnerTokenChange")(function* (input: {
+  readonly prepared: PreparedState;
+  readonly restartRelay: Effect.Effect<void, SmokeFailed>;
+  readonly before: Effect.Success<ReturnType<typeof check>>;
+}) {
+  const { relay, phone, sendPublish } = input.before;
+  const oldToken = input.prepared.state.ownerToken;
+  yield* expect(
+    "list devices before the token change",
+    (yield* listedDeviceIds(relay, "list devices before the token change", oldToken)).includes(
+      phone.deviceId,
+    ),
+    "the phone is not listed before the change, so the check after it would prove nothing",
+  );
+
+  const newToken = yield* replaceOwnerToken(input.prepared);
+  yield* input.restartRelay;
+  yield* Console.log("ok  relay restarted with a new owner token");
+
+  const expectStatus = (step: string, response: JsonResponse, status: number) =>
+    expect(step, response.status === status, `expected ${status}, got ${response.status}`);
+  const environments = (token: string) =>
+    relay.request("list environments", "/v1/environments", {
+      method: "GET",
+      headers: { authorization: `Bearer ${token}` },
+    });
+  yield* expectStatus("refuse the old owner token", yield* environments(oldToken), 401);
+  const linked = field(
+    yield* relay.ok("accept the new owner token", yield* environments(newToken)),
+    "environments",
+  );
+  yield* expect(
+    "the computer is unlinked",
+    Array.isArray(linked) && linked.length === 0,
+    `the new owner still sees ${toJson(linked)}`,
+  );
+  yield* Console.log("ok  old owner token refused, and the computer is no longer linked");
+
+  yield* expectStatus(
+    "refuse the old access token",
+    yield* phone.registerAgain("refuse the old access token"),
+    401,
+  );
+  yield* Console.log("ok  old phone access token refused");
+
+  const devices = yield* listedDeviceIds(relay, "list devices after the token change", newToken);
+  yield* expect(
+    "the old phone is gone",
+    !devices.includes(phone.deviceId),
+    `still listed: ${toJson(devices)}`,
+  );
+  yield* Console.log("ok  the phone registered under the old token is gone");
+
+  yield* expectStatus(
+    "refuse a publish with the old environment credential",
+    yield* sendPublish(
+      "refuse a publish with the old environment credential",
+      "thread-after-change",
+      "running",
+      "Working",
+    ),
+    401,
+  );
+  yield* Console.log("ok  publish with the old environment credential refused");
 });
 
 const readState = Effect.fn("smoke.readState")(function* (dir: string) {
@@ -919,8 +1041,15 @@ const main = Effect.gen(function* () {
       hostPorts: { relay: relayPort, postgres: yield* freePort("pick a port for Postgres") },
     });
     const apns = yield* startFakeApns(prepared);
-    yield* startComposeStack(prepared);
-    yield* check({ relayUrl: `http://127.0.0.1:${relayPort}`, state: prepared.state, apns });
+    const { restartRelay } = yield* startComposeStack(prepared);
+    const before = yield* check({
+      relayUrl: `http://127.0.0.1:${relayPort}`,
+      state: prepared.state,
+      apns,
+    });
+    yield* Console.log("PASS  owner-mode relay delivered the alert and the liveactivity push");
+    yield* checkOwnerTokenChange({ prepared, restartRelay, before });
+    return yield* Console.log("PASS  a new owner token shut out everything the old one set up");
   }
   yield* Console.log("PASS  owner-mode relay delivered the alert and the liveactivity push");
 }).pipe(
