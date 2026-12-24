@@ -742,6 +742,15 @@ export function ServerSettingsScreen() {
                 m(msg("Agent browser access")),
                 m(msg("Allow agents to use the in-app preview browser.")),
               )}
+              {toggle(
+                "handOverIdleBrowserTabs",
+                m(msg("Hand over idle pages")),
+                m(
+                  msg(
+                    "When an agent needs a page you control and you haven't used it for 30 seconds, let the agent carry on. When this is off, choose Hand to agent on the page.",
+                  ),
+                ),
+              )}
             </GroupedSection>
             {!projectSelected && autoSettleRef !== null ? (
               <GroupedSection title={m(msg("Usage limits"))}>

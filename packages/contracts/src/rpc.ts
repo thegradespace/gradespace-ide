@@ -391,6 +391,8 @@ import {
   HtmlPreviewTheme,
   PreviewCloseInput,
   PreviewError,
+  PreviewHandOverError,
+  PreviewHandOverInput,
   PreviewEvent,
   PreviewListInput,
   PreviewListResult,
@@ -662,6 +664,7 @@ export const WS_METHODS = {
   previewResize: "preview.resize",
   previewAdjust: "preview.adjust",
   previewClose: "preview.close",
+  previewHandOver: "preview.handOver",
   previewList: "preview.list",
   previewClearProfile: "preview.clearProfile",
   previewReportProfiles: "preview.reportProfiles",
@@ -2448,6 +2451,11 @@ const WsPreviewCloseRpc = Rpc.make(WS_METHODS.previewClose, {
   error: Schema.Union([PreviewError, EnvironmentAuthorizationError]),
 });
 
+const WsPreviewHandOverRpc = Rpc.make(WS_METHODS.previewHandOver, {
+  payload: PreviewHandOverInput,
+  error: Schema.Union([PreviewHandOverError, EnvironmentAuthorizationError]),
+});
+
 const WsPreviewListRpc = Rpc.make(WS_METHODS.previewList, {
   payload: PreviewListInput,
   success: PreviewListResult,
@@ -3273,6 +3281,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsPreviewResizeRpc,
   WsPreviewAdjustRpc,
   WsPreviewCloseRpc,
+  WsPreviewHandOverRpc,
   WsPreviewListRpc,
   WsPreviewClearProfileRpc,
   WsPreviewReportProfilesRpc,

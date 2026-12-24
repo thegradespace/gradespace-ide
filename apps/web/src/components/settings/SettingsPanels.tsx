@@ -689,6 +689,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.enableAgentBrowserAccess !== DEFAULT_UNIFIED_SETTINGS.enableAgentBrowserAccess
       ? [gt`Agent browser access`]
       : []),
+    ...(settings.handOverIdleBrowserTabs !== DEFAULT_UNIFIED_SETTINGS.handOverIdleBrowserTabs
+      ? [gt`Hand over idle pages`]
+      : []),
   ];
 
   const restoreDefaults = async () => {
@@ -836,6 +839,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       browserAutoShowFloatingPreview: DEFAULT_UNIFIED_SETTINGS.browserAutoShowFloatingPreview,
       pullRequestLinksOpenInApp: DEFAULT_UNIFIED_SETTINGS.pullRequestLinksOpenInApp,
       enableAgentBrowserAccess: DEFAULT_UNIFIED_SETTINGS.enableAgentBrowserAccess,
+      handOverIdleBrowserTabs: DEFAULT_UNIFIED_SETTINGS.handOverIdleBrowserTabs,
     });
     setHiddenNavigationEntries([]);
     setResizeImageAttachments(DEFAULT_RESIZE_IMAGE_ATTACHMENTS);

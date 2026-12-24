@@ -98,6 +98,7 @@ import {
   useRendersServerTabNatively,
 } from "~/browser/previewRuntime";
 import { ServerBrowserSurface, type ServerBrowserHandle } from "~/browser/ServerBrowserSurface";
+import { useHandOverTab } from "~/browser/useHandOverTab";
 import { cn } from "~/lib/utils";
 import { useBrowserSurfaceStore } from "~/browser/browserSurfaceStore";
 import { usePreviewSession } from "./usePreviewSession";
@@ -264,6 +265,8 @@ export function PreviewView({
   }, [serverToolbarShown]);
   const [serverControlledTabId, setServerControlledTabId] = useState<string | null>(null);
   const serverInputDisabled = isServerTab && serverControlledTabId !== runtimeTabId;
+  const handOver = useHandOverTab(threadRef.environmentId);
+  const [agentDrivenTabId, setAgentDrivenTabId] = useState<string | null>(null);
   const [serverStreamSettledTabId, setServerStreamSettledTabId] = useState<string | null>(null);
   // A desktop page that mounted before its tab went headless leaves its stale state here.
   const desktopOverlay =
@@ -1056,6 +1059,14 @@ export function PreviewView({
                 (serverOwnsRendering || (desktopOverlay?.hasWebContents ?? false))
               }
               actions={moreMenuActions}
+              {...(handOver && serverOwnsRendering && tabId
+                ? {
+                    handOver:
+                      isServerTab && agentDrivenTabId === runtimeTabId
+                        ? null
+                        : () => void handOver(threadRef.threadId, tabId, nativeServerTab),
+                  }
+                : {})}
               {...(moveTarget
                 ? { move: { label: moveLabel, onMove: () => void handleMoveTab() } }
                 : {})}
@@ -1120,9 +1131,10 @@ export function PreviewView({
                 visible={visible}
                 onFirstFrame={() => setServerStreamSettledTabId(runtimeTabId)}
                 onNoFrames={() => setServerStreamSettledTabId(runtimeTabId)}
-                onControl={(control) =>
-                  setServerControlledTabId(control?.controller === "you" ? runtimeTabId : null)
-                }
+                onControl={(control) => {
+                  setServerControlledTabId(control?.controller === "you" ? runtimeTabId : null);
+                  setAgentDrivenTabId(control?.controller === "agent" ? runtimeTabId : null);
+                }}
                 onPopup={(popupTabId) => showPreviewPopup(threadRef, popupTabId, "panel")}
                 // Stays connected under the empty state so a URL picked there reaches the page.
                 className="absolute inset-0 h-full w-full"

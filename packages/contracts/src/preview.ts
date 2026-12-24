@@ -241,6 +241,12 @@ export const PreviewCloseInput = Schema.Struct({
 });
 export type PreviewCloseInput = typeof PreviewCloseInput.Type;
 
+export const PreviewHandOverInput = Schema.Struct({
+  threadId: ThreadId,
+  tabId: PreviewTabId,
+});
+export type PreviewHandOverInput = typeof PreviewHandOverInput.Type;
+
 export const BROWSER_RECORDING_FRAME_RATES = [30, 60] as const;
 export const BrowserRecordingFrameRate = Schema.Literals(BROWSER_RECORDING_FRAME_RATES);
 export type BrowserRecordingFrameRate = typeof BrowserRecordingFrameRate.Type;
@@ -427,6 +433,15 @@ export class PreviewClearProfileError extends Schema.TaggedError<PreviewClearPro
 ) {
   override get message() {
     return "The environment could not delete this browser profile's data.";
+  }
+}
+
+export class PreviewHandOverError extends Schema.TaggedError<PreviewHandOverError>()(
+  "PreviewHandOverError",
+  { tabId: Schema.String, cause: Schema.Defect() },
+) {
+  override get message() {
+    return "The environment could not hand this browser tab to the agent.";
   }
 }
 

@@ -28,6 +28,7 @@ import {
   type PreviewAutomationLoadError,
   type PreviewAutomationNavigateInput,
   type PreviewAutomationNetworkEntry,
+  type PreviewAutomationOperation,
   type PreviewAutomationOpenInput,
   type PreviewAutomationPressInput,
   type PreviewAutomationRequest,
@@ -42,6 +43,8 @@ import {
   type PreviewAutomationWaitForInput,
   PreviewClearProfileError,
   type PreviewEvent,
+  PreviewHandOverError,
+  type PreviewHandOverInput,
   type PreviewNavStatus,
   type PreviewSessionSnapshot,
   type PreviewViewportSetting,
@@ -89,6 +92,7 @@ import { PENDING_ATTACHMENT_THREAD_SEGMENT } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import { resolveRootCliCommand } from "../cli/invocation.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as PreviewAutomationBroker from "../mcp/PreviewAutomationBroker.ts";
 import * as DesktopBrowserChannel from "./DesktopBrowserChannel.ts";
 import * as PreviewAgentActivity from "./PreviewAgentActivity.ts";
@@ -447,6 +451,17 @@ export class ServerBrowser extends Context.Service<
     readonly clearProfile: (profileId: string) => Effect.Effect<void, PreviewClearProfileError>;
 
     readonly profileReporter: Effect.Effect<ProfileReporter, never, Scope.Scope>;
+
+    /**
+     * Ends any viewer's control and gives the tab to its thread's agent, to act on and close.
+     * Only a user may call this: an agent that could would never need to ask.
+     */
+    readonly handOver: (
+      input: PreviewHandOverInput,
+    ) => Effect.Effect<
+      { readonly agentWasRefused: boolean; readonly url: string | null },
+      PreviewHandOverError
+    >;
   }
 >()("t3/preview/ServerBrowser") {}
 
@@ -466,6 +481,8 @@ interface ViewerState {
   readonly push: (output: ServerBrowserViewerOutput) => void;
   readonly pause: () => Promise<void>;
   readonly resume: () => Promise<void>;
+  /** Lets go of everything this viewer holds in the page, once its control ends. */
+  readonly letGo: () => Promise<void>;
   paused: boolean;
   scrolledAt: number;
 
@@ -533,6 +550,10 @@ interface ServerTab {
   readonly networkEntries: Array<PreviewAutomationNetworkEntry>;
   readonly actionTimeline: Array<PreviewAutomationActionEvent>;
   readonly control: SessionControl;
+  /** When the controlling viewer last used the page. */
+  humanUsedAt: number;
+  /** The agent was refused this tab and has not acted on it since. */
+  agentWasRefused: boolean;
   agentOperating: boolean;
   fileChooserIntercepted: boolean;
   readonly onFileChooser: (chooser: FileChooser) => void;
@@ -620,6 +641,8 @@ const READ_OPERATIONS: ReadonlySet<PreviewAutomationRequest["operation"]> = new 
 const AGENT_TAB_LIMIT = 8;
 const SERVER_TAB_LIMIT = 32;
 const AGENT_TAB_IDLE_MS = 30 * 60 * 1000;
+/** How long a viewer leaves a tab alone before the idle setting lets an agent have it. */
+const HUMAN_CONTROL_IDLE_MS = 30 * 1000;
 const IDLE_SWEEP_INTERVAL = "1 minute";
 
 const DOWNLOAD_LIMIT = 20;
@@ -786,6 +809,7 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const previewBrowser = yield* PreviewBrowser.PreviewBrowser;
   const desktopChannel = yield* DesktopBrowserChannel.DesktopBrowserChannel;
+  const serverSettings = yield* ServerSettings.ServerSettingsService;
   const agentTurns = yield* (yield* PreviewAgentActivity.PreviewAgentActivity).changes;
   const runFork = Effect.runForkWith(yield* Effect.context<never>());
   const runPromise = Effect.runPromiseWith(yield* Effect.context<never>());
@@ -1482,6 +1506,8 @@ const make = Effect.gen(function* () {
       networkEntries: [],
       actionTimeline: [],
       control,
+      humanUsedAt: 0,
+      agentWasRefused: false,
       agentOperating: false,
       fileChooserIntercepted: false,
       onFileChooser: (chooser) => {
@@ -2173,7 +2199,7 @@ const make = Effect.gen(function* () {
   const assertTabCapacity = (agentSessionId: string) => {
     if (atTabLimit(agentSessionId))
       throw new BrowserControlInterrupted({
-        message: `Too many server browser tabs are open (${AGENT_TAB_LIMIT} per agent session, ${SERVER_TAB_LIMIT} per server). Close one with t3_preview_close or reuse one from preview_status tabs.`,
+        message: `Too many server browser tabs are open (${AGENT_TAB_LIMIT} per thread, ${SERVER_TAB_LIMIT} per server). Close one with t3_preview_close or reuse one from preview_status tabs.`,
         reason: "tabLimit",
       });
   };
@@ -3024,6 +3050,40 @@ const make = Effect.gen(function* () {
     return tab;
   };
 
+  const controllingViewer = (tab: ServerTab) =>
+    [...tab.viewers].find((viewer) => viewer.id === tab.control.controller);
+
+  const markHumanUsed = (tab: ServerTab) => {
+    tab.humanUsedAt = Date.now();
+  };
+
+  /** Settles whether a person holds the tab before an agent acts on it, and notes a refusal. */
+  const beforeAgentActs = async (tab: ServerTab, operation: PreviewAutomationOperation) => {
+    const viewer = controllingViewer(tab);
+    // A half-answered dialog or file picker is still the person's, however long it takes.
+    if (
+      viewer &&
+      tab.dialog === null &&
+      tab.fileChooser === null &&
+      Date.now() - tab.humanUsedAt >= HUMAN_CONTROL_IDLE_MS &&
+      (await runPromise(
+        serverSettings.getSettings.pipe(
+          Effect.map((settings) => settings.handOverIdleBrowserTabs),
+          Effect.orElseSucceed(() => false),
+        ),
+      )) &&
+      // The person may have come back while the setting was read.
+      tab.control.controller === viewer.id &&
+      Date.now() - tab.humanUsedAt >= HUMAN_CONTROL_IDLE_MS
+    ) {
+      const releasing = tab.control.release(viewer.id, viewer.letGo);
+      broadcastControl(tab);
+      await releasing;
+    }
+    tab.agentWasRefused =
+      tab.control.controller !== null || (operation === "close" && tab.control.agentId === null);
+  };
+
   const markUsed = (request: PreviewAutomationRequest) => {
     const now = Date.now();
     for (const tab of tabs.values()) {
@@ -3069,10 +3129,17 @@ const make = Effect.gen(function* () {
             reason: "tabRequired",
           });
 
+        // A restarted agent process no longer names the tab its thread already has.
+        const reusableTabId =
+          request.tabId ??
+          [...tabs.values()].find(
+            (tab) =>
+              tab.threadId === request.threadId && tab.control.agentId === request.agentSessionId,
+          )?.tabId;
         const found =
-          reuse && request.tabId !== undefined
+          reuse && reusableTabId !== undefined
             ? await runPromise(
-                findTab(request.threadId, request.tabId).pipe(
+                findTab(request.threadId, reusableTabId).pipe(
                   Effect.catchTags({
                     ServerBrowserTabNotFoundError: () => Effect.void,
                   }),
@@ -3098,6 +3165,7 @@ const make = Effect.gen(function* () {
           found && (request.tabIdExplicit || found.control.agentId === request.agentSessionId)
             ? found
             : undefined;
+        if (existing) await beforeAgentActs(existing, request.operation);
         const navigationTimeout = Math.min(request.timeoutMs, NAVIGATION_TIMEOUT_MS);
         const profileId = existing ? undefined : resolveOpenProfile(open.profileId);
         if (!existing) closeIdleAgentTabs();
@@ -3222,10 +3290,12 @@ const make = Effect.gen(function* () {
     }
     const tab = await requireTab(request);
     // Closing must unblock an action waiting on a dialog, without queueing behind it.
+    if (!READ_OPERATIONS.has(request.operation)) await beforeAgentActs(tab, request.operation);
     if (request.operation === "close") {
       if (tab.control.agentId === null)
         throw new BrowserControlInterrupted({
-          message: "This tab has no agent owner. Ask the user to close it in the browser panel.",
+          message:
+            "The user opened this tab, so only they can close it. Ask them to close it, or to choose Hand to agent in its menu.",
           reason: "unclaimedTab",
         });
       if (tab.control.controller !== null)
@@ -4020,6 +4090,12 @@ const make = Effect.gen(function* () {
         return screencastParams;
       },
       resume: () => startScreencast(screencastScale),
+      letGo: async () => {
+        await releaseViewerInput(viewer, session);
+        viewer.requestedSize = null;
+        // The released viewer's size no longer applies to a hidden desktop tab.
+        if (tab.desktop && !tab.closing) await applySetting(tab, tab.setting);
+      },
       paused: streamPaused,
       scrolledAt: 0,
       requestedSize: null,
@@ -4044,6 +4120,7 @@ const make = Effect.gen(function* () {
         }),
     );
     if (input.canOperate && tab.control.agentId === null && tab.control.controller === null) {
+      markHumanUsed(tab);
       yield* Effect.promise(() => tab.control.take(viewer.id));
     }
     broadcastControl(tab);
@@ -4184,18 +4261,15 @@ const make = Effect.gen(function* () {
           const message = asRecord(raw);
           if (!message) return;
           try {
+            if (tab.control.controller === viewer.id || message.type === "takeControl")
+              markHumanUsed(tab);
             if (message.type === "takeControl") {
               const taking = tab.control.take(viewer.id);
               broadcastControl(tab);
               await taking;
               pushFileChooser(tab);
             } else if (message.type === "releaseControl") {
-              const releasing = tab.control.release(viewer.id, async () => {
-                await releaseViewerInput(viewer, session);
-                viewer.requestedSize = null;
-                // The released viewer's size no longer applies to a hidden desktop tab.
-                if (tab.desktop && !tab.closing) await applySetting(tab, tab.setting);
-              });
+              const releasing = tab.control.release(viewer.id, viewer.letGo);
               broadcastControl(tab);
               await releasing;
             } else if (
@@ -4350,7 +4424,37 @@ const make = Effect.gen(function* () {
       catch: (cause) => new PreviewClearProfileError({ profileId, cause }),
     });
 
+  const handOver: ServerBrowser["Service"]["handOver"] = Effect.fn("ServerBrowser.handOver")(
+    function* (input) {
+      return yield* findTab(input.threadId, input.tabId).pipe(
+        Effect.flatMap((tab) =>
+          Effect.gen(function* () {
+            const automationOwner = PreviewAutomationBroker.previewTabOwner(
+              environmentId,
+              tab.threadId,
+            );
+            const { agentWasRefused } = tab;
+            tab.agentWasRefused = false;
+            const viewer = controllingViewer(tab);
+            yield* Effect.tryPromise({
+              try: async () => {
+                const handing = tab.control.handOver(automationOwner, viewer?.letGo);
+                broadcastControl(tab);
+                await handing;
+              },
+              catch: ServerBrowserPage.toOperationError,
+            });
+            yield* manager.setAutomationOwner({ ...input, automationOwner });
+            return { agentWasRefused, url: statusUrlOf(tab) };
+          }),
+        ),
+        Effect.mapError((cause) => new PreviewHandOverError({ tabId: input.tabId, cause })),
+      );
+    },
+  );
+
   return ServerBrowser.of({
+    handOver,
     attachViewer,
     clearProfile,
     profileReporter,

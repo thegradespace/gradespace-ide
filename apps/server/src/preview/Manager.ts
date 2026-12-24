@@ -47,6 +47,10 @@ export class PreviewManager extends Context.Service<
     readonly markHeadless: (
       input: PreviewCloseInput & { readonly tabId: string },
     ) => Effect.Effect<void, PreviewError>;
+    /** The user gave the tab to the thread's agent, which may then close it. */
+    readonly setAutomationOwner: (
+      input: PreviewCloseInput & { readonly tabId: string; readonly automationOwner: string },
+    ) => Effect.Effect<void, PreviewError>;
     /** Publishes the tab's unchanged snapshot again, for clients that dropped the tab. */
     readonly announce: (
       input: PreviewCloseInput & { readonly tabId: string },
@@ -320,6 +324,33 @@ export const make = Effect.gen(function* PreviewManagerMake() {
     );
   });
 
+  const setAutomationOwner: PreviewManager["Service"]["setAutomationOwner"] = Effect.fn(
+    "PreviewManager.setAutomationOwner",
+  )(function* (input) {
+    return yield* mutateExistingSession(
+      input.threadId,
+      input.tabId,
+      Effect.fn("PreviewManager.setSessionAutomationOwner")(function* (session) {
+        const snapshot: PreviewSessionSnapshot = {
+          ...session.snapshot,
+          automationOwner: input.automationOwner,
+          updatedAt: yield* currentIsoTimestamp,
+        };
+        return {
+          next: { ...session, snapshot },
+          emit: {
+            type: "resized",
+            threadId: session.threadId,
+            tabId: session.tabId,
+            createdAt: snapshot.updatedAt,
+            snapshot,
+          },
+          result: undefined,
+        };
+      }),
+    );
+  });
+
   const announce: PreviewManager["Service"]["announce"] = Effect.fn("PreviewManager.announce")(
     function* (input) {
       return yield* mutateExistingSession(
@@ -503,6 +534,7 @@ export const make = Effect.gen(function* PreviewManagerMake() {
     requestReveal,
     reportStatus,
     markHeadless,
+    setAutomationOwner,
     announce,
     resize,
     adjust,

@@ -17,6 +17,7 @@ import { ControlPill } from "../../components/ui/ControlPill";
 import { Menu } from "../../components/ui/Menu";
 
 import { useEnvironmentPreviewTunnelOff } from "../../state/entities";
+import { useCanHandOverBrowserTab } from "../../state/use-can-open-server-browser";
 import { previewEnvironment } from "../../state/preview";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { browserTabUrl, loopbackUrlForDevice } from "./browserTabs";
@@ -70,6 +71,8 @@ export function BrowserTabMenu({
   const adjust = useAtomCommand(previewEnvironment.adjust, "browser tab change");
   const resize = useAtomCommand(previewEnvironment.resize, "browser viewport change");
   const close = useAtomCommand(previewEnvironment.close, "browser tab close");
+  const handOver = useAtomCommand(previewEnvironment.handOver, "browser tab hand over");
+  const canHandOver = useCanHandOverBrowserTab(environmentId);
   const canClose = useAtomValue(previewEnvironment.close.permissionAtom(environmentId));
   const gt = useGT();
   const resolveMessage = useMessages();
@@ -104,9 +107,11 @@ export function BrowserTabMenu({
     ...(onPaste
       ? [{ id: "paste", title: gt({ context: "verb" })`Paste`, image: "doc.on.clipboard" }]
       : []),
-    ...(onReleaseControl
-      ? [{ id: "release-control", title: gt`Release control`, image: "hand.raised" }]
-      : []),
+    ...(canHandOver
+      ? [{ id: "hand-over", title: gt`Hand to agent`, image: "hand.raised" }]
+      : onReleaseControl
+        ? [{ id: "release-control", title: gt`Release control`, image: "hand.raised" }]
+        : []),
     { id: "hard-reload", title: gt`Hard reload`, image: "arrow.clockwise.circle" },
     {
       id: "appearance",
@@ -168,6 +173,13 @@ export function BrowserTabMenu({
       return openLocalPreview({ environmentId, threadId: tab.threadId }, deviceUrl);
     }
     if (id === "paste") return onPaste?.();
+    if (id === "hand-over") {
+      void handOver({ environmentId, input: target }).then((result) => {
+        if (result._tag === "Failure")
+          Dialog.alert(resolveMessage(msg("Could not hand this tab to the agent")));
+      });
+      return;
+    }
     if (id === "release-control") return onReleaseControl?.();
     if (id === "hard-reload") return void run({ hardReload: true });
     if (id === "zoom:in") return void run({ zoomFactor: zoomTo(1) });

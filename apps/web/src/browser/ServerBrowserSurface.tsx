@@ -19,6 +19,7 @@ import type {
   EnvironmentId,
   PreviewStreamHostSetup,
   PreviewViewportSetting,
+  ThreadId,
 } from "@t3tools/contracts";
 import {
   type ClipboardEvent,
@@ -48,6 +49,8 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { cn } from "~/lib/utils";
 import { refreshPreviewStreamAccess, usePreviewStreamAccess } from "~/state/previewStream";
 import { observeResize } from "~/lib/observeResize";
+
+import { useHandOverTab } from "./useHandOverTab";
 
 export interface ServerBrowserHandle {
   readonly navigate: (url: string) => void;
@@ -225,6 +228,7 @@ export function ServerBrowserSurface(props: {
     pdfUrl = null,
     ref,
   } = props;
+  const handOver = useHandOverTab(environmentId);
   const gt = useGT();
   const resolve = useMessages();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -979,11 +983,19 @@ export function ServerBrowserSurface(props: {
             variant="outline"
             size="xs"
             disabled={control.controller === "another-viewer"}
-            onClick={() =>
-              send({ type: control.controller === "you" ? "releaseControl" : "takeControl" })
-            }
+            onClick={() => {
+              if (control.controller !== "you") send({ type: "takeControl" });
+              else if (handOver) void handOver(threadId as ThreadId, tabId, false);
+              else send({ type: "releaseControl" });
+            }}
           >
-            {control.controller === "you" ? <T>Release control</T> : <T>Take control</T>}
+            {control.controller !== "you" ? (
+              <T>Take control</T>
+            ) : handOver ? (
+              <T>Hand to agent</T>
+            ) : (
+              <T>Release control</T>
+            )}
           </Button>
         ) : null}
       </div>

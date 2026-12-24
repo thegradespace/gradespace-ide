@@ -10,3 +10,10 @@ export function useCanOpenServerBrowser(environmentId: EnvironmentId | null) {
   const runtime = useRemoteEnvironmentRuntime(environmentId);
   return permitted && runtime?.serverConfig?.environment.capabilities.serverBrowser === true;
 }
+
+/** Whether this client may give a server browser tab to the thread's agent. */
+export function useCanHandOverBrowserTab(environmentId: EnvironmentId | null) {
+  const permitted = useAtomValue(previewEnvironment.handOver.permissionAtom(environmentId));
+  const runtime = useRemoteEnvironmentRuntime(environmentId);
+  return permitted && runtime?.serverConfig?.environment.capabilities.previewHandOver === true;
+}

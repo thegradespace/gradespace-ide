@@ -167,6 +167,10 @@ const selectorDiagnosticsFromInput = (
 const hostAssignmentKey = (scope: McpInvocationContext.McpThreadInvocationScope): string =>
   `${scope.environmentId}\u0000${scope.thread.providerSessionId}\u0000${scope.thread.threadId}`;
 
+/** Tabs belong to the thread, whose agent process and credential are replaced after a short idle. */
+export const previewTabOwner = (environmentId: string, threadId: string): string =>
+  `${environmentId}\u0000${threadId}`;
+
 const isPreviewTabId = Schema.is(PreviewTabId);
 const decodeControlReason = Schema.decodeUnknownOption(PreviewAutomationControlReason);
 
@@ -651,7 +655,7 @@ export const make = Effect.gen(function* PreviewAutomationBrokerMake() {
             threadId: input.scope.thread.threadId,
             tabId: requestContext.tabId,
             tabIdExplicit: input.tabId !== undefined,
-            agentSessionId: hostAssignmentKey(input.scope),
+            agentSessionId: previewTabOwner(input.scope.environmentId, input.scope.thread.threadId),
             operation: input.operation,
             input: input.input,
             timeoutMs,

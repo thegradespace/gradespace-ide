@@ -52,6 +52,8 @@ interface Props {
   nativePictureInPicture: boolean;
   profileName: string | undefined;
   findShortcutLabel?: string | null;
+  /** Null when the agent already drives the tab, so handing it over would change nothing. */
+  handOver?: (() => void) | null;
   move?: { readonly label: string; readonly onMove: () => void };
 }
 
@@ -87,6 +89,7 @@ export function PreviewMoreMenu({
   nativePictureInPicture,
   profileName,
   findShortcutLabel,
+  handOver,
   move,
 }: Props) {
   const gt = useGT();
@@ -97,6 +100,14 @@ export function PreviewMoreMenu({
     <Menu>
       <MenuTriggerButton />
       <MenuPopup align="end" sideOffset={6}>
+        {handOver !== undefined ? (
+          <>
+            <MenuItem onClick={() => handOver?.()} disabled={disabled || handOver === null}>
+              <T>Hand to agent</T>
+            </MenuItem>
+            <MenuSeparator />
+          </>
+        ) : null}
         {actions.find ? (
           <MenuItem onClick={actions.find} disabled={disabled}>
             <T>Find on page</T>

@@ -1472,6 +1472,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("allow disable enable open drive preview tools sessions project override")],
   },
   {
+    id: "hand-over-idle-browser-tabs",
+    title: msg("Hand over idle pages"),
+    to: "/settings/browser",
+    searchTerms: [msg("browser tab control release take over agent automatic preview")],
+  },
+  {
     id: "device-sources",
     title: msg("Device sources"),
     to: "/settings/devices",

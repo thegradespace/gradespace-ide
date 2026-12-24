@@ -207,6 +207,16 @@ export function useServerBrowserEnabled(environmentId: EnvironmentId): boolean {
   );
 }
 
+/** Whether this client may give a server browser tab to the thread's agent. */
+export function useCanHandOverBrowserTab(environmentId: EnvironmentId): boolean {
+  const permitted = useAtomValue(previewEnvironment.handOver.permissionAtom(environmentId));
+  const supported = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.environment.capabilities.previewHandOver === true,
+  );
+  return permitted && supported;
+}
+
 /** Whether the environment's preview tunnel is off, so its localhost cannot open on this device. */
 export function useEnvironmentPreviewTunnelOff(environmentId: EnvironmentId): boolean {
   return useAtomValue(

@@ -1140,6 +1140,42 @@ function AgentBrowserAccessSetting() {
   );
 }
 
+function HandOverIdleBrowserTabsSetting() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+
+  return (
+    <SettingsRow
+      serverScoped
+      settingKeys={["handOverIdleBrowserTabs"]}
+      {...searchableSetting("hand-over-idle-browser-tabs")}
+      description={gt`When an agent needs a page you control and you haven't used it for 30 seconds, let the agent carry on. When this is off, choose Hand to agent on the page.`}
+      resetAction={
+        settings.handOverIdleBrowserTabs !== DEFAULT_SERVER_SETTINGS.handOverIdleBrowserTabs ? (
+          <SettingResetButton
+            ariaLabel={gt`Reset hand over idle pages to default`}
+            onClick={() =>
+              updateSettings({
+                handOverIdleBrowserTabs: DEFAULT_SERVER_SETTINGS.handOverIdleBrowserTabs,
+              })
+            }
+          />
+        ) : null
+      }
+      control={
+        <ScopedSwitch
+          settingKeys={["handOverIdleBrowserTabs"]}
+          aria-label={gt`Hand over idle pages`}
+          checked={settings.handOverIdleBrowserTabs}
+          onCheckedChange={(enabled) => updateSettings({ handOverIdleBrowserTabs: enabled })}
+        />
+      }
+    />
+  );
+}
+
 function BrowserAutoShowFloatingPreviewSetting({ disabled }: { readonly disabled: boolean }) {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
@@ -1694,6 +1730,7 @@ export function BrowserSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection id="browser-agent-access" title={gt`Agent access`}>
         <AgentBrowserAccessSetting />
+        <HandOverIdleBrowserTabsSetting />
       </SettingsSection>
       <SettingsSection id="browser" title={gt`Browsing`}>
         <SettingsUnavailableGroup message={desktopOnlyMessage}>

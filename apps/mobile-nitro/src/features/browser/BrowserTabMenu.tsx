@@ -13,7 +13,11 @@ import { PREVIEW_VIEWPORT_PRESETS } from "@t3tools/shared/previewViewport";
 import { msg } from "gt-i18n";
 
 import { m as resolveNow, useMessages } from "../../i18n/messages.ts";
-import { previewEnvironment, useEnvironmentPreviewTunnelOff } from "../../state/preview.ts";
+import {
+  previewEnvironment,
+  useCanHandOverBrowserTab,
+  useEnvironmentPreviewTunnelOff,
+} from "../../state/preview.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { MenuOverlay, type MenuItem } from "../../ui/MenuButton.tsx";
 import { alert } from "../../ui/uikit.ts";
@@ -67,6 +71,7 @@ export function BrowserTabMenu(props: {
   const { environmentId, tab, streaming, onPaste, onReleaseControl } = props;
   const m = useMessages();
   const tunnelOff = useEnvironmentPreviewTunnelOff(environmentId);
+  const canHandOver = useCanHandOverBrowserTab(environmentId);
   const canClose = useAtomValue(previewEnvironment.close.permissionAtom(environmentId));
   const target = { threadId: tab.threadId as PreviewAdjustInput["threadId"], tabId: tab.tabId };
   const colorScheme = tab.colorScheme ?? "system";
@@ -113,9 +118,15 @@ export function BrowserTabMenu(props: {
               }),
             ]
           : []),
-        ...(onReleaseControl
-          ? [item("", "release-control", m(msg("Release control")), { systemImage: "hand.raised" })]
-          : []),
+        ...(canHandOver
+          ? [item("", "hand-over", m(msg("Hand to agent")), { systemImage: "hand.raised" })]
+          : onReleaseControl
+            ? [
+                item("", "release-control", m(msg("Release control")), {
+                  systemImage: "hand.raised",
+                }),
+              ]
+            : []),
         item("", "hard-reload", m(msg("Hard reload")), { systemImage: "arrow.clockwise.circle" }),
         close,
         ...APPEARANCES.map((option) =>
@@ -157,6 +168,16 @@ export function BrowserTabMenu(props: {
     }
     if (id === "open-on-device" && deviceUrl) return props.onOpenOnDevice(deviceUrl);
     if (id === "paste") return onPaste?.();
+    if (id === "hand-over") {
+      void runAtomCommand(appAtomRegistry, previewEnvironment.handOver, {
+        environmentId,
+        input: target,
+      }).then((result) => {
+        if (result._tag === "Failure")
+          alert(resolveNow(msg("Could not hand this tab to the agent")), "");
+      });
+      return;
+    }
     if (id === "release-control") return onReleaseControl?.();
     if (id === "hard-reload") return void adjust({ hardReload: true });
     if (id === "zoom:in") return void adjust({ zoomFactor: zoomTo(1) });

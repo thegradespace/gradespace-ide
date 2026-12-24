@@ -24,7 +24,7 @@ const settle = (work: Promise<unknown>) =>
 
 /** Reserves control immediately, but drains running work before the new owner can act. */
 export class SessionControl {
-  readonly agentId: string | null;
+  private agentOwner: string | null;
   private readonly onGenerationChange: () => void;
   private tail: Promise<unknown> = Promise.resolve();
   private latestHuman: {
@@ -38,8 +38,12 @@ export class SessionControl {
   private closed = false;
 
   constructor(agentId: string | null, onGenerationChange: () => void = () => {}) {
-    this.agentId = agentId;
+    this.agentOwner = agentId;
     this.onGenerationChange = onGenerationChange;
+  }
+
+  get agentId() {
+    return this.agentOwner;
   }
 
   get controller() {
@@ -193,6 +197,17 @@ export class SessionControl {
         message: "Only the controlling viewer can release this browser tab.",
       });
     }
+    this.changeOwner(null);
+    await this.enqueue(async () => {
+      await Promise.all(this.handoff);
+      await afterDrain();
+    });
+  }
+
+  /** The user gives the tab to the agent, whichever viewer holds it. */
+  async handOver(agentId: string, afterDrain: () => Promise<void> = async () => {}) {
+    this.assertOpen();
+    this.agentOwner = agentId;
     this.changeOwner(null);
     await this.enqueue(async () => {
       await Promise.all(this.handoff);

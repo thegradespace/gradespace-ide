@@ -436,6 +436,17 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     disabled={disabledFor("enableAgentBrowserAccess")}
                     onValueChange={(value) => write({ enableAgentBrowserAccess: value })}
                   />
+                  <SettingsSwitchRow
+                    icon="arrow.uturn.forward"
+                    label={gt`Hand over idle pages`}
+                    subtitle={managedSubtitle(
+                      "handOverIdleBrowserTabs",
+                      gt`When an agent needs a page you control and you haven't used it for 30 seconds, let the agent carry on. When this is off, choose Hand to agent on the page.`,
+                    )}
+                    value={uniform("handOverIdleBrowserTabs")}
+                    disabled={disabledFor("handOverIdleBrowserTabs")}
+                    onValueChange={(value) => write({ handOverIdleBrowserTabs: value })}
+                  />
                 </SettingsSection>
                 <AutoSettleSettingsRows write={write} pending={pendingWrites > 0} />
                 {rememberedApprovals.length > 0 ? (

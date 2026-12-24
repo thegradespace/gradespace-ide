@@ -30,4 +30,6 @@ Agents can open tabs, navigate, click, type, inspect accessibility snapshots, an
 
 - Toggle **Settings → Browser → Agent browser access** (per environment or project override; takes effect when the next agent session starts). When it is off, T3 Code also stops turning on [Claude in Chrome](./providers-claude.md#claude-in-chrome) automatically. Your own Claude in Chrome settings, such as `--chrome`, still apply.
 - **Floating preview**: By default, agent-opened tabs float over chat, and closing the right panel floats its browser tab (**Settings → Browser → Auto-show floating preview**). Turn this off to open agent tabs in the right panel instead and to close the panel without a float.
-- **Take control**: Click **Take control** before interacting with an agent's tab, and release control when you want the agent to resume.
+- **Take control**: On a tab streamed from the host, click **Take control** before you use an agent's page.
+- **Hand to agent**: Give any page to the thread's agent, including one you opened, from the bar above a streamed page or the tab's **⋮** menu. It works even if another device still holds the page. If the agent had asked for the page and been refused, it is told to carry on. Once a page is handed over, the agent can also close it.
+- **Settings → Browser → Hand over idle pages**: Let an agent carry on with a page you control once you haven't used it for 30 seconds. Off by default. A page waiting for a sign-in, a dialog or a file stays yours.
