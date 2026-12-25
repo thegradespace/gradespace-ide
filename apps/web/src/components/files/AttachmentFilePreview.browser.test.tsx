@@ -453,10 +453,13 @@ describe("bounded binary previews", () => {
         file={file}
       />,
     );
-    await vi.waitFor(() =>
-      expect(screen.container.querySelector("img")?.getAttribute("src")).toMatch(
-        /^data:image\/svg\+xml;base64,/,
-      ),
+    // The image viewer is a lazy chunk, and its first import on CI can outlast waitFor's default.
+    await vi.waitFor(
+      () =>
+        expect(screen.container.querySelector("img")?.getAttribute("src")).toMatch(
+          /^data:image\/svg\+xml;base64,/,
+        ),
+      10_000,
     );
   });
 
@@ -484,10 +487,12 @@ describe("bounded binary previews", () => {
       ),
     );
     await screen.getByRole("button", { name: "Try again" }).click();
-    await vi.waitFor(() =>
-      expect(screen.container.querySelector("img")?.getAttribute("src")).toMatch(
-        /^data:image\/svg\+xml;base64,/,
-      ),
+    await vi.waitFor(
+      () =>
+        expect(screen.container.querySelector("img")?.getAttribute("src")).toMatch(
+          /^data:image\/svg\+xml;base64,/,
+        ),
+      10_000,
     );
     expect(arrayBuffer).toHaveBeenCalledTimes(2);
   });
