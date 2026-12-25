@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 # One serial job took 36-39 minutes, and apps/server (19 min) and apps/web (10 min) were most of
-# it. They run in their own jobs now; the server tests are split three ways. Browser tests hit
+# it. They run in their own jobs now; the server tests are split five ways. Browser tests hit
 # their timeout when sharing a runner, so apps/web keeps a runner to itself.
 jobs:
   static:
@@ -38,13 +38,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: vp run check:gs-wording
 
+  # Vitest shards by file count, not time, so three shards ran 8-16 minutes each and the
+  # slowest set the run's length. Five should bring the slowest near 10.
   server-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
 
@@ -63,8 +65,8 @@ jobs:
       - name: Install Chromium for the server browser tests
         run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
-      - name: Server tests, shard ${{ matrix.shard }} of 3
-        run: vp run --filter t3 --ignore-depends-on test --shard=${{ matrix.shard }}/3
+      - name: Server tests, shard ${{ matrix.shard }} of 5
+        run: vp run --filter t3 --ignore-depends-on test --shard=${{ matrix.shard }}/5
 
   # One runner ran out of room for the whole web suite: the test browser's
   # connection dropped near the end, in a different file each time.
