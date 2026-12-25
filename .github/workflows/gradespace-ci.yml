@@ -48,12 +48,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Start installing libsecret for the native helper test
+        run: .github/scripts/ci-apt.sh start libsecret-1-dev pkg-config
+
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
 
-      - name: Install libsecret for the native helper test
-        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - name: Finish installing libsecret
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       # The server's browser tests launch it too, and any shard can get them.
       - name: Install Chromium for the server browser tests
@@ -74,9 +78,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Refreshes the package lists Playwright installs Chromium's libraries from.
+      - name: Start refreshing the package lists
+        run: .github/scripts/ci-apt.sh start
+
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
+
+      - name: Finish refreshing the package lists
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       - name: Install Chromium for the web browser tests
         run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
@@ -90,12 +102,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Start installing libsecret for the native helper test
+        run: .github/scripts/ci-apt.sh start libsecret-1-dev pkg-config
+
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
 
-      - name: Install libsecret for the native helper test
-        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - name: Finish installing libsecret
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       - name: Prepare Electron for the desktop tests
         run: vp run --filter @t3tools/desktop ensure:electron
