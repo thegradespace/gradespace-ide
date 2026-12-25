@@ -35,6 +35,8 @@ import { formatStartupCrashReport, type StartupCrashRecord } from "./crashLog.lo
 import { clearStartupCrashRecords, loadStartupCrashRecords } from "./crashLog.ts";
 import { filterNitroLicenses, findNitroLicense, NITRO_LICENSES } from "./licenses.ts";
 
+const reviewUrl = storeReviewUrl(storePlatform);
+
 export function AboutScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
@@ -68,12 +70,14 @@ export function AboutScreen() {
             onPress={openStorePage}
           />
         )}
-        <GroupedRow
-          icon="star.fill"
-          title={m(msg("Rate GS"))}
-          chevron
-          onPress={() => openUrl(storeReviewUrl(storePlatform))}
-        />
+        {reviewUrl === null ? null : (
+          <GroupedRow
+            icon="star.fill"
+            title={m(msg("Rate GS"))}
+            chevron
+            onPress={() => openUrl(reviewUrl)}
+          />
+        )}
         <GroupedRow
           icon="atom"
           title={m(msg("Renderer"))}

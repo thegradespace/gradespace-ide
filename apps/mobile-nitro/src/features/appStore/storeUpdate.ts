@@ -33,6 +33,7 @@ async function readStoreUpdate(): Promise<string | null> {
 }
 
 export function installStoreUpdateChecks(): () => void {
+  if (storePageUrl(storePlatform) === null) return () => undefined;
   const check = createHourlyCheck(async () => {
     appAtomRegistry.set(storeUpdateAtom, await readStoreUpdate());
   });
@@ -46,5 +47,6 @@ export function installStoreUpdateChecks(): () => void {
 }
 
 export function openStorePage(): void {
-  openUrl(storePageUrl(storePlatform));
+  const page = storePageUrl(storePlatform);
+  if (page !== null) openUrl(page);
 }

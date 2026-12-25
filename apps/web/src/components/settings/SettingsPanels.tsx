@@ -2915,12 +2915,12 @@ export function AboutSettingsPanel() {
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt`Gradespace IDE sends no usage data unless an analytics service is configured and you turn on Share usage data.`
+              ? gt`Gradespace IDE sends no usage data unless a service to receive it is set up and you choose a level in General settings.`
               : gt`How we handle your data. ${{ telemetryOff }}`
           }
           control={
             <div className="flex items-center gap-2">
-              <Button render={<Link to="/settings/maintenance" />} size="sm" variant="outline">
+              <Button render={<Link to="/settings/general" />} size="sm" variant="outline">
                 <T>Privacy settings</T>
               </Button>
               <Button

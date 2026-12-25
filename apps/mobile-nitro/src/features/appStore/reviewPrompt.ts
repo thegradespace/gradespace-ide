@@ -1,4 +1,4 @@
-import { createReviewPrompt } from "@t3tools/client-runtime/app-store";
+import { createReviewPrompt, storePageUrl } from "@t3tools/client-runtime/app-store";
 
 import { t3Platform } from "../../platform/native.ts";
 import {
@@ -7,10 +7,13 @@ import {
   savePreferences,
 } from "../../state/preferences.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import { storePlatform } from "./storeUpdate.ts";
 
 export const reviewPrompt = createReviewPrompt({
   load: () =>
-    appAtomRegistry.get(preferencesLoadedAtom) ? readPreferences().reviewPrompt : undefined,
+    storePageUrl(storePlatform) !== null && appAtomRegistry.get(preferencesLoadedAtom)
+      ? readPreferences().reviewPrompt
+      : undefined,
   save: (history) => void savePreferences({ reviewPrompt: history }),
   requestReview: () => t3Platform().requestReview(),
 });

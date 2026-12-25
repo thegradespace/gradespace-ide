@@ -10,6 +10,7 @@ import { shortcutLabelForCommand } from "../keybindings";
 import { cn } from "../lib/utils";
 import { registerCommands } from "../shortcuts/dispatcher";
 import { readThreadShell, useQuietThreadShell } from "../state/entities";
+import { hasMcpFailuresAtom } from "../state/presentation";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
@@ -154,6 +155,7 @@ export function WorkspaceRail() {
   const navigate = useNavigate();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const active = useActiveWorkspace();
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   useFollowRouteWorkspace();
   // Created once so re-renders never re-register the commands.
   const [commandsRef] = useState(
@@ -192,6 +194,12 @@ export function WorkspaceRail() {
       <div className="flex-1" />
       <RailButton label="Settings" onClick={() => void navigate({ to: "/settings" })}>
         <SettingsIcon className="size-[19px]" strokeWidth={1.7} />
+        {hasMcpFailures ? (
+          <span
+            aria-hidden
+            className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning ring-2 ring-background"
+          />
+        ) : null}
       </RailButton>
     </nav>
   );

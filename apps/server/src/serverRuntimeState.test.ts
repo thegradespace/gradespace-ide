@@ -273,8 +273,6 @@ describe("server ownership", () => {
           {
             platform: "darwin",
             legacyLaunchdLabel: true,
-            restartPending: true,
-            activeVersion: "0.1.0",
             outputs: { "launchctl print": { code: 0 } },
           },
           {
