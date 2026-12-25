@@ -18,10 +18,39 @@ concurrency:
   cancel-in-progress: true
 
 # One serial job took 36-39 minutes, and apps/server (19 min) and apps/web (10 min) were most of
-# it. They run in their own jobs now; the server tests are split three ways. Browser tests hit
+# it. They run in their own jobs now; the server tests are split five ways. Browser tests hit
 # their timeout when sharing a runner, so apps/web keeps a runner to itself.
 jobs:
+  # A push to mine usually lands a commit whose files a dispatched branch run already tested.
+  # Same tree means same code and same workflow, so that run's result stands for this push.
+  covered:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      tested: ${{ steps.find.outputs.tested }}
+    steps:
+      - name: Find a passed run of this tree
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: ${{ github.event.head_commit.tree_id }}
+        # Fails open: if the lookup errors, every job runs.
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/gradespace-ci.yml/runs?status=success&per_page=100" \
+            --jq "[.workflow_runs[] | select(.head_commit.tree_id == \"$TREE\")][0].html_url // empty") || url=
+          if [[ -n $TREE && -n $url ]]; then
+            echo "::notice::Skipping the jobs: $url already passed on tree $TREE."
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tested=false" >> "$GITHUB_OUTPUT"
+          fi
+
   static:
+    needs: covered
+    if: ${{ !cancelled() && needs.covered.outputs.tested != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -38,33 +67,43 @@ jobs:
         if: ${{ !cancelled() }}
         run: vp run check:gs-wording
 
+  # Vitest shards by file count, not time, so three shards ran 8-16 minutes each and the
+  # slowest set the run's length. Five should bring the slowest near 10.
   server-tests:
+    needs: covered
+    if: ${{ !cancelled() && needs.covered.outputs.tested != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
+
+      - name: Start installing libsecret for the native helper test
+        run: .github/scripts/ci-apt.sh start libsecret-1-dev pkg-config
 
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
 
-      - name: Install libsecret for the native helper test
-        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - name: Finish installing libsecret
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       # The server's browser tests launch it too, and any shard can get them.
       - name: Install Chromium for the server browser tests
         run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
-      - name: Server tests, shard ${{ matrix.shard }} of 3
-        run: vp run --filter t3 --ignore-depends-on test --shard=${{ matrix.shard }}/3
+      - name: Server tests, shard ${{ matrix.shard }} of 5
+        run: vp run --filter t3 --ignore-depends-on test --shard=${{ matrix.shard }}/5
 
   # One runner ran out of room for the whole web suite: the test browser's
   # connection dropped near the end, in a different file each time.
   web-tests:
+    needs: covered
+    if: ${{ !cancelled() && needs.covered.outputs.tested != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -74,9 +113,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Refreshes the package lists Playwright installs Chromium's libraries from.
+      - name: Start refreshing the package lists
+        run: .github/scripts/ci-apt.sh start
+
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
+
+      - name: Finish refreshing the package lists
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       - name: Install Chromium for the web browser tests
         run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
@@ -85,17 +132,23 @@ jobs:
         run: vp run --filter @t3tools/web --ignore-depends-on test --shard=${{ matrix.shard }}/3
 
   package-tests:
+    needs: covered
+    if: ${{ !cancelled() && needs.covered.outputs.tested != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
+      - name: Start installing libsecret for the native helper test
+        run: .github/scripts/ci-apt.sh start libsecret-1-dev pkg-config
+
       - uses: ./.github/actions/setup-ci-deps
         with:
           save-pnpm-store: "false"
 
-      - name: Install libsecret for the native helper test
-        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - name: Finish installing libsecret
+        timeout-minutes: 10
+        run: .github/scripts/ci-apt.sh wait
 
       - name: Prepare Electron for the desktop tests
         run: vp run --filter @t3tools/desktop ensure:electron
@@ -112,11 +165,12 @@ jobs:
   # The one name a branch rule needs to require.
   checks:
     if: ${{ always() }}
-    needs: [static, server-tests, web-tests, package-tests]
+    needs: [covered, static, server-tests, web-tests, package-tests]
     runs-on: ubuntu-24.04
     steps:
       - name: All jobs passed
         run: |
+          test "${{ needs.covered.outputs.tested }}" = true && exit 0
           test "${{ needs.static.result }}" = success \
             && test "${{ needs.server-tests.result }}" = success \
             && test "${{ needs.web-tests.result }}" = success \
