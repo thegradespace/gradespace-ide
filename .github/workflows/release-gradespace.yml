@@ -265,8 +265,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/smoke"
-          tar -xzf "cli-release/gs-$VERSION-linux-x64.tar.gz" -C "$RUNNER_TEMP/smoke"
-          reported="$("$RUNNER_TEMP/smoke/gs-$VERSION-linux-x64/t3" --version)"
+          # Drop the top folder like every installer does; its name has no version on Linux.
+          tar -xzf "cli-release/gs-$VERSION-linux-x64.tar.gz" -C "$RUNNER_TEMP/smoke" --strip-components=1
+          reported="$("$RUNNER_TEMP/smoke/t3" --version)"
           echo "$reported"
           [[ "$reported" == *"$VERSION"* ]]
 
