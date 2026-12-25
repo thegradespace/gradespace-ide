@@ -1,8 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 import { studioManifestHostPath, studioSetChangedSince } from "@t3tools/client-runtime/studio";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
 import { LayoutGrid } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
@@ -12,6 +10,9 @@ import { filesystemEnvironment } from "~/state/filesystem";
 import { useProjectFileQuery } from "../files/projectFilesQueryState";
 import { parseStudioManifest, STUDIO_MANIFEST_NAME } from "./studioManifest";
 import type { StudioTurnSet } from "./studioTurnSets.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 function StudioTurnCard(props: {
   readonly environmentId: EnvironmentId;

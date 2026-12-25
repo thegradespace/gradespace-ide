@@ -3,7 +3,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope, type DesktopVideoEditor } from "@t3tools/contracts";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { Clapperboard } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -20,6 +19,8 @@ import { canUseMarkdownFileShellActions } from "../chat/MarkdownFileLink.logic";
 import { workspaceAssetResource } from "../files/filePreviewMode";
 import type { StudioTimeline, StudioTimelineFormat, StudioVariant } from "./studioManifest";
 import { type StudioContext, showToast } from "./StudioVariantPreview";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { DesktopVideoEditor } from "@t3tools/contracts/ipc";
 
 const EDITORS: ReadonlyArray<{
   readonly editor: DesktopVideoEditor;

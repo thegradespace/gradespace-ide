@@ -1,10 +1,3 @@
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  MESSAGE_DEVICE_COLORS,
-  type MessageDeviceColor,
-  type MessageDeviceStyle,
-} from "@t3tools/contracts";
-
 import { thisMessageDevice } from "../../connection/thisDevice";
 import { cn } from "~/lib/utils";
 import { MessageDeviceGlyph } from "../chat/MessageDevice";
@@ -15,6 +8,12 @@ import { Switch } from "../ui/switch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import {
+  MESSAGE_DEVICE_COLORS,
+  type MessageDeviceColor,
+  type MessageDeviceStyle,
+} from "@t3tools/contracts/messageDevice";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 
 const STYLE_LABELS: Record<MessageDeviceStyle, string> = {
   avatar: "Avatar",

@@ -4,7 +4,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { SkillPackAgent, SkillPackSkillStatus } from "@t3tools/contracts";
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import * as Cause from "effect/Cause";
 import { useState } from "react";
@@ -24,6 +23,7 @@ import { settingsScopeEnvironmentLabel } from "./settingsScopeAxis";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import type { SkillPackAgent, SkillPackSkillStatus } from "@t3tools/contracts/skillPacks";
 
 type ScopedEnvironment = ReturnType<typeof useSettingsScope>["connectedEnvironments"][number];
 

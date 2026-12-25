@@ -1,3 +1,4 @@
+import * as Schema from "effect/Schema";
 import {
   SafeAgentApproval,
   SafeAgentDecision,
@@ -6,8 +7,7 @@ import {
   SafeAgentGrantEndReason,
   SafeAgentUnlockFailureCode,
   type SafeAgentApprovalState,
-} from "@t3tools/contracts";
-import * as Schema from "effect/Schema";
+} from "@t3tools/contracts/safeAgentSecrets";
 
 /**
  * The approver side of Gradespace Safe's agent broker protocol (Safe's docs/agent-protocol.md):

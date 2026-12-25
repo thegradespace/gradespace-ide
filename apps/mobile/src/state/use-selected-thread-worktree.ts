@@ -1,11 +1,12 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import * as Option from "effect/Option";
-
 import { useProject, useQuietThreadShell } from "./entities";
-import { useEnvironmentThread } from "./threads";
-import { useSelectedThreadWorktreePath, useThreadWorktreePath } from "./use-thread-detail";
+import {
+  useSelectedThreadWorktreePath,
+  useThreadOutline,
+  useThreadWorktreePath,
+} from "./use-thread-detail";
 import { useThreadSelection } from "./use-thread-selection";
 import { resolvePreferredThreadWorktreePath } from "../features/terminal/terminalLaunchContext";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 export function useSelectedThreadWorktree() {
   const { selectedThread, selectedThreadProject } = useThreadSelection();
@@ -28,11 +29,7 @@ export function useSelectedThreadWorktree() {
  */
 export function useThreadCwd(ref: ScopedThreadRef | null): string | null {
   const shell = useQuietThreadShell(ref);
-  const detailState = useEnvironmentThread(
-    shell === null ? (ref?.environmentId ?? null) : null,
-    shell === null ? (ref?.threadId ?? null) : null,
-  );
-  const detailThread = Option.getOrNull(detailState.data)?.thread ?? null;
+  const detailThread = useThreadOutline(shell === null ? ref : null)?.projection.thread ?? null;
   const detailWorktreePath = useThreadWorktreePath(ref);
   const projectId = shell?.projectId ?? detailThread?.projectId ?? null;
   const project = useProject(

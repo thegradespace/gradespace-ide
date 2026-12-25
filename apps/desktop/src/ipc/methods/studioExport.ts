@@ -1,4 +1,3 @@
-import { DesktopStudioExportRequest, DesktopStudioExportResult } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -11,6 +10,7 @@ import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import { renderStudioDesign } from "../../studio/StudioDesignExport.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
+import { DesktopStudioExportRequest, DesktopStudioExportResult } from "@t3tools/contracts/ipc";
 
 class StudioExportUnauthorizedSenderError extends Schema.TaggedError<StudioExportUnauthorizedSenderError>()(
   "StudioExportUnauthorizedSenderError",

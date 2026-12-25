@@ -8,8 +8,8 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 import { chromium, type Browser } from "playwright-core";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
 // does for every upgrading user. It holds one project and two threads, nothing else.
@@ -142,7 +142,6 @@ try {
   }
   process.exitCode = 1;
 } finally {
-  await browser?.close().catch(() => {});
   if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
@@ -158,6 +157,8 @@ try {
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
+  // Closing while the app still runs can wait 30s for a reply that never comes.
+  await browser?.close().catch(() => {});
   try {
     NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   } catch (error) {

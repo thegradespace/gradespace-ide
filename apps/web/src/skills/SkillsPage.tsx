@@ -4,7 +4,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
 import { ArrowLeftIcon, CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
@@ -38,6 +37,8 @@ import {
   recreatePrompt,
   tryItPrompt,
 } from "./skillsCatalogue";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 
 const failureMessage = (cause: unknown, m: MessageResolver) =>
   cause instanceof Error && cause.message.length > 0

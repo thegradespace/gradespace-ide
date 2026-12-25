@@ -1,4 +1,3 @@
-import type { SafeAgentGrant } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import "~/index.css";
@@ -9,6 +8,7 @@ import {
   SafeAgentUnlockFailureText,
   SafeAgentUpdateHint,
 } from "./SafeAgentSecretsSettings";
+import type { SafeAgentGrant } from "@t3tools/contracts/safeAgentSecrets";
 
 const grant: SafeAgentGrant = {
   grantId: "grt_1",

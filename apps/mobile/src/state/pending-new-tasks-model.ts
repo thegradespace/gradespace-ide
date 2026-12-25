@@ -1,5 +1,5 @@
 import type { EnvironmentShellStatus } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, MessageId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, MessageId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import { isWorkspaceSeedPrompt } from "@t3tools/client-runtime/workspaces";
 import { mSource } from "gt-react-native";

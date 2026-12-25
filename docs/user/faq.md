@@ -59,11 +59,11 @@ Not as a provider of its own. It runs agents through tools such as Claude Code, 
 
 ## Does my code go to Gradespace servers?
 
-No. Your code and prompts go from your machine to your provider (Anthropic, OpenAI, and so on), not to Gradespace. Gradespace IDE sends no product usage data unless you turn on **Share usage data** in **Settings → Maintenance → Privacy**, and even then it sends no prompts and no file contents. **Offline mode** in the same place also stops the app's background downloads, including update checks. [Product usage data](./telemetry.md)
+No. Your code and prompts go from your machine to your provider (Anthropic, OpenAI, and so on), not to Gradespace. Gradespace IDE sends no product usage data unless someone has set up a service to receive it and you choose **Minimal** or **Full** in **Settings → General → Privacy & telemetry**, and even then it sends no prompts and no file contents. **Offline mode** in **Settings → Maintenance → Privacy** also stops the app's background downloads, including update checks. [Product usage data](./telemetry.md)
 
 ## Worktrees are eating my disk. How do I clean them up?
 
-Open **Settings → Worktrees → Cleanup** and turn on automatic worktree cleanup. You can also run it now from there. Worktrees add up fast. [Storage cleanup](./project-settings.md#storage-cleanup)
+Open **Settings → Worktrees → Cleanup** and turn on automatic worktree cleanup. To run it now, use **Delete now** in **Settings → Maintenance → Cleanup**. Worktrees add up fast. [Storage cleanup](./project-settings.md#storage-cleanup)
 
 ## Are my chats backed up?
 
@@ -79,4 +79,4 @@ Mac and Windows have a desktop app, and Windows can also run agents inside WSL. 
 
 ## Why is my provider not showing up?
 
-Usually the provider CLI is not installed, not signed in, or not on the `PATH` of the **server machine** (especially with version managers). Authenticate on the server machine first (e.g. `codex login` or `claude auth login`) and set **Binary path** in **Settings → Providers** if needed.
+Usually the provider CLI is not installed, not signed in, or not on the `PATH` of the **server machine** (especially with version managers). Authenticate on the server machine first (e.g. `codex login` or `claude auth login`) and set **Command** in **Settings → Providers** if needed.

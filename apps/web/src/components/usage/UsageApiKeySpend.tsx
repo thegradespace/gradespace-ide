@@ -1,9 +1,3 @@
-import {
-  type EnvironmentId,
-  type ServerProvider,
-  UsageDay,
-  type UsageProviderKind,
-} from "@t3tools/contracts";
 import { formatUsd, makeWindow } from "@t3tools/shared/usageFormat";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -11,6 +5,9 @@ import { useUsage } from "../../state/usage";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { providerClients } from "../settings/providerDriverMeta";
 import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from "./usageProviders";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { UsageDay, type UsageProviderKind } from "@t3tools/contracts/usage";
 
 type ProviderPresentations = ReadonlyMap<
   EnvironmentId,

@@ -1,4 +1,3 @@
-import type { EnvironmentId, MessageDevice, MessageDeviceKind } from "@t3tools/contracts";
 import { GlobeIcon, LaptopIcon, SmartphoneIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -8,6 +7,8 @@ import { formatDayAwareTimestamp } from "../../timestampFormat";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { messageDeviceColorVar } from "./messageDevice.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { MessageDevice, MessageDeviceKind } from "@t3tools/contracts/messageDevice";
 
 /** Name and colour are the environment's current choice; the stamped values cover forgotten devices. */
 export function useMessageDevicePresentation(

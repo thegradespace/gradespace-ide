@@ -3,7 +3,7 @@ import type {
   CareerProfile,
   CareerProfileItem,
   CareerReport,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/career";
 
 const JOBS_SKILL = "gs-jobs";
 

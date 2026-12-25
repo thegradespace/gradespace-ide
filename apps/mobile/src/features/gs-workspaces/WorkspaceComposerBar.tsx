@@ -8,7 +8,6 @@ import {
   reviewerStyle,
   type WorkspaceSeedSettings,
 } from "@t3tools/client-runtime/workspaces";
-import type { PresentationStyleChoice, ServerProviderSkill } from "@t3tools/contracts";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
@@ -19,6 +18,8 @@ import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { cn } from "../../lib/cn";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 import { updateWorkspaceSeedSettings, useWorkspacePreferences } from "./workspacePreferences";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
+import type { PresentationStyleChoice } from "@t3tools/contracts/settings";
 
 export const MANUSCRIPT_MIME_TYPES = [
   "text/markdown",

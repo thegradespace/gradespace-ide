@@ -1,6 +1,5 @@
-import type { MessageDevice, MessageDeviceColor } from "@t3tools/contracts";
-
 import type { ChatMessage } from "../../types";
+import type { MessageDevice, MessageDeviceColor } from "@t3tools/contracts/messageDevice";
 
 /** The CSS variable holding a device colour, tuned per theme in index.css. */
 export const messageDeviceColorVar = (color: MessageDeviceColor | undefined): string =>

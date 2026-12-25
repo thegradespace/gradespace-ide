@@ -93,6 +93,7 @@ const main = Effect.gen(function* () {
       jwtAudience: "",
     },
     apnsDeliveryJobSigningSecret: Redacted.make(""),
+    managedEndpointConnectorTokenKey: Redacted.make(""),
     cloudMintPrivateKey: Redacted.make(""),
     cloudMintPublicKey: "",
     managedEndpointBaseDomain: undefined,

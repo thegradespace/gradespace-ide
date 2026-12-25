@@ -1,7 +1,7 @@
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { STUDIO_KEY_ZOOM_MESSAGE, STUDIO_WHEEL_ZOOM_MESSAGE } from "@t3tools/shared/studioZoom";
 
 import { resolveShortcutCommand, type ShortcutEventLike } from "~/keybindings";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 
 // Pages lay out at a desktop width and shrink to fit, so a thumbnail shows the whole design.
 export const STUDIO_PAGE_WIDTH = 1280;

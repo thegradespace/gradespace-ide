@@ -58,6 +58,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.skillPacksInstall]: AuthEnvironmentMaintainScope,
   [WS_METHODS.skillPacksUpdate]: AuthEnvironmentMaintainScope,
   [WS_METHODS.skillPacksRemove]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.serverSetTelemetryTier]: AuthSettingsWriteScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,
   // The agent's commands can read the stored key, as they can read what a sent message names.
   [WS_METHODS.secretsStorePasted]: AuthOrchestrationOperateScope,

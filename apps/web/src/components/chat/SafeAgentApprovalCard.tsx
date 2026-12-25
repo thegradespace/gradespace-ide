@@ -3,13 +3,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type SafeAgentApproval,
-  type SafeAgentDecision,
-  type SafeAgentGrant,
-} from "@t3tools/contracts";
 import { T, Var, part, plural, useGT, useMessages } from "gt-react";
 import { CheckIcon, KeyRoundIcon, MinusIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -32,6 +25,13 @@ import {
   safeAgentThreadAnswer,
   safeAgentThreadApprovals,
 } from "./SafeAgentApprovalCard.logic";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  SafeAgentApproval,
+  SafeAgentDecision,
+  SafeAgentGrant,
+} from "@t3tools/contracts/safeAgentSecrets";
 
 /** A thread answer as the card shows it, with its grant's end time ready to read. */
 export type SafeAgentThreadAnswerView =

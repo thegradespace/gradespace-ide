@@ -1,4 +1,3 @@
-import { DATED_BACKUP_FILE_PATTERN, type BackupEntry, type BackupStatus } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type AtomCommandResult,
@@ -30,6 +29,11 @@ import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { settingsScopeEnvironmentLabel } from "./settingsScopeAxis";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
+import {
+  DATED_BACKUP_FILE_PATTERN,
+  type BackupEntry,
+  type BackupStatus,
+} from "@t3tools/contracts/backups";
 
 type ScopedEnvironment = ReturnType<typeof useSettingsScope>["connectedEnvironments"][number];
 

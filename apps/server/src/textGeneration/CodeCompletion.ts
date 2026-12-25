@@ -1,8 +1,3 @@
-import {
-  type ProjectCompleteCodeInput,
-  type ProjectCompleteCodeResult,
-  TextGenerationError,
-} from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -10,6 +5,11 @@ import * as Layer from "effect/Layer";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "./TextGeneration.ts";
+import { TextGenerationError } from "@t3tools/contracts/git";
+import type {
+  ProjectCompleteCodeInput,
+  ProjectCompleteCodeResult,
+} from "@t3tools/contracts/project";
 
 /** Suggests the text to insert at an editor caret, using the text generation model in Settings. */
 export class CodeCompletion extends Context.Service<

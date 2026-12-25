@@ -1,7 +1,7 @@
 import {
   PROJECT_COMPLETE_CODE_MAX_PREFIX,
   PROJECT_COMPLETE_CODE_MAX_SUFFIX,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
 
 export interface SuggestionContext {
   readonly prefix: string;

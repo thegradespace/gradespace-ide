@@ -43,6 +43,7 @@
     "disabledAgentMcpServers": { "value": [], "locked": true },
     "disabledSkills": { "value": [], "locked": true },
     "dismissedMcpSignIns": { "value": [], "locked": true },
+    "eagerMcpServers": { "value": [], "locked": true },
     "easDeviceHosts": { "value": [], "locked": true },
     "enableAgentBrowserAccess": { "value": false, "locked": true },
     "enableAgentDeviceAccess": { "value": false, "locked": true },
@@ -53,6 +54,7 @@
     "environmentIcon": { "value": null, "locked": true },
     "environmentName": { "value": "", "locked": true },
     "fallbackModelSelection": { "value": null, "locked": true },
+    "deleteOldToolCalls": { "value": false, "locked": true },
     "fastWorktreeCheckout": { "value": false, "locked": true },
     "favorites": { "value": null, "locked": true },
     "ghqCloneLayout": { "value": false, "locked": true },
@@ -63,7 +65,6 @@
     "idleCompaction": { "value": "off", "locked": true },
     "keepAwakeWhileAgentsWork": { "value": true, "locked": true },
     "keepSkillsUpToDate": { "value": true, "locked": true },
-    "mcpGatewayEnabled": { "value": false, "locked": true },
     "mcpServers": { "value": {}, "locked": true },
     "messageDevices": { "value": {}, "locked": true },
     "newWorktreesStartFromOrigin": { "value": true, "locked": true },
@@ -85,12 +86,10 @@
     "reviewGuidesEnabled": { "value": false, "locked": true },
     "safeAgentSecrets": { "value": false, "locked": true },
     "secretProviders": { "value": {}, "locked": true },
-    "shareUsageData": { "value": false, "locked": true },
     "sidebarAutoSettleAfterDays": { "value": 7, "locked": true },
     "sidebarAutoSettleKeepPullRequests": { "value": false, "locked": true },
     "sidebarAutoSettleOnMerge": { "value": true, "locked": true },
     "simlockDeviceHosts": { "value": [], "locked": true },
-    "simlockDeviceHostsEnabled": { "value": false, "locked": true },
     "skillPackManifestUrl": { "value": "", "locked": true },
     "snoozeLimitedThreads": { "value": false, "locked": true },
     "snoozePresets": {
@@ -167,6 +166,7 @@
     "previewTunnel": false,
     "worktreeLayoutCommands": false,
     "linkedEnvironments": false,
+    "mcpGateway": false,
     "providers": {
       "allowedDrivers": [
         "codex",
@@ -178,6 +178,7 @@
         "kiro",
         "pi",
         "muse",
+        "githubCopilot",
         "acpRegistry"
       ],
       "instances": {

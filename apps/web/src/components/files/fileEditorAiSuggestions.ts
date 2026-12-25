@@ -1,6 +1,5 @@
 import type { EditPredictProvider, EditPredictResponse } from "@pierre/diffs/edit";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { projectEnvironment } from "~/state/projects";
@@ -10,6 +9,7 @@ import {
   shouldSuggest,
   suggestionContext,
 } from "./fileEditorAiSuggestions.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 /** The editor asks after 300ms; waiting longer keeps paid calls to real pauses. */
 const EXTRA_IDLE_MS = 700;

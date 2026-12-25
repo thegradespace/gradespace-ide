@@ -1,15 +1,12 @@
-import {
-  NodeId,
-  RunId,
-  ThreadId,
-  TurnItemId,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import { collectStudioTurnSets, studioSetsForRun } from "./studioTurnSets.logic";
+import { NodeId, RunId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 
 const threadId = ThreadId.make("thread-studio-sets");
 

@@ -14,6 +14,7 @@ const config = RelayConfiguration.RelayConfiguration.of({
   apns: null,
   auth: { mode: "owner", ownerToken: Redacted.make(OWNER_TOKEN), ownerUserId: "owner-1" },
   apnsDeliveryJobSigningSecret: Redacted.make("job-secret"),
+  managedEndpointConnectorTokenKey: Redacted.make("connector-token-key"),
   cloudMintPrivateKey: Redacted.make("cloud-private-key"),
   cloudMintPublicKey: "cloud-public-key",
   managedEndpointBaseDomain: "example.test",

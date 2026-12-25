@@ -1,4 +1,3 @@
-import type { SkillPackSkillStatus } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -12,6 +11,7 @@ import {
   recreatePrompt,
   tryItPrompt,
 } from "./skillsCatalogue";
+import type { SkillPackSkillStatus } from "@t3tools/contracts/skillPacks";
 
 const skill = (
   name: string,

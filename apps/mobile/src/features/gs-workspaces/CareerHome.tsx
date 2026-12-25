@@ -14,13 +14,6 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { isSkillInstalled } from "@t3tools/client-runtime/workspaces";
-import type {
-  CareerApplication,
-  CareerReport,
-  EnvironmentId,
-  ServerProvider,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
 import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 
@@ -35,6 +28,10 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListPillButton } from "./MailHome";
 import { requestNewTaskSeed } from "./workspacePreferences";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { CareerApplication, CareerReport } from "@t3tools/contracts/career";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 const JOBS_SKILL = "gs-jobs";
 const SAFETY_NOTE =

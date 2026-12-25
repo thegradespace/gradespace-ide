@@ -1,11 +1,5 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  STUDIO_SHARE_FILE_PATTERN,
-  type StudioShareEntry,
-  type StudioShareExpiryDays,
-} from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Share2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -20,6 +14,12 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { showToast } from "./StudioVariantPreview";
 import { type StudioVariant, studioVariantKind } from "./studioManifest";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
+  STUDIO_SHARE_FILE_PATTERN,
+  type StudioShareEntry,
+  type StudioShareExpiryDays,
+} from "@t3tools/contracts/studioShare";
 
 const EXPIRY_CHOICES: ReadonlyArray<{
   readonly days: StudioShareExpiryDays;

@@ -1,15 +1,15 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 import {
-  GS_PROJECT_FILE_NAME,
   T3_PROJECT_FILE_NAME,
-  type EnvironmentId,
-  type ProjectFileName,
-  type ProjectReadFileResult,
   type T3ProjectFile,
-} from "@t3tools/contracts";
+  GS_PROJECT_FILE_NAME,
+  type ProjectFileName,
+} from "@t3tools/contracts/t3ProjectFile";
 import { parseT3ProjectFile, pickProjectFileRead } from "@t3tools/shared/t3ProjectFile";
 import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import {
   getProjectFileQueryAtom,
@@ -44,8 +44,11 @@ export async function readT3ProjectFile(
   const refreshWait = AbortSignal.timeout(REFRESH_WAIT_MS);
   const read = async (name: ProjectFileName) => {
     const query = getProjectFileQueryAtom(environmentId, workspaceRoot, name);
-    const lastRead = Option.getOrNull(AsyncResult.value(appAtomRegistry.get(query)));
+    const current = appAtomRegistry.get(query);
+    const lastRead = Option.getOrNull(AsyncResult.value(current));
     const result = await executeAtomQuery(appAtomRegistry, query, {
+      // This read settles on a cached failure and unmounts before revalidate-on-mount can retry it.
+      refresh: AsyncResult.isFailure(current) && !current.waiting,
       reportDefect: false,
       reportFailure: false,
       signal:

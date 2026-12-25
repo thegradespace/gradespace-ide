@@ -1,4 +1,3 @@
-import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { renderCodexInlineDirectivesAsMarkdown } from "@t3tools/shared/codexMarkdownDirectives";
 import { extractMarkdownLinkHrefs } from "@t3tools/shared/markdownLinks";
@@ -11,6 +10,7 @@ import {
 } from "@t3tools/shared/path";
 
 import { resolveMarkdownFileLinkMeta } from "../../markdown-links";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 
 export type ThreadMadeFileChange = "created" | "edited" | "deleted";
 

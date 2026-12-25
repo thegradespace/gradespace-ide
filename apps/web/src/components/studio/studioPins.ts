@@ -4,9 +4,8 @@ import {
   STUDIO_SCROLL_MESSAGE,
 } from "@t3tools/shared/studioZoom";
 
-import type { StudioShareComment } from "@t3tools/contracts";
-
 import type { StudioPinNote, StudioVariant, StudioViewedVersion } from "./studioManifest";
+import type { StudioShareComment } from "@t3tools/contracts/studioShare";
 
 export interface Size {
   readonly width: number;

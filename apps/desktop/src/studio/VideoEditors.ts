@@ -1,4 +1,4 @@
-import type { DesktopVideoEditor } from "@t3tools/contracts";
+import type { DesktopVideoEditor } from "@t3tools/contracts/ipc";
 
 /** A folder to look in, the names in it that are the editor, and its program inside a match. */
 interface EditorSearch {

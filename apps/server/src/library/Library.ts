@@ -1,11 +1,3 @@
-import {
-  type LibraryCategory,
-  LibraryError,
-  type LibraryIdsInput,
-  type LibraryItem,
-  type LibraryReport,
-  type LibraryTrashItem,
-} from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -18,6 +10,14 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import { ManagedProjectFolders } from "../project/ManagedProjectFolders.ts";
+import {
+  type LibraryCategory,
+  LibraryError,
+  type LibraryIdsInput,
+  type LibraryItem,
+  type LibraryReport,
+  type LibraryTrashItem,
+} from "@t3tools/contracts/library";
 
 const STUDIO_ROOT = ".gradespace/studio";
 const TRASH_DAYS = 30;

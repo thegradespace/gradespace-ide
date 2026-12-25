@@ -1,24 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- sha256 of downloaded bytes and random staging suffixes are synchronous.
 import * as NodeCrypto from "node:crypto";
 
-import {
-  ClaudeSettings,
-  CodexSettings,
-  ProviderInstanceId,
-  SKILL_PACK_DEFAULT_MANIFEST_URL,
-  SKILL_PACK_MARKER_FILE,
-  SKILL_PACK_MAX_SKILL_BYTES,
-  SKILL_PACK_MAX_SKILL_FILES,
-  SkillPackError,
-  SkillPackManifest,
-  SkillPackShowcase,
-  type SkillPackAgent,
-  type SkillPackAgentHome,
-  type SkillPackInstallState,
-  type SkillPackManifestSkill,
-  type SkillPackSkillStatus,
-  type SkillPackStatus,
-} from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
@@ -32,13 +14,31 @@ import * as Path from "effect/Path";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { HttpClient, HttpClientRequest } from "effect/http";
 
 import * as ServerConfig from "../config.ts";
 import { resolveClaudeHomePath } from "../provider/Drivers/ClaudeHome.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ClaudeSettings, CodexSettings } from "@t3tools/contracts/settings";
+import {
+  SKILL_PACK_DEFAULT_MANIFEST_URL,
+  SKILL_PACK_MARKER_FILE,
+  SKILL_PACK_MAX_SKILL_BYTES,
+  SKILL_PACK_MAX_SKILL_FILES,
+  SkillPackError,
+  SkillPackManifest,
+  SkillPackShowcase,
+  type SkillPackAgent,
+  type SkillPackAgentHome,
+  type SkillPackInstallState,
+  type SkillPackManifestSkill,
+  type SkillPackSkillStatus,
+  type SkillPackStatus,
+} from "@t3tools/contracts/skillPacks";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 const REQUEST_TIMEOUT = "30 seconds";
 const AUTO_UPDATE_FIRST_CHECK_DELAY = "1 minute";

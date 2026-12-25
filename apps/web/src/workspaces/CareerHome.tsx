@@ -14,13 +14,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  CareerApplication,
-  CareerReport,
-  EnvironmentId,
-  ScopedThreadRef,
-  ServerProvider,
-} from "@t3tools/contracts";
 import { ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -48,6 +41,10 @@ import {
   isWorkspaceSeedPrompt,
   resolveThreadWorkspace,
 } from "./workspaces.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { CareerApplication, CareerReport } from "@t3tools/contracts/career";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 const JOBS_SKILL = "gs-jobs";
 const SAFETY_NOTE =

@@ -14,8 +14,6 @@ import {
 } from "@t3tools/client-runtime/workspaces";
 import { isMailQuickJobPrompt } from "@t3tools/client-runtime/mailHome";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { ProviderInstanceId, ServerProvider, ServerProviderSkill } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
 import { useMemo } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";
@@ -29,6 +27,9 @@ import {
   setComposerDraftText,
   updateComposerDraftSettings,
 } from "../../state/use-composer-drafts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 type Providers = ReadonlyArray<{ readonly skills: ReadonlyArray<ServerProviderSkill> }>;
 

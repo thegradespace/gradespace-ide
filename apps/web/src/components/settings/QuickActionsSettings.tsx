@@ -1,11 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  DEFAULT_QUICK_ACTIONS,
-  MAX_QUICK_ACTIONS,
-  type QuickAction,
-  type QuickActionBehavior,
-  type QuickActionRunIn,
-} from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as Equal from "effect/Equal";
 import {
@@ -46,6 +39,13 @@ import { Textarea } from "../ui/textarea";
 import { commandLabel, keybindingFromKeyboardEvent } from "./KeybindingsSettings.logic";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
+import {
+  DEFAULT_QUICK_ACTIONS,
+  MAX_QUICK_ACTIONS,
+  type QuickAction,
+  type QuickActionBehavior,
+  type QuickActionRunIn,
+} from "@t3tools/contracts/settings";
 
 const RUN_IN_OPTIONS: ReadonlyArray<{ value: QuickActionRunIn; label: string }> = [
   { value: "new-chat", label: "New chat in the current project" },

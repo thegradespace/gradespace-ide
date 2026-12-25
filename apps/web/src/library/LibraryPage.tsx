@@ -14,12 +14,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  LibraryCategory,
-  LibraryItem,
-  LibraryReport,
-} from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import {
   BriefcaseIcon,
@@ -66,6 +60,8 @@ import { environmentServerConfigsAtom, serverEnvironment } from "../state/server
 import { shellEnvironment } from "../state/shell";
 import { useAtomCommand } from "../state/use-atom-command";
 import { setActiveWorkspace } from "../workspaces/workspaceStore";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { LibraryCategory, LibraryItem, LibraryReport } from "@t3tools/contracts/library";
 
 const CATEGORY_LOOK: Readonly<Record<LibraryCategory, { icon: LucideIcon; tile: string }>> = {
   deck: { icon: MonitorIcon, tile: "bg-primary/15 text-primary" },

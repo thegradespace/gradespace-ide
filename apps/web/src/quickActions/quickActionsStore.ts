@@ -1,6 +1,6 @@
 import type { DraftId } from "../composerDraftStore";
-import type { ScopedProjectRef } from "@t3tools/contracts";
 import { create } from "zustand";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 
 interface QuickActionsUiState {
   readonly paletteOpen: boolean;

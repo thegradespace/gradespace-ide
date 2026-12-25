@@ -1,4 +1,3 @@
-import type { LibraryItem } from "@t3tools/contracts";
 import { expect, it } from "vite-plus/test";
 
 import {
@@ -9,6 +8,7 @@ import {
   libraryUndoIds,
   studioLibraryItemId,
 } from "./library.ts";
+import type { LibraryItem } from "@t3tools/contracts/library";
 
 const item = (id: string, fields: Partial<LibraryItem> = {}): LibraryItem => ({
   id,

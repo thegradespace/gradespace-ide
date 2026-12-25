@@ -1,7 +1,7 @@
-import type { EnvironmentId } from "@t3tools/contracts";
-
 import type { ThreadListDeviceLayout } from "../../persistence/mobile-preferences";
-import { threadListRowsAreEqual, type ThreadListRowItem } from "../threads/threadList";
+import { threadListRowsAreEqual } from "@t3tools/client-runtime/state/thread-list";
+import type { ThreadListRowItem } from "../threads/threadList";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 export const DEFAULT_THREAD_LIST_DEVICE_LAYOUT: ThreadListDeviceLayout = "sections";
 

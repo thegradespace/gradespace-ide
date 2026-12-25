@@ -1,7 +1,7 @@
-import { ProviderInstanceId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { autoModelConfigured, classifyAutoModel, resolveAutoModelSelection } from "./autoModel.ts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 const fence = "```ts\nconst a = 1;\n```";
 const medium = "Please add a toggle to the settings page. ".repeat(5);

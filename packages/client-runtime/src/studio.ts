@@ -1,4 +1,3 @@
-import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
 import {
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,
@@ -6,6 +5,8 @@ import {
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+
+import type { ThreadStructureVisibleTurnItem } from "./state/models.ts";
 
 export const STUDIO_ROOT = ".gradespace/studio";
 export const STUDIO_MANIFEST_NAME = "studio.json";
@@ -565,7 +566,7 @@ const WRITING_ITEM_STATUSES: ReadonlySet<string> = new Set([
 
 /** The Studio set a run wrote to last, workspace-relative, or null; deletions do not count. */
 export function latestStudioSetWrittenByRun(
-  rows: ReadonlyArray<Pick<OrchestrationV2ProjectedTurnItem, "item" | "visibility">>,
+  rows: ReadonlyArray<Pick<ThreadStructureVisibleTurnItem, "item" | "visibility">>,
   runId: string,
   cwd: string | null,
 ): string | null {
@@ -610,7 +611,7 @@ export interface StudioSetNamedInCommands {
  * only when `studioSetChangedSince` agrees.
  */
 export function studioSetsNamedInCommands(
-  rows: ReadonlyArray<Pick<OrchestrationV2ProjectedTurnItem, "item" | "visibility">>,
+  rows: ReadonlyArray<Pick<ThreadStructureVisibleTurnItem, "item" | "visibility">>,
 ): ReadonlyArray<StudioSetNamedInCommands> {
   const named = new Map<string, StudioSetNamedInCommands>();
   for (const { item, visibility } of rows) {

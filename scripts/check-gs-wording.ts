@@ -23,7 +23,8 @@ const T3_WORDING =
   /\bT3 (?:Code|Connect|home|threads?|server|environment|service|team)\b|\b(?:npx t3|t3 (?:pair|serve|start|update|service|app|connect|browser|doctor|up|uninstall|open|auth|config|triage|policy))\b/g;
 
 function isCheckedFile(name: string): boolean {
-  return /\.tsx?$/.test(name) && !/\.(?:test|d)\.tsx?$/.test(name);
+  // Pages the server and desktop render keep their text in HTML templates.
+  return /\.(?:tsx?|html)$/.test(name) && !/\.(?:test|d)\.tsx?$/.test(name);
 }
 
 function sourceFiles(directory: string): ReadonlyArray<string> {

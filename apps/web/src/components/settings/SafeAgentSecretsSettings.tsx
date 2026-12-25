@@ -2,8 +2,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, SafeAgentGrant, SafeAgentUnlockFailureCode } from "@t3tools/contracts";
-import { Redacted } from "effect";
+import * as Redacted from "effect/Redacted";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { TriangleAlertIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -36,6 +35,11 @@ import {
   useScopedSettingsMixed,
   useUpdateScopedSettings,
 } from "./useScopedSettings";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  SafeAgentGrant,
+  SafeAgentUnlockFailureCode,
+} from "@t3tools/contracts/safeAgentSecrets";
 
 /** Shows only when every machine in scope can run Safe's broker; older servers drop the setting. */
 export function SafeAgentSecretsRow() {

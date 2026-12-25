@@ -1,5 +1,5 @@
-import type { CodeReviewFinding, CodeReviewResult } from "@t3tools/contracts";
 import { create } from "zustand";
+import type { CodeReviewFinding, CodeReviewResult } from "@t3tools/contracts/review";
 
 export type DiffReviewFindingState = "open" | "sent" | "dismissed";
 

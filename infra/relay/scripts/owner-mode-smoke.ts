@@ -10,7 +10,6 @@ import * as NodeURL from "node:url";
 
 import * as NodeCryptoLayer from "@effect/platform-node/NodeCrypto";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type {
   RelayAgentActivityPublishProofPayload,
   RelayAgentActivityPublishRequest,
@@ -42,6 +41,7 @@ import * as Schema from "effect/Schema";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 const USAGE = `Checks the Node relay in owner mode end to end, with a fake of Apple's push server.
 

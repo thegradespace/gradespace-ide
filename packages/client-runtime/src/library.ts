@@ -1,6 +1,5 @@
-import type { LibraryCategory, LibraryItem, LibraryTrashItem } from "@t3tools/contracts";
-
 import type { WorkspaceId } from "./workspaces.ts";
+import type { LibraryCategory, LibraryItem, LibraryTrashItem } from "@t3tools/contracts/library";
 
 export const LIBRARY_CATEGORIES: ReadonlyArray<{ id: LibraryCategory; label: string }> = [
   { id: "deck", label: "Decks" },

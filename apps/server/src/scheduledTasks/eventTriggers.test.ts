@@ -1,13 +1,5 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
-import {
-  type IssueListEntry,
-  type OrchestrationV2DomainEvent,
-  type PullRequestListEntry,
-  ScheduledTaskUpsertInput,
-  ThreadId,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -41,6 +33,12 @@ import {
   renderEventContext,
 } from "./eventTriggers.ts";
 import * as ScheduledTaskService from "./ScheduledTaskService.ts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { IssueListEntry } from "@t3tools/contracts/issue";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import type { PullRequestListEntry } from "@t3tools/contracts/pullRequest";
+import { ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 
 const T0 = Date.parse("2026-07-01T09:00:00.000Z");
 const at = (offsetSeconds: number) =>

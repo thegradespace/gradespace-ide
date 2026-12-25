@@ -1,4 +1,3 @@
-import type { CareerApplication } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -9,6 +8,7 @@ import {
   rememberByDefault,
   statementSegments,
 } from "./career.ts";
+import type { CareerApplication } from "@t3tools/contracts/career";
 
 const application = (
   id: string,

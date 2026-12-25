@@ -1,4 +1,3 @@
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -8,6 +7,7 @@ import {
   mailQuickJobPrompt,
   preferredEmailProvider,
 } from "./mailHome.ts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 const provider = (id: string, driver: string, enabled = true, displayName?: string) => ({
   instanceId: ProviderInstanceId.make(id),

@@ -1,4 +1,4 @@
-import type { IssueDetail } from "@t3tools/contracts";
+import type { IssueDetail } from "@t3tools/contracts/issue";
 
 /** Long bodies are cut; the thread can read the whole issue through its tracker. */
 const ISSUE_BODY_LIMIT = 6000;

@@ -1,12 +1,3 @@
-import {
-  ClaudeSettings,
-  CodexSettings,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type EmailConnectionStatus,
-  type EmailConnectionsReport,
-  type ProviderInstanceEnvironment,
-} from "@t3tools/contracts";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
@@ -16,12 +7,22 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { ChildProcessSpawner } from "effect/process";
 
 import { runClaudeCommand } from "../provider/ClaudeProvider.ts";
 import { resolveClaudeHomePath } from "../provider/Drivers/ClaudeHome.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import type {
+  EmailConnectionStatus,
+  EmailConnectionsReport,
+} from "@t3tools/contracts/emailConnections";
+import {
+  ProviderDriverKind,
+  ProviderInstanceId,
+  type ProviderInstanceEnvironment,
+} from "@t3tools/contracts/providerInstance";
+import { ClaudeSettings, CodexSettings } from "@t3tools/contracts/settings";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 const CODEX = ProviderDriverKind.make("codex");
 const CLAUDE = ProviderDriverKind.make("claudeAgent");

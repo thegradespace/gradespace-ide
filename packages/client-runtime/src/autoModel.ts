@@ -2,9 +2,9 @@ import type {
   AutoModelChoice,
   AutoModelInstanceLevels,
   AutoModelLevel,
-  ModelSelection,
-  ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/autoModel";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 const COMPLEX_TASK_TERMS = [
   "refactor",

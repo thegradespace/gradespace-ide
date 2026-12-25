@@ -8,13 +8,13 @@ import {
   studioSetChangedSince,
   studioSetsNamedInCommands,
 } from "@t3tools/client-runtime/studio";
-import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { filesystemEnvironment } from "../../state/filesystem";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
-import { useSelectedThreadVisibleTurnItems } from "../../state/use-thread-detail";
+import { useQuietVisibleTurnItems } from "../../state/use-thread-detail";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 /** Opens Studio on the set a run wrote when this screen watched that run finish. */
 export function useOpenFinishedStudioSet(input: {
@@ -23,7 +23,7 @@ export function useOpenFinishedStudioSet(input: {
   readonly cwd: string | null;
 }) {
   const navigation = useNavigation();
-  const turnItems = useSelectedThreadVisibleTurnItems();
+  const turnItems = useQuietVisibleTurnItems(input.threadRef);
   const current: StudioObservedRun = {
     identity:
       input.threadRef === null

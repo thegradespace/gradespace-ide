@@ -1,11 +1,11 @@
+import type { WorkspaceKeybindingCommand } from "@t3tools/contracts/keybindings";
+import type { ThreadWorkspaceId } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type {
   ClientSettings,
   PresentationStyleChoice,
   ReviewerStyleId,
-  ServerProviderSkill,
-  ThreadWorkspaceId,
-  WorkspaceKeybindingCommand,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 
 export type WorkspaceId = ThreadWorkspaceId;
 

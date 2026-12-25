@@ -2,8 +2,6 @@ import { StackActions, useNavigation } from "@react-navigation/native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { buildIssueThreadPrompt } from "@t3tools/client-runtime/issue-thread-task";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope, type IssueDetail } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
 import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
 
@@ -17,6 +15,9 @@ import {
 } from "../../state/use-composer-drafts";
 import { usePullRequestConnected } from "../pull-requests/usePullRequestConnected";
 import { issueTarget, type IssueParams } from "./issueParams";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { IssueDetail } from "@t3tools/contracts/issue";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 /**
  * Opens a new thread with the issue as its first message, left unsent. The draft carries the

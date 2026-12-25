@@ -106,6 +106,7 @@ const loadOptions = Effect.gen(function* () {
       problem: "must be an origin such as https://connect.example.com, with no path",
     });
   }
+  const jobSigningSecret = yield* secret("RELAY_JOB_SIGNING_SECRET");
   const mint = yield* privateKey("RELAY_MINT_PRIVATE_KEY", { keyType: "ed25519" });
   const cloudflare = yield* loadCloudflare;
   return {
@@ -113,7 +114,13 @@ const loadOptions = Effect.gen(function* () {
       relayIssuer: publicOrigin.origin,
       apns: yield* loadApns,
       auth: yield* loadAuth,
-      apnsDeliveryJobSigningSecret: yield* secret("RELAY_JOB_SIGNING_SECRET"),
+      apnsDeliveryJobSigningSecret: jobSigningSecret,
+      // Derived, so an existing relay needs no new variable. A new secret only empties the cache.
+      managedEndpointConnectorTokenKey: Redacted.make(
+        NodeCrypto.createHmac("sha256", Redacted.value(jobSigningSecret))
+          .update("managed-endpoint-connector-token-key")
+          .digest("hex"),
+      ),
       cloudMintPrivateKey: mint.pem,
       // Derived, so the verification key can never disagree with the signing key.
       cloudMintPublicKey: NodeCrypto.createPublicKey(mint.key)

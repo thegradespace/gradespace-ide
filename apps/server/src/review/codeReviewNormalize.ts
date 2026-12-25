@@ -1,11 +1,11 @@
+import type { CodeReviewGenerationResult } from "@t3tools/provider-core/server/textGeneration";
+import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import {
   CODE_REVIEW_DETAIL_MAX_CHARS,
   CODE_REVIEW_MAX_FINDINGS,
   CODE_REVIEW_TITLE_MAX_CHARS,
   type CodeReviewFinding,
-} from "@t3tools/contracts";
-import type { CodeReviewGenerationResult } from "@t3tools/provider-core/server/textGeneration";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+} from "@t3tools/contracts/review";
 
 function clamp(text: string, maxChars: number): string {
   if (text.length <= maxChars) return text;

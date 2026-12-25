@@ -2,15 +2,6 @@
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 
-import {
-  type SafeAgentApproval,
-  type SafeAgentSecretsDecideInput,
-  SafeAgentSecretsError,
-  type SafeAgentSecretsRevokeGrantInput,
-  type SafeAgentSecretsState,
-  type SafeAgentSecretsUnlockInput,
-  type SafeAgentUnlockFailureCode,
-} from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -54,6 +45,15 @@ import {
   supportsUnlockFd,
   unlockFdPayload,
 } from "./SafeBrokerProtocol.ts";
+import {
+  type SafeAgentApproval,
+  type SafeAgentSecretsDecideInput,
+  SafeAgentSecretsError,
+  type SafeAgentSecretsRevokeGrantInput,
+  type SafeAgentSecretsState,
+  type SafeAgentSecretsUnlockInput,
+  type SafeAgentUnlockFailureCode,
+} from "@t3tools/contracts/safeAgentSecrets";
 
 /** Variables only the IDE sets for an agent; a broker started from an agent's shell must not inherit them. */
 const AGENT_ENV_NAMES = [

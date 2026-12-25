@@ -1,9 +1,9 @@
-import { CodeReviewResult } from "@t3tools/contracts";
 import type { CodeReviewGenerationResult } from "@t3tools/provider-core/server/textGeneration";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
 import { normalizeCodeReviewFindings } from "./codeReviewNormalize.ts";
+import { CodeReviewResult } from "@t3tools/contracts/review";
 
 type Generated = CodeReviewGenerationResult["findings"][number];
 

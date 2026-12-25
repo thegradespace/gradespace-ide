@@ -1,18 +1,21 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { FileText } from "lucide-react";
 import { useState } from "react";
 
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
+import { useClientSettings } from "~/hooks/useSettings";
 import { prepareVideoFirstFrame } from "~/lib/videoFirstFrame";
 
 import { FileMarkdownPreview } from "../files/FileMarkdownPreview";
+import { markdownPieces } from "../files/markdownPieces";
 import { WorkspaceBrowserPreview } from "../files/FilePreviewPanel";
 import { workspaceAssetResource } from "../files/filePreviewMode";
 import { FileSurfaceFailure, FileSurfaceLoading } from "../files/fileSurfaceChrome";
 import { useProjectFileQuery } from "../files/projectFilesQueryState";
 import { type StudioVariant, studioVariantKind } from "./studioManifest";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 export interface StudioContext {
   readonly environmentId: EnvironmentId;
@@ -161,6 +164,7 @@ function StudioVideo(
 }
 
 function StudioText(props: StudioContext & { readonly relativePath: string }) {
+  const math = useClientSettings((settings) => settings.mathRenderingEnabled);
   const file = useProjectFileQuery(
     props.environmentId,
     props.cwd,
@@ -177,13 +181,17 @@ function StudioText(props: StudioContext & { readonly relativePath: string }) {
   }
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <FileMarkdownPreview
-        cwd={props.cwd}
-        relativePath={props.relativePath}
-        text={file.data.contents}
-        threadRef={props.threadRef}
-        workspaceMutationId={props.workspaceMutationId}
-      />
+      {markdownPieces(file.data.contents, math).map((piece, index) => (
+        <FileMarkdownPreview
+          // oxlint-disable-next-line react/no-array-index-key -- pieces are positional
+          key={index}
+          cwd={props.cwd}
+          relativePath={props.relativePath}
+          piece={piece}
+          threadRef={props.threadRef}
+          workspaceMutationId={props.workspaceMutationId}
+        />
+      ))}
     </div>
   );
 }

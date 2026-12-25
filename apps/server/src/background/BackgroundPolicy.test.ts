@@ -1,12 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  AuthSessionId,
-  RpcClientId,
-  ThreadId,
-  type HostPowerSnapshot,
-  type ClientActivityLease,
-  type ClientActivityReportInput,
-} from "@t3tools/contracts";
+import type {
+  HostPowerSnapshot,
+  ClientActivityReportInput,
+  ClientActivityLease,
+} from "@t3tools/contracts/background";
+import { AuthSessionId, RpcClientId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

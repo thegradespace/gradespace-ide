@@ -1,11 +1,3 @@
-import {
-  CareerApplication,
-  type CareerAnswersInput,
-  CareerError,
-  type CareerProfile,
-  type CareerProfileItem,
-  type CareerReport,
-} from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -15,6 +7,14 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import {
+  CareerApplication,
+  type CareerAnswersInput,
+  CareerError,
+  type CareerProfile,
+  type CareerProfileItem,
+  type CareerReport,
+} from "@t3tools/contracts/career";
 
 const OptionalPath = Schema.optional(Schema.NullOr(Schema.String));
 

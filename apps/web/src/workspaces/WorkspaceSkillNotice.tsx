@@ -8,7 +8,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ScopedThreadRef, ServerProvider } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
 import { PuzzleIcon } from "lucide-react";
 import { useState } from "react";
@@ -30,6 +29,9 @@ import {
   workspaceSeedPrompt,
   workspaceSkillNotice,
 } from "./workspaces.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 const failureMessage = (cause: unknown) =>
   cause instanceof Error && cause.message.length > 0 ? cause.message : "Something went wrong.";

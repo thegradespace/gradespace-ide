@@ -1,4 +1,3 @@
-import type { QuickAction, QuickActionRunIn, ScopedProjectRef } from "@t3tools/contracts";
 import type { AnyRouter } from "@tanstack/react-router";
 
 import { useComposerDraftStore } from "../composerDraftStore";
@@ -17,6 +16,8 @@ import {
   readQuickActionChat,
   requestQuickActionDraftSend,
 } from "./quickActionsStore";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { QuickAction, QuickActionRunIn } from "@t3tools/contracts/settings";
 
 /** The project the open chat belongs to, else the first project in the sidebar. */
 function readCurrentProjectRef(router: AnyRouter): ScopedProjectRef | null {

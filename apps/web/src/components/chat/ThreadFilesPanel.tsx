@@ -1,13 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationOperateScope, type EnvironmentId } from "@t3tools/contracts";
-import type { ScopedThreadRef } from "@t3tools/contracts";
 import { namedClipboardTarget, writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { isHostPath } from "@t3tools/shared/path";
-import { AsyncResult } from "effect/reactivity";
 import { CopyIcon, ExternalLinkIcon, FolderSearchIcon, MoreHorizontalIcon } from "lucide-react";
 import { memo } from "react";
 
@@ -37,6 +34,10 @@ import {
   type ThreadMadeFile,
   type ThreadMadeFileChange,
 } from "./threadMadeFiles.logic";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 const METADATA_BATCH_LIMIT = 64;
 const CHANGE_LABELS: Record<ThreadMadeFileChange, string> = {

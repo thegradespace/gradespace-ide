@@ -1,4 +1,4 @@
-import type { CodeReviewFinding } from "@t3tools/contracts";
+import type { CodeReviewFinding } from "@t3tools/contracts/review";
 
 function oneLine(value: string): string {
   return value.replace(/\s+/gu, " ").trim();

@@ -4,7 +4,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
 import { ArchiveIcon, ArchiveRestoreIcon, ChevronDown, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -35,6 +34,7 @@ import {
   type StudioSetSummary,
   withStudioArchived,
 } from "./studioManifest";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 /** Past this many sets the list gets a search box. */
 const SEARCH_FROM = 6;

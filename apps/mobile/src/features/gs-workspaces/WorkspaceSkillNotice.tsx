@@ -1,7 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { workspaceSkillNotice } from "@t3tools/client-runtime/workspaces";
-import type { EnvironmentId } from "@t3tools/contracts";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -12,6 +11,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListPillButton } from "./MailHome";
 import { seedNewTaskDraft, useWorkspacePreferences } from "./workspacePreferences";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 /** "<skill> isn't installed on <environment>." with Install and Switch, above a new chat. */
 export function WorkspaceSkillNotice(props: {

@@ -1,5 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { QuickAction, QuickActionRunIn, ScopedProjectRef } from "@t3tools/contracts";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { PlusIcon, ZapIcon } from "lucide-react";
 import { useEffect, useId, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -46,6 +45,8 @@ import {
   useQuickActionsStore,
 } from "./quickActionsStore";
 import { runQuickAction, runQuickActionPrompt } from "./runQuickAction";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { QuickAction, QuickActionRunIn } from "@t3tools/contracts/settings";
 
 const RUN_IN_LABELS: Record<QuickActionRunIn, string> = {
   "new-chat": "new chat",

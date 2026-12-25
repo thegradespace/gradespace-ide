@@ -1,8 +1,8 @@
 import {
   ServerNpmReleaseError,
+  ServerNpmReleaseInput,
   type ServerNpmRelease,
-  type ServerNpmReleaseInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

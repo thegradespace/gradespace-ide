@@ -1,4 +1,3 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
 
@@ -22,6 +21,8 @@ import {
   type WorkspaceSeedSettings,
   workspaceSeedPrompt,
 } from "./workspaces.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 const ACTIVE_WORKSPACE_STORAGE_KEY = "t3code:active-workspace:v1";
 

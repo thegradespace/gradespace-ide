@@ -1,9 +1,8 @@
 import type {
   EmailConnectionState,
   EmailConnectionsReport,
-  ProviderDriverKind,
-  ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/emailConnections";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 /** Providers whose agent can reach email through its own connectors. */
 const EMAIL_DRIVER_LABELS: Readonly<Record<string, string>> = {

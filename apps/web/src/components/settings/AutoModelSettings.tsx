@@ -1,12 +1,3 @@
-import {
-  AUTO_MODEL_LEVELS,
-  type AutoModelInstanceLevels,
-  type AutoModelLevel,
-  type AutoModelLevelSelection,
-  type AutoModelLevels,
-  type ProviderInstanceId,
-  type UnifiedSettings,
-} from "@t3tools/contracts";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
@@ -23,6 +14,15 @@ import {
   SettingResetButton,
   SettingsRow,
 } from "./settingsLayout";
+import {
+  AUTO_MODEL_LEVELS,
+  type AutoModelInstanceLevels,
+  type AutoModelLevel,
+  type AutoModelLevelSelection,
+  type AutoModelLevels,
+} from "@t3tools/contracts/autoModel";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { UnifiedSettings } from "@t3tools/contracts/settings";
 
 const LEVEL_TITLES = {
   light: msg("Auto: light"),

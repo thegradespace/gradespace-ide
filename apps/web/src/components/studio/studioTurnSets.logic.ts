@@ -1,8 +1,8 @@
 import { studioSetsNamedInCommands } from "@t3tools/client-runtime/studio";
-import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
 
 import { collectThreadMadeFiles } from "../chat/threadMadeFiles.logic";
 import { STUDIO_ROOT } from "./studioManifest";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 
 export interface StudioTurnSet {
   /** Workspace-relative, as Studio lists it. */

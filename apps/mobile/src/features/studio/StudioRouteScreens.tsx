@@ -14,13 +14,6 @@ import {
   withStudioPicked,
   withStudioPickLine,
 } from "@t3tools/client-runtime/studio";
-import {
-  EnvironmentId,
-  type ProjectListEntriesResult,
-  type ProjectReadFileResult,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
 import { useRef, useState } from "react";
 // oxlint-disable-next-line no-restricted-imports -- A paged horizontal carousel of a few options; LegendList is for long virtualized lists.
 import { FlatList, Image, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
@@ -44,6 +37,9 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { getComposerDraftSnapshot, setComposerDraftText } from "../../state/use-composer-drafts";
 import { useThreadCwd } from "../../state/use-selected-thread-worktree";
 import { useWorkspaceFileAssetUrlState } from "../files/workspaceFileAssetUrl";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProjectListEntriesResult, ProjectReadFileResult } from "@t3tools/contracts/project";
 
 type ThreadStudioRouteProps = StaticScreenProps<{
   readonly environmentId: string;

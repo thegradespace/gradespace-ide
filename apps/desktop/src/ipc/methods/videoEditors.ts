@@ -1,9 +1,4 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Launches a GUI editor detached; it must outlive this request.
-import {
-  DesktopOpenInVideoEditorRequest,
-  DesktopOpenInVideoEditorResult,
-  DesktopVideoEditor,
-} from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -24,6 +19,11 @@ import {
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 import type { DesktopIpcInvokeEvent } from "../DesktopIpc.ts";
+import {
+  DesktopOpenInVideoEditorRequest,
+  DesktopOpenInVideoEditorResult,
+  DesktopVideoEditor,
+} from "@t3tools/contracts/ipc";
 
 class VideoEditorRequestError extends Schema.TaggedError<VideoEditorRequestError>()(
   "VideoEditorRequestError",

@@ -1,13 +1,12 @@
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ProjectReadFileResult } from "@t3tools/contracts";
-
 import {
   pickProjectFileRead,
   resolveProjectFileName,
   T3ProjectFileFromJson,
 } from "./t3ProjectFile.ts";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 
 const decodeJson = Schema.decodeUnknownSync(T3ProjectFileFromJson);
 

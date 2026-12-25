@@ -1,4 +1,3 @@
-import type { EnvironmentId } from "@t3tools/contracts";
 import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
 import { useEffect, useSyncExternalStore } from "react";
 
@@ -10,6 +9,7 @@ import type { StudioCheckIssue } from "./studioChecks";
 import { checkStudioHtml, type StudioCheckFiles } from "./studioChecksFrame";
 import { type StudioVariant, studioVariantKind } from "./studioManifest";
 import { contentRevision, type StudioContext } from "./StudioVariantPreview";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 export type StudioCheckState =
   | { readonly status: "pending" }

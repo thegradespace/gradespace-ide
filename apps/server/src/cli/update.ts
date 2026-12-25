@@ -4,7 +4,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { Argument, Command } from "effect/cli";
+import * as Argument from "effect/cli/Argument";
+import * as Command from "effect/cli/Command";
 
 import {
   findPosixLaunchers,
@@ -15,6 +16,7 @@ import {
   windowsShimTarget,
   writePosixLauncher,
 } from "../cloud/pinnedRuntime.ts";
+import { followLauncherSymlinks } from "./invocation.ts";
 
 export class CliUpdateError extends Schema.TaggedError<CliUpdateError>()("CliUpdateError", {
   reason: Schema.String,
@@ -83,8 +85,12 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
     return Option.fromNullishOr(repointed[0]);
   }
 
-  // argv0 names the runtime, not the script that ran it, so repoint every one that runs it.
-  const launchers = yield* findPosixLaunchers({ launchedAs: input.launchedAs, versionsDir });
+  // Keep outer aliases intact. A legacy launcher is the link that points into runtime/versions.
+  const legacy = yield* followLauncherSymlinks(input.launchedAs);
+  const launchers = yield* findPosixLaunchers({
+    launchedAs: legacy?.launcher ?? input.launchedAs,
+    versionsDir,
+  });
   for (const launcher of launchers) {
     yield* remember(launcher);
     yield* writePosixLauncher({

@@ -5,10 +5,10 @@ import {
   GS_PROJECT_FILE_NAME,
   PROJECT_FILE_NAMES,
   type ProjectFileName,
-  type ProjectReadFileResult,
   T3ProjectFile,
   PROJECT_FILE_SCHEMA_URL,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/t3ProjectFile";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 
 import { fromLenientJson } from "./schemaJson.ts";
 

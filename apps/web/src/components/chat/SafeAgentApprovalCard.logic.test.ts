@@ -1,4 +1,3 @@
-import type { SafeAgentApproval, SafeAgentGrant, SafeAgentSecretsState } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -7,6 +6,11 @@ import {
   safeAgentThreadAnswer,
   safeAgentThreadApprovals,
 } from "./SafeAgentApprovalCard.logic";
+import type {
+  SafeAgentApproval,
+  SafeAgentGrant,
+  SafeAgentSecretsState,
+} from "@t3tools/contracts/safeAgentSecrets";
 
 const approval = (overrides: Partial<SafeAgentApproval>): SafeAgentApproval => ({
   approvalId: "apr_1",

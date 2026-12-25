@@ -5,12 +5,6 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
-import {
-  TextGenerationError,
-  type CodeReviewError,
-  type CodeReviewInput,
-  type CodeReviewResult,
-} from "@t3tools/contracts";
 import { limitSection } from "@t3tools/provider-core/server/textGenerationUtils";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
@@ -20,6 +14,8 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import { normalizeCodeReviewFindings } from "./codeReviewNormalize.ts";
 import * as ReviewService from "./ReviewService.ts";
+import { TextGenerationError } from "@t3tools/contracts/git";
+import type { CodeReviewError, CodeReviewInput, CodeReviewResult } from "@t3tools/contracts/review";
 
 const CODE_REVIEW_PATCH_MAX_CHARS = 100_000;
 

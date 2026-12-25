@@ -1,5 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, StudioShareComment } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { useEffect, useRef, useState } from "react";
 
@@ -8,6 +7,8 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { useServerConfigs } from "~/state/entities";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { StudioShareComment } from "@t3tools/contracts/studioShare";
 
 /** Studio asks the website at most this often, and only while it is open and focused. */
 const STUDIO_CLIENT_COMMENTS_INTERVAL_MS = 60_000;

@@ -6,7 +6,6 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
-import type { SafeAgentSecretsState } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -18,6 +17,7 @@ import * as Stream from "effect/Stream";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as SafeAgentSecrets from "./SafeAgentSecrets.ts";
+import type { SafeAgentSecretsState } from "@t3tools/contracts/safeAgentSecrets";
 
 /**
  * A stand-in for `gsafe agent serve --approver-fd 3`: gsafe 0.2.0 with protocol 1 and a stdin

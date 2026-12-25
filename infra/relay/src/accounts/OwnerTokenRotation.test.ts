@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
 import { isNull } from "drizzle-orm";
+import * as Aead from "effect/crypto/Aead";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -15,6 +16,7 @@ import * as RelayConfiguration from "../Config.ts";
 import * as EnvironmentCredentials from "../environments/EnvironmentCredentials.ts";
 import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as ManagedEndpointAllocations from "../environments/ManagedEndpointAllocations.ts";
+import * as ManagedEndpointConnectorTokens from "../environments/ManagedEndpointConnectorTokens.ts";
 import * as ManagedEndpointProvider from "../environments/ManagedEndpointProvider.ts";
 import * as ManagedTunnelLimits from "../environments/ManagedTunnelLimits.ts";
 import * as CloudflareTunnels from "../node/CloudflareTunnels.ts";
@@ -42,6 +44,7 @@ const configWith = (auth: RelayConfiguration.RelayAuthSettings) =>
     apns: null,
     auth,
     apnsDeliveryJobSigningSecret: Redacted.make("job-secret"),
+    managedEndpointConnectorTokenKey: Redacted.make("connector-token-key"),
     cloudMintPrivateKey: Redacted.make("cloud-private-key"),
     cloudMintPublicKey: "cloud-public-key",
     managedEndpointBaseDomain: "example.test",
@@ -97,6 +100,7 @@ const setUp = Effect.fn("test.setUp")(function* (options?: { readonly cloudflare
           EnvironmentLinks.layer,
           EnvironmentCredentials.layer,
           ManagedEndpointAllocations.layer,
+          ManagedEndpointConnectorTokens.layer,
           // Limits only gate new tunnels, and the real ones ask T3 Chat.
           Layer.succeed(
             ManagedTunnelLimits.ManagedTunnelLimits,
@@ -112,7 +116,11 @@ const setUp = Effect.fn("test.setUp")(function* (options?: { readonly cloudflare
       Layer.provideMerge(pglite.layer),
       Layer.provideMerge(RelayConfiguration.layer(config)),
       Layer.provide(layerCloudflareApi),
-      Layer.provide(Layer.merge(Digest.layerWebCrypto, SecureRandom.layerWebCrypto)),
+      Layer.provide(
+        Layer.mergeAll(Aead.layerWebCrypto, Digest.layerWebCrypto).pipe(
+          Layer.provideMerge(SecureRandom.layerWebCrypto),
+        ),
+      ),
     );
   const layer = layerFor(ownerConfig(FIRST_TOKEN));
 

@@ -1,4 +1,3 @@
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
 import { memo } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
@@ -6,6 +5,8 @@ import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSym
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 
 export const ThreadListDeviceHeader = memo(function ThreadListDeviceHeader(props: {
   readonly environmentId: EnvironmentId;

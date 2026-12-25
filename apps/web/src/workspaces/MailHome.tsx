@@ -11,14 +11,6 @@ import {
   type MailQuickJob,
   preferredEmailProvider,
 } from "@t3tools/client-runtime/mailHome";
-import type {
-  EmailConnectionsReport,
-  EnvironmentId,
-  ProviderInstanceId,
-  ScopedThreadRef,
-  ServerProvider,
-} from "@t3tools/contracts";
-import type { ProviderDriverKind } from "@t3tools/contracts";
 import {
   CalendarClockIcon,
   InboxIcon,
@@ -51,6 +43,11 @@ import {
   isWorkspaceSeedPrompt,
   resolveThreadWorkspace,
 } from "./workspaces.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EmailConnectionsReport } from "@t3tools/contracts/emailConnections";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 const JOB_ICONS: Record<MailQuickJob["id"], typeof InboxIcon> = {
   triage: InboxIcon,

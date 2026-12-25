@@ -6,6 +6,7 @@ import * as PgDrizzle from "drizzle-orm/effect-postgres";
 import { migrate } from "drizzle-orm/effect-postgres/migrator";
 import * as ByteSize from "effect/ByteSize";
 import * as Cause from "effect/Cause";
+import * as Aead from "effect/crypto/Aead";
 import * as Digest from "effect/crypto/Digest";
 import * as Mac from "effect/crypto/Mac";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -41,6 +42,7 @@ import * as FcmDeliveries from "../agentActivity/FcmDeliveries.ts";
 import * as FcmDeliveryQueueSender from "../agentActivity/FcmDeliveryQueueSender.ts";
 import * as LiveActivities from "../agentActivity/LiveActivities.ts";
 import * as MobileRegistrations from "../agentActivity/MobileRegistrations.ts";
+import * as ClerkHttpClient from "../auth/ClerkHttpClient.ts";
 import * as CloudMintSigner from "../auth/CloudMintSigner.ts";
 import * as DpopProofs from "../auth/DpopProofs.ts";
 import * as RelayTokens from "../auth/RelayTokens.ts";
@@ -54,6 +56,7 @@ import * as EnvironmentLinker from "../environments/EnvironmentLinker.ts";
 import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as EnvironmentPublishSignatures from "../environments/EnvironmentPublishSignatures.ts";
 import * as ManagedEndpointAllocations from "../environments/ManagedEndpointAllocations.ts";
+import * as ManagedEndpointConnectorTokens from "../environments/ManagedEndpointConnectorTokens.ts";
 import * as ManagedEndpointProvider from "../environments/ManagedEndpointProvider.ts";
 import * as ManagedTunnelLimits from "../environments/ManagedTunnelLimits.ts";
 import * as HeldHooks from "../hooks/HeldHooks.ts";
@@ -84,6 +87,7 @@ const MAINTENANCE_INTERVAL = "5 minutes";
 const MAX_REQUEST_BODY = ByteSize.mebibytes(1);
 
 const layerCrypto = Layer.mergeAll(
+  Aead.layerWebCrypto,
   Digest.layerWebCrypto,
   Mac.layerWebCrypto,
   Signature.layerWebCrypto,
@@ -204,7 +208,7 @@ const layerPersistence = (options: NodeRelayOptions) =>
     Layer.provideMerge(
       RelayDb.RelayTransactions.layer.pipe(Layer.provideMerge(layerDatabase(options))),
     ),
-    Layer.provideMerge(IdentityProvider.layerClerk),
+    Layer.provideMerge(IdentityProvider.layerClerk.pipe(Layer.provide(ClerkHttpClient.layer))),
     Layer.provideMerge(Layer.succeed(RelayConfiguration.RelayConfiguration, options.configuration)),
     Layer.provideMerge(layerCrypto),
     // APNs only speaks HTTP/2, which undici negotiates when asked to.
@@ -266,6 +270,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
         CloudflareApiPause.layer,
         EnvironmentLinks.layer,
         ManagedEndpointAllocations.layer,
+        ManagedEndpointConnectorTokens.layer,
         ManagedTunnelLimits.layer,
       ),
     ),

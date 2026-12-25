@@ -1,16 +1,13 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { it } from "@effect/vitest";
-import {
-  AuthOrchestrationOperateScope,
-  AuthPreviewOperateScope,
-  PreviewTabId,
-  ThreadId,
-} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { expect } from "vite-plus/test";
 
 import type * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { handOverPreviewTab } from "./PreviewHandOver.ts";
+import { AuthOrchestrationOperateScope, AuthPreviewOperateScope } from "@t3tools/contracts/auth";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PreviewTabId } from "@t3tools/contracts/preview";
 
 type Threads = Parameters<typeof handOverPreviewTab>[1];
 

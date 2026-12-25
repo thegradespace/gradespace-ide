@@ -8,14 +8,15 @@
 import {
   CommandId,
   type ProjectId,
-  type PullRequestListCursors,
-  type PullRequestListEntry,
-  type ScheduledTask,
-  type ScheduledTaskEvent,
   ScheduledTaskId,
   type ThreadId,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import {
+  type PullRequestListCursors,
+  type PullRequestListEntry,
+} from "@t3tools/contracts/pullRequest";
+import { type ScheduledTask, type ScheduledTaskEvent } from "@t3tools/contracts/scheduledTask";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { routineSpan } from "@t3tools/shared/observability";

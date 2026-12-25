@@ -7,12 +7,6 @@ import {
   reviewerStyle,
   type PresentationStyle,
 } from "@t3tools/client-runtime/workspaces";
-import type {
-  EnvironmentId,
-  PresentationStyleChoice,
-  ReviewerStyleId,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
 import { ChevronDownIcon, FileTextIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -33,6 +27,9 @@ import { cn } from "../lib/utils";
 import { updateWorkspaceSeedSettings, useThreadWorkspaces } from "./workspaceStore";
 import { WorkspaceSkillNotice } from "./WorkspaceSkillNotice";
 import { resolveThreadWorkspace, type WorkspaceSeedSettings } from "./workspaces.logic";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PresentationStyleChoice, ReviewerStyleId } from "@t3tools/contracts/settings";
 
 const MANUSCRIPT_ACCEPT = ".md,.markdown,.docx,.pdf,.txt";
 

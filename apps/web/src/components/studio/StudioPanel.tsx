@@ -1,4 +1,3 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { ArrowLeft, Check, DownloadIcon, PencilLine, RefreshCw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -62,6 +61,8 @@ import { useStudioSetSummaries } from "./studioSetSummaries";
 import { type StudioContext, showToast, StudioVariantPreview } from "./StudioVariantPreview";
 import { STUDIO_PAGE_WIDTH, type StudioWidthMode } from "./studioZoom";
 import { type StudioClientComments, useStudioClientComments } from "./useStudioClientComments";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 function ScaledThumbnail(props: { readonly fit: boolean; readonly children: React.ReactNode }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);

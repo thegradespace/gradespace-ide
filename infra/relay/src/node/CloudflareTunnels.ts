@@ -3,7 +3,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Base64 from "effect/encoding/Base64";
-import { identity } from "effect/Function";
+import * as Function from "effect/Function";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
@@ -235,7 +235,9 @@ export const makeCloudflareApi = (
       acceptJson: true,
       ...(options?.urlParams === undefined ? {} : { urlParams: options.urlParams }),
     }).pipe(
-      options?.body === undefined ? identity : HttpClientRequest.bodyJsonUnsafe(options.body),
+      options?.body === undefined
+        ? Function.identity
+        : HttpClientRequest.bodyJsonUnsafe(options.body),
       HttpClientRequest.bearerToken(Redacted.value(settings.apiToken)),
       client.execute,
       Effect.timeout(options?.timeout ?? DEFAULT_TIMEOUT),

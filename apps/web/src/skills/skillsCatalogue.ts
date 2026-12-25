@@ -1,4 +1,4 @@
-import type { SkillPackShowcase, SkillPackSkillStatus } from "@t3tools/contracts";
+import type { SkillPackShowcase, SkillPackSkillStatus } from "@t3tools/contracts/skillPacks";
 
 /** Skills in a pack without catalogue details, or installed but no longer in the pack. */
 export const OTHER_JOB = "Other";

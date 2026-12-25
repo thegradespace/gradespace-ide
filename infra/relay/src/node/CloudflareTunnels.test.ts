@@ -10,6 +10,8 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as RelayConfiguration from "../Config.ts";
 import * as ManagedEndpointAllocations from "../environments/ManagedEndpointAllocations.ts";
+import * as ManagedEndpointConnectorTokens from "../environments/ManagedEndpointConnectorTokens.ts";
+import { layerWebcrypto } from "../runtime.ts";
 import * as ManagedEndpointProvider from "../environments/ManagedEndpointProvider.ts";
 import * as ManagedEndpointReaper from "../environments/ManagedEndpointReaper.ts";
 import * as ManagedTunnelLimits from "../environments/ManagedTunnelLimits.ts";
@@ -33,6 +35,7 @@ const config = RelayConfiguration.RelayConfiguration.of({
   apns: null,
   auth: { mode: "owner", ownerToken: Redacted.make("o".repeat(32)), ownerUserId: "owner" },
   apnsDeliveryJobSigningSecret: Redacted.make("job-secret"),
+  managedEndpointConnectorTokenKey: Redacted.make("connector-token-key"),
   cloudMintPrivateKey: Redacted.make("cloud-private-key"),
   cloudMintPublicKey: "cloud-public-key",
   managedEndpointBaseDomain: settings.baseDomain,
@@ -215,6 +218,7 @@ function memoryAllocations() {
           dnsRecordId: null,
           readyAt: null,
           origin: null,
+          connectorToken: null,
           updatedAt: "now",
           generation: 0,
           tunnelReleasedAt: null,
@@ -239,6 +243,12 @@ function memoryAllocations() {
         if (!matches(input)) return false;
         bump(input, { readyAt: "1970-01-01T00:00:00.000Z", origin: input.origin });
         return true;
+      }),
+    recordConnectorToken: (input) =>
+      Effect.sync(() => {
+        const row = rows.get(key(input));
+        if (row === undefined || !matches(input) || row.tunnelReleasedAt !== null) return;
+        rows.set(key(input), { ...row, connectorToken: input.connectorToken });
       }),
     enableRecovery: (input) =>
       Effect.sync(() => {
@@ -283,6 +293,12 @@ function harness(options?: { readonly rateLimited?: boolean }) {
     Layer.provide(Layer.succeed(HttpClient.HttpClient, cloudflare.client)),
     Layer.provide(
       Layer.succeed(ManagedEndpointAllocations.ManagedEndpointAllocations, allocations.service),
+    ),
+    Layer.provide(
+      ManagedEndpointConnectorTokens.layer.pipe(
+        Layer.provide(RelayConfiguration.layer(config)),
+        Layer.provide(layerWebcrypto),
+      ),
     ),
     Layer.provide(Layer.succeed(ManagedTunnelLimits.ManagedTunnelLimits, unlimited)),
   );

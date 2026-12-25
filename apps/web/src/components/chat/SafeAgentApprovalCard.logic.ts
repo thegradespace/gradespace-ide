@@ -1,3 +1,4 @@
+import { msg } from "gt-react";
 import type {
   SafeAgentApproval,
   SafeAgentApprovalState,
@@ -5,8 +6,7 @@ import type {
   SafeAgentGrant,
   SafeAgentGrantEndReason,
   SafeAgentSecretsState,
-} from "@t3tools/contracts";
-import { msg } from "gt-react";
+} from "@t3tools/contracts/safeAgentSecrets";
 
 /** Answered cards stay in the thread for their result; older ones drop off. */
 const ANSWERED_CARDS_SHOWN = 3;

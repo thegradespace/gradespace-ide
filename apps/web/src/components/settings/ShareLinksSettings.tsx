@@ -4,7 +4,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { StudioShareEntry } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { useState } from "react";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -30,6 +29,7 @@ import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { settingsScopeEnvironmentLabel } from "./settingsScopeAxis";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
+import type { StudioShareEntry } from "@t3tools/contracts/studioShare";
 
 type ScopedEnvironment = ReturnType<typeof useSettingsScope>["connectedEnvironments"][number];
 

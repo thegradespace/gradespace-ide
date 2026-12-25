@@ -1,7 +1,7 @@
-import type { MessageDevice } from "@t3tools/contracts";
 import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 
 import { currentClientMetadata, readAnalyticsDeviceId } from "./platform";
+import type { MessageDevice } from "@t3tools/contracts/messageDevice";
 
 let thisDevice: MessageDevice | null | undefined;
 

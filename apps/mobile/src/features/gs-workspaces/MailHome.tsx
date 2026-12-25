@@ -11,13 +11,6 @@ import {
   type MailQuickJob,
 } from "@t3tools/client-runtime/mailHome";
 import { isSkillInstalled } from "@t3tools/client-runtime/workspaces";
-import type {
-  EmailConnectionsReport,
-  EnvironmentId,
-  ProviderDriverKind,
-  ServerProvider,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
 import { type ReactNode, useState } from "react";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 
@@ -29,6 +22,11 @@ import { useServerConfigs } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { useStickyComposerModelSelection } from "../../state/use-composer-drafts";
 import { requestNewTaskSeed } from "./workspacePreferences";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EmailConnectionsReport } from "@t3tools/contracts/emailConnections";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 const STATE_PRESENTATION = {
   connected: { dot: "bg-adaptive-emerald-600-400", label: "Connected" },

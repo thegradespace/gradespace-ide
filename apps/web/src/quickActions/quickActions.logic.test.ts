@@ -1,4 +1,3 @@
-import { defaultQuickActionsFor } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -7,6 +6,7 @@ import {
   findQuickActionForEvent,
   isReservedQuickActionShortcut,
 } from "./quickActions.logic";
+import { defaultQuickActionsFor } from "@t3tools/contracts/settings";
 
 const base = { opening: "$gs-improve", folder: "/work/app", focus: "" };
 

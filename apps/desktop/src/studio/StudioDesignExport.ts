@@ -1,8 +1,8 @@
-import type { DesktopStudioExportRequest } from "@t3tools/contracts";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Electron from "electron";
+import type { DesktopStudioExportRequest } from "@t3tools/contracts/ipc";
 
 export class StudioDesignExportError extends Schema.TaggedError<StudioDesignExportError>()(
   "StudioDesignExportError",

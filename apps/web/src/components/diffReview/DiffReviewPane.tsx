@@ -1,4 +1,3 @@
-import type { CodeReviewFinding, CodeReviewFindingKind } from "@t3tools/contracts";
 import { T, useGT, plural, part } from "gt-react";
 import { XIcon } from "lucide-react";
 
@@ -9,6 +8,7 @@ import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Spinner } from "../ui/spinner";
 import { type DiffReviewEntry, useDiffReviewStore } from "./diffReviewStore";
+import type { CodeReviewFinding, CodeReviewFindingKind } from "@t3tools/contracts/review";
 
 const KIND_VARIANT = {
   bug: "error",

@@ -1,8 +1,9 @@
-import { MessageId, type MessageDevice } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { ChatMessage } from "../../types";
 import { replyDevicesByRowId, shortDeviceName } from "./messageDevice.logic";
+import { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { MessageDevice } from "@t3tools/contracts/messageDevice";
 
 const air: MessageDevice = { id: "air", name: "MacBook Air", kind: "desktop" };
 const phone: MessageDevice = { id: "phone", name: "iPhone", kind: "mobile" };

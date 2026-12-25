@@ -1,10 +1,3 @@
-import type {
-  KeybindingCommand,
-  KeybindingShortcut,
-  QuickAction,
-  QuickActionRunIn,
-  ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
 import {
   matchesKeybindingShortcut,
   parseKeybindingShortcut,
@@ -12,6 +5,12 @@ import {
 } from "@t3tools/shared/keybindings";
 
 import { formatShortcutLabel, shortcutConflictKey } from "../keybindings";
+import type {
+  KeybindingCommand,
+  KeybindingShortcut,
+  ResolvedKeybindingsConfig,
+} from "@t3tools/contracts/keybindings";
+import type { QuickAction, QuickActionRunIn } from "@t3tools/contracts/settings";
 
 export const IMPROVE_STEPS = [
   {

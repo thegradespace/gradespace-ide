@@ -3,7 +3,9 @@ import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as CliError from "effect/cli/CliError";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import { type CloudAuthMode, relayUrlConfig } from "../cloud/publicConfig.ts";
 import * as ServerConfig from "../config.ts";

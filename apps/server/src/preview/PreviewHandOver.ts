@@ -1,15 +1,11 @@
-import {
-  AuthOrchestrationOperateScope,
-  type AuthEnvironmentScope,
-  CommandId,
-  MessageId,
-  type PreviewHandOverInput,
-} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import type * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import type * as ServerBrowser from "./ServerBrowser.ts";
+import { AuthOrchestrationOperateScope, type AuthEnvironmentScope } from "@t3tools/contracts/auth";
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { PreviewHandOverInput } from "@t3tools/contracts/preview";
 
 const hostOf = (url: string | null) => {
   const host = url === null ? "" : (URL.parse(url)?.host ?? "");

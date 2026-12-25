@@ -1,3 +1,15 @@
+import * as Clock from "effect/Clock";
+import * as Config from "effect/Config";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
+
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as WorkspaceFileSystem from "../workspace/WorkspaceFileSystem.ts";
 import {
   STUDIO_SHARE_DEFAULT_BASE_URL,
   STUDIO_SHARE_FILE_PATTERN,
@@ -9,20 +21,10 @@ import {
   type StudioShareEntry,
   type StudioShareList,
   type StudioShareStatus,
-} from "@t3tools/contracts";
-import * as Clock from "effect/Clock";
-import * as Config from "effect/Config";
-import * as Context from "effect/Context";
-import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
-import * as Path from "effect/Path";
-import * as Schema from "effect/Schema";
-import { HttpClient, HttpClientRequest, type HttpClientResponse } from "effect/http";
-
-import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
-import * as ServerSettings from "../serverSettings.ts";
-import * as WorkspaceFileSystem from "../workspace/WorkspaceFileSystem.ts";
+} from "@t3tools/contracts/studioShare";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 const TOKEN_SECRET_NAME = "studio-share-token";
 const REQUEST_TIMEOUT = "30 seconds";
