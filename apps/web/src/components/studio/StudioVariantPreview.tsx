@@ -180,7 +180,7 @@ function StudioText(props: StudioContext & { readonly relativePath: string }) {
     );
   }
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+    <div className="min-h-0 flex-1 overflow-y-auto p-4 text-left">
       {markdownPieces(file.data.contents, math).map((piece, index) => (
         <FileMarkdownPreview
           // oxlint-disable-next-line react/no-array-index-key -- pieces are positional
