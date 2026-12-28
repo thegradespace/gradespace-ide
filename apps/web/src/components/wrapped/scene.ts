@@ -14,12 +14,12 @@ export interface Mark {
   }>;
 }
 
-/* The T sits on y=93 and is 56 tall; the 3 overshoots that box slightly, as a round glyph should. */
+/* The Gradespace mark: 49.8132 wide and as tall as the view box. */
 export const T3_MARK: Mark = {
   x: 15.5309,
   y: 37,
-  w: 94.3941,
-  h: 56,
+  w: 49.8132,
+  h: 56.96,
   paths: [{ d: T3_WORDMARK_PATH }],
 };
 
