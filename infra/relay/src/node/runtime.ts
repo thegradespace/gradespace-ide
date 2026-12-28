@@ -66,6 +66,7 @@ import * as HostRequests from "../environments/HostRequests.ts";
 import * as RelayHttpApi from "../http/Api.ts";
 import { RELAY_HTTP_ROUTER_CONFIG, traceRelayHttpRequestWith } from "../http/Api.ts";
 import * as MobileTelemetry from "../mobileTelemetry/MobileTelemetry.ts";
+import * as SharedCache from "../SharedCache.ts";
 import * as T3ChatAccounts from "../t3chat/T3ChatAccounts.ts";
 import * as WebCrypto from "../WebCrypto.ts";
 import * as CloudflareTunnels from "./CloudflareTunnels.ts";
@@ -201,6 +202,27 @@ const layerPublishRateLimiterOff = Layer.succeed(
   },
 );
 
+// Also a Cloudflare binding in the Worker; the only clients here are the owner's own devices.
+const layerConnectProofRateLimiterOff = Layer.succeed(
+  EnvironmentConnector.ConnectProofRateLimiter,
+  {
+    allow: Effect.fn("ConnectProofRateLimiter.allow")(function () {
+      return Effect.succeed(true);
+    }),
+  },
+);
+
+// Only host requests read it, and this relay refuses those. Every read is a miss, which callers
+// already handle by asking Postgres.
+const layerSharedCacheOff = Layer.succeed(SharedCache.SharedCache, {
+  get: Effect.fn("SharedCache.get")(function () {
+    return Effect.undefined;
+  }),
+  put: Effect.fn("SharedCache.put")(function () {
+    return Effect.void;
+  }),
+});
+
 const layerPersistence = (options: NodeRelayOptions) =>
   Layer.mergeAll(LiveActivities.layer, T3ChatAccounts.layer).pipe(
     Layer.provideMerge(DeliveryAttempts.layer),
@@ -274,6 +296,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
         ManagedTunnelLimits.layer,
       ),
     ),
+    Layer.provideMerge(Layer.mergeAll(layerConnectProofRateLimiterOff, layerSharedCacheOff)),
     Layer.provideMerge(layerPersistence(options)),
   );
 

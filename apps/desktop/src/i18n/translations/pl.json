@@ -1,6 +1,6 @@
 {
   "8bcded579726d3bd": "Nie udało się uruchomić Gradespace IDE",
-  "5ed369d829341c89": "This GS home is unavailable",
+  "5ed369d829341c89": "Ten katalog domowy GS jest niedostępny",
   "a296e790f9a214aa": ["Przełączyć na ", ["requestedApp"], "?"],
   "0ce4afa127b42905": ["Przełączenie zamknie ", ["runningApp"], ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."],
   "ca6445ddae9080f7": ["Przełącz na ", ["requestedApp"]],
@@ -136,6 +136,7 @@
   "ed6261c81e85b1be": "Ukryj pozostałe",
   "683ee862a8f20cb3": "Pokaż wszystkie",
   "3b81d07d6c446645": ["Zakończ ", ["appName"]],
+  "e7526290d42a763c": ["Otwórz ", ["appName"]],
   "0d91c5bf1f88e860": "Plik",
   "3d4f5cfdfbc1ee83": "Zamknij narzędzia deweloperskie",
   "2fc9e196cf9b50a6": "Zamknij okno",

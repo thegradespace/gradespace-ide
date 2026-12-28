@@ -6,6 +6,7 @@ import {
   type ServerSelfUpdateProgressEvent,
   type ServerSelfUpdateProgressStage,
   type ServerSelfUpdateResult,
+  type ServerUpdateRefusal,
 } from "@t3tools/contracts/server";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Config from "effect/Config";
@@ -18,6 +19,7 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
+import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClient from "effect/http/HttpClient";
 
 import {
@@ -69,6 +71,18 @@ export class ServerSelfUpdate extends Context.Service<
     ) => Effect.Effect<never, ServerSelfUpdateError>;
   }
 >()("t3/cloud/selfUpdate/ServerSelfUpdate") {}
+
+/** Releases background staging refused until a restart. Clients can offer an older one than the
+ * newest, so each is kept. Client configs carry them. */
+export class RefusedUpdates extends Context.Service<
+  RefusedUpdates,
+  SubscriptionRef.SubscriptionRef<ReadonlyArray<ServerUpdateRefusal>>
+>()("t3/cloud/selfUpdate/RefusedUpdates") {}
+
+export const layerRefusedUpdates = Layer.effect(
+  RefusedUpdates,
+  SubscriptionRef.make<ReadonlyArray<ServerUpdateRefusal>>([]),
+);
 
 /**
  * A server starting from the runtime its launcher settled on means runtimes left by earlier

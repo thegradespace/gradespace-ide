@@ -1,6 +1,6 @@
 {
   "8bcded579726d3bd": "Gradespace IDE kunde inte starta",
-  "5ed369d829341c89": "This GS home is unavailable",
+  "5ed369d829341c89": "Den här GS-hemkatalogen är inte tillgänglig",
   "a296e790f9a214aa": ["Byt till ", ["requestedApp"], "?"],
   "0ce4afa127b42905": ["Vid bytet stängs ", ["runningApp"], ". Kommandon i lokala terminaler stoppas, och agenter som körs kan avbrytas."],
   "ca6445ddae9080f7": ["Byt till ", ["requestedApp"]],
@@ -136,6 +136,7 @@
   "ed6261c81e85b1be": "Göm andra",
   "683ee862a8f20cb3": "Visa alla",
   "3b81d07d6c446645": ["Avsluta ", ["appName"]],
+  "e7526290d42a763c": ["Öppna ", ["appName"]],
   "0d91c5bf1f88e860": "Arkiv",
   "3d4f5cfdfbc1ee83": "Stäng utvecklarverktyg",
   "2fc9e196cf9b50a6": "Stäng fönster",

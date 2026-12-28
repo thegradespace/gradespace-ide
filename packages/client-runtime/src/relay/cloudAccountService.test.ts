@@ -7,7 +7,11 @@ import {
   OWNER_ACCOUNT_ID,
 } from "./ownerCredential.ts";
 
-type Emit = (user: { readonly id: string } | null | undefined, clientId?: string) => void;
+type Emit = (
+  user: { readonly id: string } | null | undefined,
+  clientId?: string,
+  signedInSessions?: ReadonlyArray<unknown>,
+) => void;
 
 function makeSource() {
   let listener: Parameters<CloudAccountSource["addListener"]>[0] | null = null;
@@ -19,8 +23,8 @@ function makeSource() {
       };
     },
   };
-  const emit: Emit = (user, clientId = "client_1") =>
-    listener?.({ user, client: { id: clientId } });
+  const emit: Emit = (user, clientId = "client_1", signedInSessions = []) =>
+    listener?.({ user, client: { id: clientId, signedInSessions } });
   return { source, emit, isSubscribed: () => listener !== null };
 }
 
@@ -139,6 +143,8 @@ describe("createCloudAccountService", () => {
     emit(null, "");
     emit(null, "client_init");
     emit(null, "client_DUMMY_ID");
+    // Back online: the real client, before its session is selected.
+    emit(null, "client_1", [{}]);
     expect(service.getState()).toEqual({ _tag: "Unobserved" });
     expect(log).toEqual([]);
 

@@ -7,7 +7,6 @@ export const EXPORT_STUDIO_DESIGN_CHANNEL = "desktop:export-studio-design";
 export const LIST_VIDEO_EDITORS_CHANNEL = "desktop:list-video-editors";
 export const OPEN_IN_VIDEO_EDITOR_CHANNEL = "desktop:open-in-video-editor";
 export const SET_THEME_CHANNEL = "desktop:set-theme";
-export const CONTEXT_MENU_CHANNEL = "desktop:context-menu";
 export const OPEN_EXTERNAL_CHANNEL = "desktop:open-external";
 export const READ_MEDIA_CHANNEL = "desktop:read-media";
 export const TAKE_WSL_IMAGE_PASTE_CHANNEL = "desktop:take-wsl-image-paste";

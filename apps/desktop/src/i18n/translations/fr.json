@@ -1,6 +1,6 @@
 {
   "8bcded579726d3bd": "Échec du démarrage de Gradespace IDE",
-  "5ed369d829341c89": "This GS home is unavailable",
+  "5ed369d829341c89": "Ce home GS n’est pas disponible",
   "a296e790f9a214aa": ["Passer à ", ["requestedApp"], " ?"],
   "0ce4afa127b42905": ["Le changement fermera ", ["runningApp"], ". Les commandes des terminaux locaux s’arrêteront et les agents en cours d’exécution pourraient être interrompus."],
   "ca6445ddae9080f7": ["Passer à ", ["requestedApp"]],
@@ -136,6 +136,7 @@
   "ed6261c81e85b1be": "Masquer les autres",
   "683ee862a8f20cb3": "Tout afficher",
   "3b81d07d6c446645": ["Quitter ", ["appName"]],
+  "e7526290d42a763c": ["Ouvrir ", ["appName"]],
   "0d91c5bf1f88e860": "Fichier",
   "3d4f5cfdfbc1ee83": "Fermer les outils de développement",
   "2fc9e196cf9b50a6": "Fermer la fenêtre",

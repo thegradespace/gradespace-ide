@@ -1,6 +1,6 @@
 {
   "8bcded579726d3bd": "Gradespace IDE 启动失败",
-  "5ed369d829341c89": "This GS home is unavailable",
+  "5ed369d829341c89": "此 GS 主目录不可用",
   "a296e790f9a214aa": ["切换到 ", ["requestedApp"], "？"],
   "0ce4afa127b42905": ["切换将关闭 ", ["runningApp"], "。本地终端中的命令将停止，正在运行的智能体可能会被中断。"],
   "ca6445ddae9080f7": ["切换到 ", ["requestedApp"]],
@@ -136,6 +136,7 @@
   "ed6261c81e85b1be": "隐藏其他",
   "683ee862a8f20cb3": "全部显示",
   "3b81d07d6c446645": ["退出 ", ["appName"]],
+  "e7526290d42a763c": ["打开 ", ["appName"]],
   "0d91c5bf1f88e860": "文件",
   "3d4f5cfdfbc1ee83": "关闭开发者工具",
   "2fc9e196cf9b50a6": "关闭窗口",

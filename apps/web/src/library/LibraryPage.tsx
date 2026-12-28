@@ -441,7 +441,7 @@ function LibraryCard(props: {
           <Icon aria-hidden className="size-6" />
           {props.selecting ? (
             <span className="absolute top-2 left-2 flex">
-              <CheckboxMark checked={props.selected} variant="contrast" />
+              <CheckboxMark checked={props.selected} />
             </span>
           ) : null}
         </span>
