@@ -533,33 +533,45 @@ async function renderLongFileDiff(context: ReturnType<typeof setup>, path: strin
   };
 }
 
-it("copies every row of a long file after select all inside its diff", async () => {
-  using context = setup("origin/orphan");
-  const diff = await renderLongFileDiff(context, "select-all.sql");
-  await using _screen = diff.screen;
-  await userEvent.click(diff.row(2)!);
-  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
-  expect(await diff.copiedRows()).toEqual(longFileLines);
-});
+// Test files share one system clipboard and run side by side: the onboarding tests copy a
+// sign-in code, which can land between the copy and the paste here.
+const CLIPBOARD_RETRY = { retry: 3 };
 
-it("copies a selection whose first row has scrolled out of the mounted rows", async () => {
-  using context = setup("origin/orphan");
-  const diff = await renderLongFileDiff(context, "scrolled-selection.sql");
-  await using _screen = diff.screen;
-  await userEvent.click(diff.row(1)!);
-  const last = diff.row(20)!;
-  const selected = new Promise((resolve) =>
-    document.addEventListener("selectionchange", resolve, { once: true }),
-  );
-  document.getSelection()!.setBaseAndExtent(diff.row(1)!, 0, last, last.childNodes.length);
-  await selected;
-  diff.scroller.scrollTop = 4000;
-  await vi.waitFor(() => {
-    expect(diff.row(205)).not.toBeNull();
-    expect(diff.row(1)).toBeNull();
-  });
-  expect(await diff.copiedRows()).toEqual(longFileLines.slice(0, 20));
-});
+it(
+  "copies every row of a long file after select all inside its diff",
+  CLIPBOARD_RETRY,
+  async () => {
+    using context = setup("origin/orphan");
+    const diff = await renderLongFileDiff(context, "select-all.sql");
+    await using _screen = diff.screen;
+    await userEvent.click(diff.row(2)!);
+    await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+    expect(await diff.copiedRows()).toEqual(longFileLines);
+  },
+);
+
+it(
+  "copies a selection whose first row has scrolled out of the mounted rows",
+  CLIPBOARD_RETRY,
+  async () => {
+    using context = setup("origin/orphan");
+    const diff = await renderLongFileDiff(context, "scrolled-selection.sql");
+    await using _screen = diff.screen;
+    await userEvent.click(diff.row(1)!);
+    const last = diff.row(20)!;
+    const selected = new Promise((resolve) =>
+      document.addEventListener("selectionchange", resolve, { once: true }),
+    );
+    document.getSelection()!.setBaseAndExtent(diff.row(1)!, 0, last, last.childNodes.length);
+    await selected;
+    diff.scroller.scrollTop = 4000;
+    await vi.waitFor(() => {
+      expect(diff.row(205)).not.toBeNull();
+      expect(diff.row(1)).toBeNull();
+    });
+    expect(await diff.copiedRows()).toEqual(longFileLines.slice(0, 20));
+  },
+);
 
 it("says a turn diff cut off at the server's size limit is incomplete", async () => {
   using context = setup("origin/orphan");
