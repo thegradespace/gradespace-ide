@@ -227,6 +227,7 @@ export const make = Effect.gen(function* () {
             }).displayName,
             execTarget,
             scheme: ElectronProtocol.getDesktopScheme(linux.isDevelopment),
+            linkScheme: ElectronProtocol.getDesktopLinkScheme(linux.isDevelopment),
             ...(iconPath === undefined ? {} : { iconPath }),
           }),
           "utf8",

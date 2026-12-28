@@ -8,7 +8,7 @@ Links **never** auto-send or change your permission mode, branch, or worktree. T
 
 Prompt links point at a hosted web app, and Gradespace IDE does not host one, so the copy
 actions below appear only in builds configured with a hosted app URL. The app also opens
-`t3code://new?prompt=…` links directly.
+`gradespace://new?prompt=…` links directly.
 
 - **From the composer**: Open the command palette and choose **Copy prompt link** (or **Copy prompt link with repo and model** in a project with a recognized source control host).
 - **From a sent message**: Click **Copy prompt link**.

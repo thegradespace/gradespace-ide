@@ -114,6 +114,7 @@ const layerDesktopClerk = (
             listeners.delete(name);
           }),
       ).pipe(Effect.asVoid),
+    setAsDefaultProtocolClient: () => Effect.void,
   } as unknown as ElectronApp.ElectronApp["Service"];
 
   return DesktopClerk.layer.pipe(
@@ -203,6 +204,7 @@ describe("DesktopClerk", () => {
           Effect.sync(() => {
             listeners.set(eventName, listener);
           }),
+        setAsDefaultProtocolClient: () => Effect.void,
       } as unknown as ElectronApp.ElectronApp["Service"];
       const electronWindow = {
         currentMainOrFirst: Effect.succeedSome(window),
@@ -242,6 +244,7 @@ describe("DesktopClerk", () => {
           listeners.set(eventName, listener);
         }),
       relaunch: (options: unknown) => Effect.sync(() => relaunches.push(options)),
+      setAsDefaultProtocolClient: () => Effect.void,
     } as unknown as ElectronApp.ElectronApp["Service"];
     const electronWindow = {
       currentMainOrFirst: Effect.succeedSome({ id: 1 }),
@@ -296,6 +299,7 @@ describe("DesktopClerk", () => {
         Effect.sync(() => {
           listeners.set(name, listener);
         }),
+      setAsDefaultProtocolClient: () => Effect.void,
     } as unknown as ElectronApp.ElectronApp["Service"];
 
     return Effect.gen(function* () {
@@ -380,6 +384,7 @@ describe("DesktopClerk", () => {
       whenReady: Effect.void,
       on: (name: string, listener: (...args: unknown[]) => void) =>
         Effect.sync(() => void listeners.set(name, listener)),
+      setAsDefaultProtocolClient: () => Effect.void,
     } as unknown as ElectronApp.ElectronApp["Service"];
     const electronDialog = {
       showMessageBox: (options: Electron.MessageBoxOptions, owner?: unknown) =>
@@ -474,6 +479,7 @@ it.effect(
         Effect.sync(() => {
           listeners.set(name, listener);
         }),
+      setAsDefaultProtocolClient: () => Effect.void,
     } as unknown as ElectronApp.ElectronApp["Service"];
     const electronWindow = {
       currentMainOrFirst: Effect.succeedSome(window),
@@ -566,6 +572,7 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
           Effect.sync(() => {
             listeners.set(name, listener);
           }),
+        setAsDefaultProtocolClient: () => Effect.void,
       } as unknown as ElectronApp.ElectronApp["Service"];
       yield* Effect.gen(function* () {
         const clerk = yield* DesktopClerk.DesktopClerk;
@@ -609,6 +616,7 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
         Effect.sync(() => {
           listeners.set(name, listener);
         }),
+      setAsDefaultProtocolClient: () => Effect.void,
     } as unknown as ElectronApp.ElectronApp["Service"];
     const received: Array<string> = [];
     const pairLink = "t3code://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";

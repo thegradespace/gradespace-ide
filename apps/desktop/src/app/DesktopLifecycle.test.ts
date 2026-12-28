@@ -49,6 +49,7 @@ function layerElectronApp(
     setName: () => Effect.void,
     setAboutPanelOptions: () => Effect.void,
     setAppUserModelId: () => Effect.void,
+    setAsDefaultProtocolClient: () => Effect.void,
     getAppMetrics: Effect.succeed([]),
     setDockIcon: () => Effect.void,
     appendCommandLineSwitch: () => Effect.void,

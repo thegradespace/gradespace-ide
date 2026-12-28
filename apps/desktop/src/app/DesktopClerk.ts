@@ -204,6 +204,10 @@ export const make = Effect.gen(function* () {
           }),
       }).pipe(Effect.orDie),
   );
+  // The Clerk bridge claims the window's own scheme. Gradespace's printed links use another.
+  yield* electronApp.setAsDefaultProtocolClient(
+    ElectronProtocol.getDesktopLinkScheme(environment.isDevelopment),
+  );
 
   return DesktopClerk.of({
     configure: Effect.fn("desktop.clerk.configure")(function* (options) {

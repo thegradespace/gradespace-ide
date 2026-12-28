@@ -19,6 +19,14 @@ export const DESKTOP_HOST = "app";
 const DESKTOP_PRODUCTION_SCHEME = "t3code";
 const DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
 
+/**
+ * The scheme of the links Gradespace prints (`gradespace://pair`, `gradespace://new`). The window
+ * keeps upstream's `t3code` origin, which holds each person's saved state.
+ */
+export function getDesktopLinkScheme(isDevelopment: boolean): string {
+  return isDevelopment ? "gradespace-dev" : "gradespace";
+}
+
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;
 }

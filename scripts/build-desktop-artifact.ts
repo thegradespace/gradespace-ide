@@ -3088,7 +3088,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       protocols: [
         {
           name: "Gradespace IDE",
-          schemes: ["t3code", "t3code-dev"],
+          schemes: ["t3code", "t3code-dev", "gradespace", "gradespace-dev"],
         },
         {
           name: "Web site URL",
@@ -3145,7 +3145,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       protocols: [
         {
           name: "Gradespace IDE",
-          schemes: ["t3code", "t3code-dev"],
+          schemes: ["t3code", "t3code-dev", "gradespace", "gradespace-dev"],
         },
       ],
       desktop: {

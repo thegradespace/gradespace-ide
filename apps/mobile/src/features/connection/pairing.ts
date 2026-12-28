@@ -5,7 +5,7 @@ import { msg } from "gt-react-native";
 import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 
 const MOBILE_PAIRING_URL_PARAM = "pairingUrl";
-// Upstream servers print `t3code://pair?…` app links; accept them alongside our own schemes.
+// Upstream servers and older builds print `t3code://pair?…` app links; accept them alongside our own schemes.
 const MOBILE_PAIRING_DEEP_LINK_PROTOCOLS = new Set([
   "gradespace:",
   "gradespace-dev:",
