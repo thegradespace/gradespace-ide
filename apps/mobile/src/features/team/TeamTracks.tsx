@@ -15,7 +15,7 @@ import { cn } from "../../lib/cn";
 import { DottedLine, TeamAction, TeamBot, TeamStatus } from "./TeamParts";
 import type { TeamViewProps } from "./TeamSheet";
 
-const ROW_HEIGHT = 96;
+const ROW_HEIGHT = 104;
 /** From a row's bottom edge to the middle of its track. */
 const TRACK_BOTTOM = 26;
 const BOT_WIDTH = 36;

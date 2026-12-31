@@ -87,7 +87,8 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
   const inFormSheet = use(RoutedFormSheetContext);
   const { height, paddingTop, paddingBottom } = useToolbarLayout(props.sheet || inFormSheet);
   const { themeVariables } = useAppearancePreferences();
-  const inWorkspace = useHasWorkspaceAppBar();
+  // A sheet keeps its own bar; the workspace header stays with the screen behind it.
+  const inWorkspace = useHasWorkspaceAppBar() && !props.sheet;
   const sidebarToggle = useSidebarToggle();
   const closeInspector = use(InspectorCloseContext);
   // A bottom sheet owns the pull at its top, so refresh needs a button there.

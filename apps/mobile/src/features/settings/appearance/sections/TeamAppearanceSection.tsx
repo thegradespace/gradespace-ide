@@ -5,31 +5,56 @@ import {
   teamLookOf,
   teamLookSample,
 } from "@t3tools/client-runtime/team";
-import { useGT, useMessages } from "gt-react-native";
+import { T, useMessages } from "gt-react-native";
+import { Pressable, View } from "react-native";
 
-import { ListChoiceRow } from "../../../../components/ui/ListChoiceRow";
+import { AppText as Text } from "../../../../components/ui/AppText";
+import { cn } from "../../../../lib/cn";
 import { TeamBot } from "../../../team/TeamParts";
 import { useTeamPreferences } from "../../../team/useTeam";
-import { SettingsSection } from "../../components/SettingsSection";
 
 export function TeamAppearanceSection() {
-  const gt = useGT();
   const m = useMessages();
   const { wardrobe, setLook } = useTeamPreferences();
-  const selected = teamLookOf(wardrobe.teamLook);
+  const current = teamLookOf(wardrobe.teamLook);
   return (
-    <SettingsSection title={gt`Team characters`}>
-      {TEAM_LOOKS.map((look, index) => (
-        <ListChoiceRow
-          key={look}
-          leading={<TeamBot member={teamLookSample(look)} width={48} legs={false} />}
-          label={m(TEAM_LOOK_LABELS[look])}
-          description={m(TEAM_LOOK_NOTES[look])}
-          selected={selected === look}
-          separated={index > 0}
-          onPress={() => setLook(look)}
-        />
-      ))}
-    </SettingsSection>
+    <View className="gap-3">
+      <Text className="px-2 text-sm font-t3-medium text-foreground-muted">
+        <T>Team characters</T>
+      </Text>
+      <View accessibilityRole="radiogroup" className="flex-row gap-3">
+        {TEAM_LOOKS.map((look) => {
+          const selected = look === current;
+          return (
+            <Pressable
+              key={look}
+              accessibilityLabel={m(TEAM_LOOK_LABELS[look])}
+              accessibilityHint={m(TEAM_LOOK_NOTES[look])}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              className={cn(
+                "flex-1 items-center gap-2 rounded-[24px] active:scale-[0.97]",
+                // The selected border is 1pt thicker, so its padding is 1pt less and nothing shifts.
+                selected
+                  ? "border-2 border-primary bg-subtle px-[3px] py-[11px]"
+                  : "border border-border bg-grouped-card px-1 py-3",
+              )}
+              onPress={() => setLook(look)}
+            >
+              <TeamBot member={teamLookSample(look)} width={72} />
+              <Text
+                numberOfLines={1}
+                className={cn(
+                  "text-sm",
+                  selected ? "font-t3-bold text-foreground" : "text-foreground-muted",
+                )}
+              >
+                {m(TEAM_LOOK_LABELS[look])}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }

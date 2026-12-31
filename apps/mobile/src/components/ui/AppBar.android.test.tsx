@@ -7,6 +7,7 @@ vi.mock("react-native", () => ({
   Keyboard: { dismiss: () => {} },
   BackHandler: { addEventListener: () => ({ remove: () => {} }) },
 }));
+const inWorkspace = vi.hoisted(() => ({ current: false }));
 const useIsFocusedMock = vi.fn<() => boolean>(() => {
   throw new Error("Couldn't find a navigation object.");
 });
@@ -18,7 +19,7 @@ vi.mock("./AndroidScreenHeader.android", () => ({
   AndroidScreenHeader: (props: { readonly title: string }) => <h1>{props.title}</h1>,
 }));
 vi.mock("./WorkspaceAppBar.android", () => ({
-  useHasWorkspaceAppBar: () => false,
+  useHasWorkspaceAppBar: () => inWorkspace.current,
   WorkspaceAppBar: () => null,
 }));
 vi.mock("./AndroidAnchoredMenu.android", () => ({
@@ -71,6 +72,14 @@ it("renders a sheet bar without search outside a navigation container", () => {
   const container = render(<AppBar sheet title="Arrange threads" />);
 
   expect(container.textContent).toBe("Arrange threads");
+});
+
+it("keeps a sheet's bar in the sheet when the screen behind it shares a header", () => {
+  inWorkspace.current = true;
+  const container = render(<AppBar sheet title="Library" />);
+  inWorkspace.current = false;
+
+  expect(container.textContent).toBe("Library");
 });
 
 it("keeps the refresh button while searching in a bottom sheet", () => {
