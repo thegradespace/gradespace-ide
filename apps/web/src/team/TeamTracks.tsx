@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   TEAM_WINDOW_COMPACT_MS,
   TEAM_WINDOW_MS,
   teamContextLabel,
@@ -13,7 +14,7 @@ import { T, useMessages } from "gt-react";
 
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { cn } from "../lib/utils";
-import { TeamAction, TeamBot, TeamStatus, TeamThreadLink } from "./TeamParts";
+import { TeamAction, TeamBot, TeamStatus, TeamStatusDot, TeamThreadLink } from "./TeamParts";
 
 const percent = (share: number) => `${share * 100}%`;
 
@@ -92,6 +93,7 @@ function Track(props: {
   const { member } = props;
   const m = useMessages();
   const spans = teamTrackSpans(member.segments, props.nowMs, props.windowMs);
+  const drawn = isDrawnTeamLook(member.look);
   const start = spans[0]?.from ?? 0;
   const end = teamTrackEnd(member.segments, props.nowMs, props.windowMs);
   return (
@@ -141,9 +143,16 @@ function Track(props: {
           ))}
           <span
             style={{ left: percent(end) }}
-            className="absolute bottom-0 -translate-x-1/2 translate-y-[42%]"
+            className={cn(
+              "absolute bottom-0 -translate-x-1/2",
+              drawn ? "translate-y-[42%]" : "translate-y-1/2",
+            )}
           >
-            <TeamBot member={member} legs={false} className="w-9 md:w-12" />
+            {drawn ? (
+              <TeamBot member={member} legs={false} className="w-9 md:w-12" />
+            ) : (
+              <TeamStatusDot mood={member.mood} />
+            )}
           </span>
         </div>
       </div>

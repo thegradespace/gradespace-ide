@@ -43,19 +43,30 @@ export function isTeamOutfit(value: unknown): value is TeamOutfit {
 }
 
 /** Who the agents are drawn as. Every look has the same names, colours and wardrobe. */
-export const TEAM_LOOKS = ["instruments", "figurines", "critters"] as const;
+const DRAWN_TEAM_LOOKS = ["instruments", "figurines", "critters"] as const;
+export type DrawnTeamLook = (typeof DRAWN_TEAM_LOOKS)[number];
+
+/** "text" shows the same names and statuses with nobody drawn. */
+export const TEAM_LOOKS = [...DRAWN_TEAM_LOOKS, "text"] as const;
 export type TeamLook = (typeof TEAM_LOOKS)[number];
+
+/** False for plain text, which has no pictures, and so no clothes and no ledge. */
+export function isDrawnTeamLook(look: TeamLook): look is DrawnTeamLook {
+  return look !== "text";
+}
 
 export const TEAM_LOOK_LABELS: Readonly<Record<TeamLook, string | Msg>> = {
   instruments: msg({ context: "characters drawn as little machines" })`Instruments`,
   figurines: msg({ context: "characters drawn as porcelain dolls" })`Figurines`,
   critters: msg({ context: "characters drawn as invented creatures" })`Critters`,
+  text: msg({ context: "agents shown without characters" })`Plain text`,
 };
 
 export const TEAM_LOOK_NOTES: Readonly<Record<TeamLook, string>> = {
   instruments: msg("Metal robots with dial faces"),
   figurines: msg("Tall porcelain dolls"),
   critters: msg("Soft, round creatures"),
+  text: msg("Names and statuses, no characters"),
 };
 
 export function teamLookOf(value: string | undefined): TeamLook {

@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   type Team,
   teamContextLabel,
   teamHeadline,
@@ -54,7 +55,12 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
   return (
     <View layout={{ alignItems: "center" }}>
       <DressableBot member={member} width={160} />
-      <View layout={{ height: 3, alignSelf: "stretch" }} style={{ background: theme.foreground }} />
+      {isDrawnTeamLook(member.look) ? (
+        <View
+          layout={{ height: 3, alignSelf: "stretch" }}
+          style={{ background: theme.foreground }}
+        />
+      ) : null}
       <Text fontSize={21} fontWeight="bold" color={theme.foreground} layout={{ marginTop: 12 }}>
         {member.character.name}
       </Text>

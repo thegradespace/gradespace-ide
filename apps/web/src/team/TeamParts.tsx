@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   dressTeamMember,
+  isDrawnTeamLook,
   isTeamOutfit,
   TEAM_OUTFIT_LABELS,
   TEAM_OUTFITS,
@@ -35,16 +36,18 @@ import { environmentThreadDetails } from "../state/threads";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { useTeamWardrobe } from "./useTeam";
 
-/** One agent's character. Its name and status are always written beside it, so it is decoration. */
+/** One agent's character. Its name and status are always written beside it, so it is decoration. Plain text has none. */
 export function TeamBot(props: {
   readonly member: TeamPortrait;
   readonly legs?: boolean;
   readonly className?: string;
 }) {
   const id = useId();
+  const { look } = props.member;
+  if (!isDrawnTeamLook(look)) return null;
   const { viewBox, content } = drawTeamBot({
     id,
-    look: props.member.look,
+    look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,
@@ -74,6 +77,7 @@ export function TeamDressableBot(props: {
   const m = useMessages();
   const wardrobe = useTeamWardrobe();
   const { name } = props.member.character;
+  if (!isDrawnTeamLook(props.member.look)) return null;
   return (
     <Menu>
       <MenuTrigger

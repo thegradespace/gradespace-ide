@@ -13,6 +13,8 @@ import {
   dressTeam,
   dressTeamMember,
   teamHeadline,
+  TEAM_LOOKS,
+  isDrawnTeamLook,
   teamLookOf,
   teamOutfitOf,
   teamTrackEnd,
@@ -187,6 +189,11 @@ describe("the wardrobe", () => {
     expect([teamOutfitOf(own, "Ada"), teamOutfitOf(own, "Milo")]).toEqual(["formal", "work"]);
     expect(dressTeamMember(own, "Ada", "work").teamOwnOutfits).toEqual({});
     expect(teamOutfitOf({ ...own, ...dressTeam("casual") }, "Ada")).toBe("casual");
+  });
+
+  it("draws nobody for plain text", () => {
+    expect(TEAM_LOOKS.filter((look) => !isDrawnTeamLook(look))).toEqual(["text"]);
+    expect(teamLookOf("text")).toBe("text");
   });
 
   it("falls back to work clothes for an outfit this version does not know", () => {

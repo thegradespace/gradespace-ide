@@ -2,8 +2,10 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   dressTeam,
   dressTeamMember,
+  isDrawnTeamLook,
   TEAM_VIEW_LABELS,
   TEAM_VIEWS,
+  teamLookOf,
   teamOutfitOf,
 } from "@t3tools/client-runtime/team";
 import { msg } from "gt-i18n";
@@ -70,26 +72,28 @@ export function TeamScreen() {
         ) : (
           <TeamOffice rooms={team.rooms} nowMs={nowMs} />
         )}
-        <View layout={{ gap: 20, paddingLeft: 16, paddingRight: 16 }}>
-          <OutfitPicker
-            title={m(msg("Everyone’s clothes"))}
-            // Nothing is marked while some wear their own, so any choice dresses everyone alike.
-            selected={
-              Object.keys(wardrobe.teamOwnOutfits).length === 0
-                ? teamOutfitOf(wardrobe, "")
-                : undefined
-            }
-            onSelect={(outfit) => void savePreferences(dressTeam(outfit))}
-          />
-          <GroupedSection>
-            <ToggleRow
-              title={m(msg({ context: "a way to show the team of agents" })`On the ledge`)}
-              description={m(msg("Also show the team above the message box in threads"))}
-              value={ledge}
-              onChange={(teamLedge) => void savePreferences({ teamLedge })}
+        {isDrawnTeamLook(teamLookOf(wardrobe.teamLook)) ? (
+          <View layout={{ gap: 20, paddingLeft: 16, paddingRight: 16 }}>
+            <OutfitPicker
+              title={m(msg("Everyone’s clothes"))}
+              // Nothing is marked while some wear their own, so any choice dresses everyone alike.
+              selected={
+                Object.keys(wardrobe.teamOwnOutfits).length === 0
+                  ? teamOutfitOf(wardrobe, "")
+                  : undefined
+              }
+              onSelect={(outfit) => void savePreferences(dressTeam(outfit))}
             />
-          </GroupedSection>
-        </View>
+            <GroupedSection>
+              <ToggleRow
+                title={m(msg({ context: "a way to show the team of agents" })`On the ledge`)}
+                description={m(msg("Also show the team above the message box in threads"))}
+                value={ledge}
+                onChange={(teamLedge) => void savePreferences({ teamLedge })}
+              />
+            </GroupedSection>
+          </View>
+        ) : null}
       </ScrollPage>
     </View>
   );
@@ -163,11 +167,13 @@ function MemberDetails(props: {
         }
         onPress={() => openThread(member)}
       />
-      <OutfitPicker
-        title={m(msg`${{ name }}’s clothes`)}
-        selected={member.outfit}
-        onSelect={(outfit) => void savePreferences(dressTeamMember(wardrobe, name, outfit))}
-      />
+      {isDrawnTeamLook(member.look) ? (
+        <OutfitPicker
+          title={m(msg`${{ name }}’s clothes`)}
+          selected={member.outfit}
+          onSelect={(outfit) => void savePreferences(dressTeamMember(wardrobe, name, outfit))}
+        />
+      ) : null}
     </View>
   );
 }

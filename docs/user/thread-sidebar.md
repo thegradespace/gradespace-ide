@@ -154,6 +154,9 @@ To change who the agents are drawn as, open **Settings → Appearance → Team c
 Instruments, Figurines or Critters. Instruments is the default. Each agent keeps its name, colour and
 clothes.
 
+If you don't want characters, choose **Plain text**. Team then shows only names and statuses, and the
+clothes and **On the ledge** settings are hidden.
+
 Each speech bubble comes from the thread itself, such as a pending approval or an error. A computer
 your device can't reach shows as an empty room. If you hide the rail, open Team from the command
 palette with **Open team**.

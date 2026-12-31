@@ -1,4 +1,4 @@
-import type { TeamLook, TeamPortrait } from "./team.ts";
+import type { DrawnTeamLook, TeamPortrait } from "./team.ts";
 import { drawCritter } from "./teamLooks/critters.ts";
 import { drawFigurine } from "./teamLooks/figurines.ts";
 import { drawInstrument } from "./teamLooks/instruments.ts";
@@ -8,7 +8,7 @@ import type { TeamSketch } from "./teamLooks/wardrobe.ts";
  * The team's characters as SVG text, drawn once for every client: web puts it in the page,
  * the phone apps hand it to their SVG views. Classes are hooks for web's animations.
  */
-const DRAWINGS: Readonly<Record<TeamLook, (sketch: TeamSketch) => string>> = {
+const DRAWINGS: Readonly<Record<DrawnTeamLook, (sketch: TeamSketch) => string>> = {
   instruments: drawInstrument,
   figurines: drawFigurine,
   critters: drawCritter,
@@ -23,6 +23,7 @@ export interface TeamBotDrawing {
 }
 
 export interface TeamBotInput extends TeamPortrait {
+  readonly look: DrawnTeamLook;
   /** False behind a desk or a ledge, which hides them. */
   readonly legs: boolean;
   /** Needed where several pictures share one document, as on web. */

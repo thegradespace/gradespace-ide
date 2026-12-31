@@ -45,6 +45,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { type Theme, themeFor, useTheme } from "../../ui/theme.ts";
 import {
+  isDrawnTeamLook,
   TEAM_LOOK_LABELS,
   TEAM_LOOK_NOTES,
   TEAM_LOOKS,
@@ -645,7 +646,22 @@ export function AppearanceScreen() {
             {TEAM_LOOKS.map((look) => (
               <ChoiceRow
                 key={look}
-                leading={<TeamBot member={teamLookSample(look)} width={48} legs={false} />}
+                leading={
+                  isDrawnTeamLook(look) ? (
+                    <TeamBot member={teamLookSample(look)} width={48} legs={false} />
+                  ) : (
+                    <View
+                      layout={{
+                        width: 48,
+                        height: 48,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icon name="text.alignleft" size={24} color={theme.muted} />
+                    </View>
+                  )
+                }
                 title={m(TEAM_LOOK_LABELS[look])}
                 description={m(TEAM_LOOK_NOTES[look])}
                 selected={teamLookOf(preferences.teamLook) === look}

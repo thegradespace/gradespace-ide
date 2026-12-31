@@ -1,6 +1,8 @@
 import {
+  isDrawnTeamLook,
   teamCountLabel,
   teamLedge,
+  teamLookOf,
   type TeamMember,
   teamStatusLabel,
 } from "@t3tools/client-runtime/team";
@@ -19,8 +21,9 @@ const MAX_SHOWN = 5;
 
 /** The team peeking over the composer, for people who turned it on from the Team screen. */
 export function TeamLedge(props: { readonly threadRef: ScopedThreadRef | null }) {
-  const { ledge } = useTeamPreferences();
-  return ledge && props.threadRef !== null ? <Ledge threadRef={props.threadRef} /> : null;
+  const { ledge, wardrobe } = useTeamPreferences();
+  const shown = ledge && isDrawnTeamLook(teamLookOf(wardrobe.teamLook));
+  return shown && props.threadRef !== null ? <Ledge threadRef={props.threadRef} /> : null;
 }
 
 function Ledge(props: { readonly threadRef: ScopedThreadRef }) {

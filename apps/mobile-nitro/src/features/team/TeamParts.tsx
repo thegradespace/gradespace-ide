@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   TEAM_OUTFIT_LABELS,
   TEAM_OUTFITS,
   teamContextLabel,
@@ -24,14 +25,16 @@ import { type Theme, useTheme } from "../../ui/theme.ts";
 import { themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
 import { useTeamNavigation } from "./useTeam.ts";
 
-/** One agent's character. Its name and status are always written beside it, so it is decoration. */
+/** One agent's character. Its name and status are always written beside it, so it is decoration. Plain text has none. */
 export function TeamBot(props: {
   readonly member: TeamPortrait;
   readonly width: number;
   readonly legs?: boolean;
 }) {
+  const { look } = props.member;
+  if (!isDrawnTeamLook(look)) return null;
   const input = {
-    look: props.member.look,
+    look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,
@@ -59,6 +62,7 @@ export function DressableBot(props: {
   readonly legs?: boolean;
 }) {
   const { openMember } = useTeamNavigation();
+  if (!isDrawnTeamLook(props.member.look)) return null;
   return (
     <Pressable onPress={() => openMember(props.member)}>
       <TeamBot {...props} />

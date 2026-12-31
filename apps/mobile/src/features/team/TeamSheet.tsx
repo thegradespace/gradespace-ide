@@ -1,7 +1,9 @@
 import {
+  isDrawnTeamLook,
   TEAM_VIEW_LABELS,
   TEAM_VIEWS,
   type TeamMember,
+  teamLookOf,
   teamOutfitOf,
 } from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -87,22 +89,24 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
         ) : (
           <TeamOffice {...actions} rooms={team.rooms} />
         )}
-        <View className="gap-5 px-4 pt-5">
-          <View className="gap-2">
-            <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
-              <T>Everyone’s clothes</T>
-            </Text>
-            <OutfitPicker selected={everyoneWears} onSelect={dressEveryone} />
+        {isDrawnTeamLook(teamLookOf(wardrobe.teamLook)) ? (
+          <View className="gap-5 px-4 pt-5">
+            <View className="gap-2">
+              <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+                <T>Everyone’s clothes</T>
+              </Text>
+              <OutfitPicker selected={everyoneWears} onSelect={dressEveryone} />
+            </View>
+            <ListSection>
+              <ListToggleRow
+                label={gt({ context: "a way to show the team of agents" })`On the ledge`}
+                description={gt`Also show the team above the message box in threads`}
+                value={ledge}
+                onValueChange={setLedge}
+              />
+            </ListSection>
           </View>
-          <ListSection>
-            <ListToggleRow
-              label={gt({ context: "a way to show the team of agents" })`On the ledge`}
-              description={gt`Also show the team above the message box in threads`}
-              value={ledge}
-              onValueChange={setLedge}
-            />
-          </ListSection>
-        </View>
+        ) : null}
       </SheetScrollView>
     </Sheet>
   );

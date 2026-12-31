@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   teamContextLabel,
   teamCountLabel,
   type TeamMember,
@@ -40,6 +41,8 @@ function Room(props: {
 }) {
   const { room } = props;
   const m = useMessages();
+  // Characters stand on the room's floor; without them the desks start at the top.
+  const drawn = room.members.every((member) => isDrawnTeamLook(member.look));
   const seats = Math.max(1, room.members.length);
   return (
     <section
@@ -56,7 +59,7 @@ function Room(props: {
         room.reachable ? "bg-primary/8 dark:bg-primary/12" : "bg-muted/60",
       )}
     >
-      {room.reachable ? (
+      {room.reachable && drawn ? (
         <div
           aria-hidden
           className="absolute inset-x-0 bottom-0 h-7 bg-primary/12 dark:bg-primary/18"
@@ -86,7 +89,12 @@ function Room(props: {
         </span>
       </header>
       {room.members.length > 0 ? (
-        <div className="relative grid flex-1 grid-cols-2 content-end items-end justify-center gap-x-3 gap-y-5 px-3 pt-2 pb-3 @2xl:flex @2xl:flex-wrap @2xl:gap-x-4 @2xl:px-4">
+        <div
+          className={cn(
+            "relative grid flex-1 grid-cols-2 items-end justify-center gap-x-3 gap-y-5 px-3 pt-2 pb-3 @2xl:flex @2xl:flex-wrap @2xl:gap-x-4 @2xl:px-4",
+            drawn ? "content-end" : "content-start",
+          )}
+        >
           {room.members.map((member) => (
             <Desk key={member.key} member={member} nowMs={props.nowMs} />
           ))}

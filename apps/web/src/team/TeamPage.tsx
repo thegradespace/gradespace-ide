@@ -1,7 +1,9 @@
 import {
   dressTeam,
+  isDrawnTeamLook,
   isTeamOutfit,
   isTeamView,
+  teamLookOf,
   TEAM_OUTFIT_LABELS,
   TEAM_OUTFITS,
   TEAM_VIEW_LABELS,
@@ -73,7 +75,7 @@ export function TeamPage() {
 function TeamViewMenu(props: { readonly view: TeamView }) {
   const m = useMessages();
   const ledge = useClientSettings((settings) => settings.teamLedge);
-  const { teamOutfit, teamOwnOutfits } = useTeamWardrobe();
+  const { teamLook, teamOutfit, teamOwnOutfits } = useTeamWardrobe();
   // Nothing is marked while some wear their own, so any choice dresses everyone alike again.
   const everyoneWears = Object.keys(teamOwnOutfits).length === 0 ? teamOutfit : null;
   return (
@@ -98,37 +100,41 @@ function TeamViewMenu(props: { readonly view: TeamView }) {
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
-        <MenuSeparator />
-        <MenuGroup>
-          <MenuGroupLabel>
-            <T>Everyone’s clothes</T>
-          </MenuGroupLabel>
-          <MenuRadioGroup
-            value={everyoneWears}
-            onValueChange={(outfit: unknown) => {
-              if (isTeamOutfit(outfit)) void updateClientSettings(dressTeam(outfit));
-            }}
-          >
-            {TEAM_OUTFITS.map((outfit) => (
-              <MenuRadioItem key={outfit} value={outfit} closeOnClick>
-                {m(TEAM_OUTFIT_LABELS[outfit])}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-        </MenuGroup>
-        <MenuSeparator />
-        <MenuCheckboxItem
-          variant="switch"
-          checked={ledge}
-          onCheckedChange={(checked) => void updateClientSettings({ teamLedge: checked })}
-        >
-          <span className="block">
-            <T context="a way to show the team of agents">On the ledge</T>
-          </span>
-          <span className="block text-xs text-muted-foreground">
-            <T>Also show the team above the message box in threads</T>
-          </span>
-        </MenuCheckboxItem>
+        {isDrawnTeamLook(teamLookOf(teamLook)) ? (
+          <>
+            <MenuSeparator />
+            <MenuGroup>
+              <MenuGroupLabel>
+                <T>Everyone’s clothes</T>
+              </MenuGroupLabel>
+              <MenuRadioGroup
+                value={everyoneWears}
+                onValueChange={(outfit: unknown) => {
+                  if (isTeamOutfit(outfit)) void updateClientSettings(dressTeam(outfit));
+                }}
+              >
+                {TEAM_OUTFITS.map((outfit) => (
+                  <MenuRadioItem key={outfit} value={outfit} closeOnClick>
+                    {m(TEAM_OUTFIT_LABELS[outfit])}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuCheckboxItem
+              variant="switch"
+              checked={ledge}
+              onCheckedChange={(checked) => void updateClientSettings({ teamLedge: checked })}
+            >
+              <span className="block">
+                <T context="a way to show the team of agents">On the ledge</T>
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                <T>Also show the team above the message box in threads</T>
+              </span>
+            </MenuCheckboxItem>
+          </>
+        ) : null}
       </MenuPopup>
     </Menu>
   );

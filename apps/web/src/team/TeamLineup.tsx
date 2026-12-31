@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   type Team,
   teamContextLabel,
   teamHeadline,
@@ -8,6 +9,7 @@ import {
 import { T, useMessages } from "gt-react";
 
 import { Button } from "../components/ui/button";
+import { cn } from "../lib/utils";
 import {
   TeamAction,
   TeamApprovals,
@@ -46,15 +48,29 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
   const { member } = props;
   const m = useMessages();
   const note = useTeamNote(member);
+  const drawn = isDrawnTeamLook(member.look);
   return (
-    <article className="flex min-w-0 flex-col @3xl:sticky @3xl:top-6 @3xl:w-[36rem] @3xl:shrink-0">
+    <article
+      className={cn(
+        "flex min-w-0 flex-col @3xl:sticky @3xl:top-6 @3xl:shrink-0",
+        // With nobody standing there, the name heads its card.
+        drawn ? "@3xl:w-[36rem]" : "@3xl:w-80 @3xl:flex-col-reverse @3xl:justify-end @3xl:gap-3",
+      )}
+    >
       <div className="flex flex-col items-center @3xl:flex-row @3xl:items-start">
         <TeamDressableBot member={member} className="w-40 @3xl:w-60" />
-        <div className="mb-10 hidden w-80 min-w-0 rounded-xl border bg-card p-4 shadow-lg @3xl:block">
+        <div
+          className={cn(
+            "hidden w-80 min-w-0 rounded-xl border bg-card p-4 @3xl:block",
+            drawn && "mb-10 shadow-lg",
+          )}
+        >
           <FrontCard member={member} note={note} />
         </div>
       </div>
-      <div className="border-t-3 border-foreground pt-3 text-center @3xl:text-start">
+      <div
+        className={cn("text-center @3xl:text-start", drawn && "border-t-3 border-foreground pt-3")}
+      >
         <h3 className="text-xl font-semibold tracking-tight">{member.character.name}</h3>
         <p className="text-sm text-muted-foreground" dir="auto">
           {[teamContextLabel(member, m), member.computer, teamTimeLabel(member, m, props.nowMs)]

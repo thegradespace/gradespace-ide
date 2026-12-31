@@ -1,5 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { teamCountLabel, teamLedge, type TeamMember } from "@t3tools/client-runtime/team";
+import {
+  isDrawnTeamLook,
+  teamCountLabel,
+  teamLedge,
+  teamLookOf,
+  type TeamMember,
+} from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Text, View } from "nitro-ui-renderer";
 
@@ -14,7 +20,10 @@ const MAX_SHOWN = 5;
 
 /** The team peeking over the composer, for people who turned it on from the Team screen. */
 export function TeamLedge(props: { readonly threadRef: ScopedThreadRef }) {
-  const enabled = useAtomValue(preferencesAtom, (preferences) => preferences.teamLedge);
+  const enabled = useAtomValue(
+    preferencesAtom,
+    (preferences) => preferences.teamLedge && isDrawnTeamLook(teamLookOf(preferences.teamLook)),
+  );
   return enabled ? <Ledge threadRef={props.threadRef} /> : null;
 }
 

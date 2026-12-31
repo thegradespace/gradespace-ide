@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   TEAM_LOOK_LABELS,
   TEAM_LOOK_NOTES,
   TEAM_LOOKS,
@@ -8,6 +9,7 @@ import {
 import { T, useMessages } from "gt-react-native";
 import { Pressable, View } from "react-native";
 
+import { SymbolView } from "../../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import { cn } from "../../../../lib/cn";
 import { TeamBot } from "../../../team/TeamParts";
@@ -22,7 +24,7 @@ export function TeamAppearanceSection() {
       <Text className="px-2 text-sm font-t3-medium text-foreground-muted">
         <T>Team characters</T>
       </Text>
-      <View accessibilityRole="radiogroup" className="flex-row gap-3">
+      <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-3">
         {TEAM_LOOKS.map((look) => {
           const selected = look === current;
           return (
@@ -33,7 +35,7 @@ export function TeamAppearanceSection() {
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               className={cn(
-                "flex-1 items-center gap-2 rounded-[24px] active:scale-[0.97]",
+                "grow basis-[45%] items-center justify-end gap-2 rounded-[24px] active:scale-[0.97]",
                 // The selected border is 1pt thicker, so its padding is 1pt less and nothing shifts.
                 selected
                   ? "border-2 border-primary bg-subtle px-[3px] py-[11px]"
@@ -41,7 +43,17 @@ export function TeamAppearanceSection() {
               )}
               onPress={() => setLook(look)}
             >
-              <TeamBot member={teamLookSample(look)} width={72} />
+              {isDrawnTeamLook(look) ? (
+                <TeamBot member={teamLookSample(look)} width={72} />
+              ) : (
+                <View className="flex-1 items-center justify-center">
+                  <SymbolView
+                    name="text.alignleft"
+                    size={32}
+                    tintColorClassName="accent-foreground-muted"
+                  />
+                </View>
+              )}
               <Text
                 numberOfLines={1}
                 className={cn(

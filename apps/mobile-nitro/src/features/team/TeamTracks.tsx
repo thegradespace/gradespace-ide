@@ -1,5 +1,6 @@
 import { formatCompactRelativeElapsed } from "@t3tools/client-runtime/relative-time";
 import {
+  isDrawnTeamLook,
   TEAM_WINDOW_COMPACT_MS,
   type TeamMember,
   teamTrackEnd,
@@ -13,13 +14,14 @@ import { Text, View } from "nitro-ui-renderer";
 import { useMessages } from "../../i18n/messages.ts";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { DottedLine, TeamAction, TeamBot, TeamStatus } from "./TeamParts.tsx";
+import { DottedLine, TeamAction, TeamBot, TeamStatus, TeamStatusDot } from "./TeamParts.tsx";
 import { useTeamNavigation } from "./useTeam.ts";
 
 const ROW_HEIGHT = 104;
 /** From a row's bottom edge to the middle of its track. */
 const TRACK_BOTTOM = 26;
 const BOT_WIDTH = 36;
+const DOT_SIZE = 18;
 const LANE = { position: "absolute", top: 0, bottom: 0, left: 24, right: 40 } as const;
 
 const percent = (share: number) => `${share * 100}%` as const;
@@ -129,6 +131,7 @@ function Track(props: {
   const theme = useTheme();
   const { openThread } = useTeamNavigation();
   const spans = teamTrackSpans(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
+  const drawn = isDrawnTeamLook(member.look);
   const start = spans[0]?.from ?? 0;
   const end = teamTrackEnd(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const { body } = member.character;
@@ -187,11 +190,15 @@ function Track(props: {
           layout={{
             position: "absolute",
             left: percent(end),
-            marginLeft: -BOT_WIDTH / 2,
-            bottom: TRACK_BOTTOM - 16,
+            marginLeft: -(drawn ? BOT_WIDTH : DOT_SIZE) / 2,
+            bottom: TRACK_BOTTOM - (drawn ? 16 : DOT_SIZE / 2),
           }}
         >
-          <TeamBot member={member} width={BOT_WIDTH} legs={false} />
+          {drawn ? (
+            <TeamBot member={member} width={BOT_WIDTH} legs={false} />
+          ) : (
+            <TeamStatusDot mood={member.mood} />
+          )}
         </View>
       </View>
       <View

@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
+  isDrawnTeamLook,
   TEAM_OUTFIT_LABELS,
   TEAM_OUTFITS,
   teamContextLabel,
@@ -25,14 +26,16 @@ import { environmentThreadDetails } from "../../state/threads";
 import { ChildApproval } from "../threads/ChildThreadApprovals";
 import { useTeamNote, useTeamPreferences } from "./useTeam";
 
-/** One agent's character. Its name and status are always written beside it, so it is decoration. */
+/** One agent's character. Its name and status are always written beside it, so it is decoration. Plain text has none. */
 export function TeamBot(props: {
   readonly member: TeamPortrait;
   readonly width: number;
   readonly legs?: boolean;
 }) {
+  const { look } = props.member;
+  if (!isDrawnTeamLook(look)) return null;
   const input = {
-    look: props.member.look,
+    look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,
@@ -55,6 +58,7 @@ export function DressableBot(props: {
 }) {
   const gt = useGT();
   const { onShow, ...bot } = props;
+  if (!isDrawnTeamLook(props.member.look)) return null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -262,14 +266,16 @@ export function TeamMemberCard(props: {
           onPress={() => props.onOpen(member)}
         />
       </View>
-      <View className="mt-6 gap-2 px-5">
-        <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
-          <T>
-            <Var>{name}</Var>’s clothes
-          </T>
-        </Text>
-        <OutfitPicker selected={member.outfit} onSelect={(outfit) => dress(name, outfit)} />
-      </View>
+      {isDrawnTeamLook(member.look) ? (
+        <View className="mt-6 gap-2 px-5">
+          <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+            <T>
+              <Var>{name}</Var>’s clothes
+            </T>
+          </Text>
+          <OutfitPicker selected={member.outfit} onSelect={(outfit) => dress(name, outfit)} />
+        </View>
+      ) : null}
     </SheetScrollView>
   );
 }

@@ -1,7 +1,9 @@
 import {
+  isDrawnTeamLook,
   teamContextLabel,
   teamCountLabel,
   teamLedge,
+  teamLookOf,
   type TeamMember,
   teamStatusLabel,
   teamTimeLabel,
@@ -28,7 +30,10 @@ import { useTeam } from "./useTeam";
 /** The team peeking over the composer, for people who turned it on from the Team screen. */
 export function TeamLedge(props: { readonly threadRef: ScopedThreadRef | null }) {
   const enabled = useClientSettings((settings) => settings.teamLedge);
-  return enabled && props.threadRef !== null ? <Ledge threadRef={props.threadRef} /> : null;
+  const drawn = useClientSettings((settings) => isDrawnTeamLook(teamLookOf(settings.teamLook)));
+  return enabled && drawn && props.threadRef !== null ? (
+    <Ledge threadRef={props.threadRef} />
+  ) : null;
 }
 
 function Ledge(props: { readonly threadRef: ScopedThreadRef }) {

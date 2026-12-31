@@ -1,4 +1,5 @@
 import {
+  isDrawnTeamLook,
   type Team,
   teamContextLabel,
   teamHeadline,
@@ -45,7 +46,7 @@ function Front(props: TeamViewProps & { readonly member: TeamMember }) {
   return (
     <View className="mt-4 items-center">
       <DressableBot member={member} width={160} onShow={props.onShow} />
-      <View className="h-0.75 w-full bg-foreground" />
+      {isDrawnTeamLook(member.look) ? <View className="h-0.75 w-full bg-foreground" /> : null}
       <Text textRole="title" className="mt-3 font-t3-bold">
         {member.character.name}
       </Text>

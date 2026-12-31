@@ -1,5 +1,6 @@
 import { formatCompactRelativeElapsed } from "@t3tools/client-runtime/relative-time";
 import {
+  isDrawnTeamLook,
   TEAM_WINDOW_COMPACT_MS,
   type TeamMember,
   teamStatusLabel,
@@ -12,13 +13,14 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { DottedLine, TeamAction, TeamBot, TeamStatus } from "./TeamParts";
+import { DottedLine, TeamAction, TeamBot, TeamStatus, TeamStatusDot } from "./TeamParts";
 import type { TeamViewProps } from "./TeamSheet";
 
 const ROW_HEIGHT = 104;
 /** From a row's bottom edge to the middle of its track. */
 const TRACK_BOTTOM = 26;
 const BOT_WIDTH = 36;
+const DOT_SIZE = 18;
 const LANE = { left: 24, right: 40 } as const;
 
 const percent = (share: number) => `${share * 100}%` as const;
@@ -106,6 +108,7 @@ function Track(
   const { member } = props;
   const m = useMessages();
   const spans = teamTrackSpans(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
+  const drawn = isDrawnTeamLook(member.look);
   const start = spans[0]?.from ?? 0;
   const end = teamTrackEnd(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const status = m(teamStatusLabel(member.status, member.mood));
@@ -148,9 +151,17 @@ function Track(
         ))}
         <View
           className="absolute"
-          style={{ left: percent(end), marginLeft: -BOT_WIDTH / 2, bottom: TRACK_BOTTOM - 16 }}
+          style={{
+            left: percent(end),
+            marginLeft: -(drawn ? BOT_WIDTH : DOT_SIZE) / 2,
+            bottom: TRACK_BOTTOM - (drawn ? 16 : DOT_SIZE / 2),
+          }}
         >
-          <TeamBot member={member} width={BOT_WIDTH} legs={false} />
+          {drawn ? (
+            <TeamBot member={member} width={BOT_WIDTH} legs={false} />
+          ) : (
+            <TeamStatusDot mood={member.mood} />
+          )}
         </View>
       </View>
       <View className="flex-row items-start gap-2 px-4 pt-1.5">
