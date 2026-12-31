@@ -31,6 +31,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { TeamLookPicker } from "../../team/TeamLookPicker";
 import { ThemeLibrary } from "./ThemeSettings";
 import {
   SettingResetButton,
@@ -486,6 +487,23 @@ export function AppearanceSettingsPanel() {
             />
           }
         />
+        <SettingsRow
+          {...searchableSetting("team-characters")}
+          description={gt`Choose who your agents are drawn as on the Team screen.`}
+          resetAction={
+            settings.teamLook !== DEFAULT_UNIFIED_SETTINGS.teamLook ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset Team characters to default`}
+                onClick={() => updateSettings({ teamLook: DEFAULT_UNIFIED_SETTINGS.teamLook })}
+              />
+            ) : null
+          }
+        >
+          <TeamLookPicker
+            value={settings.teamLook}
+            onChange={(teamLook) => updateSettings({ teamLook })}
+          />
+        </SettingsRow>
         <SettingsRow
           {...searchableSetting("sidebar-collapsed-style")}
           description={gt`Choose what stays on screen when the sidebar is collapsed.`}

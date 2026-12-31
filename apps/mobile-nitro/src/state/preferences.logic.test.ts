@@ -137,6 +137,7 @@ describe("decodePreferences", () => {
       teamView: "tracks",
       teamLedge: true,
       teamOutfit: "formal",
+      teamLook: "critters",
       teamOwnOutfits: { Ada: "casual" },
       hostPressureDismissals: [
         {

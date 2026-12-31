@@ -110,7 +110,7 @@ function TeamViewMenu(props: { readonly view: TeamView }) {
             }}
           >
             {TEAM_OUTFITS.map((outfit) => (
-              <MenuRadioItem key={outfit} value={outfit}>
+              <MenuRadioItem key={outfit} value={outfit} closeOnClick>
                 {m(TEAM_OUTFIT_LABELS[outfit])}
               </MenuRadioItem>
             ))}

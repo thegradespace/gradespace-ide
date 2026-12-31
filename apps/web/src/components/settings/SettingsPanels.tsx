@@ -507,6 +507,7 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.workspaceRailEnabled !== DEFAULT_UNIFIED_SETTINGS.workspaceRailEnabled
       ? [gt`Workspace rail`]
       : []),
+    ...(settings.teamLook !== DEFAULT_UNIFIED_SETTINGS.teamLook ? [gt`Team characters`] : []),
     ...(settings.sidebarCollapsedStyle !== DEFAULT_UNIFIED_SETTINGS.sidebarCollapsedStyle
       ? [gt`Collapsed sidebar`]
       : []),
@@ -755,6 +756,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       panelSide: DEFAULT_UNIFIED_SETTINGS.panelSide,
       sidebarStyle: DEFAULT_UNIFIED_SETTINGS.sidebarStyle,
       workspaceRailEnabled: DEFAULT_UNIFIED_SETTINGS.workspaceRailEnabled,
+      teamLook: DEFAULT_UNIFIED_SETTINGS.teamLook,
       terminalPlacement: DEFAULT_UNIFIED_SETTINGS.terminalPlacement,
       htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth,
       effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay,

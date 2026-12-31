@@ -141,9 +141,7 @@ function Desk(props: { readonly member: TeamMember; readonly nowMs: number }) {
           </Text>
         </View>
       )}
-      <View layout={{ marginBottom: -14 }}>
-        <DressableBot member={member} width={80} legs={false} />
-      </View>
+      <DressableBot member={member} width={96} legs={false} />
       <View
         layout={{ height: 8, alignSelf: "stretch" }}
         style={{ background: theme.screen, cornerRadius: 3 }}

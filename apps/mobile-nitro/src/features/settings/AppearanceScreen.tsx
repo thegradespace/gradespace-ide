@@ -44,6 +44,14 @@ import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { type Theme, themeFor, useTheme } from "../../ui/theme.ts";
+import {
+  TEAM_LOOK_LABELS,
+  TEAM_LOOK_NOTES,
+  TEAM_LOOKS,
+  teamLookOf,
+  teamLookSample,
+} from "@t3tools/client-runtime/team";
+import { TeamBot } from "../team/TeamParts.tsx";
 import { ChoiceRow, Note, ToggleRow } from "./controls.tsx";
 
 const MODES: ReadonlyArray<{ readonly id: ThemePreference; readonly label: string | Msg }> = [
@@ -633,6 +641,19 @@ export function AppearanceScreen() {
 
       {belowFoldReady ? (
         <>
+          <GroupedSection key="team" title={m(msg("Team characters"))}>
+            {TEAM_LOOKS.map((look) => (
+              <ChoiceRow
+                key={look}
+                leading={<TeamBot member={teamLookSample(look)} width={48} legs={false} />}
+                title={m(TEAM_LOOK_LABELS[look])}
+                description={m(TEAM_LOOK_NOTES[look])}
+                selected={teamLookOf(preferences.teamLook) === look}
+                onPress={() => void savePreferences({ teamLook: look })}
+              />
+            ))}
+          </GroupedSection>
+
           <View key="tool-calls" layout={{ gap: 8 }}>
             <GroupedSection title={m(msg("Tool calls in chat"))}>
               {TOOL_CALL_VISIBILITY_OPTIONS.map((option) => (

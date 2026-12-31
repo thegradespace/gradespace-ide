@@ -133,10 +133,10 @@ applications. Search it, sort by newest or largest, jump to the chat that made a
 deleted, where it can be restored for 30 days; **Empty now** removes it for good and frees the
 space. Deleting never removes the chat that made it.
 
-**Team** (the people icon in the rail, or the phone's ☰ menu) shows every agent as a character:
-working, waiting, stuck, asking for you, or finished in the last 30 minutes, on every computer
-you're connected to. Approve a request there, or open the agent's thread to answer it. The menu
-at the top right changes how the team is drawn:
+**Team** shows every agent as a character, on every computer you're connected to. Open it from the
+people icon in the rail or from the phone's ☰ menu. You see who is working, waiting, stuck or asking
+for you, and who finished in the last 30 minutes. Approve a request there, or open the agent's thread
+to answer it. The menu at the top right changes the view:
 
 | View            | What it shows                                                    |
 | --------------- | ---------------------------------------------------------------- |
@@ -144,9 +144,15 @@ at the top right changes how the team is drawn:
 | **The line-up** | Whoever needs you at the front, with everyone else behind.       |
 | **The tracks**  | A line for each agent's latest turn, and any wait since.         |
 
-Turn on **On the ledge** to see the team above the message box in your threads too. The same menu
-sets **Everyone's clothes** to Work, Formal or Casual. Select one character to change only its
-clothes. On the phone these settings are at the bottom of the Team screen.
+Turn on **On the ledge** in the same menu to see the team above the message box in your threads too.
+
+**Everyone's clothes** in that menu dresses the whole team for Work, Formal or Casual. Select one
+character to change only its clothes. On the phone, the view and clothes settings are at the bottom
+of the Team screen.
+
+To change who the agents are drawn as, open **Settings → Appearance → Team characters** and choose
+Instruments, Figurines or Critters. Instruments is the default. Each agent keeps its name, colour and
+clothes.
 
 Each speech bubble comes from the thread itself, such as a pending approval or an error. A computer
 your device can't reach shows as an empty room. If you hide the rail, open Team from the command

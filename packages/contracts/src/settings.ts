@@ -855,6 +855,8 @@ export const ClientSettingsSchema = Schema.Struct({
   teamView: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("office"))),
   // Also shows the team above the composer in every thread.
   teamLedge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  // Which set of characters the team is drawn with; an unknown one shows as the default.
+  teamLook: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("instruments"))),
   // What the team wears, and the characters dressed on their own, by name. Plain strings for the
   // same reason as teamView; an unknown outfit shows as work clothes.
   teamOutfit: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("work"))),

@@ -3,6 +3,7 @@ import {
   TEAM_WINDOW_COMPACT_MS,
   type TeamMember,
   teamStatusLabel,
+  teamTrackEnd,
   teamTrackRows,
   teamTrackSpans,
 } from "@t3tools/client-runtime/team";
@@ -70,7 +71,7 @@ export function TeamTracks(props: TeamViewProps & { readonly members: ReadonlyAr
       </View>
       <View className="flex-row flex-wrap items-center gap-x-5 gap-y-1 border-t border-border px-5 py-3">
         <LegendItem label={<T>Working</T>}>
-          <View className="h-2 w-6 rounded-full bg-foreground" />
+          <View className="h-2 w-6 rounded-full bg-adaptive-sky-600-400" />
         </LegendItem>
         <LegendItem label={<T>Needs you</T>}>
           <View className="h-2 w-6 rounded-full bg-adaptive-amber-700-300" />
@@ -106,7 +107,7 @@ function Track(
   const m = useMessages();
   const spans = teamTrackSpans(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const start = spans[0]?.from ?? 0;
-  const end = spans.at(-1)?.to ?? 1;
+  const end = teamTrackEnd(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const status = m(teamStatusLabel(member.status, member.mood));
   const { body } = member.character;
   return (
@@ -133,16 +134,16 @@ function Track(
             className={cn(
               "absolute",
               span.kind !== "wait" && "h-3 rounded-full",
+              span.kind === "run" && "bg-adaptive-sky-600-400",
               span.kind === "ask" && "bg-adaptive-amber-700-300",
             )}
             style={{
               left: percent(span.from),
               width: percent(span.to - span.from),
               bottom: TRACK_BOTTOM - (span.kind === "wait" ? 2.5 : 6),
-              ...(span.kind === "run" ? { backgroundColor: body } : {}),
             }}
           >
-            {span.kind === "wait" ? <DottedLine color={body} /> : null}
+            {span.kind === "wait" ? <DottedLine color="#8E8E93" /> : null}
           </View>
         ))}
         <View

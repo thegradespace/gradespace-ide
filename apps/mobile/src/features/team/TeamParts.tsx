@@ -5,11 +5,12 @@ import {
   teamContextLabel,
   type TeamMember,
   type TeamMood,
+  type TeamPortrait,
   type TeamOutfit,
   teamStatusLabel,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
-import { drawTeamBot, teamBotSvg } from "@t3tools/client-runtime/team-bot";
+import { teamBotSize, teamBotSvg } from "@t3tools/client-runtime/team-bot";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { Pressable, View } from "react-native";
 import Svg, { Line, SvgXml } from "react-native-svg";
@@ -26,17 +27,18 @@ import { useTeamNote, useTeamPreferences } from "./useTeam";
 
 /** One agent's character. Its name and status are always written beside it, so it is decoration. */
 export function TeamBot(props: {
-  readonly member: TeamMember;
+  readonly member: TeamPortrait;
   readonly width: number;
   readonly legs?: boolean;
 }) {
   const input = {
+    look: props.member.look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,
     legs: props.legs ?? true,
   };
-  const { width, height } = drawTeamBot(input);
+  const { width, height } = teamBotSize(input.legs);
   return (
     <View accessible={false} accessibilityElementsHidden importantForAccessibility="no">
       <SvgXml xml={teamBotSvg(input)} width={props.width} height={(props.width * height) / width} />

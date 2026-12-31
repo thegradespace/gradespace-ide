@@ -9,10 +9,13 @@ import { v2Project, v2ThreadShell } from "./state/orchestrationV2TestFixtures.ts
 import {
   buildTeam,
   createTeamCast,
+  DEFAULT_TEAM_WARDROBE,
   dressTeam,
   dressTeamMember,
   teamHeadline,
+  teamLookOf,
   teamOutfitOf,
+  teamTrackEnd,
   teamTrackSpans,
   type TeamComputer,
 } from "./team.ts";
@@ -162,6 +165,9 @@ it("draws the run, then the wait for an answer, cut to the window", () => {
   ]);
   const old = team([thread("done", ended("completed", 20))]).members[0]!;
   expect(teamTrackSpans(old.segments, NOW, 15 * 60_000)).toEqual([]);
+  // It ended before the window, so it stands at the start and not at "Now".
+  expect(teamTrackEnd(old.segments, NOW, 15 * 60_000)).toBe(0);
+  expect(teamTrackEnd(member.segments, NOW, 15 * 60_000)).toBe(1);
 });
 
 it("puts whoever needs you first in the headline", () => {
@@ -176,14 +182,16 @@ it("puts whoever needs you first in the headline", () => {
 
 describe("the wardrobe", () => {
   it("dresses one agent apart from the rest, then everyone alike again", () => {
-    const own = { ...dressTeam("work"), ...dressTeamMember(dressTeam("work"), "Ada", "formal") };
+    const everyone = DEFAULT_TEAM_WARDROBE;
+    const own = { ...everyone, ...dressTeamMember(everyone, "Ada", "formal") };
     expect([teamOutfitOf(own, "Ada"), teamOutfitOf(own, "Milo")]).toEqual(["formal", "work"]);
     expect(dressTeamMember(own, "Ada", "work").teamOwnOutfits).toEqual({});
-    expect(teamOutfitOf(dressTeam("casual"), "Ada")).toBe("casual");
+    expect(teamOutfitOf({ ...own, ...dressTeam("casual") }, "Ada")).toBe("casual");
   });
 
   it("falls back to work clothes for an outfit this version does not know", () => {
-    const saved = { teamOutfit: "space", teamOwnOutfits: { Ada: "diving" } };
+    const saved = { teamLook: "clouds", teamOutfit: "space", teamOwnOutfits: { Ada: "diving" } };
+    expect(teamLookOf(saved.teamLook)).toBe("instruments");
     expect(teamOutfitOf(saved, "Ada")).toBe("work");
   });
 });

@@ -2,6 +2,7 @@ import { formatCompactRelativeElapsed } from "@t3tools/client-runtime/relative-t
 import {
   TEAM_WINDOW_COMPACT_MS,
   type TeamMember,
+  teamTrackEnd,
   teamTrackRows,
   teamTrackSpans,
 } from "@t3tools/client-runtime/team";
@@ -88,7 +89,7 @@ export function TeamTracks(props: {
         <LegendItem label={m(msg("Working"))}>
           <View
             layout={{ width: 24, height: 8 }}
-            style={{ background: theme.foreground, cornerRadius: 4 }}
+            style={{ background: theme.working, cornerRadius: 4 }}
           />
         </LegendItem>
         <LegendItem label={m(msg("Needs you"))}>
@@ -99,7 +100,7 @@ export function TeamTracks(props: {
         </LegendItem>
         <LegendItem label={m(msg("Waiting"))}>
           <View layout={{ width: 24 }}>
-            <DottedLine color={theme.foreground} />
+            <DottedLine color={theme.muted} />
           </View>
         </LegendItem>
       </View>
@@ -129,7 +130,7 @@ function Track(props: {
   const { openThread } = useTeamNavigation();
   const spans = teamTrackSpans(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const start = spans[0]?.from ?? 0;
-  const end = spans.at(-1)?.to ?? 1;
+  const end = teamTrackEnd(member.segments, props.nowMs, TEAM_WINDOW_COMPACT_MS);
   const { body } = member.character;
   return (
     <View layout={{ height: ROW_HEIGHT }}>
@@ -174,12 +175,12 @@ function Track(props: {
               ? {}
               : {
                   style: {
-                    background: span.kind === "ask" ? theme.warning : body,
+                    background: span.kind === "ask" ? theme.warning : theme.working,
                     cornerRadius: 6,
                   },
                 })}
           >
-            {span.kind === "wait" ? <DottedLine color={body} /> : null}
+            {span.kind === "wait" ? <DottedLine color={theme.muted} /> : null}
           </View>
         ))}
         <View

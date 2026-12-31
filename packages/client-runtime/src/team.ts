@@ -42,14 +42,52 @@ export function isTeamOutfit(value: unknown): value is TeamOutfit {
   return TEAM_OUTFITS.some((outfit) => outfit === value);
 }
 
+/** Who the agents are drawn as. Every look has the same names, colours and wardrobe. */
+export const TEAM_LOOKS = ["instruments", "figurines", "critters"] as const;
+export type TeamLook = (typeof TEAM_LOOKS)[number];
+
+export const TEAM_LOOK_LABELS: Readonly<Record<TeamLook, string | Msg>> = {
+  instruments: msg({ context: "characters drawn as little machines" })`Instruments`,
+  figurines: msg({ context: "characters drawn as porcelain dolls" })`Figurines`,
+  critters: msg({ context: "characters drawn as invented creatures" })`Critters`,
+};
+
+export const TEAM_LOOK_NOTES: Readonly<Record<TeamLook, string>> = {
+  instruments: msg("Metal robots with dial faces"),
+  figurines: msg("Tall porcelain dolls"),
+  critters: msg("Soft, round creatures"),
+};
+
+export function teamLookOf(value: string | undefined): TeamLook {
+  return TEAM_LOOKS.find((look) => look === value) ?? "instruments";
+}
+
+/** What a character's picture is drawn from. */
+export interface TeamPortrait {
+  readonly look: TeamLook;
+  readonly character: TeamCharacter;
+  readonly outfit: TeamOutfit;
+  readonly mood: TeamMood;
+}
+
+/** The same character in every look, for choosing between them. */
+export function teamLookSample(look: TeamLook): TeamPortrait {
+  return { look, character: characterAt(0), outfit: "work", mood: "done" };
+}
+
 /** What the wardrobe settings hold. A newer app may have saved an outfit this one lacks. */
 export interface TeamWardrobe {
+  readonly teamLook: string;
   readonly teamOutfit: string;
   /** By character name, which keeps its look on every thread. */
   readonly teamOwnOutfits: Readonly<Record<string, string>>;
 }
 
-export const DEFAULT_TEAM_WARDROBE: TeamWardrobe = { teamOutfit: "work", teamOwnOutfits: {} };
+export const DEFAULT_TEAM_WARDROBE: TeamWardrobe = {
+  teamLook: "instruments",
+  teamOutfit: "work",
+  teamOwnOutfits: {},
+};
 
 export function teamOutfitOf(wardrobe: TeamWardrobe, name: string): TeamOutfit {
   const own = Object.hasOwn(wardrobe.teamOwnOutfits, name) ? wardrobe.teamOwnOutfits[name] : null;
@@ -58,7 +96,7 @@ export function teamOutfitOf(wardrobe: TeamWardrobe, name: string): TeamOutfit {
 }
 
 /** Everyone changes, including agents that had been given their own clothes. */
-export function dressTeam(outfit: TeamOutfit): TeamWardrobe {
+export function dressTeam(outfit: TeamOutfit): Pick<TeamWardrobe, "teamOutfit" | "teamOwnOutfits"> {
   return { teamOutfit: outfit, teamOwnOutfits: {} };
 }
 
@@ -171,17 +209,14 @@ export interface TeamTrackSegment {
   readonly toMs: number | null;
 }
 
-export interface TeamMember {
+export interface TeamMember extends TeamPortrait {
   readonly key: string;
   readonly ref: ScopedThreadRef;
-  readonly character: TeamCharacter;
-  readonly outfit: TeamOutfit;
   /** What it is working on: the thread's title. */
   readonly title: string;
   readonly projectTitle: string | null;
   readonly computer: string;
   readonly status: ThreadListStatus;
-  readonly mood: TeamMood;
   /** The agent that asked for this work, when it is on the team too. */
   readonly helpingKey: string | null;
   readonly helpingName: string | null;
@@ -473,6 +508,7 @@ export function buildTeam(input: {
       left.thread.createdAt.localeCompare(right.thread.createdAt) ||
       leftKey.localeCompare(rightKey),
   );
+  const wardrobe = input.wardrobe ?? DEFAULT_TEAM_WARDROBE;
   const cast = (input.cast ?? sharedCast)(entries.map(([key]) => key));
   const projects = new Map(
     input.projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
@@ -493,7 +529,8 @@ export function buildTeam(input: {
       key,
       ref: { environmentId: thread.environmentId, threadId: thread.id },
       character,
-      outfit: teamOutfitOf(input.wardrobe ?? DEFAULT_TEAM_WARDROBE, character.name),
+      look: teamLookOf(wardrobe.teamLook),
+      outfit: teamOutfitOf(wardrobe, character.name),
       title: thread.title,
       projectTitle: projects.get(`${thread.environmentId}:${thread.projectId}`) ?? null,
       computer: labels.get(thread.environmentId) ?? "",
@@ -583,6 +620,16 @@ export function teamTrackSpans(
     const to = share(toMs ?? nowMs);
     return (toMs ?? nowMs) <= startMs ? [] : [{ kind, from, to: Math.max(from, to) }];
   });
+}
+
+/** Where the member stands on its track, as a share of the window. */
+export function teamTrackEnd(
+  segments: ReadonlyArray<TeamTrackSegment>,
+  nowMs: number,
+  windowMs: number,
+): number {
+  const last = teamTrackSpans(segments, nowMs, windowMs).at(-1);
+  return last?.to ?? (segments.length > 0 ? 0 : 1);
 }
 
 export function teamStatusLabel(status: ThreadListStatus, mood: TeamMood): string | Msg {

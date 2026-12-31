@@ -6,6 +6,7 @@ import {
   dressTeamMember,
   isTeamView,
   type Team,
+  type TeamLook,
   type TeamMember,
   type TeamOutfit,
   type TeamView,
@@ -39,12 +40,14 @@ export function useTeamPreferences() {
   const preferences = AsyncResult.isSuccess(result) ? result.value : {};
   const view: TeamView = isTeamView(preferences.teamView) ? preferences.teamView : "office";
   const wardrobe: TeamWardrobe = {
+    teamLook: preferences.teamLook ?? DEFAULT_TEAM_WARDROBE.teamLook,
     teamOutfit: preferences.teamOutfit ?? DEFAULT_TEAM_WARDROBE.teamOutfit,
     teamOwnOutfits: preferences.teamOwnOutfits ?? DEFAULT_TEAM_WARDROBE.teamOwnOutfits,
   };
   return {
     view,
     wardrobe,
+    setLook: (teamLook: TeamLook) => void save({ teamLook }),
     dressEveryone: (outfit: TeamOutfit) => void save(dressTeam(outfit)),
     dress: (name: string, outfit: TeamOutfit) => void save(dressTeamMember(wardrobe, name, outfit)),
     ledge: preferences.teamLedge === true,

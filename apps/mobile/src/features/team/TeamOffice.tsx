@@ -115,9 +115,7 @@ function Desk(props: TeamViewProps & { readonly member: TeamMember; readonly wid
           </Text>
         </View>
       )}
-      <View style={{ marginBottom: -14 }}>
-        <DressableBot member={member} width={80} legs={false} onShow={props.onShow} />
-      </View>
+      <DressableBot member={member} width={96} legs={false} onShow={props.onShow} />
       <View className="h-2 w-full rounded-sm bg-screen">
         <View className="h-2 rounded-sm bg-adaptive-indigo-600-300 opacity-40" />
       </View>

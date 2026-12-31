@@ -569,6 +569,14 @@ const SETTINGS_ROWS = [
     searchTerms: ["workspaces present studio research write mail qa icons left bar codex"],
   },
   {
+    id: "team-characters",
+    title: msg("Team characters"),
+    to: "/settings/appearance",
+    searchTerms: [
+      "agents robots avatars office line-up tracks ledge look instruments figurines critters",
+    ],
+  },
+  {
     id: "sidebar-collapsed-style",
     title: msg("Collapsed sidebar"),
     to: "/settings/appearance",

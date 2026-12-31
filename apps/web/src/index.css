@@ -3140,7 +3140,7 @@ code {
     animation: team-cursor 1.1s step-end infinite;
   }
   .team-wave {
-    transform-origin: 78px 92px;
+    transform-origin: 74px 72px;
     animation: team-wave 1.5s infinite;
   }
 }

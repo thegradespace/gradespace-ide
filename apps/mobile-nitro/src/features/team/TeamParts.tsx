@@ -4,11 +4,12 @@ import {
   teamContextLabel,
   type TeamMember,
   type TeamMood,
+  type TeamPortrait,
   type TeamOutfit,
   teamStatusLabel,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
-import { drawTeamBot, teamBotSvg } from "@t3tools/client-runtime/team-bot";
+import { teamBotSize, teamBotSvg } from "@t3tools/client-runtime/team-bot";
 import type { M } from "gt-i18n";
 import { msg } from "gt-i18n";
 import { Image, Text, View } from "nitro-ui-renderer";
@@ -25,17 +26,18 @@ import { useTeamNavigation } from "./useTeam.ts";
 
 /** One agent's character. Its name and status are always written beside it, so it is decoration. */
 export function TeamBot(props: {
-  readonly member: TeamMember;
+  readonly member: TeamPortrait;
   readonly width: number;
   readonly legs?: boolean;
 }) {
   const input = {
+    look: props.member.look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,
     legs: props.legs ?? true,
   };
-  const { width, height } = drawTeamBot(input);
+  const { width, height } = teamBotSize(input.legs);
   const size = { width: props.width, height: (props.width * height) / width };
   return (
     <Image

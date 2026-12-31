@@ -32,7 +32,7 @@ export function TeamLineup(props: { readonly team: Team; readonly nowMs: number 
       </h2>
       <div className="mt-6 flex flex-1 flex-col gap-x-6 @3xl:flex-row @3xl:items-start">
         <Front member={front} nowMs={props.nowMs} />
-        <ul className="mt-4 @3xl:mt-0 @3xl:grid @3xl:flex-1 @3xl:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] @3xl:gap-y-6">
+        <ul className="mt-4 @3xl:mt-0 @3xl:grid @3xl:flex-1 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] @3xl:gap-y-6">
           {others.map((member) => (
             <Crew key={member.key} member={member} />
           ))}

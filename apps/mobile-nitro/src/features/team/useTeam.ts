@@ -30,8 +30,8 @@ export function useTeam(): { readonly team: Team; readonly nowMs: number } {
 }
 
 export function useTeamWardrobe(): TeamWardrobe {
-  const { teamOutfit, teamOwnOutfits } = useAtomValue(preferencesAtom);
-  return { teamOutfit, teamOwnOutfits };
+  const { teamLook, teamOutfit, teamOwnOutfits } = useAtomValue(preferencesAtom);
+  return { teamLook, teamOutfit, teamOwnOutfits };
 }
 
 export function useTeamView(): TeamView {

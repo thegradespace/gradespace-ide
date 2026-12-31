@@ -4,6 +4,7 @@ import {
   teamContextLabel,
   type TeamMember,
   teamTimeLabel,
+  teamTrackEnd,
   teamTrackRows,
   teamTrackSpans,
 } from "@t3tools/client-runtime/team";
@@ -66,7 +67,7 @@ export function TeamTracks(props: {
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t px-5 py-2.5 text-xs text-muted-foreground">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="h-2 w-6 rounded-full bg-foreground" />
+          <span aria-hidden className="h-2 w-6 rounded-full bg-info" />
           <T>Working</T>
         </li>
         <li className="flex items-center gap-2">
@@ -74,7 +75,7 @@ export function TeamTracks(props: {
           <T>Needs you</T>
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden className="w-6 border-t-4 border-dotted border-foreground" />
+          <span aria-hidden className="w-6 border-t-4 border-dotted border-muted-foreground" />
           <T>Waiting</T>
         </li>
       </ul>
@@ -92,7 +93,7 @@ function Track(props: {
   const m = useMessages();
   const spans = teamTrackSpans(member.segments, props.nowMs, props.windowMs);
   const start = spans[0]?.from ?? 0;
-  const end = spans.at(-1)?.to ?? 1;
+  const end = teamTrackEnd(member.segments, props.nowMs, props.windowMs);
   return (
     <li className="relative h-(--team-row) border-t border-border/60">
       <div className="absolute inset-x-4 top-1.5 flex min-w-0 items-baseline gap-2 pe-28 md:inset-x-auto md:top-1/2 md:left-5 md:w-40 md:-translate-y-1/2 md:flex-col md:items-stretch md:gap-0 md:pe-0">
@@ -127,15 +128,13 @@ function Track(props: {
               style={{
                 left: percent(span.from),
                 width: percent(span.to - span.from),
-                ...(span.kind === "wait"
-                  ? { borderColor: member.character.body }
-                  : span.kind === "run"
-                    ? { backgroundColor: member.character.body }
-                    : {}),
               }}
               className={cn(
                 "absolute bottom-0 translate-y-1/2",
-                span.kind === "wait" ? "border-t-4 border-dotted" : "h-3 rounded-full",
+                span.kind === "wait"
+                  ? "border-t-4 border-dotted border-muted-foreground"
+                  : "h-3 rounded-full",
+                span.kind === "run" && "bg-info",
                 span.kind === "ask" && "bg-warning",
               )}
             />

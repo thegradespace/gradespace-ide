@@ -7,13 +7,14 @@ import {
   teamStatusLabel,
   type TeamMember,
   type TeamMood,
+  type TeamPortrait,
 } from "@t3tools/client-runtime/team";
 import { drawTeamBot } from "@t3tools/client-runtime/team-bot";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CircleAlertIcon, LoaderIcon, PauseIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { ChildApproval } from "../components/chat/ChildThreadApprovals";
 import { Badge } from "../components/ui/badge";
@@ -36,11 +37,14 @@ import { useTeamWardrobe } from "./useTeam";
 
 /** One agent's character. Its name and status are always written beside it, so it is decoration. */
 export function TeamBot(props: {
-  readonly member: TeamMember;
+  readonly member: TeamPortrait;
   readonly legs?: boolean;
   readonly className?: string;
 }) {
+  const id = useId();
   const { viewBox, content } = drawTeamBot({
+    id,
+    look: props.member.look,
     character: props.member.character,
     outfit: props.member.outfit,
     mood: props.member.mood,

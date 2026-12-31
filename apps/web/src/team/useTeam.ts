@@ -25,7 +25,8 @@ export function useTeam(): { readonly team: Team; readonly nowMs: number } {
 export function useTeamWardrobe(): TeamWardrobe {
   const teamOutfit = useClientSettings((settings) => settings.teamOutfit);
   const teamOwnOutfits = useClientSettings((settings) => settings.teamOwnOutfits);
-  return { teamOutfit, teamOwnOutfits };
+  const teamLook = useClientSettings((settings) => settings.teamLook);
+  return { teamLook, teamOutfit, teamOwnOutfits };
 }
 
 export function useTeamView(): TeamView {

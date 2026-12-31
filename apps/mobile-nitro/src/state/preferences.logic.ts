@@ -299,6 +299,8 @@ const Preferences = Schema.Struct({
   teamLedge: Schema.Boolean,
   /** What the team wears, and the characters dressed on their own, by name. */
   teamOutfit: Schema.String,
+  /** Which set of characters the team is drawn with. */
+  teamLook: Schema.String,
   teamOwnOutfits: Schema.Record(Schema.String, Schema.String),
   /** Dismissed host pressure notices, per environment and pressure kind. */
   hostPressureDismissals: Schema.Array(HostPressureDismissal),
@@ -376,6 +378,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   teamView: "office",
   teamLedge: false,
   teamOutfit: "work",
+  teamLook: "instruments",
   teamOwnOutfits: {},
   hostPressureDismissals: [],
   dismissedStoreUpdate: null,
@@ -632,6 +635,7 @@ export function decodePreferences(raw: string | undefined): Preferences {
       record.reviewPrompt,
       DEFAULT_PREFERENCES.reviewPrompt,
     ),
+    teamLook: stringOr(record.teamLook, DEFAULT_PREFERENCES.teamLook),
     teamOutfit: stringOr(record.teamOutfit, DEFAULT_PREFERENCES.teamOutfit),
     teamOwnOutfits: fieldOr(
       Schema.Record(Schema.String, Schema.String),

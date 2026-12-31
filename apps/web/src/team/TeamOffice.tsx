@@ -119,7 +119,7 @@ function Desk(props: { readonly member: TeamMember; readonly nowMs: number }) {
           {note}
         </p>
       )}
-      <TeamDressableBot member={member} legs={false} className="-mb-3.5 w-20 @2xl:w-28" />
+      <TeamDressableBot member={member} legs={false} className="w-24 @2xl:w-32" />
       <div aria-hidden className="z-1 w-full overflow-hidden rounded-sm bg-background">
         <div className="h-2 bg-primary/25 dark:bg-primary/45" />
       </div>
