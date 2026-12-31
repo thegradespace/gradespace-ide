@@ -78,7 +78,7 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
             onSelect={setView}
           />
         </View>
-        {team.members.length === 0 && view !== "office" ? (
+        {team.members.length === 0 && (view !== "office" || team.rooms.length === 0) ? (
           <Text textRole="footnote" className="px-6 py-12 text-center text-foreground-muted">
             <T>Nobody is working right now. Agents appear here when you start a thread.</T>
           </Text>

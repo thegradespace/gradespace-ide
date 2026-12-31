@@ -55,7 +55,7 @@ export function TeamPage() {
       </header>
       <div className="@container min-h-0 flex-1">
         <ScrollArea>
-          {team.members.length === 0 && view !== "office" ? (
+          {team.members.length === 0 && (view !== "office" || team.rooms.length === 0) ? (
             <p className="px-5 py-16 text-center text-sm text-muted-foreground">
               <T>Nobody is working right now. Agents appear here when you start a thread.</T>
             </p>

@@ -56,7 +56,7 @@ export function TeamScreen() {
             onSelect={(teamView) => void savePreferences({ teamView })}
           />
         </View>
-        {team.members.length === 0 && view !== "office" ? (
+        {team.members.length === 0 && (view !== "office" || team.rooms.length === 0) ? (
           <Text
             fontSize={14}
             color={theme.muted}
