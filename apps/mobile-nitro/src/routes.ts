@@ -10,6 +10,7 @@ import type {
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
@@ -295,6 +296,10 @@ export type DetailRoutes = AddProjectRoutes & {
     readonly kind: "labels" | "assignee";
     readonly scopes: ReadonlyArray<IssueCandidatesTarget>;
   };
+  /** Every agent at work on every connected computer. */
+  Team: undefined;
+  /** One agent up close, with its request answered in place; `title` is its name. */
+  TeamMember: ScopedThreadRef & { readonly title: string };
   /** Standalone Workflows runs list across connected environments. */
   Workflows: undefined;
   /** apps/mobile's WorkflowRun: one workflow run; `title` names it until the run loads. */

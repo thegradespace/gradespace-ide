@@ -265,6 +265,10 @@ export interface Preferences {
   readonly workspaceSelections?: WorkspaceSelections;
   /** Gradespace workspace the thread list shows; per device, like web's rail. */
   readonly activeWorkspace?: string;
+  /** How the Team screen draws everyone; an unknown value falls back to the office. */
+  readonly teamView?: string;
+  /** Shows the team above the message box in threads. */
+  readonly teamLedge?: boolean;
   /** Thread id to workspace for chats started on this device; not synced with desktop. */
   readonly threadWorkspaces?: Readonly<Record<string, string>>;
   readonly presentStyle?: PresentationStyleChoice | null;
@@ -390,6 +394,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     pullRequestListFilters?: PullRequestListPreferences;
     workspaceSelections?: WorkspaceSelections;
     activeWorkspace?: string;
+    teamView?: string;
+    teamLedge?: boolean;
     threadWorkspaces?: Readonly<Record<string, string>>;
     presentStyle?: PresentationStyleChoice | null;
     writeMode?: WriteWorkspaceMode;
@@ -669,6 +675,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.activeWorkspace === "string") {
     preferences.activeWorkspace = parsed.activeWorkspace;
   }
+  if (typeof parsed.teamView === "string") preferences.teamView = parsed.teamView;
+  if (typeof parsed.teamLedge === "boolean") preferences.teamLedge = parsed.teamLedge;
   if (isStringRecord(parsed.threadWorkspaces)) {
     preferences.threadWorkspaces = parsed.threadWorkspaces;
   }

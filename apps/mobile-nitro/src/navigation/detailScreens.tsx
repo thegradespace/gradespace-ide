@@ -44,6 +44,7 @@ import { GitOverviewScreen } from "../features/thread/git/GitOverviewScreen.tsx"
 import { HtmlRenderScreen } from "../features/thread/HtmlRender.tsx";
 import { LinkedThreadScreen } from "../features/thread/LinkedThreadScreen.tsx";
 import { McpAppScreen } from "../features/thread/McpApp.tsx";
+import { TeamMemberScreen, TeamScreen } from "../features/team/TeamScreen.tsx";
 import { ThreadAgentsScreen } from "../features/thread/ThreadAgentsScreen.tsx";
 import { ThreadBackgroundWorkScreen } from "../features/thread/ThreadBackgroundWorkScreen.tsx";
 import { NativeChildWorkSheet } from "../features/thread/NativeChildWorkSheet.tsx";
@@ -281,6 +282,13 @@ export function detailScreens(m: MessageResolver) {
         name="ThreadBackgroundWork"
         component={ThreadBackgroundWorkScreen}
         options={{ title: m(msg("Background work")) }}
+      />
+      <DetailStack.Screen name="Team" component={TeamScreen} options={{ title: m(msg("Team")) }} />
+      <DetailStack.Screen
+        name="TeamMember"
+        component={TeamMemberScreen}
+        getId={({ params }) => `${params.environmentId}:${params.threadId}`}
+        options={({ route }) => ({ title: route.params.title })}
       />
       <DetailStack.Screen
         name="Workflows"

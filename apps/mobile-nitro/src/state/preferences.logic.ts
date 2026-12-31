@@ -293,6 +293,10 @@ const Preferences = Schema.Struct({
   connectOnboardingOptOutAccounts: Schema.Array(Schema.String),
   /** The chosen question kind filter on the Workflows Needs-you tab. */
   workflowQuestionKind: Schema.NullOr(Schema.String),
+  /** How the Team screen draws everyone; an unknown value falls back to the office. */
+  teamView: Schema.String,
+  /** Shows the team above the message box in threads. */
+  teamLedge: Schema.Boolean,
   /** Dismissed host pressure notices, per environment and pressure kind. */
   hostPressureDismissals: Schema.Array(HostPressureDismissal),
   /** The store release whose update notice was closed. */
@@ -366,6 +370,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   threadListSettledShelfExpanded: false,
   connectOnboardingOptOutAccounts: [],
   workflowQuestionKind: null,
+  teamView: "office",
+  teamLedge: false,
   hostPressureDismissals: [],
   dismissedStoreUpdate: null,
   openedWrapped2026: false,
@@ -604,6 +610,8 @@ export function decodePreferences(raw: string | undefined): Preferences {
       record.workflowQuestionKind === null || typeof record.workflowQuestionKind === "string"
         ? record.workflowQuestionKind
         : DEFAULT_PREFERENCES.workflowQuestionKind,
+    teamView: stringOr(record.teamView, DEFAULT_PREFERENCES.teamView),
+    teamLedge: boolOr(record.teamLedge, DEFAULT_PREFERENCES.teamLedge),
     hostPressureDismissals:
       Array.isArray(record.hostPressureDismissals) && record.hostPressureDismissals.length > 0
         ? record.hostPressureDismissals.filter(cachedSchemaIs(HostPressureDismissal))

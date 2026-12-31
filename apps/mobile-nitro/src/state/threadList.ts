@@ -79,10 +79,11 @@ export const threadGroupEnvironmentIdsAtom = Atom.make((get) => {
   return next;
 });
 
-export const { connectedEnvironmentIdsAtom } = createEnvironmentSummaryAtoms({
-  catalogValueAtom: environmentCatalog.catalogValueAtom,
-  presentationAtom: environmentPresentations.presentationAtom,
-});
+export const { connectedEnvironmentIdsAtom, environmentsAtom: environmentSummariesAtom } =
+  createEnvironmentSummaryAtoms({
+    catalogValueAtom: environmentCatalog.catalogValueAtom,
+    presentationAtom: environmentPresentations.presentationAtom,
+  });
 
 /** Each environment's providers, machine, snooze presets and the row actions it supports. */
 export const threadListEnvironmentsAtom = createThreadListEnvironmentsAtom(

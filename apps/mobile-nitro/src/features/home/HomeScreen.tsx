@@ -1886,21 +1886,37 @@ function ChatsContent() {
           field: searchField,
         }}
         {...(headerFilterGroups.length > 0 ? { filters: filterMenu(headerFilterGroups) } : {})}
-        {...(Platform.OS === "android" && hasVisibleThreads && !selectionMode
-          ? {
+        {...(selectionMode
+          ? {}
+          : {
               menu: {
                 title: m(msg("More actions")),
                 items: [
                   {
-                    id: "select-threads",
-                    title: m(msg("Select threads")),
-                    icon: "checkmark.circle",
-                    onPress: () => startMultiSelect(),
+                    id: "team",
+                    title: m(msg("Team")),
+                    icon: "person.2",
+                    onPress: () =>
+                      selectSplitDetail<DetailRoutes, "Team">(
+                        stackNavigation,
+                        splitRole,
+                        "Team",
+                        undefined,
+                      ),
                   },
+                  ...(Platform.OS === "android" && hasVisibleThreads
+                    ? [
+                        {
+                          id: "select-threads",
+                          title: m(msg("Select threads")),
+                          icon: "checkmark.circle",
+                          onPress: () => startMultiSelect(),
+                        },
+                      ]
+                    : []),
                 ],
               },
-            }
-          : {})}
+            })}
         railCompose
       />
       {hasAnyThreads ? (

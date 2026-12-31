@@ -1,4 +1,5 @@
 import { WORKSPACES, workspaceDefinition } from "@t3tools/client-runtime/workspaces";
+import { T, useGT } from "gt-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Modal, Pressable, View, useWindowDimensions } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +8,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { TeamSheet } from "../team/TeamSheet";
 import { LibrarySheet } from "./LibrarySheet";
 import { useWorkspacePreferences } from "./workspacePreferences";
 import { WORKSPACE_SYMBOLS } from "./workspaceSymbols";
@@ -19,6 +21,7 @@ const SLIDE_MS = 220;
 export function WorkspaceMenuButton() {
   const [open, setOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
   const { startNewTask } = useAdaptiveWorkspaceLayout();
   return (
     <>
@@ -35,8 +38,10 @@ export function WorkspaceMenuButton() {
         <WorkspaceDrawer
           onClose={() => setOpen(false)}
           onOpenLibrary={() => setLibraryOpen(true)}
+          onOpenTeam={() => setTeamOpen(true)}
         />
       ) : null}
+      {teamOpen ? <TeamSheet onClose={() => setTeamOpen(false)} /> : null}
       {libraryOpen ? (
         <LibrarySheet onClose={() => setLibraryOpen(false)} onStartNewTask={startNewTask} />
       ) : null}
@@ -78,6 +83,7 @@ export function WorkspacePill() {
 function WorkspaceDrawer(props: {
   readonly onClose: () => void;
   readonly onOpenLibrary: () => void;
+  readonly onOpenTeam: () => void;
 }) {
   return (
     <Modal
@@ -89,7 +95,7 @@ function WorkspaceDrawer(props: {
     >
       {/* A Modal is its own native hierarchy, so it measures its own safe area. */}
       <SafeAreaProvider>
-        <WorkspaceDrawerPanel onClose={props.onClose} onOpenLibrary={props.onOpenLibrary} />
+        <WorkspaceDrawerPanel {...props} />
       </SafeAreaProvider>
     </Modal>
   );
@@ -98,7 +104,9 @@ function WorkspaceDrawer(props: {
 function WorkspaceDrawerPanel(props: {
   readonly onClose: () => void;
   readonly onOpenLibrary: () => void;
+  readonly onOpenTeam: () => void;
 }) {
+  const gt = useGT();
   const { active, setActive } = useWorkspacePreferences();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
@@ -201,6 +209,18 @@ function WorkspaceDrawerPanel(props: {
         <View className="mx-6 my-2 h-px bg-border" />
         {others.map((workspace) => row(workspace))}
         <View className="mx-6 my-2 h-px bg-border" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={gt`Team`}
+          accessibilityHint={gt`See every agent at work`}
+          onPress={() => close(props.onOpenTeam)}
+          className="mx-3 flex-row items-center gap-3 rounded-xl px-3 py-3 active:opacity-70"
+        >
+          <SymbolView name="person.2" size={18} tintColorClassName="accent-icon" />
+          <Text textRole="body" className="flex-1 font-t3-medium text-foreground">
+            <T>Team</T>
+          </Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Library"
