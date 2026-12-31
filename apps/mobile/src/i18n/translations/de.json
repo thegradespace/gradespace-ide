@@ -1581,6 +1581,8 @@
   "e9d767f444ae7a87": "Einstellungen konnten nicht geöffnet werden",
   "abaa2b6c8a1e93c9": ["Öffne die Android-Einstellungen, wähle ", ["product"], " und aktiviere dann Live-Updates unter Benachrichtigungen."],
   "cd3f4759866a714c": ["Melde dich bei ", ["product"], " an, um auf diesem Gerät Benachrichtigungen zu erhalten."],
+  "94522c34ea7e8985": "Sperrbildschirm",
+  "9b788273a6a9004d": "Die Teamfiguren stehen auf „Nur Text“, daher zeigt auch der Sperrbildschirm Text. Ändere das unter „Darstellung“.",
   "6ed1f6ebea9e3f63": "Nachricht senden",
   "8470a9e904d9ecd6": [["returnKey"], " sendet die Nachricht. ", ["shiftReturn"], " fügt eine neue Zeile ein."],
   "0302492a8e7eef53": "Neue Zeile einfügen",

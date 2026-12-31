@@ -1553,6 +1553,8 @@
   "e9d767f444ae7a87": "No se pudo abrir Ajustes",
   "abaa2b6c8a1e93c9": ["Abre los ajustes de Android, selecciona ", ["product"], " y activa las actualizaciones en directo en Notificaciones."],
   "cd3f4759866a714c": ["Inicia sesión en ", ["product"], " para recibir notificaciones en este dispositivo."],
+  "94522c34ea7e8985": "Pantalla de bloqueo",
+  "9b788273a6a9004d": "Los personajes del equipo están en Solo texto, así que la pantalla de bloqueo también muestra texto. Cámbialo en Apariencia.",
   "6ed1f6ebea9e3f63": "Enviar mensaje",
   "8470a9e904d9ecd6": [["returnKey"], " envía el mensaje. ", ["shiftReturn"], " inserta una línea nueva."],
   "0302492a8e7eef53": "Insertar línea nueva",

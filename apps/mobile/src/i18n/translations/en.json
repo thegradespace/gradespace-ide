@@ -1553,6 +1553,8 @@
   "e9d767f444ae7a87": "Couldn't open Settings",
   "abaa2b6c8a1e93c9": ["Open Android Settings, select ", ["product"], ", then enable Live Updates in Notifications."],
   "cd3f4759866a714c": ["Sign in to ", ["product"], " to receive notifications on this device."],
+  "94522c34ea7e8985": "Lock screen",
+  "9b788273a6a9004d": "Team characters is set to Plain text, so the lock screen shows text too. Change it in Appearance.",
   "6ed1f6ebea9e3f63": "Send message",
   "8470a9e904d9ecd6": [["returnKey"], " sends the message. ", ["shiftReturn"], " inserts a new line."],
   "0302492a8e7eef53": "Insert new line",

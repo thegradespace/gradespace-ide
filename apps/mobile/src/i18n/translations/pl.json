@@ -1553,6 +1553,8 @@
   "e9d767f444ae7a87": "Nie udało się otworzyć Ustawień",
   "abaa2b6c8a1e93c9": ["Otwórz ustawienia Androida, wybierz ", ["product"], ", a następnie włącz Live Updates w Powiadomieniach."],
   "cd3f4759866a714c": ["Zaloguj się do ", ["product"], ", aby otrzymywać powiadomienia na tym urządzeniu."],
+  "94522c34ea7e8985": "Ekran blokady",
+  "9b788273a6a9004d": "Postacie zespołu są ustawione na „Sam tekst”, więc ekran blokady też pokazuje tekst. Zmień to w sekcji Wygląd.",
   "6ed1f6ebea9e3f63": "Wyślij wiadomość",
   "8470a9e904d9ecd6": [["returnKey"], " wysyła wiadomość. ", ["shiftReturn"], " wstawia nową linię."],
   "0302492a8e7eef53": "Wstaw nową linię",

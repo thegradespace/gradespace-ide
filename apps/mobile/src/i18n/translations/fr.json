@@ -1553,6 +1553,8 @@
   "e9d767f444ae7a87": "Impossible d’ouvrir les Réglages",
   "abaa2b6c8a1e93c9": ["Ouvrez les paramètres Android, sélectionnez ", ["product"], ", puis activez les Live Updates dans Notifications."],
   "cd3f4759866a714c": ["Connectez-vous à ", ["product"], " pour recevoir des notifications sur cet appareil."],
+  "94522c34ea7e8985": "Écran verrouillé",
+  "9b788273a6a9004d": "Les personnages de l’équipe sont réglés sur Texte seul, donc l’écran verrouillé affiche aussi du texte. Modifiez-le dans Apparence.",
   "6ed1f6ebea9e3f63": "Envoyer le message",
   "8470a9e904d9ecd6": [["returnKey"], " envoie le message. ", ["shiftReturn"], " insère une nouvelle ligne."],
   "0302492a8e7eef53": "Insérer une nouvelle ligne",

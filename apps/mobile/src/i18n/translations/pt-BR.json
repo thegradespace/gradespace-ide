@@ -1553,6 +1553,8 @@
   "e9d767f444ae7a87": "Não foi possível abrir as configurações",
   "abaa2b6c8a1e93c9": ["Abra as Configurações do Android, selecione ", ["product"], " e ative Live Updates em Notificações."],
   "cd3f4759866a714c": ["Entre no ", ["product"], " para receber notificações neste dispositivo."],
+  "94522c34ea7e8985": "Tela bloqueada",
+  "9b788273a6a9004d": "Os personagens da equipe estão em Somente texto, então a tela bloqueada também mostra texto. Mude em Aparência.",
   "6ed1f6ebea9e3f63": "Enviar mensagem",
   "8470a9e904d9ecd6": [["returnKey"], " envia a mensagem. ", ["shiftReturn"], " insere uma nova linha."],
   "0302492a8e7eef53": "Inserir nova linha",
