@@ -316,6 +316,7 @@
     "./library": "./src/library.ts",
     "./team": "./src/team.ts",
     "./team-bot": "./src/teamBot.ts",
+    "./team-activity": "./src/teamActivity.ts",
     "./career": "./src/career.ts",
     "./mailHome": "./src/mailHome.ts",
     "./issue-thread-task": "./src/issueThreadTask.ts"

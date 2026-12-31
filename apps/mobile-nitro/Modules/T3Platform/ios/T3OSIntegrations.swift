@@ -113,6 +113,8 @@ enum T3AppGroupStore {
       guard let defaults = defaults() else { return }
       defaults.set(json, forKey: widgetKey(for: kind))
       defaults.set(expiryTimestampsMs, forKey: widgetExpiryKey(for: kind))
+      // The lock screen's choices belong to no widget; its card is drawn again instead.
+      if kind == "TeamActivity" { return T3LiveActivityManager.shared.repaint() }
       #if canImport(WidgetKit)
       WidgetCenter.shared.reloadTimelines(ofKind: kind)
       #endif
@@ -200,6 +202,17 @@ final class T3LiveActivityManager: @unchecked Sendable {
       for activity in Activity<LiveActivityAttributes>.activities
       where activity.content.state.name == Self.activityName && activity.activityState == .ended {
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
+      }
+    }
+    #endif
+  }
+
+  func repaint() {
+    #if canImport(ActivityKit)
+    if #available(iOS 16.2, *) {
+      for activity in Activity<LiveActivityAttributes>.activities
+      where activity.content.state.name == Self.activityName {
+        Task { await activity.update(activity.content) }
       }
     }
     #endif

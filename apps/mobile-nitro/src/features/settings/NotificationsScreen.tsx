@@ -1,5 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { isDrawnTeamLook, teamLookOf } from "@t3tools/client-runtime/team";
+import {
+  shownTeamActivityDesign,
+  TEAM_ACTIVITY_DESIGNS,
+  TEAM_ACTIVITY_LABELS,
+} from "@t3tools/client-runtime/team-activity";
 import { msg } from "gt-i18n";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
@@ -29,7 +35,8 @@ import {
   refreshPushRegistration,
   requestNotificationPermission,
 } from "../notifications/pushRegistration.ts";
-import { ActionRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
+import { useTeamWardrobe } from "../team/useTeam.ts";
+import { ActionRow, ChoiceRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
 import { openAccount } from "./T3ConnectProfilePage.tsx";
 
 async function alertOpenSettings(title: string, message: string): Promise<void> {
@@ -351,6 +358,39 @@ export function NotificationsScreen() {
           )}
         </Note>
       ) : null}
+      {isAndroid ? null : <LockScreenSection />}
     </SettingsPage>
+  );
+}
+
+function LockScreenSection() {
+  const m = useMessages();
+  const chosen = useAtomValue(preferencesAtom, (preferences) => preferences.teamActivityDesign);
+  const wardrobe = useTeamWardrobe();
+  const drawn = isDrawnTeamLook(teamLookOf(wardrobe.teamLook));
+  const current = shownTeamActivityDesign(chosen, wardrobe);
+  return (
+    <>
+      <GroupedSection title={m(msg("Lock screen"))}>
+        {TEAM_ACTIVITY_DESIGNS.map((design) => (
+          <ChoiceRow
+            key={design}
+            title={m(TEAM_ACTIVITY_LABELS[design])}
+            selected={design === current}
+            disabled={!drawn && design !== "text"}
+            onPress={() => void savePreferences({ teamActivityDesign: design })}
+          />
+        ))}
+      </GroupedSection>
+      {drawn ? null : (
+        <Note>
+          {m(
+            msg(
+              "Team characters is set to Plain text, so the lock screen shows text too. Change it in Appearance.",
+            ),
+          )}
+        </Note>
+      )}
+    </>
   );
 }

@@ -36,6 +36,7 @@ import { GlobalVoiceInputControl } from "./features/voice/GlobalVoiceInputContro
 import { UsageAccountScreen } from "./features/usage/UsageAccountScreen.tsx";
 import { UsageScreen } from "./features/usage/UsageScreen.tsx";
 import { WrappedScreen } from "./features/wrapped/WrappedScreen.tsx";
+import { TeamActivityCoordinator } from "./widgets/TeamActivityCoordinator.tsx";
 import { WidgetSyncCoordinator } from "./widgets/WidgetSyncCoordinator.tsx";
 import { useMessages } from "./i18n/messages.ts";
 import { createSheetSplitNavigator } from "./navigation/createSheetSplitNavigator.tsx";
@@ -203,6 +204,7 @@ export function App() {
     <RegistryContext.Provider value={appAtomRegistry}>
       <ConnectDeviceApprovalCoordinator />
       <WidgetSyncCoordinator />
+      {Platform.OS === "ios" ? <TeamActivityCoordinator /> : null}
       <NavigationContainer
         ref={attachRootNavigation}
         onReady={flushRootNavigation}

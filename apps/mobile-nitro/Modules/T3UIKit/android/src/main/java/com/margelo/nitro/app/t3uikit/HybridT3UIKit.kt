@@ -1365,6 +1365,14 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
       ArrayBuffer.copy(ByteBuffer.wrap(png))
     }
 
+  override fun drawTeamActivityPictures(
+    folder: String,
+    keep: String,
+    names: Array<String>,
+    svgs: Array<String>,
+    pixelSizes: DoubleArray,
+  ): Promise<Unit> = Promise.resolved(Unit)
+
   override fun videoPoster(url: String, maxEdge: Double): Promise<ArrayBuffer> =
     Promise.async {
       val jpeg = withContext(Dispatchers.IO) {

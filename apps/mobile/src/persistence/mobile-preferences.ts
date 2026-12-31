@@ -269,6 +269,8 @@ export interface Preferences {
   readonly teamView?: string;
   /** Shows the team above the message box in threads. */
   readonly teamLedge?: boolean;
+  /** How the iPhone lock screen shows the team. */
+  readonly teamActivityDesign?: string;
   /** What the team wears, and the characters dressed on their own, by name. */
   readonly teamOutfit?: string;
   /** Which set of characters the team is drawn with. */
@@ -401,6 +403,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     activeWorkspace?: string;
     teamView?: string;
     teamLedge?: boolean;
+    teamActivityDesign?: string;
     teamOutfit?: string;
     teamLook?: string;
     teamOwnOutfits?: Readonly<Record<string, string>>;
@@ -685,6 +688,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.teamView === "string") preferences.teamView = parsed.teamView;
   if (typeof parsed.teamLedge === "boolean") preferences.teamLedge = parsed.teamLedge;
+  if (typeof parsed.teamActivityDesign === "string") {
+    preferences.teamActivityDesign = parsed.teamActivityDesign;
+  }
   if (typeof parsed.teamLook === "string") preferences.teamLook = parsed.teamLook;
   if (typeof parsed.teamOutfit === "string") preferences.teamOutfit = parsed.teamOutfit;
   if (isStringRecord(parsed.teamOwnOutfits)) preferences.teamOwnOutfits = parsed.teamOwnOutfits;

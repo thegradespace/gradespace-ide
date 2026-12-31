@@ -12,6 +12,7 @@ import {
   type TeamView,
   type TeamWardrobe,
 } from "@t3tools/client-runtime/team";
+import type { TeamActivityDesign } from "@t3tools/client-runtime/team-activity";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useMessages } from "gt-react-native";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -47,6 +48,10 @@ export function useTeamPreferences() {
   return {
     view,
     wardrobe,
+    isReady: AsyncResult.isSuccess(result),
+    activityDesign: preferences.teamActivityDesign,
+    setActivityDesign: (teamActivityDesign: TeamActivityDesign) =>
+      void save({ teamActivityDesign }),
     setLook: (teamLook: TeamLook) => void save({ teamLook }),
     dressEveryone: (outfit: TeamOutfit) => void save(dressTeam(outfit)),
     dress: (name: string, outfit: TeamOutfit) => void save(dressTeamMember(wardrobe, name, outfit)),

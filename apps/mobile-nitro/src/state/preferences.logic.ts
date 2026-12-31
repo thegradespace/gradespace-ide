@@ -301,6 +301,8 @@ const Preferences = Schema.Struct({
   teamOutfit: Schema.String,
   /** Which set of characters the team is drawn with. */
   teamLook: Schema.String,
+  /** How the iPhone lock screen shows the team. */
+  teamActivityDesign: Schema.String,
   teamOwnOutfits: Schema.Record(Schema.String, Schema.String),
   /** Dismissed host pressure notices, per environment and pressure kind. */
   hostPressureDismissals: Schema.Array(HostPressureDismissal),
@@ -379,6 +381,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   teamLedge: false,
   teamOutfit: "work",
   teamLook: "instruments",
+  teamActivityDesign: "speaker",
   teamOwnOutfits: {},
   hostPressureDismissals: [],
   dismissedStoreUpdate: null,
@@ -636,6 +639,7 @@ export function decodePreferences(raw: string | undefined): Preferences {
       DEFAULT_PREFERENCES.reviewPrompt,
     ),
     teamLook: stringOr(record.teamLook, DEFAULT_PREFERENCES.teamLook),
+    teamActivityDesign: stringOr(record.teamActivityDesign, DEFAULT_PREFERENCES.teamActivityDesign),
     teamOutfit: stringOr(record.teamOutfit, DEFAULT_PREFERENCES.teamOutfit),
     teamOwnOutfits: fieldOr(
       Schema.Record(Schema.String, Schema.String),

@@ -14,6 +14,7 @@ import { getMessages, msg } from "gt-react-native";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   type RelayDeviceRegistrationRequest,
+  type RelayAgentActivityAggregateState,
   type RelayAgentActivitySnapshotResponse,
   type RelayLiveActivityRegistrationRequest,
 } from "@t3tools/contracts/relay";
@@ -34,6 +35,7 @@ import {
   clearAgentAwarenessRegistrationRecord,
   loadPreferences,
 } from "../../persistence/imperative";
+import type { MessageResolver } from "../../i18n/messages";
 import type { AgentActivityProps } from "../../widgets/AgentActivity";
 import {
   agentActivityText,
@@ -1064,6 +1066,39 @@ function scheduleActiveLiveActivityRegistrationRetry(): void {
   }, REMOTE_ACTIVITY_REGISTRATION_RETRY_MS);
 }
 
+function liveActivityProps(
+  aggregate: RelayAgentActivityAggregateState,
+  m: MessageResolver,
+): AgentActivityProps {
+  return {
+    text: agentActivityText(Math.max(aggregate.activeCount, aggregate.activities.length), m),
+    title: aggregate.title,
+    subtitle: aggregate.subtitle,
+    activeCount: aggregate.activeCount,
+    updatedAt: aggregate.updatedAt,
+    activities: aggregate.activities,
+  };
+}
+
+/** Shows a changed design on a card already on the lock screen, rather than at its next push. */
+export function repaintAgentLiveActivities(): void {
+  if (!canRegisterRemoteLiveActivities() || !relayTokenProvider) return;
+  if (getAgentLiveActivities().length === 0) return;
+  runRegistrationInBackground(
+    Effect.gen(function* () {
+      const snapshot = yield* readAgentActivitySnapshot();
+      const aggregate = snapshot?.aggregate;
+      if (!aggregate) return;
+      const m = yield* Effect.promise(() => getMessages());
+      const props = liveActivityProps(aggregate, m);
+      yield* Effect.forEach(getAgentLiveActivities(), (activity) =>
+        Effect.promise(() => activity.update(props, liveActivityStaleDate())),
+      );
+    }),
+    "live activity repaint failed",
+  );
+}
+
 export const refreshActiveLiveActivityRemoteRegistration = Effect.fn(
   "remoteRegistration.refreshActiveLiveActivityRemoteRegistration",
 )(function* (): Effect.fn.Return<void, never, AgentAwarenessRegistrationServices> {
@@ -1167,20 +1202,7 @@ export const refreshActiveLiveActivityRemoteRegistration = Effect.fn(
         const aggregate = snapshot.aggregate;
         const primed = yield* Effect.try({
           try: () =>
-            startAgentLiveActivity(
-              {
-                text: agentActivityText(
-                  Math.max(aggregate.activeCount, aggregate.activities.length),
-                  m,
-                ),
-                title: aggregate.title,
-                subtitle: aggregate.subtitle,
-                activeCount: aggregate.activeCount,
-                updatedAt: aggregate.updatedAt,
-                activities: aggregate.activities,
-              },
-              liveActivityStaleDate(),
-            ),
+            startAgentLiveActivity(liveActivityProps(aggregate, m), liveActivityStaleDate()),
           catch: (cause) =>
             new AgentAwarenessOperationError({
               operation: "prime-live-activity",

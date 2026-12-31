@@ -1,5 +1,8 @@
+import type { TeamActivityConfig } from "@t3tools/client-runtime/team-activity";
 import type { LiveActivity } from "expo-widgets";
 import type { AgentActivityProps } from "../../widgets/AgentActivity";
+
+export function applyTeamActivityConfig(_config: TeamActivityConfig): void {}
 
 export function dismissEndedAgentLiveActivities(): void {}
 

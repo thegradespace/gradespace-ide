@@ -471,6 +471,34 @@ final class HybridT3UIKit: HybridT3UIKitSpec {
       try ArrayBuffer.copy(data: try SvgRasterizer.png(Data(svg.utf8), pixelSize: pixelSize))
     }
   }
+
+  func drawTeamActivityPictures(
+    folder: String, keep: String, names: [String], svgs: [String], pixelSizes: [Double]
+  ) throws -> any Promise<Void> {
+    return .async {
+      let files = FileManager.default
+      guard
+        let container = files.containerURL(
+          forSecurityApplicationGroupIdentifier: "group.com.t3tools.nitrotrial")
+      else { throw RuntimeError("The app group is unavailable.") }
+      let root = container.appendingPathComponent("team-activity")
+      let target = root.appendingPathComponent(folder)
+      try files.createDirectory(at: target, withIntermediateDirectories: true)
+      for (name, (svg, pixelSize)) in zip(names, zip(svgs, pixelSizes)) {
+        let file = target.appendingPathComponent(name)
+        if files.fileExists(atPath: file.path) { continue }
+        try autoreleasepool {
+          try SvgRasterizer.png(Data(svg.utf8), pixelSize: pixelSize).write(
+            to: file, options: .atomic)
+        }
+      }
+      for old in try files.contentsOfDirectory(atPath: root.path)
+      where old != folder && old != keep {
+        try files.removeItem(at: root.appendingPathComponent(old))
+      }
+    }
+  }
+
   func setFocusedTextSelection(start: Double, end: Double) throws {
     DispatchQueue.main.async {
       guard let input = focusedTextInput() else { return }

@@ -63,6 +63,7 @@ import { ConnectOwnerTokenSection } from "./components/ConnectOwnerTokenSection"
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
+import { TeamActivitySection } from "./components/TeamActivitySection";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { resolveAgentAwarenessPlatformPresentation } from "./SettingsRouteScreen.logic";
 import { openAccount } from "../layout/account-presentation";
@@ -665,6 +666,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
             />
           ) : null}
         </SettingsSection>
+        {Platform.OS === "ios" ? <TeamActivitySection /> : null}
       </ScrollView>
     </SettingsScreen>
   );

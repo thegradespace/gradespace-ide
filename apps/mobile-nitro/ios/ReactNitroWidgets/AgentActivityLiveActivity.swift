@@ -21,13 +21,22 @@ struct AgentActivityLiveActivity: Widget {
         }
         DynamicIslandExpandedRegion(.bottom) {
           VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(model.ordered.prefix(3).enumerated()), id: \.offset) { _, row in
-              AgentActivityCompactRow(
-                row: row,
-                colorScheme: .dark,
-                monochrome: false,
-                isLuminanceReduced: false
-              )
+            let color = { AgentPhaseStyle.color($0, colorScheme: .dark, monochrome: false) }
+            if let cast = model.cast, let hero = model.heroRow, cast.design == "speaker" {
+              TeamActivitySpeaker(
+                cast: cast, hero: hero, agentsLabel: model.agentsLabel, width: 84, color: color)
+            } else if let cast = model.cast, let hero = model.heroRow, cast.design == "edge" {
+              TeamActivityEdge(cast: cast, hero: hero, width: 58, color: color)
+            } else {
+              ForEach(Array(model.ordered.prefix(3).enumerated()), id: \.offset) { _, row in
+                AgentActivityCompactRow(
+                  row: row,
+                  cast: model.cast,
+                  colorScheme: .dark,
+                  monochrome: false,
+                  isLuminanceReduced: false
+                )
+              }
             }
           }
           .padding(.vertical, 2)
@@ -35,8 +44,19 @@ struct AgentActivityLiveActivity: Widget {
           .widgetURL(model.deepLinkURL)
         }
       } compactLeading: {
-        T3MarkLogo(height: 14, color: model.tint(for: .dark, monochrome: false))
-          .widgetURL(model.deepLinkURL)
+        Group {
+          if let cast = model.cast, let hero = model.heroRow {
+            HStack(spacing: -3) {
+              TeamActivityCharacter(cast: cast, row: hero, width: 26)
+              if cast.design == "edge", let next = cast.rows.first(where: { $0.id != hero.id }) {
+                TeamActivityCharacter(cast: cast, row: next, width: 26)
+              }
+            }
+          } else {
+            T3MarkLogo(height: 14, color: model.tint(for: .dark, monochrome: false))
+          }
+        }
+        .widgetURL(model.deepLinkURL)
       } compactTrailing: {
         if model.showCompactGlyph {
           Image(systemName: AgentPhaseStyle.symbol(model.heroRow?.phase ?? "running"))
@@ -55,7 +75,10 @@ struct AgentActivityLiveActivity: Widget {
             .widgetURL(model.deepLinkURL)
         }
       } minimal: {
-        if let hero = model.heroRow {
+        if let cast = model.cast, let hero = model.heroRow {
+          TeamActivityCharacter(cast: cast, row: hero, width: 22)
+            .widgetURL(model.deepLinkURL)
+        } else if let hero = model.heroRow {
           Image(systemName: AgentPhaseStyle.symbol(hero.phase))
             .resizable()
             .aspectRatio(contentMode: .fit)
@@ -96,6 +119,8 @@ private struct AgentActivityLiveModel {
   let allDone: Bool
   let isStale: Bool
   let deepLinkURL: URL?
+  /// Nil for plain text.
+  let cast: TeamActivityCast?
 
   init(context: ActivityViewContext<LiveActivityAttributes>) {
     let decoded = WidgetAppGroup.decodeJSON(AgentActivityPayload.self, from: context.state.props)
@@ -117,6 +142,7 @@ private struct AgentActivityLiveModel {
     self.failedRow = activities.first { $0.phase == "failed" }
     self.heroRow = attentionRow ?? failedRow ?? ordered.first
     self.activeCount = decoded.activeCount ?? 0
+    self.cast = TeamActivityCast(rows: ordered)
     self.allDone = activeCount == 0
 
     let linkRow = attentionRow ?? ordered.first
@@ -268,42 +294,75 @@ private struct AgentActivityMediumBanner: View {
       monochrome: monochrome,
       isLuminanceReduced: isLuminanceReduced
     )
-    VStack(alignment: .leading, spacing: 6) {
-      ZStack {
-        HStack(spacing: 0) {
-          T3MarkLogo(height: 13, color: .primary)
-          Spacer(minLength: 0)
-        }
-        HStack(spacing: 6) {
-          Spacer(minLength: 0)
-          Text(model.agentsLabel)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(model.allDone ? headerColor : .primary)
-            .lineLimit(1)
-          if !model.attentionSuffix.isEmpty {
-            Text("·")
-              .font(.system(size: 13))
-              .foregroundStyle(.secondary)
-            Text(model.attentionSuffix)
-              .font(.system(size: 13, weight: .semibold))
-              .foregroundStyle(headerColor)
-              .lineLimit(1)
-          }
-          Spacer(minLength: 0)
-        }
-      }
-      ForEach(Array(model.ordered.prefix(5).enumerated()), id: \.offset) { _, row in
-        AgentActivityCompactRow(
-          row: row,
-          colorScheme: colorScheme,
-          monochrome: monochrome,
-          isLuminanceReduced: isLuminanceReduced
+    let color = {
+      AgentPhaseStyle.color(
+        $0, colorScheme: colorScheme, monochrome: monochrome, isLuminanceReduced: isLuminanceReduced)
+    }
+    Group {
+      if let cast = model.cast, let hero = model.heroRow, cast.design == "speaker" {
+        TeamActivitySpeaker(
+          cast: cast, hero: hero, agentsLabel: model.agentsLabel, width: 112, color: color
         )
+        .padding(EdgeInsets(top: 12, leading: 8, bottom: 0, trailing: 14))
+      } else if let cast = model.cast, let hero = model.heroRow, cast.design == "edge" {
+        VStack(spacing: 6) {
+          header(color: headerColor)
+          TeamActivityEdge(
+            cast: cast, hero: hero, width: cast.rows.count > 3 ? 62 : 80, color: color)
+        }
+        .padding([.top, .horizontal], 14)
+      } else {
+        VStack(alignment: .leading, spacing: 6) {
+          header(color: headerColor)
+          ForEach(Array(model.ordered.prefix(rowsShown).enumerated()), id: \.offset) { _, row in
+            AgentActivityCompactRow(
+              row: row,
+              cast: model.cast,
+              colorScheme: colorScheme,
+              monochrome: monochrome,
+              isLuminanceReduced: isLuminanceReduced
+            )
+          }
+        }
+        .padding(14)
       }
     }
-    .padding(14)
     .activityBackgroundTint(backgroundTint)
     .widgetURL(model.deepLinkURL)
+  }
+
+  /// iOS cuts the card off at 160 points: three rows with faces fit, five without.
+  private var rowsShown: Int { model.cast?.design == "faces" ? 3 : 5 }
+
+  private func header(color headerColor: Color) -> some View {
+    ZStack {
+      HStack(spacing: 0) {
+        T3MarkLogo(height: 13, color: .primary)
+        Spacer(minLength: 0)
+        if model.ordered.count > rowsShown {
+          Text("+\(model.ordered.count - rowsShown)")
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+        }
+      }
+      HStack(spacing: 6) {
+        Spacer(minLength: 0)
+        Text(model.agentsLabel)
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(model.allDone ? headerColor : .primary)
+          .lineLimit(1)
+        if !model.attentionSuffix.isEmpty {
+          Text("·")
+            .font(.system(size: 13))
+            .foregroundStyle(.secondary)
+          Text(model.attentionSuffix)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(headerColor)
+            .lineLimit(1)
+        }
+        Spacer(minLength: 0)
+      }
+    }
   }
 }
 
@@ -330,6 +389,9 @@ private struct AgentActivitySmallBanner: View {
       }
       if let row = model.ordered.first {
         HStack(spacing: 7) {
+          if let cast = model.cast {
+            TeamActivityCharacter(cast: cast, row: row, width: 24)
+          }
           Text(row.threadTitle)
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(.primary)
@@ -371,6 +433,7 @@ struct AgentActivityRowLink<Content: View>: View {
 
 private struct AgentActivityCompactRow: View {
   let row: AgentActivityRow
+  let cast: TeamActivityCast?
   let colorScheme: ColorScheme
   let monochrome: Bool
   let isLuminanceReduced: Bool
@@ -378,6 +441,9 @@ private struct AgentActivityCompactRow: View {
   var body: some View {
     AgentActivityRowLink(row: row) {
       HStack(spacing: 7) {
+        if let cast, cast.design == "faces" {
+          TeamActivityCharacter(cast: cast, row: row, width: 30)
+        }
         Text(row.threadTitle)
           .font(.system(size: 13, weight: .semibold))
           .foregroundStyle(.primary)

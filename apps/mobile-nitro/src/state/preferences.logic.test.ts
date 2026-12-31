@@ -138,6 +138,7 @@ describe("decodePreferences", () => {
       teamLedge: true,
       teamOutfit: "formal",
       teamLook: "critters",
+      teamActivityDesign: "edge",
       teamOwnOutfits: { Ada: "casual" },
       hostPressureDismissals: [
         {

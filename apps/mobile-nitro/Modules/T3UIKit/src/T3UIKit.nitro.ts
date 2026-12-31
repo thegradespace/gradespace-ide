@@ -312,6 +312,19 @@ export declare class T3UIKit extends HybridObject {
   rasterizeSvg(svg: string, pixelSize: number): Promise<ArrayBuffer>;
 
   /**
+   * Draws the lock screen's pictures into `team-activity/<folder>` in the app group, where the
+   * widget extension reads them. Pictures already there stay, and so does the `keep` folder,
+   * which the card still uses; any other folder is removed. iOS only; Android has no such card.
+   */
+  drawTeamActivityPictures(
+    folder: string,
+    keep: string,
+    names: string[],
+    svgs: string[],
+    pixelSizes: number[],
+  ): Promise<void>;
+
+  /**
    * A video's first frame as JPEG bytes, at most `maxEdge` pixels on its longer edge, for an inline
    * player's poster. Takes a signed HTTP(S) or `file://` URL; rejects when no frame can be read.
    */

@@ -172,7 +172,12 @@ function characterAt(index: number): TeamCharacter {
   };
 }
 
-function hash(value: string): number {
+export const TEAM_CHARACTERS: ReadonlyArray<TeamCharacter> = TEAM_NAMES.map((_, index) =>
+  characterAt(index),
+);
+
+/** The lock screen notification repeats this, because it can't load the app's code. */
+export function teamHash(value: string): number {
   let result = 2166136261;
   for (let index = 0; index < value.length; index += 1) {
     result = Math.imul(result ^ value.charCodeAt(index), 16777619);
@@ -199,7 +204,7 @@ export function createTeamCast(): TeamCast {
     }
     for (const key of keys) {
       if (placed.has(key)) continue;
-      let index = hash(key) % TEAM_NAMES.length;
+      let index = teamHash(key) % TEAM_NAMES.length;
       if (taken.size < TEAM_NAMES.length) {
         while (taken.has(index)) index = (index + 1) % TEAM_NAMES.length;
       }

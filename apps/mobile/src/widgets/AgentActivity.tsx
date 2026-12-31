@@ -1,10 +1,14 @@
 import { HStack, Image, Link, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
-import type { ComponentProps } from "react";
+import type { TeamActivityConfig } from "@t3tools/client-runtime/team-activity";
+import type { ComponentProps, ReactElement } from "react";
 import {
   accessibilityElement,
+  accessibilityHidden,
   accessibilityLabel,
   activityBackgroundTint,
+  background,
   buttonStyle,
+  clipShape,
   font,
   foregroundStyle,
   frame,
@@ -15,11 +19,7 @@ import {
   resizable,
   widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
-import {
-  createLiveActivity,
-  type LiveActivityComponent,
-  type LiveActivityLayout,
-} from "expo-widgets";
+import type { LiveActivityComponent, LiveActivityLayout } from "expo-widgets";
 
 type LiveActivityEnvironment = Parameters<LiveActivityComponent<AgentActivityProps>>[1];
 
@@ -66,6 +66,8 @@ export interface AgentActivityText {
 
 export interface AgentActivityProps {
   readonly text?: AgentActivityText;
+  /** Built into the layout on the phone, because pushes know nothing about it. */
+  readonly team?: TeamActivityConfig;
   readonly title: string;
   readonly subtitle: string;
   readonly activeCount: number;
@@ -131,10 +133,6 @@ function AgentActivity(
     : props.activities;
   const ordered = [...activities].sort((a, b) => phasePriority(a.phase) - phasePriority(b.phase));
   const row0 = ordered[0];
-  const row1 = ordered[1];
-  const row2 = ordered[2];
-  const row3 = ordered[3];
-  const row4 = ordered[4];
 
   const attentionRows = activities.filter(
     (row) => row.phase === "waiting_for_approval" || row.phase === "waiting_for_input",
@@ -174,6 +172,50 @@ function AgentActivity(
       : (text?.active[String(props.activeCount)] ?? `${props.activeCount} active`);
   const showCompactGlyph = !attentionRow && !failedRow && !allDone && !environment.isStale;
   const summary = attentionSuffix || activeLabel;
+
+  const team = props.team;
+  const design = team?.design ?? "text";
+  const drawn = team !== undefined && design !== "text" && ordered.length > 0;
+  // The app's own choice where it knows the thread; otherwise the same sum the app does.
+  const shown = ordered.slice(0, 5);
+  const taken: number[] = [];
+  const characters = new Map<string, number>();
+  if (drawn) {
+    const rowKey = (row: AgentActivityRowProps) => `${row.environmentId}:${row.threadId}`;
+    for (const row of shown) {
+      const known = team.cast[rowKey(row)];
+      if (known === undefined) continue;
+      characters.set(rowKey(row), known);
+      taken.push(known);
+    }
+    for (const row of shown) {
+      const key = rowKey(row);
+      if (characters.has(key)) continue;
+      let hash = 2166136261;
+      for (let index = 0; index < key.length; index += 1) {
+        hash = Math.imul(hash ^ key.charCodeAt(index), 16777619);
+      }
+      let character = (hash >>> 0) % team.characters;
+      while (taken.includes(character)) character = (character + 1) % team.characters;
+      characters.set(key, character);
+      taken.push(character);
+    }
+  }
+  const moodOf = (phase: AgentActivityPhase): string => {
+    switch (phase) {
+      case "waiting_for_approval":
+      case "waiting_for_input":
+        return "ask";
+      case "completed":
+        return "done";
+      case "failed":
+        return "failed";
+      case "stale":
+        return "waiting";
+      default:
+        return "working";
+    }
+  };
 
   // Widget taps target the containing app, so its production scheme is safe in every build.
   const rowDeepLink = (row: AgentActivityRowProps | undefined): string | null =>
@@ -220,8 +262,132 @@ function AgentActivity(
     </HStack>
   );
 
+  // The words beside a character say the same, so VoiceOver skips it.
+  const renderCharacter = (row: AgentActivityRowProps, kind: "head" | "bust", width: number) => {
+    const character = characters.get(`${row.environmentId}:${row.threadId}`);
+    const height = kind === "head" ? (width * 70) / 74 : width;
+    return (
+      <HStack modifiers={[frame({ width, height }), accessibilityHidden()]}>
+        <Image
+          uiImage={`${team?.pictures}/${kind}-${character}-${moodOf(row.phase)}.png`}
+          modifiers={[resizable()]}
+        />
+      </HStack>
+    );
+  };
+  const renderBadged = (row: AgentActivityRowProps, kind: "head" | "bust", width: number) => (
+    <ZStack
+      alignment="topTrailing"
+      modifiers={[
+        accessibilityElement("ignore"),
+        accessibilityLabel(`${row.threadTitle}, ${row.status}`),
+      ]}
+    >
+      {renderCharacter(row, kind, width)}
+      {renderGlyph(phaseSymbol(row.phase), kind === "head" ? 11 : 15, phaseTint(row.phase))}
+    </ZStack>
+  );
+  const renderLinked = (row: AgentActivityRowProps, content: ReactElement) => {
+    const destination = rowDeepLink(row);
+    return destination ? (
+      <Link destination={destination} modifiers={[buttonStyle("plain")]}>
+        {content}
+      </Link>
+    ) : (
+      content
+    );
+  };
+
+  /** Whoever matters most, saying where it stands, with everyone else beside it. */
+  const renderSpeaker = (row: AgentActivityRowProps, width: number) => {
+    const others = shown.filter((other) => other !== row);
+    const only = others.length === 1 ? others[0] : undefined;
+    return (
+      <HStack spacing={10} alignment="bottom">
+        {renderCharacter(row, "bust", width)}
+        <VStack alignment="leading" spacing={8} modifiers={[padding({ bottom: 12 })]}>
+          {renderLinked(
+            row,
+            <HStack
+              modifiers={[
+                padding({ horizontal: 12, vertical: 8 }),
+                background(isLightScheme ? "#00000014" : "#FFFFFF24"),
+                clipShape("roundedRectangle", 14),
+              ]}
+            >
+              <VStack alignment="leading" spacing={1}>
+                <Text
+                  modifiers={[
+                    font({ weight: "semibold", size: 15 }),
+                    foregroundStyle(primaryForeground),
+                    lineLimit(1),
+                  ]}
+                >
+                  {row.threadTitle}
+                </Text>
+                <Text
+                  modifiers={[
+                    font({ weight: "semibold", size: 12 }),
+                    foregroundStyle(phaseTint(row.phase)),
+                    lineLimit(1),
+                  ]}
+                >
+                  {row.status}
+                </Text>
+              </VStack>
+              <Spacer minLength={0} />
+            </HStack>,
+          )}
+          {others.length > 0 ? (
+            <HStack spacing={6} alignment="center">
+              {others.map((other) => renderLinked(other, renderBadged(other, "head", 28)))}
+              <Text
+                modifiers={[font({ size: 11 }), foregroundStyle(secondaryForeground), lineLimit(1)]}
+              >
+                {only ? `${only.threadTitle}, ${only.status}` : agentsLabel}
+              </Text>
+              <Spacer minLength={0} />
+            </HStack>
+          ) : null}
+        </VStack>
+      </HStack>
+    );
+  };
+
+  /** Everyone along the bottom edge, under what the one that matters most is doing. */
+  const renderEdge = (row: AgentActivityRowProps, width: number) => (
+    <VStack alignment="center" spacing={6}>
+      <HStack spacing={6} alignment="center">
+        <Spacer minLength={0} />
+        <Text
+          modifiers={[
+            font({ weight: "semibold", size: 13 }),
+            foregroundStyle(primaryForeground),
+            lineLimit(1),
+          ]}
+        >
+          {row.threadTitle}
+        </Text>
+        <Text
+          modifiers={[
+            font({ weight: "semibold", size: 13 }),
+            foregroundStyle(phaseTint(row.phase)),
+            layoutPriority(1),
+          ]}
+        >
+          {row.status}
+        </Text>
+        <Spacer minLength={0} />
+      </HStack>
+      <HStack spacing={5} alignment="bottom">
+        {shown.map((other) => renderLinked(other, renderBadged(other, "bust", width)))}
+      </HStack>
+    </VStack>
+  );
+
   const renderCompactRowContent = (row: AgentActivityRowProps) => (
     <HStack spacing={7} alignment="center">
+      {drawn && design === "faces" ? renderCharacter(row, "head", 30) : null}
       <Text
         modifiers={[
           font({ weight: "semibold", size: 13 }),
@@ -249,16 +415,8 @@ function AgentActivity(
   );
 
   // widgetURL covers the whole card, so each row links to its own thread.
-  const renderCompactRow = (row: AgentActivityRowProps) => {
-    const destination = rowDeepLink(row);
-    return destination ? (
-      <Link destination={destination} modifiers={[buttonStyle("plain")]}>
-        {renderCompactRowContent(row)}
-      </Link>
-    ) : (
-      renderCompactRowContent(row)
-    );
-  };
+  const renderCompactRow = (row: AgentActivityRowProps) =>
+    renderLinked(row, renderCompactRowContent(row));
 
   // Image views only honor `resizable` directly (frame/foregroundStyle are
   // dropped), so we size it via a container frame the resizable image fills and
@@ -272,58 +430,78 @@ function AgentActivity(
     </HStack>
   );
 
+  const bannerModifiers = [
+    // A clear tint reveals iOS 26's glass material; older hosts keep the standard surface.
+    activityBackgroundTint(environment.isLiquidGlassAvailable ? "clear" : null),
+    ...(deepLink ? [widgetURL(deepLink)] : []),
+  ];
+  // iOS cuts the card off at 160 points: three rows with faces fit, five without.
+  const rowsShown = drawn && design === "faces" ? 3 : 5;
+  const header = (
+    <ZStack>
+      <HStack spacing={0} alignment="center">
+        {renderLogo(13, primaryForeground)}
+        <Spacer minLength={0} />
+        {ordered.length > rowsShown ? (
+          <Text modifiers={[font({ size: 12 }), foregroundStyle(secondaryForeground)]}>
+            {`+${ordered.length - rowsShown}`}
+          </Text>
+        ) : null}
+      </HStack>
+      <HStack spacing={6} alignment="center">
+        <Spacer minLength={0} />
+        <Text
+          modifiers={[
+            font({ weight: "semibold", size: 13 }),
+            foregroundStyle(allDone ? headerTint : primaryForeground),
+            lineLimit(1),
+          ]}
+        >
+          {agentsLabel}
+        </Text>
+        {attentionSuffix ? (
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(secondaryForeground)]}>·</Text>
+        ) : null}
+        {attentionSuffix ? (
+          <Text
+            modifiers={[
+              font({ weight: "semibold", size: 13 }),
+              foregroundStyle(headerTint),
+              lineLimit(1),
+            ]}
+          >
+            {attentionSuffix}
+          </Text>
+        ) : null}
+        <Spacer minLength={0} />
+      </HStack>
+    </ZStack>
+  );
+
   return {
-    banner: (
-      <VStack
-        alignment="leading"
-        spacing={6}
-        modifiers={[
-          padding({ all: 14 }),
-          // A clear tint reveals iOS 26's glass material; older hosts keep the standard surface.
-          activityBackgroundTint(environment.isLiquidGlassAvailable ? "clear" : null),
-          ...(deepLink ? [widgetURL(deepLink)] : []),
-        ]}
-      >
-        <ZStack>
-          <HStack spacing={0} alignment="center">
-            {renderLogo(13, primaryForeground)}
-            <Spacer minLength={0} />
-          </HStack>
-          <HStack spacing={6} alignment="center">
-            <Spacer minLength={0} />
-            <Text
-              modifiers={[
-                font({ weight: "semibold", size: 13 }),
-                foregroundStyle(allDone ? headerTint : primaryForeground),
-                lineLimit(1),
-              ]}
-            >
-              {agentsLabel}
-            </Text>
-            {attentionSuffix ? (
-              <Text modifiers={[font({ size: 13 }), foregroundStyle(secondaryForeground)]}>·</Text>
-            ) : null}
-            {attentionSuffix ? (
-              <Text
-                modifiers={[
-                  font({ weight: "semibold", size: 13 }),
-                  foregroundStyle(headerTint),
-                  lineLimit(1),
-                ]}
-              >
-                {attentionSuffix}
-              </Text>
-            ) : null}
-            <Spacer minLength={0} />
-          </HStack>
-        </ZStack>
-        {row0 ? renderCompactRow(row0) : null}
-        {row1 ? renderCompactRow(row1) : null}
-        {row2 ? renderCompactRow(row2) : null}
-        {row3 ? renderCompactRow(row3) : null}
-        {row4 ? renderCompactRow(row4) : null}
-      </VStack>
-    ),
+    banner:
+      drawn && heroRow && design === "speaker" ? (
+        <VStack
+          alignment="leading"
+          modifiers={[padding({ top: 12, leading: 8, trailing: 14 }), ...bannerModifiers]}
+        >
+          {renderSpeaker(heroRow, 112)}
+        </VStack>
+      ) : drawn && heroRow && design === "edge" ? (
+        <VStack spacing={6} modifiers={[padding({ top: 14, horizontal: 14 }), ...bannerModifiers]}>
+          {header}
+          {renderEdge(heroRow, shown.length > 3 ? 62 : 80)}
+        </VStack>
+      ) : (
+        <VStack
+          alignment="leading"
+          spacing={6}
+          modifiers={[padding({ all: 14 }), ...bannerModifiers]}
+        >
+          {header}
+          {ordered.slice(0, rowsShown).map(renderCompactRow)}
+        </VStack>
+      ),
     bannerSmall: (
       <VStack alignment="leading" spacing={5} modifiers={[padding({ all: 10 })]}>
         <HStack spacing={7} alignment="center">
@@ -341,6 +519,7 @@ function AgentActivity(
         </HStack>
         {row0 ? (
           <HStack spacing={7} alignment="center">
+            {drawn ? renderCharacter(row0, "head", 24) : null}
             <Text
               modifiers={[
                 font({ weight: "semibold", size: 12 }),
@@ -358,7 +537,21 @@ function AgentActivity(
         ) : null}
       </VStack>
     ),
-    compactLeading: renderLogo(14, tint, linkModifiers),
+    compactLeading:
+      drawn && heroRow ? (
+        <HStack spacing={-3} modifiers={linkModifiers}>
+          {renderCharacter(heroRow, "head", 26)}
+          {design === "edge" && shown.length > 1
+            ? renderCharacter(
+                shown.find((row) => row !== heroRow)!,
+                "head",
+                26,
+              )
+            : null}
+        </HStack>
+      ) : (
+        renderLogo(14, tint, linkModifiers)
+      ),
     // While agents are only working, stay quiet: the thread list's Working
     // glyph marks the activity without a count. Labels appear only for
     // attention or outcomes.
@@ -394,9 +587,15 @@ function AgentActivity(
             : activeLabel}
       </Text>
     ),
-    minimal: heroRow
-      ? renderGlyph(phaseSymbol(heroRow.phase), 13, phaseTint(heroRow.phase), linkModifiers)
-      : renderLogo(11, tint, linkModifiers),
+    minimal: heroRow ? (
+      drawn ? (
+        <HStack modifiers={linkModifiers}>{renderCharacter(heroRow, "head", 22)}</HStack>
+      ) : (
+        renderGlyph(phaseSymbol(heroRow.phase), 13, phaseTint(heroRow.phase), linkModifiers)
+      )
+    ) : (
+      renderLogo(11, tint, linkModifiers)
+    ),
     expandedLeading: (
       <HStack spacing={5} alignment="center" modifiers={[padding({ leading: 4, vertical: 4 })]}>
         {renderLogo(15, tint)}
@@ -417,12 +616,15 @@ function AgentActivity(
             : [padding({ vertical: 2, horizontal: 8 })]
         }
       >
-        {row0 ? renderCompactRow(row0) : null}
-        {row1 ? renderCompactRow(row1) : null}
-        {row2 ? renderCompactRow(row2) : null}
+        {drawn && heroRow && design === "speaker"
+          ? renderSpeaker(heroRow, 84)
+          : drawn && heroRow && design === "edge"
+            ? renderEdge(heroRow, 58)
+            : ordered.slice(0, 3).map(renderCompactRow)}
       </VStack>
     ),
   };
 }
 
-export default createLiveActivity<AgentActivityProps>("AgentActivity", AgentActivity);
+/** The build turns the function into source text, which the widget extension runs. */
+export default AgentActivity as LiveActivityComponent<AgentActivityProps>;

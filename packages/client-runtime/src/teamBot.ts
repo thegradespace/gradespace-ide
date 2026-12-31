@@ -44,6 +44,12 @@ export function drawTeamBot(input: TeamBotInput): TeamBotDrawing {
   };
 }
 
+/** Just the head, for places too small for the clothes to show. */
+export function teamHeadSvg(input: Omit<TeamBotInput, "legs">): string {
+  const { content } = drawTeamBot({ ...input, legs: false });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="74" height="70" viewBox="12 -6 74 70">${content}</svg>`;
+}
+
 /** A whole SVG document, for clients that draw from text. */
 export function teamBotSvg(input: TeamBotInput): string {
   const { width, height, viewBox, content } = drawTeamBot(input);

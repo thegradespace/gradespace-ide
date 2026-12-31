@@ -1,3 +1,4 @@
+import type { TeamActivityPicture } from "@t3tools/client-runtime/team-activity";
 import { type ImageViewerItem, T3UIKit } from "app-t3uikit";
 import * as Base64 from "effect/encoding/Base64";
 import { msg } from "gt-i18n";
@@ -59,6 +60,22 @@ export function installComposeTab(
 export function rasterizeSvg(svg: string, pixelSize: number): Promise<ArrayBuffer> {
   native ??= new T3UIKit();
   return native.rasterizeSvg(svg, pixelSize);
+}
+
+/** See T3UIKit.drawTeamActivityPictures. */
+export function drawTeamActivityPictures(
+  folder: string,
+  keep: string,
+  pictures: ReadonlyArray<TeamActivityPicture>,
+): Promise<void> {
+  native ??= new T3UIKit();
+  return native.drawTeamActivityPictures(
+    folder,
+    keep,
+    pictures.map((picture) => picture.name),
+    pictures.map((picture) => picture.svg),
+    pictures.map((picture) => picture.width),
+  );
 }
 
 /** apps/mobile's native image gallery (iOS); `onDismiss` fires once it is gone. */
