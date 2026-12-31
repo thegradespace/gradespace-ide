@@ -28,6 +28,52 @@ export function isTeamView(value: unknown): value is TeamView {
   return TEAM_VIEWS.some((view) => view === value);
 }
 
+/** The wardrobe. Everyone wears the same kind of outfit unless one agent was changed. */
+export const TEAM_OUTFITS = ["work", "formal", "casual"] as const;
+export type TeamOutfit = (typeof TEAM_OUTFITS)[number];
+
+export const TEAM_OUTFIT_LABELS: Readonly<Record<TeamOutfit, string | Msg>> = {
+  work: msg({ context: "a kind of clothes" })`Work`,
+  formal: msg({ context: "a kind of clothes" })`Formal`,
+  casual: msg({ context: "a kind of clothes" })`Casual`,
+};
+
+export function isTeamOutfit(value: unknown): value is TeamOutfit {
+  return TEAM_OUTFITS.some((outfit) => outfit === value);
+}
+
+/** What the wardrobe settings hold. A newer app may have saved an outfit this one lacks. */
+export interface TeamWardrobe {
+  readonly teamOutfit: string;
+  /** By character name, which keeps its look on every thread. */
+  readonly teamOwnOutfits: Readonly<Record<string, string>>;
+}
+
+export const DEFAULT_TEAM_WARDROBE: TeamWardrobe = { teamOutfit: "work", teamOwnOutfits: {} };
+
+export function teamOutfitOf(wardrobe: TeamWardrobe, name: string): TeamOutfit {
+  const own = Object.hasOwn(wardrobe.teamOwnOutfits, name) ? wardrobe.teamOwnOutfits[name] : null;
+  if (isTeamOutfit(own)) return own;
+  return isTeamOutfit(wardrobe.teamOutfit) ? wardrobe.teamOutfit : "work";
+}
+
+/** Everyone changes, including agents that had been given their own clothes. */
+export function dressTeam(outfit: TeamOutfit): TeamWardrobe {
+  return { teamOutfit: outfit, teamOwnOutfits: {} };
+}
+
+/** One agent changes; matching the others again drops its own entry. */
+export function dressTeamMember(
+  wardrobe: TeamWardrobe,
+  name: string,
+  outfit: TeamOutfit,
+): Pick<TeamWardrobe, "teamOwnOutfits"> {
+  const { [name]: _previous, ...others } = wardrobe.teamOwnOutfits;
+  return {
+    teamOwnOutfits: outfit === wardrobe.teamOutfit ? others : { ...others, [name]: outfit },
+  };
+}
+
 /** The pose a character takes. Words beside it always say the same thing. */
 export type TeamMood = "working" | "ask" | "waiting" | "done" | "failed";
 
@@ -129,6 +175,7 @@ export interface TeamMember {
   readonly key: string;
   readonly ref: ScopedThreadRef;
   readonly character: TeamCharacter;
+  readonly outfit: TeamOutfit;
   /** What it is working on: the thread's title. */
   readonly title: string;
   readonly projectTitle: string | null;
@@ -372,6 +419,7 @@ export function buildTeam(input: {
   readonly projects: ReadonlyArray<TeamProject>;
   readonly computers: ReadonlyArray<TeamComputer>;
   readonly nowMs: number;
+  readonly wardrobe?: TeamWardrobe;
   readonly cast?: TeamCast;
 }): Team {
   const computers = input.computers.filter((computer) => computer.isEnabled);
@@ -440,10 +488,12 @@ export function buildTeam(input: {
     const helpingKey = parentKey !== null && chosen.has(parentKey) ? parentKey : null;
     const helperCount = helperCounts.get(key) ?? 0;
     const since = sinceOf(thread, mood);
+    const character = cast.get(key)!;
     return {
       key,
       ref: { environmentId: thread.environmentId, threadId: thread.id },
-      character: cast.get(key)!,
+      character,
+      outfit: teamOutfitOf(input.wardrobe ?? DEFAULT_TEAM_WARDROBE, character.name),
       title: thread.title,
       projectTitle: projects.get(`${thread.environmentId}:${thread.projectId}`) ?? null,
       computer: labels.get(thread.environmentId) ?? "",

@@ -1,7 +1,10 @@
 import {
+  TEAM_OUTFIT_LABELS,
+  TEAM_OUTFITS,
   teamContextLabel,
   type TeamMember,
   type TeamMood,
+  type TeamOutfit,
   teamStatusLabel,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
@@ -13,6 +16,8 @@ import { Image, Text, View } from "nitro-ui-renderer";
 import { useMessages } from "../../i18n/messages.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
+import { Pressable } from "../../ui/Pressable.tsx";
+import { SegmentedControl } from "../../ui/SegmentedControl.tsx";
 import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
 import { themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
@@ -26,6 +31,7 @@ export function TeamBot(props: {
 }) {
   const input = {
     character: props.member.character,
+    outfit: props.member.outfit,
     mood: props.member.mood,
     legs: props.legs ?? true,
   };
@@ -41,6 +47,41 @@ export function TeamBot(props: {
       resizeMode="contain"
       layout={size}
     />
+  );
+}
+
+/** The character as a button to its own page, where it can change clothes. */
+export function DressableBot(props: {
+  readonly member: TeamMember;
+  readonly width: number;
+  readonly legs?: boolean;
+}) {
+  const { openMember } = useTeamNavigation();
+  return (
+    <Pressable onPress={() => openMember(props.member)}>
+      <TeamBot {...props} />
+    </Pressable>
+  );
+}
+
+export function OutfitPicker(props: {
+  readonly title: string;
+  readonly selected: TeamOutfit | undefined;
+  readonly onSelect: (outfit: TeamOutfit) => void;
+}) {
+  const m = useMessages();
+  const theme = useTheme();
+  return (
+    <View layout={{ gap: 8 }}>
+      <Text fontSize={14} fontWeight="medium" color={theme.muted} layout={{ paddingLeft: 8 }}>
+        {props.title}
+      </Text>
+      <SegmentedControl
+        options={TEAM_OUTFITS.map((value) => ({ value, label: m(TEAM_OUTFIT_LABELS[value]) }))}
+        selected={props.selected}
+        onSelect={props.onSelect}
+      />
+    </View>
   );
 }
 

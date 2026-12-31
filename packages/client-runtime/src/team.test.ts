@@ -2,14 +2,17 @@ import { EnvironmentId, RunId, RuntimeRequestId, ThreadId } from "@t3tools/contr
 import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import { mSource } from "gt-i18n";
-import { expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { presentThreadShell } from "./state/models.ts";
 import { v2Project, v2ThreadShell } from "./state/orchestrationV2TestFixtures.ts";
 import {
   buildTeam,
   createTeamCast,
+  dressTeam,
+  dressTeamMember,
   teamHeadline,
+  teamOutfitOf,
   teamTrackSpans,
   type TeamComputer,
 } from "./team.ts";
@@ -169,4 +172,18 @@ it("puts whoever needs you first in the headline", () => {
     rest: "2 agents are working.",
   });
   expect(teamHeadline(team([]), mSource).lead).toBe("Nobody is working right now.");
+});
+
+describe("the wardrobe", () => {
+  it("dresses one agent apart from the rest, then everyone alike again", () => {
+    const own = { ...dressTeam("work"), ...dressTeamMember(dressTeam("work"), "Ada", "formal") };
+    expect([teamOutfitOf(own, "Ada"), teamOutfitOf(own, "Milo")]).toEqual(["formal", "work"]);
+    expect(dressTeamMember(own, "Ada", "work").teamOwnOutfits).toEqual({});
+    expect(teamOutfitOf(dressTeam("casual"), "Ada")).toBe("casual");
+  });
+
+  it("falls back to work clothes for an outfit this version does not know", () => {
+    const saved = { teamOutfit: "space", teamOwnOutfits: { Ada: "diving" } };
+    expect(teamOutfitOf(saved, "Ada")).toBe("work");
+  });
 });

@@ -10,7 +10,7 @@ import { T, useMessages } from "gt-react";
 import type { CSSProperties } from "react";
 
 import { cn } from "../lib/utils";
-import { TeamAction, TeamBot, TeamStatus, TeamThreadLink, useTeamNote } from "./TeamParts";
+import { TeamAction, TeamDressableBot, TeamStatus, TeamThreadLink, useTeamNote } from "./TeamParts";
 
 /** A room for each computer and a desk for each agent. */
 export function TeamOffice(props: {
@@ -119,7 +119,7 @@ function Desk(props: { readonly member: TeamMember; readonly nowMs: number }) {
           {note}
         </p>
       )}
-      <TeamBot member={member} legs={false} className="-mb-3.5 w-20 @2xl:w-28" />
+      <TeamDressableBot member={member} legs={false} className="-mb-3.5 w-20 @2xl:w-28" />
       <div aria-hidden className="z-1 w-full overflow-hidden rounded-sm bg-background">
         <div className="h-2 bg-primary/25 dark:bg-primary/45" />
       </div>

@@ -12,7 +12,7 @@ import { Button } from "../../ui/Button.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { TeamApprovals } from "./TeamApprovals.tsx";
-import { TeamAction, TeamBot, teamDetailLine, TeamStatus } from "./TeamParts.tsx";
+import { DressableBot, TeamAction, TeamBot, teamDetailLine, TeamStatus } from "./TeamParts.tsx";
 import { useTeamNavigation, useTeamNote } from "./useTeam.ts";
 
 /** Whoever needs you stands at the front, with everyone else behind. */
@@ -53,7 +53,7 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
   const answers = member.mood === "ask";
   return (
     <View layout={{ alignItems: "center" }}>
-      <TeamBot member={member} width={160} />
+      <DressableBot member={member} width={160} />
       <View layout={{ height: 3, alignSelf: "stretch" }} style={{ background: theme.foreground }} />
       <Text fontSize={21} fontWeight="bold" color={theme.foreground} layout={{ marginTop: 12 }}>
         {member.character.name}

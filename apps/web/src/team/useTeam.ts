@@ -1,5 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { buildTeam, isTeamView, type Team, type TeamView } from "@t3tools/client-runtime/team";
+import {
+  buildTeam,
+  isTeamView,
+  type Team,
+  type TeamView,
+  type TeamWardrobe,
+} from "@t3tools/client-runtime/team";
 
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useClientSettings } from "../hooks/useSettings";
@@ -12,7 +18,14 @@ export function useTeam(): { readonly team: Team; readonly nowMs: number } {
   const projects = useProjects();
   const computers = useAtomValue(environmentSummaries.environmentsAtom);
   const nowMs = Date.parse(`${useNowMinute()}:00Z`);
-  return { team: buildTeam({ threads, projects, computers, nowMs }), nowMs };
+  const wardrobe = useTeamWardrobe();
+  return { team: buildTeam({ threads, projects, computers, nowMs, wardrobe }), nowMs };
+}
+
+export function useTeamWardrobe(): TeamWardrobe {
+  const teamOutfit = useClientSettings((settings) => settings.teamOutfit);
+  const teamOwnOutfits = useClientSettings((settings) => settings.teamOwnOutfits);
+  return { teamOutfit, teamOwnOutfits };
 }
 
 export function useTeamView(): TeamView {

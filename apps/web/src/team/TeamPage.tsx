@@ -1,5 +1,9 @@
 import {
+  dressTeam,
+  isTeamOutfit,
   isTeamView,
+  TEAM_OUTFIT_LABELS,
+  TEAM_OUTFITS,
   TEAM_VIEW_LABELS,
   TEAM_VIEW_NOTES,
   TEAM_VIEWS,
@@ -14,6 +18,8 @@ import { Button } from "../components/ui/button";
 import {
   Menu,
   MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
@@ -25,7 +31,7 @@ import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { TeamLineup } from "./TeamLineup";
 import { TeamOffice } from "./TeamOffice";
 import { TeamTracks } from "./TeamTracks";
-import { useTeam, useTeamView } from "./useTeam";
+import { useTeam, useTeamView, useTeamWardrobe } from "./useTeam";
 
 /** Every agent at work, waiting on you or just finished, on every connected computer. */
 export function TeamPage() {
@@ -67,6 +73,9 @@ export function TeamPage() {
 function TeamViewMenu(props: { readonly view: TeamView }) {
   const m = useMessages();
   const ledge = useClientSettings((settings) => settings.teamLedge);
+  const { teamOutfit, teamOwnOutfits } = useTeamWardrobe();
+  // Nothing is marked while some wear their own, so any choice dresses everyone alike again.
+  const everyoneWears = Object.keys(teamOwnOutfits).length === 0 ? teamOutfit : null;
   return (
     <Menu>
       <MenuTrigger render={<Button size="sm" variant="outline" />}>
@@ -89,6 +98,24 @@ function TeamViewMenu(props: { readonly view: TeamView }) {
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuGroupLabel>
+            <T>Everyone’s clothes</T>
+          </MenuGroupLabel>
+          <MenuRadioGroup
+            value={everyoneWears}
+            onValueChange={(outfit: unknown) => {
+              if (isTeamOutfit(outfit)) void updateClientSettings(dressTeam(outfit));
+            }}
+          >
+            {TEAM_OUTFITS.map((outfit) => (
+              <MenuRadioItem key={outfit} value={outfit}>
+                {m(TEAM_OUTFIT_LABELS[outfit])}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuGroup>
         <MenuSeparator />
         <MenuCheckboxItem
           variant="switch"

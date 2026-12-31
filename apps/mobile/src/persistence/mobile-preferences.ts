@@ -269,6 +269,9 @@ export interface Preferences {
   readonly teamView?: string;
   /** Shows the team above the message box in threads. */
   readonly teamLedge?: boolean;
+  /** What the team wears, and the characters dressed on their own, by name. */
+  readonly teamOutfit?: string;
+  readonly teamOwnOutfits?: Readonly<Record<string, string>>;
   /** Thread id to workspace for chats started on this device; not synced with desktop. */
   readonly threadWorkspaces?: Readonly<Record<string, string>>;
   readonly presentStyle?: PresentationStyleChoice | null;
@@ -396,6 +399,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     activeWorkspace?: string;
     teamView?: string;
     teamLedge?: boolean;
+    teamOutfit?: string;
+    teamOwnOutfits?: Readonly<Record<string, string>>;
     threadWorkspaces?: Readonly<Record<string, string>>;
     presentStyle?: PresentationStyleChoice | null;
     writeMode?: WriteWorkspaceMode;
@@ -677,6 +682,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.teamView === "string") preferences.teamView = parsed.teamView;
   if (typeof parsed.teamLedge === "boolean") preferences.teamLedge = parsed.teamLedge;
+  if (typeof parsed.teamOutfit === "string") preferences.teamOutfit = parsed.teamOutfit;
+  if (isStringRecord(parsed.teamOwnOutfits)) preferences.teamOwnOutfits = parsed.teamOwnOutfits;
   if (isStringRecord(parsed.threadWorkspaces)) {
     preferences.threadWorkspaces = parsed.threadWorkspaces;
   }

@@ -12,6 +12,7 @@ import {
   TeamAction,
   TeamApprovals,
   TeamBot,
+  TeamDressableBot,
   TeamStatus,
   TeamThreadLink,
   useOpenTeamThread,
@@ -48,7 +49,7 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
   return (
     <article className="flex min-w-0 flex-col @3xl:sticky @3xl:top-6 @3xl:w-[36rem] @3xl:shrink-0">
       <div className="flex flex-col items-center @3xl:flex-row @3xl:items-start">
-        <TeamBot member={member} className="w-40 @3xl:w-60" />
+        <TeamDressableBot member={member} className="w-40 @3xl:w-60" />
         <div className="mb-10 hidden w-80 min-w-0 rounded-xl border bg-card p-4 shadow-lg @3xl:block">
           <FrontCard member={member} note={note} />
         </div>

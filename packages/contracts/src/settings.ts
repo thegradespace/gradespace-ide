@@ -855,6 +855,12 @@ export const ClientSettingsSchema = Schema.Struct({
   teamView: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("office"))),
   // Also shows the team above the composer in every thread.
   teamLedge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  // What the team wears, and the characters dressed on their own, by name. Plain strings for the
+  // same reason as teamView; an unknown outfit shows as work clothes.
+  teamOutfit: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("work"))),
+  teamOwnOutfits: Schema.Record(Schema.String, Schema.String).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   // Thread id to the workspace it was started in. Code threads have no entry. Plain strings,
   // so a workspace this client does not know survives a downgrade and reads as Code.
   threadWorkspaces: Schema.Record(Schema.String, Schema.String).pipe(

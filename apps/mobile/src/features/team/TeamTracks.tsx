@@ -168,7 +168,7 @@ function Track(
           </Text>
         </Pressable>
         {member.mood === "ask" ? (
-          <TeamAction member={member} onReview={props.onReview} onOpen={props.onOpen} />
+          <TeamAction member={member} onShow={props.onShow} onOpen={props.onOpen} />
         ) : (
           // The Now line runs behind this.
           <View className="rounded-md bg-sheet-solid">

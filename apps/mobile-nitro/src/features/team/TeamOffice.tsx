@@ -13,7 +13,7 @@ import { Text, View } from "nitro-ui-renderer";
 import { useMessages } from "../../i18n/messages.ts";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { DottedLine, TeamAction, TeamBot, TeamStatus } from "./TeamParts.tsx";
+import { DottedLine, DressableBot, TeamAction, TeamStatus } from "./TeamParts.tsx";
 import { useTeamNavigation, useTeamNote } from "./useTeam.ts";
 
 const COLUMNS = 2;
@@ -142,7 +142,7 @@ function Desk(props: { readonly member: TeamMember; readonly nowMs: number }) {
         </View>
       )}
       <View layout={{ marginBottom: -14 }}>
-        <TeamBot member={member} width={80} legs={false} />
+        <DressableBot member={member} width={80} legs={false} />
       </View>
       <View
         layout={{ height: 8, alignSelf: "stretch" }}

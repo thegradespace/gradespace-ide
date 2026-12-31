@@ -11,7 +11,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
-import { TeamAction, TeamApprovals, TeamBot, TeamStatus } from "./TeamParts";
+import { DressableBot, TeamAction, TeamApprovals, TeamBot, TeamStatus } from "./TeamParts";
 import type { TeamViewProps } from "./TeamSheet";
 import { useTeamNote } from "./useTeam";
 
@@ -44,7 +44,7 @@ function Front(props: TeamViewProps & { readonly member: TeamMember }) {
   const answers = member.mood === "ask";
   return (
     <View className="mt-4 items-center">
-      <TeamBot member={member} width={160} />
+      <DressableBot member={member} width={160} onShow={props.onShow} />
       <View className="h-0.75 w-full bg-foreground" />
       <Text textRole="title" className="mt-3 font-t3-bold">
         {member.character.name}
@@ -112,7 +112,7 @@ function Crew(props: TeamViewProps & { readonly member: TeamMember }) {
       </Pressable>
       <View className="items-end gap-1.5">
         <TeamStatus member={member} />
-        <TeamAction member={member} onReview={props.onReview} onOpen={props.onOpen} />
+        <TeamAction member={member} onShow={props.onShow} onOpen={props.onOpen} />
       </View>
     </View>
   );

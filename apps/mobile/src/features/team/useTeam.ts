@@ -1,10 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   buildTeam,
+  DEFAULT_TEAM_WARDROBE,
+  dressTeam,
+  dressTeamMember,
   isTeamView,
   type Team,
   type TeamMember,
+  type TeamOutfit,
   type TeamView,
+  type TeamWardrobe,
 } from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useMessages } from "gt-react-native";
@@ -24,7 +29,8 @@ export function useTeam(): { readonly team: Team; readonly nowMs: number } {
   const projects = useProjects();
   const computers = useAtomValue(environmentSummariesAtom);
   const nowMs = useNowMinuteMs();
-  return { team: buildTeam({ threads, projects, computers, nowMs }), nowMs };
+  const { wardrobe } = useTeamPreferences();
+  return { team: buildTeam({ threads, projects, computers, nowMs, wardrobe }), nowMs };
 }
 
 export function useTeamPreferences() {
@@ -32,8 +38,15 @@ export function useTeamPreferences() {
   const save = useAtomCommand(saveMobilePreferences, { reportFailure: false });
   const preferences = AsyncResult.isSuccess(result) ? result.value : {};
   const view: TeamView = isTeamView(preferences.teamView) ? preferences.teamView : "office";
+  const wardrobe: TeamWardrobe = {
+    teamOutfit: preferences.teamOutfit ?? DEFAULT_TEAM_WARDROBE.teamOutfit,
+    teamOwnOutfits: preferences.teamOwnOutfits ?? DEFAULT_TEAM_WARDROBE.teamOwnOutfits,
+  };
   return {
     view,
+    wardrobe,
+    dressEveryone: (outfit: TeamOutfit) => void save(dressTeam(outfit)),
+    dress: (name: string, outfit: TeamOutfit) => void save(dressTeamMember(wardrobe, name, outfit)),
     ledge: preferences.teamLedge === true,
     setView: (teamView: TeamView) => void save({ teamView }),
     setLedge: (teamLedge: boolean) => void save({ teamLedge }),

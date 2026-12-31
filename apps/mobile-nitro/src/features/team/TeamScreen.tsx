@@ -1,5 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { TEAM_VIEW_LABELS, TEAM_VIEWS } from "@t3tools/client-runtime/team";
+import {
+  dressTeam,
+  dressTeamMember,
+  TEAM_VIEW_LABELS,
+  TEAM_VIEWS,
+  teamOutfitOf,
+} from "@t3tools/client-runtime/team";
 import { msg } from "gt-i18n";
 import { useRoute } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
@@ -18,9 +24,15 @@ import { ToggleRow } from "../settings/controls.tsx";
 import { TeamApprovals } from "./TeamApprovals.tsx";
 import { TeamLineup } from "./TeamLineup.tsx";
 import { TeamOffice } from "./TeamOffice.tsx";
-import { TeamBot, teamDetailLine, TeamStatus } from "./TeamParts.tsx";
+import { OutfitPicker, TeamBot, teamDetailLine, TeamStatus } from "./TeamParts.tsx";
 import { TeamTracks } from "./TeamTracks.tsx";
-import { useTeam, useTeamNavigation, useTeamNote, useTeamView } from "./useTeam.ts";
+import {
+  useTeam,
+  useTeamNavigation,
+  useTeamNote,
+  useTeamView,
+  useTeamWardrobe,
+} from "./useTeam.ts";
 
 /** Every agent at work, waiting on you or just finished, on every connected computer. */
 export function TeamScreen() {
@@ -29,6 +41,7 @@ export function TeamScreen() {
   const view = useTeamView();
   const ledge = useAtomValue(preferencesAtom, (preferences) => preferences.teamLedge);
   const { team, nowMs } = useTeam();
+  const wardrobe = useTeamWardrobe();
   const paddingBottom = useListBottomPadding(28);
   return (
     <View layout={{ flex: 1 }} style={{ background: theme.screen }}>
@@ -57,7 +70,17 @@ export function TeamScreen() {
         ) : (
           <TeamOffice rooms={team.rooms} nowMs={nowMs} />
         )}
-        <View layout={{ paddingLeft: 16, paddingRight: 16 }}>
+        <View layout={{ gap: 20, paddingLeft: 16, paddingRight: 16 }}>
+          <OutfitPicker
+            title={m(msg("Everyone’s clothes"))}
+            // Nothing is marked while some wear their own, so any choice dresses everyone alike.
+            selected={
+              Object.keys(wardrobe.teamOwnOutfits).length === 0
+                ? teamOutfitOf(wardrobe, "")
+                : undefined
+            }
+            onSelect={(outfit) => void savePreferences(dressTeam(outfit))}
+          />
           <GroupedSection>
             <ToggleRow
               title={m(msg({ context: "a way to show the team of agents" })`On the ledge`)}
@@ -108,6 +131,8 @@ function MemberDetails(props: {
   const note = useTeamNote(member);
   const { openThread } = useTeamNavigation();
   const answers = member.mood === "ask" && member.status !== "approval";
+  const wardrobe = useTeamWardrobe();
+  const { name } = member.character;
   return (
     <View layout={{ gap: 16 }}>
       <View layout={{ alignItems: "center", gap: 6 }}>
@@ -137,6 +162,11 @@ function MemberDetails(props: {
             : m(msg("Open thread"))
         }
         onPress={() => openThread(member)}
+      />
+      <OutfitPicker
+        title={m(msg`${{ name }}’s clothes`)}
+        selected={member.outfit}
+        onSelect={(outfit) => void savePreferences(dressTeamMember(wardrobe, name, outfit))}
       />
     </View>
   );

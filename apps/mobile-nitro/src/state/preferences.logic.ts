@@ -297,6 +297,9 @@ const Preferences = Schema.Struct({
   teamView: Schema.String,
   /** Shows the team above the message box in threads. */
   teamLedge: Schema.Boolean,
+  /** What the team wears, and the characters dressed on their own, by name. */
+  teamOutfit: Schema.String,
+  teamOwnOutfits: Schema.Record(Schema.String, Schema.String),
   /** Dismissed host pressure notices, per environment and pressure kind. */
   hostPressureDismissals: Schema.Array(HostPressureDismissal),
   /** The store release whose update notice was closed. */
@@ -372,6 +375,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   workflowQuestionKind: null,
   teamView: "office",
   teamLedge: false,
+  teamOutfit: "work",
+  teamOwnOutfits: {},
   hostPressureDismissals: [],
   dismissedStoreUpdate: null,
   openedWrapped2026: false,
@@ -626,6 +631,12 @@ export function decodePreferences(raw: string | undefined): Preferences {
       ReviewPromptHistory,
       record.reviewPrompt,
       DEFAULT_PREFERENCES.reviewPrompt,
+    ),
+    teamOutfit: stringOr(record.teamOutfit, DEFAULT_PREFERENCES.teamOutfit),
+    teamOwnOutfits: fieldOr(
+      Schema.Record(Schema.String, Schema.String),
+      record.teamOwnOutfits,
+      DEFAULT_PREFERENCES.teamOwnOutfits,
     ),
     connectDevicesSeenThrough:
       typeof record.connectDevicesSeenThrough === "object" &&

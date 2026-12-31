@@ -1,19 +1,38 @@
 import { useAtomValue } from "@effect/atom-react";
-import { teamStatusLabel, type TeamMember, type TeamMood } from "@t3tools/client-runtime/team";
+import {
+  dressTeamMember,
+  isTeamOutfit,
+  TEAM_OUTFIT_LABELS,
+  TEAM_OUTFITS,
+  teamStatusLabel,
+  type TeamMember,
+  type TeamMood,
+} from "@t3tools/client-runtime/team";
 import { drawTeamBot } from "@t3tools/client-runtime/team-bot";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CircleAlertIcon, LoaderIcon, PauseIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ChildApproval } from "../components/chat/ChildThreadApprovals";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "../components/ui/menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
+import { updateClientSettings } from "../hooks/useSettings";
 import { cn } from "../lib/utils";
 import { environmentThreadDetails } from "../state/threads";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { useTeamWardrobe } from "./useTeam";
 
 /** One agent's character. Its name and status are always written beside it, so it is decoration. */
 export function TeamBot(props: {
@@ -23,6 +42,7 @@ export function TeamBot(props: {
 }) {
   const { viewBox, content } = drawTeamBot({
     character: props.member.character,
+    outfit: props.member.outfit,
     mood: props.member.mood,
     legs: props.legs ?? true,
   });
@@ -37,6 +57,63 @@ export function TeamBot(props: {
       )}
       dangerouslySetInnerHTML={{ __html: content }}
     />
+  );
+}
+
+/** The character as a button that opens its wardrobe. */
+export function TeamDressableBot(props: {
+  readonly member: TeamMember;
+  readonly legs?: boolean;
+  readonly className?: string;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const wardrobe = useTeamWardrobe();
+  const { name } = props.member.character;
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label={gt`Change ${{ name }}’s clothes`}
+            className={cn(
+              "block shrink-0 cursor-pointer rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              props.className,
+            )}
+          />
+        }
+      >
+        <TeamBot
+          member={props.member}
+          className="w-full"
+          {...(props.legs === undefined ? {} : { legs: props.legs })}
+        />
+      </MenuTrigger>
+      <MenuPopup>
+        <MenuGroup>
+          <MenuGroupLabel>
+            <T>
+              <Var>{name}</Var>’s clothes
+            </T>
+          </MenuGroupLabel>
+          <MenuRadioGroup
+            value={props.member.outfit}
+            onValueChange={(outfit: unknown) => {
+              if (isTeamOutfit(outfit)) {
+                void updateClientSettings(dressTeamMember(wardrobe, name, outfit));
+              }
+            }}
+          >
+            {TEAM_OUTFITS.map((outfit) => (
+              <MenuRadioItem key={outfit} value={outfit} closeOnClick>
+                {m(TEAM_OUTFIT_LABELS[outfit])}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
   );
 }
 

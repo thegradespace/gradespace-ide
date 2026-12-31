@@ -1,24 +1,28 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
+  TEAM_OUTFIT_LABELS,
+  TEAM_OUTFITS,
   teamContextLabel,
   type TeamMember,
   type TeamMood,
+  type TeamOutfit,
   teamStatusLabel,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
 import { drawTeamBot, teamBotSvg } from "@t3tools/client-runtime/team-bot";
-import { T, useGT, useMessages } from "gt-react-native";
-import { View } from "react-native";
+import { T, useGT, useMessages, Var } from "gt-react-native";
+import { Pressable, View } from "react-native";
 import Svg, { Line, SvgXml } from "react-native-svg";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { SheetScrollView } from "../../components/ui/SheetScrollView";
 import { cn } from "../../lib/cn";
 import { environmentThreadDetails } from "../../state/threads";
 import { ChildApproval } from "../threads/ChildThreadApprovals";
-import { useTeamNote } from "./useTeam";
+import { useTeamNote, useTeamPreferences } from "./useTeam";
 
 /** One agent's character. Its name and status are always written beside it, so it is decoration. */
 export function TeamBot(props: {
@@ -28,6 +32,7 @@ export function TeamBot(props: {
 }) {
   const input = {
     character: props.member.character,
+    outfit: props.member.outfit,
     mood: props.member.mood,
     legs: props.legs ?? true,
   };
@@ -36,6 +41,27 @@ export function TeamBot(props: {
     <View accessible={false} accessibilityElementsHidden importantForAccessibility="no">
       <SvgXml xml={teamBotSvg(input)} width={props.width} height={(props.width * height) / width} />
     </View>
+  );
+}
+
+/** The character as a button to its own page, where it can change clothes. */
+export function DressableBot(props: {
+  readonly member: TeamMember;
+  readonly width: number;
+  readonly legs?: boolean;
+  readonly onShow: (member: TeamMember) => void;
+}) {
+  const gt = useGT();
+  const { onShow, ...bot } = props;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={gt`Change ${{ name: props.member.character.name }}’s clothes`}
+      onPress={() => onShow(props.member)}
+      className="active:opacity-70"
+    >
+      <TeamBot {...bot} />
+    </Pressable>
   );
 }
 
@@ -144,7 +170,7 @@ export function DottedLine(props: { readonly color: string }) {
 /** What you can do for an agent that needs you: look at its request, or go and answer it. */
 export function TeamAction(props: {
   readonly member: TeamMember;
-  readonly onReview: (member: TeamMember) => void;
+  readonly onShow: (member: TeamMember) => void;
   readonly onOpen: (member: TeamMember) => void;
 }) {
   const gt = useGT();
@@ -157,7 +183,7 @@ export function TeamAction(props: {
       tone="primary"
       label={gt({ context: "look at an agent's request" })`Review`}
       accessibilityLabel={gt`Review ${{ name }}’s request`}
-      onPress={() => props.onReview(member)}
+      onPress={() => props.onShow(member)}
     />
   ) : (
     <Button
@@ -166,6 +192,24 @@ export function TeamAction(props: {
       label={gt({ context: "answer an agent's question" })`Answer`}
       accessibilityLabel={gt`Answer ${{ name }}`}
       onPress={() => props.onOpen(member)}
+    />
+  );
+}
+
+export function OutfitPicker(props: {
+  readonly selected: TeamOutfit | null;
+  readonly onSelect: (outfit: TeamOutfit) => void;
+}) {
+  const m = useMessages();
+  return (
+    <SegmentedControl<string>
+      role="button"
+      options={TEAM_OUTFITS.map((value) => ({ value, label: m(TEAM_OUTFIT_LABELS[value]) }))}
+      selected={props.selected ?? ""}
+      onSelect={(value) => {
+        const outfit = TEAM_OUTFITS.find((entry) => entry === value);
+        if (outfit !== undefined) props.onSelect(outfit);
+      }}
     />
   );
 }
@@ -180,6 +224,8 @@ export function TeamMemberCard(props: {
   const gt = useGT();
   const m = useMessages();
   const note = useTeamNote(member);
+  const { dress } = useTeamPreferences();
+  const { name } = member.character;
   return (
     <SheetScrollView>
       <View className="items-center gap-1 px-5 pt-2">
@@ -213,6 +259,14 @@ export function TeamMemberCard(props: {
           }
           onPress={() => props.onOpen(member)}
         />
+      </View>
+      <View className="mt-6 gap-2 px-5">
+        <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+          <T>
+            <Var>{name}</Var>’s clothes
+          </T>
+        </Text>
+        <OutfitPicker selected={member.outfit} onSelect={(outfit) => dress(name, outfit)} />
       </View>
     </SheetScrollView>
   );

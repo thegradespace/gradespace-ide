@@ -6,6 +6,7 @@ import {
   type Team,
   type TeamMember,
   type TeamView,
+  type TeamWardrobe,
 } from "@t3tools/client-runtime/team";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import { useSyncExternalStore } from "react";
@@ -24,7 +25,13 @@ export function useTeam(): { readonly team: Team; readonly nowMs: number } {
   const minute = useSyncExternalStore(minuteTick.subscribe, minuteTick.getSnapshot);
   // The snapshot is UTC without its offset, which Date.parse would read as local time.
   const nowMs = Date.parse(`${minute}:00Z`);
-  return { team: buildTeam({ threads, projects, computers, nowMs }), nowMs };
+  const wardrobe = useTeamWardrobe();
+  return { team: buildTeam({ threads, projects, computers, nowMs, wardrobe }), nowMs };
+}
+
+export function useTeamWardrobe(): TeamWardrobe {
+  const { teamOutfit, teamOwnOutfits } = useAtomValue(preferencesAtom);
+  return { teamOutfit, teamOwnOutfits };
 }
 
 export function useTeamView(): TeamView {

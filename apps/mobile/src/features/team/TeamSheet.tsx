@@ -1,4 +1,9 @@
-import { TEAM_VIEW_LABELS, TEAM_VIEWS, type TeamMember } from "@t3tools/client-runtime/team";
+import {
+  TEAM_VIEW_LABELS,
+  TEAM_VIEWS,
+  type TeamMember,
+  teamOutfitOf,
+} from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
@@ -12,13 +17,13 @@ import { Sheet } from "../../components/ui/Sheet";
 import { SheetScrollView } from "../../components/ui/SheetScrollView";
 import { TeamLineup } from "./TeamLineup";
 import { TeamOffice } from "./TeamOffice";
-import { TeamMemberCard } from "./TeamParts";
+import { OutfitPicker, TeamMemberCard } from "./TeamParts";
 import { TeamTracks } from "./TeamTracks";
 import { useOpenTeamThread, useTeam, useTeamPreferences } from "./useTeam";
 
 export interface TeamViewProps {
   readonly nowMs: number;
-  readonly onReview: (member: TeamMember) => void;
+  readonly onShow: (member: TeamMember) => void;
   readonly onOpen: (member: TeamMember) => void;
 }
 
@@ -27,14 +32,17 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
   const gt = useGT();
   const m = useMessages();
   const { team, nowMs } = useTeam();
-  const { view, ledge, setView, setLedge } = useTeamPreferences();
+  const { view, ledge, wardrobe, setView, setLedge, dressEveryone } = useTeamPreferences();
+  // Nothing is marked while some wear their own, so any choice dresses everyone alike again.
+  const everyoneWears =
+    Object.keys(wardrobe.teamOwnOutfits).length === 0 ? teamOutfitOf(wardrobe, "") : null;
   const openThread = useOpenTeamThread();
   const [leavingTo, setLeavingTo] = useState<ScopedThreadRef | null>(null);
-  const [reviewingKey, setReviewingKey] = useState<string | null>(null);
-  const reviewing = team.members.find((member) => member.key === reviewingKey);
+  const [shownKey, setShownKey] = useState<string | null>(null);
+  const shown = team.members.find((member) => member.key === shownKey);
   const actions: TeamViewProps = {
     nowMs,
-    onReview: (member) => setReviewingKey(member.key),
+    onShow: (member) => setShownKey(member.key),
     onOpen: (member) => setLeavingTo(member.ref),
   };
   return (
@@ -48,16 +56,14 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
         if (leavingTo !== null) openThread(leavingTo);
       }}
       pages={
-        reviewing === undefined
+        shown === undefined
           ? []
           : [
               {
-                key: reviewing.key,
-                title: reviewing.character.name,
-                onBack: () => setReviewingKey(null),
-                children: (
-                  <TeamMemberCard member={reviewing} nowMs={nowMs} onOpen={actions.onOpen} />
-                ),
+                key: shown.key,
+                title: shown.character.name,
+                onBack: () => setShownKey(null),
+                children: <TeamMemberCard member={shown} nowMs={nowMs} onOpen={actions.onOpen} />,
               },
             ]
       }
@@ -81,7 +87,13 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
         ) : (
           <TeamOffice {...actions} rooms={team.rooms} />
         )}
-        <View className="px-4 pt-5">
+        <View className="gap-5 px-4 pt-5">
+          <View className="gap-2">
+            <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+              <T>Everyone’s clothes</T>
+            </Text>
+            <OutfitPicker selected={everyoneWears} onSelect={dressEveryone} />
+          </View>
           <ListSection>
             <ListToggleRow
               label={gt({ context: "a way to show the team of agents" })`On the ledge`}

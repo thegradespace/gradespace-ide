@@ -13,7 +13,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { DottedLine, TeamAction, TeamBot, TeamStatus } from "./TeamParts";
+import { DottedLine, DressableBot, TeamAction, TeamStatus } from "./TeamParts";
 import type { TeamViewProps } from "./TeamSheet";
 import { useTeamNote } from "./useTeam";
 
@@ -116,7 +116,7 @@ function Desk(props: TeamViewProps & { readonly member: TeamMember; readonly wid
         </View>
       )}
       <View style={{ marginBottom: -14 }}>
-        <TeamBot member={member} width={80} legs={false} />
+        <DressableBot member={member} width={80} legs={false} onShow={props.onShow} />
       </View>
       <View className="h-2 w-full rounded-sm bg-screen">
         <View className="h-2 rounded-sm bg-adaptive-indigo-600-300 opacity-40" />
@@ -148,7 +148,7 @@ function Desk(props: TeamViewProps & { readonly member: TeamMember; readonly wid
         </Pressable>
         {member.mood === "ask" ? (
           <View className="mt-2">
-            <TeamAction member={member} onReview={props.onReview} onOpen={props.onOpen} />
+            <TeamAction member={member} onShow={props.onShow} onOpen={props.onOpen} />
           </View>
         ) : null}
       </View>

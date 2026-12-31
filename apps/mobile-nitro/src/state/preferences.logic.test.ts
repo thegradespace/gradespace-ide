@@ -134,6 +134,10 @@ describe("decodePreferences", () => {
       threadListSettledShelfExpanded: false,
       connectOnboardingOptOutAccounts: ["user_1"],
       workflowQuestionKind: "approval",
+      teamView: "tracks",
+      teamLedge: true,
+      teamOutfit: "formal",
+      teamOwnOutfits: { Ada: "casual" },
       hostPressureDismissals: [
         {
           environmentId: "env-1",

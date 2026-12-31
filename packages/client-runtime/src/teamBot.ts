@@ -1,4 +1,4 @@
-import type { TeamCharacter, TeamMood, TeamTopper } from "./team.ts";
+import type { TeamCharacter, TeamMood, TeamOutfit, TeamTopper } from "./team.ts";
 
 /**
  * The team's characters as SVG text, drawn once for every client: web puts it in the page,
@@ -39,6 +39,7 @@ export interface TeamBotDrawing {
 
 export function drawTeamBot(input: {
   readonly character: Pick<TeamCharacter, "body" | "shade" | "topper">;
+  readonly outfit: TeamOutfit;
   readonly mood: TeamMood;
   /** False behind a desk or a ledge, which hides them. */
   readonly legs: boolean;
