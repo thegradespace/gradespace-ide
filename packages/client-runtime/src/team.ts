@@ -141,7 +141,7 @@ const TEAM_COLORS = [
   { body: "#D6528C", shade: "#A03364" },
 ] as const;
 
-export const TEAM_TOPPERS = ["phones", "cap", "bun", "beanie", "sprout", "scarf"] as const;
+const TEAM_TOPPERS = ["phones", "cap", "bun", "beanie", "sprout", "scarf"] as const;
 export type TeamTopper = (typeof TEAM_TOPPERS)[number];
 
 /** Each name keeps one look, so a character is recognised by either. */
@@ -177,7 +177,7 @@ export const TEAM_CHARACTERS: ReadonlyArray<TeamCharacter> = TEAM_NAMES.map((_, 
 );
 
 /** The lock screen notification repeats this, because it can't load the app's code. */
-export function teamHash(value: string): number {
+function teamHash(value: string): number {
   let result = 2166136261;
   for (let index = 0; index < value.length; index += 1) {
     result = Math.imul(result ^ value.charCodeAt(index), 16777619);
