@@ -133,6 +133,25 @@ applications. Search it, sort by newest or largest, jump to the chat that made a
 deleted, where it can be restored for 30 days; **Empty now** removes it for good and frees the
 space. Deleting never removes the chat that made it.
 
+**Team** (the people icon in the rail, or the phone's ☰ menu) shows every agent as a character:
+working, waiting, stuck, asking for you, or finished in the last 30 minutes, on every computer
+you're connected to. Approve a request there, or open the agent's thread to answer it. The menu
+at the top right changes how the team is drawn:
+
+| View            | What it shows                                                    |
+| --------------- | ---------------------------------------------------------------- |
+| **The office**  | A room for each computer and a desk for each agent. The default. |
+| **The line-up** | Whoever needs you at the front, with everyone else behind.       |
+| **The tracks**  | A line for each agent's latest turn, and any wait since.         |
+
+Turn on **On the ledge** to see the team above the message box in your threads too. The same menu
+sets **Everyone's clothes** to Work, Formal or Casual. Select one character to change only its
+clothes. On the phone these settings are at the bottom of the Team screen.
+
+Each speech bubble comes from the thread itself, such as a pending approval or an error. A computer
+your device can't reach shows as an empty room. If you hide the rail, open Team from the command
+palette with **Open team**.
+
 To hide the rail, turn off **Settings → Appearance → Workspace rail**; every chat then shows
 in one list again.
 

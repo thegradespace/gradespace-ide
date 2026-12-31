@@ -34,6 +34,8 @@ hidden, every chat shows as Code.
 
 The rail also opens the **Library**, which lists everything agents made on this
 machine, newest or largest first, with recently deleted items at the bottom.
+**Team**, also on the rail, shows every agent at work as a character; see
+[The thread sidebar](./thread-sidebar.md).
 
 ## Present and Write
 
