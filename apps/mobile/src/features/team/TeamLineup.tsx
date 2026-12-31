@@ -12,8 +12,14 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
-import { DressableBot, TeamAction, TeamApprovals, TeamBot, TeamStatus } from "./TeamParts";
-import type { TeamViewProps } from "./TeamSheet";
+import {
+  DressableBot,
+  TeamAction,
+  TeamApprovals,
+  TeamBot,
+  TeamStatus,
+  type TeamViewProps,
+} from "./TeamParts";
 import { useTeamNote } from "./useTeam";
 
 /** Whoever needs you stands at the front, with everyone else behind. */

@@ -26,6 +26,12 @@ import { environmentThreadDetails } from "../../state/threads";
 import { ChildApproval } from "../threads/ChildThreadApprovals";
 import { useTeamNote, useTeamPreferences } from "./useTeam";
 
+export interface TeamViewProps {
+  readonly nowMs: number;
+  readonly onShow: (member: TeamMember) => void;
+  readonly onOpen: (member: TeamMember) => void;
+}
+
 /** One agent's character. Its name and status are always written beside it, so it is decoration. Plain text has none. */
 export function TeamBot(props: {
   readonly member: TeamPortrait;

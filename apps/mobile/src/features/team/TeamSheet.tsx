@@ -2,7 +2,6 @@ import {
   isDrawnTeamLook,
   TEAM_VIEW_LABELS,
   TEAM_VIEWS,
-  type TeamMember,
   teamLookOf,
   teamOutfitOf,
 } from "@t3tools/client-runtime/team";
@@ -19,15 +18,9 @@ import { Sheet } from "../../components/ui/Sheet";
 import { SheetScrollView } from "../../components/ui/SheetScrollView";
 import { TeamLineup } from "./TeamLineup";
 import { TeamOffice } from "./TeamOffice";
-import { OutfitPicker, TeamMemberCard } from "./TeamParts";
+import { OutfitPicker, TeamMemberCard, type TeamViewProps } from "./TeamParts";
 import { TeamTracks } from "./TeamTracks";
 import { useOpenTeamThread, useTeam, useTeamPreferences } from "./useTeam";
-
-export interface TeamViewProps {
-  readonly nowMs: number;
-  readonly onShow: (member: TeamMember) => void;
-  readonly onOpen: (member: TeamMember) => void;
-}
 
 /** Every agent at work, waiting on you or just finished, on every connected computer. */
 export function TeamSheet(props: { readonly onClose: () => void }) {

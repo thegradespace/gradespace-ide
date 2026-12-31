@@ -13,8 +13,14 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { DottedLine, TeamAction, TeamBot, TeamStatus, TeamStatusDot } from "./TeamParts";
-import type { TeamViewProps } from "./TeamSheet";
+import {
+  DottedLine,
+  TeamAction,
+  TeamBot,
+  TeamStatus,
+  TeamStatusDot,
+  type TeamViewProps,
+} from "./TeamParts";
 
 const ROW_HEIGHT = 104;
 /** From a row's bottom edge to the middle of its track. */

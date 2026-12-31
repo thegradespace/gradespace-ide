@@ -13,8 +13,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { DottedLine, DressableBot, TeamAction, TeamStatus } from "./TeamParts";
-import type { TeamViewProps } from "./TeamSheet";
+import { DottedLine, DressableBot, TeamAction, TeamStatus, type TeamViewProps } from "./TeamParts";
 import { useTeamNote } from "./useTeam";
 
 const DESK_MIN_WIDTH = 150;
