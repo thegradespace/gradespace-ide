@@ -270,6 +270,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      compositor updates discrete frames instead of every vsync. */
   --animate-status-pulse: status-pulse 2s infinite;
   --animate-status-ping: status-ping 2s infinite;
+  --animate-team-nod: team-nod 2.6s infinite;
   /* Stash pulses hold a highlight for 1.2s; the row then eases back over 200ms, the count snaps.
      The row alternates two identical keyframes so each stash restarts it without a remount. */
   --animate-stash-pulse-row: stash-pulse-row 1400ms;
@@ -394,6 +395,22 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     }
     100% {
       opacity: 1;
+    }
+  }
+  @keyframes team-nod {
+    /* Stepped like status-pulse: a room of working agents draws a few frames, not one per vsync. */
+    0%,
+    30% {
+      transform: none;
+      animation-timing-function: steps(3);
+    }
+    50%,
+    80% {
+      transform: translateY(2.5%);
+      animation-timing-function: steps(3);
+    }
+    100% {
+      transform: none;
     }
   }
   @keyframes step-in {
@@ -3115,4 +3132,31 @@ code {
 }
 .message-device-reply-tint {
   background-color: color-mix(in srgb, var(--message-device) 7%, transparent);
+}
+
+/* The team's characters come from client-runtime as SVG text, so their parts take no classes here. */
+@media (prefers-reduced-motion: no-preference) {
+  .team-cursor {
+    animation: team-cursor 1.1s step-end infinite;
+  }
+  .team-wave {
+    transform-origin: 78px 92px;
+    animation: team-wave 1.5s infinite;
+  }
+}
+@keyframes team-cursor {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes team-wave {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: steps(4);
+  }
+  50% {
+    transform: rotate(-9deg);
+    animation-timing-function: steps(4);
+  }
 }

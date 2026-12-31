@@ -850,6 +850,11 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_QUICK_ACTIONS)),
   ),
   workspaceRailEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // How the Team screen draws the agents. A plain string, so a view this client does not know
+  // survives a downgrade and shows as the office.
+  teamView: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("office"))),
+  // Also shows the team above the composer in every thread.
+  teamLedge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   // Thread id to the workspace it was started in. Code threads have no entry. Plain strings,
   // so a workspace this client does not know survives a downgrade and reads as Code.
   threadWorkspaces: Schema.Record(Schema.String, Schema.String).pipe(

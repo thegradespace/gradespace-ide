@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter, type AnyRouter } from "@tanstack/react-router";
-import { BlocksIcon, LibraryIcon, SettingsIcon } from "lucide-react";
+import { useGT } from "gt-react";
+import { BlocksIcon, LibraryIcon, SettingsIcon, UsersIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
@@ -153,6 +154,7 @@ function RailButton({
 export function WorkspaceRail() {
   const router = useRouter();
   const navigate = useNavigate();
+  const gt = useGT();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const active = useActiveWorkspace();
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
@@ -185,6 +187,9 @@ export function WorkspaceRail() {
         );
       })}
       <div aria-hidden className="my-1.5 h-px w-6.5 shrink-0 bg-border" />
+      <RailButton label={gt`Team`} onClick={() => void navigate({ to: "/team" })}>
+        <UsersIcon className="size-[19px]" strokeWidth={1.7} />
+      </RailButton>
       <RailButton label="Library" onClick={() => void navigate({ to: "/library" })}>
         <LibraryIcon className="size-[19px]" strokeWidth={1.7} />
       </RailButton>
@@ -208,6 +213,8 @@ export function WorkspaceRail() {
 /** The rail's workspaces as a row, for the phone sidebar where the rail does not fit. */
 export function WorkspaceSwitcherRow() {
   const router = useRouter();
+  const navigate = useNavigate();
+  const gt = useGT();
   const active = useActiveWorkspace();
   return (
     <nav aria-label="Workspaces" className="flex items-center justify-between px-1 pb-1 md:hidden">
@@ -229,6 +236,14 @@ export function WorkspaceSwitcherRow() {
           </button>
         );
       })}
+      <button
+        type="button"
+        aria-label={gt`Team`}
+        onClick={() => void navigate({ to: "/team" })}
+        className="flex size-9 items-center justify-center rounded-lg text-muted-foreground"
+      >
+        <UsersIcon className="size-[18px]" strokeWidth={1.7} />
+      </button>
     </nav>
   );
 }

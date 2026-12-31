@@ -12,6 +12,7 @@ export function isAppModalPage(pathname: string) {
     pathname === "/usage" ||
     pathname === "/usage/" ||
     pathname === "/library" ||
+    pathname === "/team" ||
     pathname === "/skills"
   );
 }

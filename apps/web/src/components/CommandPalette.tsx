@@ -90,6 +90,7 @@ import {
   BlocksIcon,
   FileOutputIcon,
   ZapIcon,
+  UsersIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
@@ -2076,6 +2077,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:team",
+    searchTerms: ["team", "agents", "office", "line-up", "tracks", "who is working", "computers"],
+    title: gt`Open team`,
+    icon: <UsersIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/team" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

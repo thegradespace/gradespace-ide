@@ -314,6 +314,8 @@
     "./studio": "./src/studio.ts",
     "./workspaces": "./src/workspaces.ts",
     "./library": "./src/library.ts",
+    "./team": "./src/team.ts",
+    "./team-bot": "./src/teamBot.ts",
     "./career": "./src/career.ts",
     "./mailHome": "./src/mailHome.ts",
     "./issue-thread-task": "./src/issueThreadTask.ts"
