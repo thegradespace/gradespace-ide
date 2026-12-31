@@ -26,6 +26,8 @@ export interface TeamCloth {
 export interface TeamSketch extends TeamPortrait {
   /** False behind a desk or a ledge, which hides them. */
   readonly legs: boolean;
+  /** Leaves out everything below the chin. */
+  readonly headOnly?: boolean;
   /** Starts the ids of this picture's gradients, which must be unique in a web page. */
   readonly id: string;
 }

@@ -543,6 +543,8 @@ export function drawInstrument(sketch: TeamSketch): string {
   const headTransform = mood === "failed" ? ` transform="rotate(-6 50 36)"` : "";
   const headGroup = `<g class="team-head"${headTransform}>${scarfBack}${headHousing}${scarfChinFold}${topLayer}</g>`;
 
+  if (sketch.headOnly === true) return defs + headGroup;
+
   const behind = armsBehind(mood);
   return [
     defs,

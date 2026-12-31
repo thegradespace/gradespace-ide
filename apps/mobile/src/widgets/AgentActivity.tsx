@@ -15,6 +15,7 @@ import {
   layoutPriority,
   lineLimit,
   minimumScaleFactor,
+  opacity,
   padding,
   resizable,
   widgetURL,
@@ -265,7 +266,7 @@ function AgentActivity(
   // The words beside a character say the same, so VoiceOver skips it.
   const renderCharacter = (row: AgentActivityRowProps, kind: "head" | "bust", width: number) => {
     const character = characters.get(`${row.environmentId}:${row.threadId}`);
-    const height = kind === "head" ? (width * 70) / 74 : width;
+    const height = kind === "head" ? (width * 72) / 82 : width;
     return (
       <HStack modifiers={[frame({ width, height }), accessibilityHidden()]}>
         <Image
@@ -320,7 +321,7 @@ function AgentActivity(
                   modifiers={[
                     font({ weight: "semibold", size: 15 }),
                     foregroundStyle(primaryForeground),
-                    lineLimit(1),
+                    lineLimit(2),
                   ]}
                 >
                   {row.threadTitle}
@@ -342,7 +343,12 @@ function AgentActivity(
             <HStack spacing={6} alignment="center">
               {others.map((other) => renderLinked(other, renderBadged(other, "head", 28)))}
               <Text
-                modifiers={[font({ size: 11 }), foregroundStyle(secondaryForeground), lineLimit(1)]}
+                modifiers={[
+                  font({ size: 11 }),
+                  foregroundStyle(primaryForeground),
+                  opacity(0.75),
+                  lineLimit(1),
+                ]}
               >
                 {only ? `${only.threadTitle}, ${only.status}` : agentsLabel}
               </Text>

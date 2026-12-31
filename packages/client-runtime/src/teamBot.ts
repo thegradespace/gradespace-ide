@@ -44,10 +44,17 @@ export function drawTeamBot(input: TeamBotInput): TeamBotDrawing {
   };
 }
 
+// One shape for every look, so whoever shows a head needs only its width.
+const HEAD_VIEW_BOXES: Readonly<Record<DrawnTeamLook, string>> = {
+  instruments: "9 -13 82 72",
+  figurines: "12 -12 76 66.7",
+  critters: "6 -5 88 77.3",
+};
+
 /** Just the head, for places too small for the clothes to show. */
-export function teamHeadSvg(input: Omit<TeamBotInput, "legs">): string {
-  const { content } = drawTeamBot({ ...input, legs: false });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="74" height="70" viewBox="12 -6 74 70">${content}</svg>`;
+export function teamHeadSvg(input: TeamPortrait & { readonly look: DrawnTeamLook }): string {
+  const content = DRAWINGS[input.look]({ ...input, id: "bot", legs: false, headOnly: true });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="82" height="72" viewBox="${HEAD_VIEW_BOXES[input.look]}">${content}</svg>`;
 }
 
 /** A whole SVG document, for clients that draw from text. */

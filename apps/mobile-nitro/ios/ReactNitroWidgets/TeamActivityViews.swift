@@ -90,7 +90,7 @@ struct TeamActivityCharacter: View {
         Color.clear
       }
     }
-    .frame(width: width, height: bust ? width : width * 70 / 74)
+    .frame(width: width, height: bust ? width : width * 72 / 82)
     .accessibilityHidden(true)
   }
 }
@@ -135,7 +135,7 @@ struct TeamActivitySpeaker: View {
             Text(hero.threadTitle)
               .font(.system(size: 15, weight: .semibold))
               .foregroundStyle(.primary)
-              .lineLimit(1)
+              .lineLimit(2)
             Text(hero.status)
               .font(.system(size: 12, weight: .semibold))
               .foregroundStyle(color(hero.phase))
@@ -153,7 +153,7 @@ struct TeamActivitySpeaker: View {
             }
             Text(others.count == 1 ? "\(others[0].threadTitle), \(others[0].status)" : agentsLabel)
               .font(.system(size: 11))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(.primary.opacity(0.75))
               .lineLimit(1)
           }
         }
