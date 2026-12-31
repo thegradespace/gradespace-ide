@@ -1,7 +1,7 @@
 import { WORKSPACES, workspaceDefinition } from "@t3tools/client-runtime/workspaces";
 import { T, useGT } from "gt-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Modal, Pressable, View, useWindowDimensions } from "react-native";
+import { Animated, Modal, Platform, Pressable, View, useWindowDimensions } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -16,6 +16,8 @@ import { WORKSPACE_SYMBOLS } from "./workspaceSymbols";
 const DRAWER_WIDTH_RATIO = 0.78;
 const DRAWER_MAX_WIDTH = 360;
 const SLIDE_MS = 220;
+/** iOS can leave out the event that says a modal has gone. */
+const DISMISS_FALLBACK_MS = 400;
 
 /** The round ☰ that opens the workspace drawer, the phone's version of the desktop rail. */
 export function WorkspaceMenuButton() {
@@ -85,24 +87,51 @@ function WorkspaceDrawer(props: {
   readonly onOpenLibrary: () => void;
   readonly onOpenTeam: () => void;
 }) {
+  const [visible, setVisible] = useState(true);
+  const next = useRef<(() => void) | undefined>(undefined);
+  const gone = useRef(false);
+  const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the dismiss fallback timer on unmount
+  useEffect(() => () => clearTimeout(fallback.current), []);
+
+  const onGone = () => {
+    clearTimeout(fallback.current);
+    if (gone.current) return;
+    gone.current = true;
+    props.onClose();
+    next.current?.();
+  };
+  // iOS can't present a sheet while this modal is up: the sheet is lost and an invisible layer
+  // takes every touch. So whatever opens next waits until the modal has gone.
+  const onSlidOut = (then?: () => void) => {
+    next.current = then;
+    setVisible(false);
+    if (Platform.OS === "ios") fallback.current = setTimeout(onGone, DISMISS_FALLBACK_MS);
+    else onGone();
+  };
   return (
     <Modal
-      visible
+      visible={visible}
       transparent
       animationType="none"
       statusBarTranslucent
-      onRequestClose={props.onClose}
+      onRequestClose={() => onSlidOut()}
+      onDismiss={onGone}
     >
       {/* A Modal is its own native hierarchy, so it measures its own safe area. */}
       <SafeAreaProvider>
-        <WorkspaceDrawerPanel {...props} />
+        <WorkspaceDrawerPanel
+          onSlidOut={onSlidOut}
+          onOpenLibrary={props.onOpenLibrary}
+          onOpenTeam={props.onOpenTeam}
+        />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
 function WorkspaceDrawerPanel(props: {
-  readonly onClose: () => void;
+  readonly onSlidOut: (then?: () => void) => void;
   readonly onOpenLibrary: () => void;
   readonly onOpenTeam: () => void;
 }) {
@@ -122,9 +151,8 @@ function WorkspaceDrawerPanel(props: {
   const close = (then?: () => void) => {
     if (closing.current) return;
     closing.current = true;
-    then?.();
     Animated.timing(progress, { toValue: 0, duration: SLIDE_MS, useNativeDriver: true }).start(() =>
-      props.onClose(),
+      props.onSlidOut(then),
     );
   };
 
@@ -136,7 +164,10 @@ function WorkspaceDrawerPanel(props: {
         accessibilityRole="button"
         accessibilityLabel={`${workspace.label} workspace`}
         accessibilityState={{ selected }}
-        onPress={() => close(() => setActive(workspace.id))}
+        onPress={() => {
+          setActive(workspace.id);
+          close();
+        }}
         className={cn(
           "mx-3 flex-row items-center gap-3 rounded-xl px-3 py-3",
           selected && "bg-primary",
