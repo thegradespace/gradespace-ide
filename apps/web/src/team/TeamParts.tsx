@@ -215,7 +215,7 @@ export function TeamApprovals(props: { readonly member: TeamMember }) {
   ));
 }
 
-export function useOpenTeamThread() {
+function useOpenTeamThread() {
   const navigate = useNavigate();
   return (ref: ScopedThreadRef) =>
     void navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
