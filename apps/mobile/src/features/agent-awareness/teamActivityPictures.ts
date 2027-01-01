@@ -1,17 +1,17 @@
 import {
   type TeamActivityConfig,
   type TeamActivityDesign,
-  type TeamActivityPicture,
   teamActivityPictures,
   teamActivityPictureSet,
 } from "@t3tools/client-runtime/team-activity";
 import type { TeamWardrobe } from "@t3tools/client-runtime/team";
+import { requireNativeModule } from "expo";
 import { Directory, File, Paths } from "expo-file-system";
-import { Image } from "expo-image";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
-// Each takes a moment of waiting, and there can be 480.
-const DRAWN_AT_ONCE = 8;
+interface SvgDrawing {
+  /** Writes a PNG. Images handed to JavaScript kept over 1 GB in use across a full set. */
+  drawSvg(svg: string, width: number, file: string): Promise<void>;
+}
 
 /** Only this folder is shared with the widget extension. */
 function sharedFolder(): Directory | null {
@@ -37,28 +37,6 @@ export function saveTeamActivityConfig(config: TeamActivityConfig) {
   new File(folder, "config.json").write(JSON.stringify(config));
 }
 
-async function drawPicture(picture: TeamActivityPicture, folder: Directory): Promise<void> {
-  // Without a size the SVG stays a vector with no pixels, which the manipulator can't draw.
-  const drawing = await Image.loadAsync(
-    { uri: `data:image/svg+xml;base64,${btoa(picture.svg)}` },
-    { maxWidth: picture.width, maxHeight: picture.width },
-  );
-  // Each holds a whole bitmap outside JavaScript's memory, so garbage collection comes too late.
-  const context = ImageManipulator.manipulate(drawing).resize({ width: picture.width });
-  const rendered = await context.renderAsync().finally(() => {
-    context.release();
-    drawing.release();
-  });
-  const saved = await rendered
-    .saveAsync({ format: SaveFormat.PNG })
-    .finally(() => rendered.release());
-  const file = new File(saved.uri);
-  const target = new File(folder, picture.name);
-  // A run that was called off may have finished this one meanwhile.
-  if (target.exists) file.delete();
-  else await file.move(target);
-}
-
 /**
  * Draws the pictures the design needs and returns their folder. A push can bring any thread while
  * the app sleeps, so every character is drawn ahead. Null when `isCurrent` turned false on the way.
@@ -73,13 +51,11 @@ export async function drawTeamActivityPictures(
   if (design === "text") return "";
   const folder = new Directory(shared, teamActivityPictureSet(design, wardrobe));
   folder.create({ intermediates: true, idempotent: true });
-  const missing = teamActivityPictures(design, wardrobe).filter(
-    (picture) => !new File(folder, picture.name).exists,
-  );
-  for (let index = 0; index < missing.length; index += DRAWN_AT_ONCE) {
+  const native = requireNativeModule<SvgDrawing>("T3NativeControls");
+  for (const picture of teamActivityPictures(design, wardrobe)) {
     if (!isCurrent()) return null;
-    const batch = missing.slice(index, index + DRAWN_AT_ONCE);
-    await Promise.all(batch.map((picture) => drawPicture(picture, folder)));
+    const file = new File(folder, picture.name);
+    if (!file.exists) await native.drawSvg(picture.svg, picture.width, file.uri);
   }
   return folder.uri.replace(/\/$/, "");
 }
