@@ -6,18 +6,17 @@ import {
   type TeamMember,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
-import { T, useMessages } from "gt-react";
+import { useMessages } from "gt-react";
 
-import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 import {
   TeamAction,
   TeamApprovals,
   TeamBot,
   TeamDressableBot,
+  TeamOpenButton,
   TeamStatus,
   TeamThreadLink,
-  useOpenTeamThread,
   useTeamNote,
 } from "./TeamParts";
 
@@ -54,22 +53,19 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
       className={cn(
         "flex min-w-0 flex-col @3xl:sticky @3xl:top-6 @3xl:shrink-0",
         // With nobody standing there, the name heads its card.
-        drawn ? "@3xl:w-[36rem]" : "@3xl:w-80 @3xl:flex-col-reverse @3xl:justify-end @3xl:gap-3",
+        drawn
+          ? "@3xl:grid @3xl:w-[36rem] @3xl:grid-cols-[auto_20rem] @3xl:justify-start"
+          : "@3xl:w-80",
       )}
     >
-      <div className="flex flex-col items-center @3xl:flex-row @3xl:items-start">
+      <div className="flex justify-center">
         <TeamDressableBot member={member} className="w-40 @3xl:w-60" />
-        <div
-          className={cn(
-            "hidden w-80 min-w-0 rounded-xl border bg-card p-4 @3xl:block",
-            drawn && "mb-10 shadow-lg",
-          )}
-        >
-          <FrontCard member={member} note={note} />
-        </div>
       </div>
       <div
-        className={cn("text-center @3xl:text-start", drawn && "border-t-3 border-foreground pt-3")}
+        className={cn(
+          "text-center @3xl:text-start",
+          drawn && "border-t-3 border-foreground pt-3 @3xl:col-span-2 @3xl:row-start-2",
+        )}
       >
         <h3 className="text-xl font-semibold tracking-tight">{member.character.name}</h3>
         <p className="text-sm text-muted-foreground" dir="auto">
@@ -78,7 +74,13 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
             .join(" · ")}
         </p>
       </div>
-      <div className="mt-3 rounded-xl border bg-card p-4 @3xl:hidden">
+      <div
+        className={cn(
+          "mt-3 min-w-0 rounded-xl border bg-card p-4",
+          drawn &&
+            "@3xl:col-start-2 @3xl:row-start-1 @3xl:mt-0 @3xl:mb-10 @3xl:self-start @3xl:shadow-lg",
+        )}
+      >
         <FrontCard member={member} note={note} />
       </div>
     </article>
@@ -87,7 +89,6 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
 
 function FrontCard(props: { readonly member: TeamMember; readonly note: string | null }) {
   const { member, note } = props;
-  const open = useOpenTeamThread();
   return (
     <div className="flex flex-col items-start gap-2">
       <TeamStatus member={member} />
@@ -98,24 +99,10 @@ function FrontCard(props: { readonly member: TeamMember; readonly note: string |
         <div className="w-full">
           <TeamApprovals member={member} />
         </div>
-      ) : (
-        <>
-          {note === null ? null : (
-            <p className="line-clamp-3 max-w-full text-sm text-muted-foreground">{note}</p>
-          )}
-          <Button
-            size="sm"
-            variant={member.mood === "ask" ? "default" : "outline"}
-            onClick={() => open(member.ref)}
-          >
-            {member.mood === "ask" ? (
-              <T context="answer an agent's question">Answer</T>
-            ) : (
-              <T>Open thread</T>
-            )}
-          </Button>
-        </>
+      ) : note === null ? null : (
+        <p className="line-clamp-3 max-w-full text-sm text-muted-foreground">{note}</p>
       )}
+      <TeamOpenButton member={member} />
     </div>
   );
 }

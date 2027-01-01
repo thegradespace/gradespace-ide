@@ -125,6 +125,49 @@ it("does not guess who works on a computer it cannot reach", () => {
   ]);
 });
 
+it("keeps agents in place while their computer reconnects, without offering old requests", () => {
+  const { rooms, needsYou } = team(
+    [
+      thread("asking", asking(2), server),
+      thread("done", ended("completed", 10), server),
+      thread("here", running(4)),
+    ],
+    [computer(laptop), computer(server, "reconnecting")],
+  );
+  expect(rooms.map((room) => [room.label, room.connecting])).toEqual([
+    ["laptop", false],
+    ["server", true],
+  ]);
+  expect(rooms[1]!.members.map((member) => [member.title, member.status])).toEqual([
+    ["asking", "reconnecting"],
+    ["done", "ready"],
+  ]);
+  expect(needsYou).toEqual([]);
+});
+
+it("shows a request only on the agent that made it, however far down it is", () => {
+  const sideChat: Partial<OrchestrationV2ThreadShell> = {
+    lineage: {
+      rootThreadId: ThreadId.make("lead"),
+      parentThreadId: ThreadId.make("lead"),
+      relationshipToParent: "fork",
+      sideChat: true,
+    },
+  };
+  // The thread list flags everyone above a request, for lists that leave helpers out.
+  const flagged = (shell: ReturnType<typeof thread>) => ({
+    ...shell,
+    pendingSubagentRequest: "approval" as const,
+  });
+  const { needsYou } = team([
+    flagged(thread("lead", running(20))),
+    flagged(thread("helper", { ...running(15), ...helperOf("lead") })),
+    thread("helper's helper", { ...asking(3), ...helperOf("helper") }),
+    thread("side chat", { ...asking(2), ...sideChat }),
+  ]);
+  expect(needsYou.map((member) => member.title)).toEqual(["helper's helper", "side chat"]);
+});
+
 it("seats helpers beside the agent they help, and only the asking helper raises a hand", () => {
   const { rooms, needsYou } = team([
     thread("other", { ...running(20), createdAt: ago(35) }),

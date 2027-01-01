@@ -20,6 +20,11 @@ const SETTLE_MS = 2_000;
 /** Hands the lock screen its design, its pictures and who is who, for pushes to use later. */
 export function TeamActivityCoordinator() {
   const loaded = useAtomValue(preferencesLoadedAtom);
+  const enabled = useAtomValue(preferencesAtom, (preferences) => preferences.liveActivitiesEnabled);
+  return loaded && enabled ? <Coordinator /> : null;
+}
+
+function Coordinator() {
   const chosen = useAtomValue(preferencesAtom, (preferences) => preferences.teamActivityDesign);
   const wardrobe = useTeamWardrobe();
   const { team } = useTeam();
@@ -27,6 +32,7 @@ export function TeamActivityCoordinator() {
   const pictures = teamActivityPictureSet(design, wardrobe);
   const cast = JSON.stringify(teamActivityCast(team.members));
   const shownPictures = useRef(pictures);
+  const lastRun = useRef(Promise.resolve());
   const publish = useEffectEvent(async (isCurrent: () => boolean) => {
     if (design !== "text") {
       const drawings = teamActivityPictures(design, wardrobe);
@@ -41,21 +47,24 @@ export function TeamActivityCoordinator() {
       characters: TEAM_CHARACTERS.length,
     };
     t3Platform().setWidgetSnapshot("TeamActivity", JSON.stringify(config), []);
+    // Plain text needs no pictures, so none are kept once the card has stopped using them.
+    if (design === "text") await drawTeamActivityPictures("", "", []);
   });
   useEffect(() => {
-    if (!loaded) return;
     let current = true;
     const timer = setTimeout(() => {
-      publish(() => current).catch((error: unknown) => {
-        console.warn("Could not update the lock screen team", error);
-      });
+      // One at a time: each run deletes the folders it doesn't know, even one being drawn.
+      lastRun.current = lastRun.current
+        .then(() => (current ? publish(() => current) : undefined))
+        .catch((error: unknown) => {
+          console.warn("Could not update the lock screen team", error);
+        });
     }, SETTLE_MS);
     return () => {
       current = false;
       clearTimeout(timer);
     };
   }, [
-    loaded,
     // The design, everyone's clothes and who is who, each as one value.
     `${design}:${pictures}:${cast}`,
   ]);

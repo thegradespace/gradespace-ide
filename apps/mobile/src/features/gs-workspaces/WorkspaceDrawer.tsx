@@ -91,8 +91,14 @@ function WorkspaceDrawer(props: {
   const next = useRef<(() => void) | undefined>(undefined);
   const gone = useRef(false);
   const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the dismiss fallback timer on unmount
-  useEffect(() => () => clearTimeout(fallback.current), []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- an unmounted drawer must not open anything from its animation or timer
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      clearTimeout(fallback.current);
+    };
+  }, []);
 
   const onGone = () => {
     clearTimeout(fallback.current);
@@ -104,6 +110,8 @@ function WorkspaceDrawer(props: {
   // iOS can't present a sheet while this modal is up: the sheet is lost and an invisible layer
   // takes every touch. So whatever opens next waits until the modal has gone.
   const onSlidOut = (then?: () => void) => {
+    // Going back while it slides out ends it twice.
+    if (gone.current || fallback.current !== undefined) return;
     next.current = then;
     setVisible(false);
     if (Platform.OS === "ios") fallback.current = setTimeout(onGone, DISMISS_FALLBACK_MS);

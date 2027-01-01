@@ -51,7 +51,7 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
   const theme = useTheme();
   const note = useTeamNote(member);
   const { openThread } = useTeamNavigation();
-  const answers = member.mood === "ask";
+  const answers = member.mood === "ask" && member.status !== "approval";
   return (
     <View layout={{ alignItems: "center" }}>
       <DressableBot member={member} width={160} />
@@ -85,25 +85,21 @@ function Front(props: { readonly member: TeamMember; readonly nowMs: number }) {
         </Text>
         {member.status === "approval" ? (
           <TeamApprovals member={member} />
-        ) : (
-          <>
-            {note === null ? null : (
-              <Text fontSize={14} color={theme.muted} numberOfLines={3}>
-                {note}
-              </Text>
-            )}
-            <Button
-              compact
-              tone={answers ? "primary" : "secondary"}
-              label={
-                answers
-                  ? m(msg({ context: "answer an agent's question" })`Answer`)
-                  : m(msg("Open thread"))
-              }
-              onPress={() => openThread(member)}
-            />
-          </>
+        ) : note === null ? null : (
+          <Text fontSize={14} color={theme.muted} numberOfLines={3}>
+            {note}
+          </Text>
         )}
+        <Button
+          compact
+          tone={answers ? "primary" : "secondary"}
+          label={
+            answers
+              ? m(msg({ context: "answer an agent's question" })`Answer`)
+              : m(msg("Open thread"))
+          }
+          onPress={() => openThread(member)}
+        />
       </View>
     </View>
   );

@@ -10,9 +10,8 @@ import {
 } from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
-import { Button } from "../components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { useClientSettings } from "../hooks/useSettings";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -20,9 +19,9 @@ import { cn } from "../lib/utils";
 import {
   TeamApprovals,
   TeamBot,
+  TeamOpenButton,
   TeamStatus,
   TeamStatusDot,
-  useOpenTeamThread,
   useTeamNote,
 } from "./TeamParts";
 import { useTeam } from "./useTeam";
@@ -38,10 +37,12 @@ export function TeamLedge(props: { readonly threadRef: ScopedThreadRef | null })
 
 function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
   const m = useMessages();
+  const gt = useGT();
   const { team, nowMs } = useTeam();
   const compact = useMediaQuery("max-sm");
   const { shown, hiddenCount } = teamLedge(team, props.threadRef, compact ? 5 : 8);
   if (shown.length === 0) return null;
+  const count = m(teamCountLabel(team.members.length));
   return (
     <div className="flex items-end gap-1 px-4">
       {shown.map((member) => (
@@ -49,9 +50,10 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
       ))}
       <Link
         to="/team"
+        aria-label={gt`Open Team, ${{ count }}`}
         className="ms-auto mb-1.5 shrink-0 rounded-sm text-end text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        {hiddenCount > 0 ? `+${hiddenCount}` : m(teamCountLabel(team.members.length))}
+        {hiddenCount > 0 ? `+${hiddenCount}` : count}
       </Link>
     </div>
   );
@@ -61,7 +63,6 @@ function Peeker(props: { readonly member: TeamMember; readonly nowMs: number }) 
   const { member } = props;
   const m = useMessages();
   const note = useTeamNote(member);
-  const open = useOpenTeamThread();
   const asking = member.mood === "ask";
   return (
     <Popover>
@@ -103,16 +104,10 @@ function Peeker(props: { readonly member: TeamMember; readonly nowMs: number }) 
             <div className="w-full">
               <TeamApprovals member={member} />
             </div>
-          ) : (
-            <>
-              {note === null ? null : (
-                <p className="line-clamp-3 text-xs text-muted-foreground">{note}</p>
-              )}
-              <Button size="sm" variant="outline" onClick={() => open(member.ref)}>
-                <T>Open thread</T>
-              </Button>
-            </>
+          ) : note === null ? null : (
+            <p className="line-clamp-3 text-xs text-muted-foreground">{note}</p>
           )}
+          <TeamOpenButton member={member} />
         </div>
       </PopoverPopup>
     </Popover>

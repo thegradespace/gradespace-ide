@@ -56,8 +56,8 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
       )}
       {picked === null ? null : (
         <MemberSheet
-          // Follows its status while open, and keeps its last look if it leaves the team.
-          member={team.members.find((member) => member.key === picked.key) ?? picked}
+          picked={picked}
+          member={team.members.find((member) => member.key === picked.key)}
           nowMs={nowMs}
           onClose={() => setPicked(null)}
         />
@@ -67,23 +67,27 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
   );
 }
 
+/** Follows the agent's status while open, and closes when the agent leaves the team. */
 function MemberSheet(props: {
-  readonly member: TeamMember;
+  readonly picked: TeamMember;
+  readonly member: TeamMember | undefined;
   readonly nowMs: number;
   readonly onClose: () => void;
 }) {
   const openThread = useOpenTeamThread();
   const [leaving, setLeaving] = useState(false);
+  // Its last look stays drawn while the sheet slides away.
+  const member = props.member ?? props.picked;
   return (
     <Sheet
-      title={props.member.character.name}
-      open={!leaving}
+      title={member.character.name}
+      open={!leaving && props.member !== undefined}
       onClose={() => {
         props.onClose();
-        if (leaving) openThread(props.member.ref);
+        if (leaving) openThread(member.ref);
       }}
     >
-      <TeamMemberCard member={props.member} nowMs={props.nowMs} onOpen={() => setLeaving(true)} />
+      <TeamMemberCard member={member} nowMs={props.nowMs} onOpen={() => setLeaving(true)} />
     </Sheet>
   );
 }

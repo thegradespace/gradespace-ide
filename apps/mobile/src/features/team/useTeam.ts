@@ -49,6 +49,7 @@ export function useTeamPreferences() {
     view,
     wardrobe,
     isReady: AsyncResult.isSuccess(result),
+    liveActivities: preferences.liveActivitiesEnabled !== false,
     activityDesign: preferences.teamActivityDesign,
     setActivityDesign: (teamActivityDesign: TeamActivityDesign) =>
       void save({ teamActivityDesign }),

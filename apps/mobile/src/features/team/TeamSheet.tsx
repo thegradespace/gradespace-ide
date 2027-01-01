@@ -35,6 +35,8 @@ export function TeamSheet(props: { readonly onClose: () => void }) {
   const [leavingTo, setLeavingTo] = useState<ScopedThreadRef | null>(null);
   const [shownKey, setShownKey] = useState<string | null>(null);
   const shown = team.members.find((member) => member.key === shownKey);
+  // Forgotten with the agent, so its page doesn't open by itself if the agent comes back.
+  if (shownKey !== null && shown === undefined) setShownKey(null);
   const actions: TeamViewProps = {
     nowMs,
     onShow: (member) => setShownKey(member.key),

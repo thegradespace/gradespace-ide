@@ -6456,8 +6456,6 @@
   "bcf3678c7b69f65d": "One shared item was not a supported image.",
   "605b0c558dad1c54": ["'", ["name"], "' is not a supported image type."],
   "5b3e2509ad4ddf0e": ["Open Team, ", ["count"]],
-  "7448592b209e091f": "Can’t be reached from here",
-  "b706dbe7ac989fca": "Nobody is working here",
   "2ed62d611dc74065": ["Change ", ["name"], "’s clothes"],
   "45f8444cb926b50d": ["Review ", ["name"], "’s request"],
   "dea2502f06f15321": ["Answer ", ["name"]],

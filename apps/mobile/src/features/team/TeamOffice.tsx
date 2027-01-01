@@ -1,13 +1,13 @@
 import {
   teamContextLabel,
-  teamCountLabel,
   type TeamMember,
   type TeamRoom,
+  teamRoomLabel,
   teamRoomsByNeed,
   teamStatusLabel,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
-import { T, useMessages } from "gt-react-native";
+import { useMessages } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -50,7 +50,7 @@ function Room(props: TeamViewProps & { readonly room: TeamRoom }) {
         <View
           className={cn(
             "size-2.5 rounded-full",
-            room.reachable
+            room.reachable && !room.connecting
               ? "bg-adaptive-emerald-600-400"
               : "border-2 border-adaptive-zinc-500-400",
           )}
@@ -59,13 +59,7 @@ function Room(props: TeamViewProps & { readonly room: TeamRoom }) {
           {room.label}
         </Text>
         <Text textRole="footnote" className="shrink text-foreground-muted">
-          {!room.reachable ? (
-            <T>Can’t be reached from here</T>
-          ) : room.members.length === 0 ? (
-            <T>Nobody is working here</T>
-          ) : (
-            m(teamCountLabel(room.members.length))
-          )}
+          {m(teamRoomLabel(room))}
         </Text>
       </View>
       {room.members.length > 0 && deskWidth > 0 ? (

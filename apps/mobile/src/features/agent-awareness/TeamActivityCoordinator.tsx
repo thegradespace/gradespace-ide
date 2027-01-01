@@ -21,7 +21,12 @@ const SETTLE_MS = 2_000;
 
 /** Hands the lock screen its design, its pictures and who is who, for pushes to use later. */
 export function TeamActivityCoordinator() {
-  const { isReady, wardrobe, activityDesign } = useTeamPreferences();
+  const { isReady, liveActivities } = useTeamPreferences();
+  return isReady && liveActivities ? <Coordinator /> : null;
+}
+
+function Coordinator() {
+  const { wardrobe, activityDesign } = useTeamPreferences();
   const { team } = useTeam();
   const design = shownTeamActivityDesign(activityDesign, wardrobe);
   const pictureSet = `${design}:${teamActivityPictureSet(design, wardrobe)}`;
@@ -44,7 +49,6 @@ export function TeamActivityCoordinator() {
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the choices to the widget extension, which can't read the app's state
   useEffect(() => {
-    if (!isReady) return;
     let current = true;
     const timer = setTimeout(() => {
       publish(() => current).catch((error: unknown) => {
@@ -56,7 +60,6 @@ export function TeamActivityCoordinator() {
       clearTimeout(timer);
     };
   }, [
-    isReady,
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the design and everyone's clothes, as one value
     pictureSet,
     cast,

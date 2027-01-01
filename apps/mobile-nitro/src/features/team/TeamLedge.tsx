@@ -5,8 +5,10 @@ import {
   teamLedge,
   teamLookOf,
   type TeamMember,
+  teamStatusLabel,
 } from "@t3tools/client-runtime/team";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
@@ -33,6 +35,7 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
   const { team } = useTeam();
   const { openTeam } = useTeamNavigation();
   const { shown, hiddenCount } = teamLedge(team, props.threadRef, MAX_SHOWN);
+  const count = m(teamCountLabel(team.members.length));
   if (shown.length === 0) return null;
   return (
     <View
@@ -48,9 +51,13 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
         <Peeker key={member.key} member={member} />
       ))}
       <View layout={{ flex: 1 }} />
-      <Pressable onPress={openTeam} layout={{ paddingTop: 12, paddingBottom: 6 }}>
+      <Pressable
+        accessibilityTitle={m(msg`Open Team, ${{ count }}`)}
+        onPress={openTeam}
+        layout={{ paddingTop: 12, paddingBottom: 6 }}
+      >
         <Text fontSize={12} color={theme.muted}>
-          {hiddenCount > 0 ? `+${hiddenCount}` : m(teamCountLabel(team.members.length))}
+          {hiddenCount > 0 ? `+${hiddenCount}` : count}
         </Text>
       </Pressable>
     </View>
@@ -59,10 +66,14 @@ function Ledge(props: { readonly threadRef: ScopedThreadRef }) {
 
 function Peeker(props: { readonly member: TeamMember }) {
   const { member } = props;
+  const m = useMessages();
   const { openMember } = useTeamNavigation();
   const asking = member.mood === "ask";
   return (
-    <Pressable onPress={() => openMember(member)}>
+    <Pressable
+      accessibilityTitle={`${member.character.name}, ${m(teamStatusLabel(member.status, member.mood))}, ${member.title}`}
+      onPress={() => openMember(member)}
+    >
       {/* Cut off at the composer's edge, which hides the body below it. */}
       <View
         layout={{

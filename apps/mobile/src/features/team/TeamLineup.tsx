@@ -48,7 +48,7 @@ function Front(props: TeamViewProps & { readonly member: TeamMember }) {
   const gt = useGT();
   const m = useMessages();
   const note = useTeamNote(member);
-  const answers = member.mood === "ask";
+  const answers = member.mood === "ask" && member.status !== "approval";
   return (
     <View className="mt-4 items-center">
       <DressableBot member={member} width={160} onShow={props.onShow} />
@@ -70,23 +70,17 @@ function Front(props: TeamViewProps & { readonly member: TeamMember }) {
           <View className="-mx-3.5">
             <TeamApprovals member={member} />
           </View>
-        ) : (
-          <>
-            {note === null ? null : (
-              <Text textRole="footnote" numberOfLines={3} className="text-foreground-muted">
-                {note}
-              </Text>
-            )}
-            <Button
-              size="compact"
-              tone={answers ? "primary" : "secondary"}
-              label={
-                answers ? gt({ context: "answer an agent's question" })`Answer` : gt`Open thread`
-              }
-              onPress={() => props.onOpen(member)}
-            />
-          </>
+        ) : note === null ? null : (
+          <Text textRole="footnote" numberOfLines={3} className="text-foreground-muted">
+            {note}
+          </Text>
         )}
+        <Button
+          size="compact"
+          tone={answers ? "primary" : "secondary"}
+          label={answers ? gt({ context: "answer an agent's question" })`Answer` : gt`Open thread`}
+          onPress={() => props.onOpen(member)}
+        />
       </View>
     </View>
   );

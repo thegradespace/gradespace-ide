@@ -43,13 +43,20 @@ async function drawPicture(picture: TeamActivityPicture, folder: Directory): Pro
     { uri: `data:image/svg+xml;base64,${btoa(picture.svg)}` },
     { maxWidth: picture.width, maxHeight: picture.width },
   );
-  const rendered = await ImageManipulator.manipulate(drawing)
-    .resize({ width: picture.width })
-    .renderAsync();
-  const saved = await rendered.saveAsync({ format: SaveFormat.PNG });
+  // Each holds a whole bitmap outside JavaScript's memory, so garbage collection comes too late.
+  const context = ImageManipulator.manipulate(drawing).resize({ width: picture.width });
+  const rendered = await context.renderAsync().finally(() => {
+    context.release();
+    drawing.release();
+  });
+  const saved = await rendered
+    .saveAsync({ format: SaveFormat.PNG })
+    .finally(() => rendered.release());
+  const file = new File(saved.uri);
   const target = new File(folder, picture.name);
   // A run that was called off may have finished this one meanwhile.
-  if (!target.exists) await new File(saved.uri).move(target);
+  if (target.exists) file.delete();
+  else await file.move(target);
 }
 
 /**

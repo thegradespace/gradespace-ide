@@ -61,10 +61,14 @@ export function DressableBot(props: {
   readonly width: number;
   readonly legs?: boolean;
 }) {
+  const m = useMessages();
   const { openMember } = useTeamNavigation();
   if (!isDrawnTeamLook(props.member.look)) return null;
   return (
-    <Pressable onPress={() => openMember(props.member)}>
+    <Pressable
+      accessibilityTitle={m(msg`Change ${{ name: props.member.character.name }}’s clothes`)}
+      onPress={() => openMember(props.member)}
+    >
       <TeamBot {...props} />
     </Pressable>
   );

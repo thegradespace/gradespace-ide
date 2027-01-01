@@ -250,6 +250,8 @@ export interface TeamRoom {
   readonly label: string;
   /** False when this device cannot reach the computer, so who works there is unknown. */
   readonly reachable: boolean;
+  /** True while the connection is being made again, so its agents are shown as last seen. */
+  readonly connecting: boolean;
   readonly members: ReadonlyArray<TeamMember>;
 }
 
@@ -484,11 +486,10 @@ export function buildTeam(input: {
       thread.source.deletedAt === null &&
       reachable.has(thread.environmentId),
   );
-  // A request shows on the agent that made it. Its parent carries a copy, for lists without it.
-  const askingChildOf = new Set(
-    present
-      .filter((thread) => thread.hasPendingApprovals || thread.hasPendingUserInput)
-      .flatMap((thread) => parentKeyOf(thread) ?? []),
+  const connecting = new Set(
+    computers
+      .filter((computer) => isReachable(computer) && computer.connectionState !== "connected")
+      .map((computer) => computer.environmentId),
   );
   const chosen = new Map<
     string,
@@ -497,9 +498,11 @@ export function buildTeam(input: {
   const finishedHelpers: EnvironmentThreadShell[] = [];
   for (const thread of present) {
     const key = refKey({ environmentId: thread.environmentId, threadId: thread.id });
-    const status = resolveThreadListRowStatus(
-      askingChildOf.has(key) ? { ...thread, pendingSubagentRequest: null } : thread,
-    );
+    // A request shows on the agent that made it. Those above carry a copy, for lists without it.
+    const known = resolveThreadListRowStatus({ ...thread, pendingSubagentRequest: null });
+    // It may have been answered since, and nobody can answer it until the computer is back.
+    const status =
+      connecting.has(thread.environmentId) && moodOf(known) === "ask" ? "reconnecting" : known;
     const mood = moodOf(status);
     if (mood === "failed" && (thread.settledAt !== null || parentKeyOf(thread) !== null)) continue;
     if (mood !== null) chosen.set(key, { thread, status, mood });
@@ -571,6 +574,7 @@ export function buildTeam(input: {
       environmentId: computer.environmentId,
       label: computer.environmentLabel,
       reachable: reachable.has(computer.environmentId),
+      connecting: connecting.has(computer.environmentId),
       members: seated(
         everyone.filter((member) => member.ref.environmentId === computer.environmentId),
       ),
@@ -694,6 +698,15 @@ export function teamContextLabel(member: TeamMember, resolve: M): string {
 
 export function teamCountLabel(count: number): string | Msg {
   return msg`${plural({ count }, { "=1": "1 agent", other: part`${{ count }} agents` })}`;
+}
+
+/** What the office says beside a computer's name. */
+export function teamRoomLabel(room: TeamRoom): string | Msg {
+  if (!room.reachable) return msg("Can’t be reached from here");
+  if (room.connecting) return msg("Reconnecting");
+  return room.members.length === 0
+    ? msg("Nobody is working here")
+    : teamCountLabel(room.members.length);
 }
 
 /** The line-up's headline: a sentence for those who need you, then the rest. */

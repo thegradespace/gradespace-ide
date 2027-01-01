@@ -1,13 +1,13 @@
 import {
   isDrawnTeamLook,
   teamContextLabel,
-  teamCountLabel,
   type TeamMember,
   type TeamRoom,
+  teamRoomLabel,
   teamRoomsByNeed,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
-import { T, useMessages } from "gt-react";
+import { useMessages } from "gt-react";
 import type { CSSProperties } from "react";
 
 import { cn } from "../lib/utils";
@@ -70,7 +70,7 @@ function Room(props: {
           aria-hidden
           className={cn(
             "size-2.5 rounded-full",
-            room.reachable
+            room.reachable && !room.connecting
               ? "bg-success ring-3 ring-success/20"
               : "border-2 border-muted-foreground",
           )}
@@ -78,15 +78,7 @@ function Room(props: {
         <h2 className="font-semibold">
           <bdi>{room.label}</bdi>
         </h2>
-        <span className="text-muted-foreground">
-          {!room.reachable ? (
-            <T>Can’t be reached from here</T>
-          ) : room.members.length === 0 ? (
-            <T>Nobody is working here</T>
-          ) : (
-            m(teamCountLabel(room.members.length))
-          )}
-        </span>
+        <span className="text-muted-foreground">{m(teamRoomLabel(room))}</span>
       </header>
       {room.members.length > 0 ? (
         <div

@@ -221,6 +221,18 @@ export function useOpenTeamThread() {
     void navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
 }
 
+/** Opens the agent's thread; the way to answer whatever can't be answered where it is shown. */
+export function TeamOpenButton(props: { readonly member: TeamMember }) {
+  const open = useOpenTeamThread();
+  const { member } = props;
+  const answers = member.mood === "ask" && member.status !== "approval";
+  return (
+    <Button size="sm" variant={answers ? "default" : "outline"} onClick={() => open(member.ref)}>
+      {answers ? <T context="answer an agent's question">Answer</T> : <T>Open thread</T>}
+    </Button>
+  );
+}
+
 /** What you can do for an agent that needs you: answer an approval here, or open its thread. */
 export function TeamAction(props: { readonly member: TeamMember }) {
   const open = useOpenTeamThread();

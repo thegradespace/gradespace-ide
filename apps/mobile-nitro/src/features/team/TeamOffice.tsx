@@ -1,13 +1,12 @@
 import {
   teamContextLabel,
-  teamCountLabel,
   type TeamMember,
   type TeamRoom,
+  teamRoomLabel,
   teamRoomsByNeed,
   teamTimeLabel,
 } from "@t3tools/client-runtime/team";
 import { themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
-import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
@@ -62,17 +61,16 @@ function Room(props: { readonly room: TeamRoom; readonly nowMs: number }) {
       >
         <View
           layout={{ width: 10, height: 10 }}
-          style={{ background: room.reachable ? theme.online : theme.iconSubtle, cornerRadius: 5 }}
+          style={{
+            background: room.reachable && !room.connecting ? theme.online : theme.iconSubtle,
+            cornerRadius: 5,
+          }}
         />
         <Text fontSize={14} fontWeight="bold" color={theme.foreground} layout={{ flexShrink: 1 }}>
           {room.label}
         </Text>
         <Text fontSize={14} color={theme.muted} layout={{ flexShrink: 1 }}>
-          {!room.reachable
-            ? m(msg("Can’t be reached from here"))
-            : room.members.length === 0
-              ? m(msg("Nobody is working here"))
-              : m(teamCountLabel(room.members.length))}
+          {m(teamRoomLabel(room))}
         </Text>
       </View>
       <View layout={{ gap: 20 }}>
