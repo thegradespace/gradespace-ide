@@ -11,6 +11,7 @@ import * as HttpEffect from "effect/http/HttpEffect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as ComputerPairingGrants from "./ComputerPairingGrants.ts";
 import * as PeerClientPairing from "./PeerClientPairing.ts";
 
 // The response is a credential.
@@ -30,52 +31,80 @@ export const layer = HttpApiBuilder.group(
   Effect.fnUntraced(function* (handlers) {
     const auth = yield* EnvironmentAuth.EnvironmentAuth;
     const issuer = yield* PeerClientPairing.PeerClientPairingIssuer;
-    return handlers.handle(
-      "clientPairing",
-      Effect.fn("environment.peerLink.clientPairing")(function* (args) {
-        const request = yield* HttpServerRequest.HttpServerRequest;
-        yield* noStore;
-        // A browser never holds a link's token; refuse one before reading credentials, as `/mcp` does.
-        if (request.headers.origin !== undefined) {
-          return yield* new EnvironmentHttpForbiddenError({
-            message: "This route does not accept browser requests.",
-          });
-        }
-        return yield* auth.authenticateMcpClient(request).pipe(
-          Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, () =>
-            Effect.fail(
-              new EnvironmentHttpInternalServerError({
-                message: "The session could not be checked.",
-              }),
-            ),
-          ),
-          Effect.flatMap((caller) => issuer.issue(caller, args.payload)),
-          Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, () =>
-            Effect.fail(
-              new EnvironmentHttpUnauthorizedError({
-                message: "Only a linked environment's session is accepted here.",
-              }),
-            ),
-          ),
-          Effect.catchTags({
-            PeerClientPairingRefused: (error) =>
-              Effect.fail(new EnvironmentHttpForbiddenError({ message: error.message })),
-          }),
-          Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (cause) =>
-            Effect.logError("Could not mint a client pairing for a linked environment.", {
-              cause,
-            }).pipe(
-              Effect.andThen(
-                Effect.fail(
-                  new EnvironmentHttpInternalServerError({
-                    message: "The pairing could not be created.",
-                  }),
+    const grants = yield* ComputerPairingGrants.ComputerPairingGrants;
+    return handlers
+      .handle(
+        "computerPairing",
+        Effect.fn("environment.peerLink.computerPairing")(function* ({ payload }) {
+          yield* noStore;
+          return yield* grants.answerCodeRequest(payload.signed).pipe(
+            Effect.map((signed) => ({ signed })),
+            Effect.catchTags({
+              ComputerPairingRefused: (error) =>
+                Effect.fail(new EnvironmentHttpForbiddenError({ message: error.message })),
+              ManagedPolicyRefusedError: (error) =>
+                Effect.fail(new EnvironmentHttpForbiddenError({ message: error.message })),
+            }),
+            Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (cause) =>
+              Effect.logError("Could not mint a link code for an added computer.", { cause }).pipe(
+                Effect.andThen(
+                  Effect.fail(
+                    new EnvironmentHttpInternalServerError({
+                      message: "The link code could not be created.",
+                    }),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      }),
-    );
+          );
+        }),
+      )
+      .handle(
+        "clientPairing",
+        Effect.fn("environment.peerLink.clientPairing")(function* (args) {
+          const request = yield* HttpServerRequest.HttpServerRequest;
+          yield* noStore;
+          // A browser never holds a link's token; refuse one before reading credentials, as `/mcp` does.
+          if (request.headers.origin !== undefined) {
+            return yield* new EnvironmentHttpForbiddenError({
+              message: "This route does not accept browser requests.",
+            });
+          }
+          return yield* auth.authenticateMcpClient(request).pipe(
+            Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, () =>
+              Effect.fail(
+                new EnvironmentHttpInternalServerError({
+                  message: "The session could not be checked.",
+                }),
+              ),
+            ),
+            Effect.flatMap((caller) => issuer.issue(caller, args.payload)),
+            Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, () =>
+              Effect.fail(
+                new EnvironmentHttpUnauthorizedError({
+                  message: "Only a linked environment's session is accepted here.",
+                }),
+              ),
+            ),
+            Effect.catchTags({
+              PeerClientPairingRefused: (error) =>
+                Effect.fail(new EnvironmentHttpForbiddenError({ message: error.message })),
+            }),
+            Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (cause) =>
+              Effect.logError("Could not mint a client pairing for a linked environment.", {
+                cause,
+              }).pipe(
+                Effect.andThen(
+                  Effect.fail(
+                    new EnvironmentHttpInternalServerError({
+                      message: "The pairing could not be created.",
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      );
   }),
 );

@@ -101,6 +101,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.peerLinksNames]: "peerLinks",
   [WS_METHODS.peerLinksLink]: "peerLinks",
   [WS_METHODS.peerLinksUnlink]: "peerLinks",
+  [WS_METHODS.computerPairingAct]: "peerLinks",
+  [WS_METHODS.computerPairingSubscribe]: "peerLinks",
   [WS_METHODS.peerLinksAnswerRequest]: "peerLinks",
   [WS_METHODS.peerLinksSubscribeThread]: "peerLinks",
   [WS_METHODS.peerLinksThreadHistoryPage]: "peerLinks",

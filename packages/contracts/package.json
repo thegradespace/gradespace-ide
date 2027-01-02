@@ -29,6 +29,7 @@
     "./composerContext": "./src/composerContext.ts",
     "./composerContextClipboard": "./src/composerContextClipboard.ts",
     "./computerJoin": "./src/computerJoin.ts",
+    "./computerPairing": "./src/computerPairing.ts",
     "./desktopAppActivation": "./src/desktopAppActivation.ts",
     "./desktopBootstrap": "./src/desktopBootstrap.ts",
     "./desktopBrowser": "./src/desktopBrowser.ts",

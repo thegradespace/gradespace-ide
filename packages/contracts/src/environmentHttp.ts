@@ -101,6 +101,7 @@ import {
   EnvironmentSpeechStatus,
   EnvironmentSpeechTranscriptionResult,
 } from "./speech.ts";
+import { ComputerPairingMessage } from "./computerPairing.ts";
 import { PeerLinkClientPairingCredential, PeerLinkClientPairingRequest } from "./peerLink.ts";
 import { SecretReference } from "./secretReference.ts";
 import {
@@ -1187,6 +1188,12 @@ class EnvironmentPeerLinkHttpApi extends HttpApiGroup.make("peerLink").add(
       EnvironmentHttpForbiddenError,
       EnvironmentHttpInternalServerError,
     ],
+  }),
+  // No credential: the signature of a computer this one's user just approved stands in for it.
+  HttpApiEndpoint.post("computerPairing", "/api/peer-link/computer-pairing", {
+    payload: ComputerPairingMessage,
+    success: ComputerPairingMessage,
+    error: [EnvironmentHttpForbiddenError, EnvironmentHttpInternalServerError],
   }),
 ) {}
 

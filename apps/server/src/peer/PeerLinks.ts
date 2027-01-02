@@ -5,6 +5,7 @@ import {
   MCP_PEER_LINK_SOFTWARE_ID,
 } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { isConnectLinkAccess } from "@t3tools/contracts/computerPairing";
 import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
 import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
 import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
@@ -40,7 +41,11 @@ import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 import * as NodeNet from "node:net";
-import { isLocalLoopbackHost, isTailnetHost } from "@t3tools/shared/hostClassification";
+import {
+  isLocalLoopbackHost,
+  isPrivateNetworkHost,
+  isTailnetHost,
+} from "@t3tools/shared/hostClassification";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
@@ -933,17 +938,29 @@ const make = Effect.gen(function* () {
       // The token goes only to an address that still answers as this peer,
       // so one that now answers as another machine never receives it. The
       // addresses race, so a silent one never delays one that answers.
-      const answered =
-        link.urls.length === 0
-          ? Option.none()
-          : yield* Effect.raceAll(
-              link.urls.map((url) =>
+      const firstAnswer = (urls: ReadonlyArray<string>) =>
+        urls.length === 0
+          ? Effect.succeedNone
+          : Effect.raceAll(
+              urls.map((url) =>
                 answersAs(url, environmentId).pipe(
                   Effect.flatMap(Effect.fromOption),
                   Effect.map((peer) => ({ url, peer })),
                 ),
               ),
             ).pipe(Effect.option);
+      // The peer holds work that arrives through a proxy on it (a tunnel, Tailscale Serve) to "ask
+      // for approval", so a link allowed more goes there only when no direct address answers.
+      const direct = isConnectLinkAccess(link.access)
+        ? []
+        : link.urls.filter((url) => {
+            const { protocol, hostname } = new URL(url);
+            return protocol === "http:" && isPrivateNetworkHost(hostname);
+          });
+      const directly = yield* firstAnswer(direct);
+      const answered = Option.isSome(directly)
+        ? directly
+        : yield* firstAnswer(link.urls.filter((url) => !direct.includes(url)));
       if (Option.isNone(answered)) {
         return yield* LinkedPeerSilent.at(link);
       }
