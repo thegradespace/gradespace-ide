@@ -49,6 +49,11 @@ export function hostRequestCode(input: {
   readonly hostKeyThumbprint: string;
 }): string {
   const digest = hash(`t3-host-request-code-v1:${input.requestId}:${input.hostKeyThumbprint}`);
+  return verificationCode(digest);
+}
+
+/** The first 40 bits of a digest as a code to compare, e.g. `7KQ2-M9XD`. */
+export function verificationCode(digest: Uint8Array): string {
   // 5 bytes = 40 bits = 8 base32 characters.
   let bits = 0n;
   for (const byte of digest.subarray(0, 5)) bits = (bits << 8n) | BigInt(byte);
