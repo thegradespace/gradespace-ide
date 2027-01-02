@@ -40,7 +40,8 @@ export function AddComputerAction({ environmentId }: { readonly environmentId: E
   const [open, setOpen] = useState(false);
   const canAdd = useAtomValue(peerLinkEnvironment.addComputerStep.permissionAtom(environmentId));
   const config = useEnvironment(environmentId)?.serverConfig;
-  if (!canAdd || !offersAddComputer(config)) return null;
+  // A dropped connection hides what the computer offers, but must not close a pairing under way.
+  if (!open && (!canAdd || !offersAddComputer(config))) return null;
   return (
     <>
       <Button type="button" size="xs" variant="outline" onClick={() => setOpen(true)}>

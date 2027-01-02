@@ -42,7 +42,8 @@ export function AddComputerAction(props: Props) {
   const canAdd = useAtomValue(
     peerLinkEnvironment.addComputerStep.permissionAtom(props.environmentId),
   );
-  if (!canAdd || !offersAddComputer(config)) return null;
+  // A dropped connection hides what the computer offers, but must not close a pairing under way.
+  if (!open && (!canAdd || !offersAddComputer(config))) return null;
   return (
     <View className="mt-3">
       <Button
