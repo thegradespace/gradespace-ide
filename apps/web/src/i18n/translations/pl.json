@@ -4914,6 +4914,7 @@
   "0ac51e6ec3f1752f": "Otrzymane dane nie pasują do drugiego komputera, więc operację przerwano. Niczego nie udostępniono. Spróbuj ponownie.",
   "dfcd1d40d82fb293": "Nie udało się powiązać komputerów. Sprawdź, czy Gradespace IDE jest otwarte na obu, i spróbuj ponownie.",
   "615aae57c2f672b8": "Anuluj",
+  "14460e1203342458": [["computer"], " (drugi komputer)"],
   "395046877d1f6520": ["Agenci na komputerze ", ["from"], " mogą pracować na komputerze ", ["to"]],
   "6ce97ba29c4551e7": "Dodaj komputer",
   "754fcc671caecf38": "Ta wersja Gradespace IDE nie pozwala dodawać komputerów w ten sposób.",

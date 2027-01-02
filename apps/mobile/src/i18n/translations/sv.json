@@ -3036,6 +3036,7 @@
   "0ac51e6ec3f1752f": "Det som kom stämmer inte med den andra datorn, så det stoppades. Inget delades. Försök igen.",
   "dfcd1d40d82fb293": "Datorerna kunde inte länkas. Kontrollera att Gradespace IDE är öppet på båda och försök igen.",
   "615aae57c2f672b8": "Avbryt",
+  "14460e1203342458": [["computer"], " (den andra datorn)"],
   "395046877d1f6520": ["Agenter på ", ["from"], " kan arbeta på ", ["to"]],
   "754fcc671caecf38": "Den här versionen av Gradespace IDE kan inte lägga till datorer på det här sättet.",
   "33c1d7561bbe05c0": "Lägg till den här datorn",

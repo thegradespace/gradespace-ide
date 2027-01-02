@@ -3064,6 +3064,7 @@
   "0ac51e6ec3f1752f": "Die empfangenen Daten passen nicht zum anderen Computer, daher wurde der Vorgang gestoppt. Es wurde nichts freigegeben. Versuche es erneut.",
   "dfcd1d40d82fb293": "Die Computer konnten nicht verknüpft werden. Prüfe, ob Gradespace IDE auf beiden geöffnet ist, und versuche es erneut.",
   "615aae57c2f672b8": "Abbrechen",
+  "14460e1203342458": [["computer"], " (der andere Computer)"],
   "395046877d1f6520": ["Agenten auf ", ["from"], " können auf ", ["to"], " arbeiten"],
   "754fcc671caecf38": "Mit dieser Version von Gradespace IDE lassen sich Computer nicht auf diese Weise hinzufügen.",
   "33c1d7561bbe05c0": "Diesen Computer hinzufügen",

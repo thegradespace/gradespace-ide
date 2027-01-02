@@ -31,18 +31,20 @@ import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { ChoiceRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
 
+function useOffersAddComputer(environmentId: EnvironmentId): boolean {
+  const canAdd = useAtomValue(peerLinkEnvironment.addComputerStep.permissionAtom(environmentId));
+  const config = useAtomValue(
+    environmentPresentations.presentationAtom(environmentId),
+  )?.serverConfig;
+  return canAdd && offersAddComputer(config);
+}
+
 export function AddComputerRow(props: {
   readonly environmentId: EnvironmentId;
   readonly onPress: () => void;
 }) {
   const m = useMessages();
-  const canAdd = useAtomValue(
-    peerLinkEnvironment.addComputerStep.permissionAtom(props.environmentId),
-  );
-  const config = useAtomValue(
-    environmentPresentations.presentationAtom(props.environmentId),
-  )?.serverConfig;
-  if (!canAdd || !offersAddComputer(config)) return null;
+  if (!useOffersAddComputer(props.environmentId)) return null;
   return (
     <GroupedRow
       icon="desktopcomputer"
@@ -51,6 +53,26 @@ export function AddComputerRow(props: {
       chevron
       onPress={props.onPress}
     />
+  );
+}
+
+/** The same action where several environments are listed, so it names the one it is for. */
+export function AddComputerCard(props: {
+  readonly environmentId: EnvironmentId;
+  readonly environmentLabel: string;
+  readonly onPress: () => void;
+}) {
+  const m = useMessages();
+  if (!useOffersAddComputer(props.environmentId)) return null;
+  return (
+    <GroupedSection>
+      <GroupedRow
+        icon="desktopcomputer"
+        title={m(msg`Add a computer to ${{ environment: props.environmentLabel }}…`)}
+        chevron
+        onPress={props.onPress}
+      />
+    </GroupedSection>
   );
 }
 

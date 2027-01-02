@@ -3036,6 +3036,7 @@
   "0ac51e6ec3f1752f": "O que chegou não corresponde ao outro computador, então a operação foi interrompida. Nada foi compartilhado. Tente novamente.",
   "dfcd1d40d82fb293": "Não foi possível vincular os computadores. Verifique se o Gradespace IDE está aberto nos dois e tente novamente.",
   "615aae57c2f672b8": "Cancelar",
+  "14460e1203342458": [["computer"], " (o outro computador)"],
   "395046877d1f6520": ["Os agentes em ", ["from"], " podem trabalhar em ", ["to"]],
   "754fcc671caecf38": "Esta versão do Gradespace IDE não permite adicionar computadores desta forma.",
   "33c1d7561bbe05c0": "Adicionar este computador",

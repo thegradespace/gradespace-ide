@@ -127,11 +127,16 @@ export function pairingScreen(
   const cancel = button(msg({ context: "verb, stops adding a computer" })`Cancel`, {
     action: "cancel",
   });
+  /** Two computers may share a name, and a person has to see which one they let in. */
+  const other = (label: string) =>
+    label === self.label ? resolve(msg`${{ computer: label }} (the other computer)`) : label;
   const canUse = (from: string, to: string) =>
     resolve(msg`Agents on ${{ from }} can work on ${{ to }}`);
   const directions = (label: string, grants: ReadonlyArray<{ readonly controller: string }>) =>
     grants.map(({ controller }) =>
-      controller === self.environmentId ? canUse(self.label, label) : canUse(label, self.label),
+      controller === self.environmentId
+        ? canUse(self.label, other(label))
+        : canUse(other(label), self.label),
     );
 
   switch (state.stage) {
@@ -201,11 +206,11 @@ export function pairingScreen(
         ],
         code: { value: code, caption: resolve(msg`${{ computer: label }} should show this code`) },
         choices: {
-          direction: canUse(self.label, label),
+          direction: canUse(self.label, other(label)),
           accessTitle: resolve(msg("What agents may do")),
           bothWays: here
             ? {
-                title: canUse(label, self.label),
+                title: canUse(other(label), self.label),
                 description: resolve(msg("Off unless you need it")),
               }
             : null,

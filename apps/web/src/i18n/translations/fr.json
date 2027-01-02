@@ -4420,6 +4420,7 @@
   "0ac51e6ec3f1752f": "Les données reçues ne correspondent pas à l’autre ordinateur, l’opération a donc été arrêtée. Rien n’a été partagé. Réessayez.",
   "dfcd1d40d82fb293": "Impossible d’associer les ordinateurs. Vérifiez que Gradespace IDE est ouvert sur les deux, puis réessayez.",
   "615aae57c2f672b8": "Annuler",
+  "14460e1203342458": [["computer"], " (l’autre ordinateur)"],
   "395046877d1f6520": ["Les agents de ", ["from"], " peuvent travailler sur ", ["to"]],
   "6ce97ba29c4551e7": "Ajouter un ordinateur",
   "754fcc671caecf38": "Cette version de Gradespace IDE ne permet pas d’ajouter des ordinateurs de cette façon.",

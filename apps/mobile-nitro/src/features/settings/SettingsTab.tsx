@@ -98,6 +98,7 @@ function standardSettings<P extends object>(Component: ComponentType<P>): Compon
   };
 }
 
+const StandardAddComputerScreen = standardSettings(AddComputerScreen);
 const StandardEnvironmentScreen = standardSettings(EnvironmentScreen);
 const StandardNotificationsScreen = standardSettings(NotificationsScreen);
 const StandardGeneralScreen = standardSettings(GeneralScreen);
@@ -172,7 +173,7 @@ export function SettingsTab() {
       />
       <SettingsStack.Screen
         name="AddComputer"
-        component={AddComputerScreen}
+        component={StandardAddComputerScreen}
         options={{ title: m(msg("Add a computer")) }}
       />
       <SettingsStack.Screen

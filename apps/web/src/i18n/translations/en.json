@@ -3920,6 +3920,7 @@
   "0ac51e6ec3f1752f": "What arrived does not match the other computer, so this was stopped. Nothing was shared. Try again.",
   "dfcd1d40d82fb293": "The computers could not be linked. Check that Gradespace IDE is open on both, then try again.",
   "615aae57c2f672b8": "Cancel",
+  "14460e1203342458": [["computer"], " (the other computer)"],
   "395046877d1f6520": ["Agents on ", ["from"], " can work on ", ["to"]],
   "6ce97ba29c4551e7": "Add a computer",
   "754fcc671caecf38": "This version of Gradespace IDE cannot add computers this way.",
