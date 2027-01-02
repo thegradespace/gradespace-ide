@@ -222,6 +222,7 @@
     "./threadFindBlockTags": "./src/threadFindBlockTags.ts",
     "./assistantInsights": "./src/assistantInsights.ts",
     "./hostRequest": "./src/hostRequest.ts",
+    "./computerPairing": "./src/computerPairing.ts",
     "./turnFoldReplies": "./src/turnFoldReplies.ts",
     "./markdownBareFilePaths": "./src/markdownBareFilePaths.ts",
     "./studioZoom": "./src/studioZoom.ts"
