@@ -321,7 +321,8 @@ function ConnectionsSettingsContent({
   // The machine this app runs on, which can also give the last yes. The list offers the others.
   const addComputerFrom =
     peerLinkHosts.find((host) => host.entry.target._tag === "PrimaryConnectionTarget") ??
-    peerLinkHosts[0];
+    peerLinkHosts[0] ??
+    primaryEnvironment;
   const removeEnvironment = useAtomCommand(environmentCatalog.remove, { reportFailure: false });
   const setEnvironmentEnabled = useAtomCommand(environmentCatalog.setEnabled, {
     reportFailure: false,
@@ -1675,7 +1676,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             {savedServerUpdateTargets.length > 0 ? (
               <ServerUpdatesAction targets={savedServerUpdateTargets} variant="ghost-muted" />
             ) : null}
-            {addComputerFrom === undefined ? null : (
+            {addComputerFrom == null ? null : (
               <AddComputerAction environmentId={addComputerFrom.environmentId} />
             )}
             {/* Actions on several machines at once, such as linking several, go here. */}
