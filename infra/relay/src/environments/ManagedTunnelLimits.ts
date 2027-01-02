@@ -113,7 +113,7 @@ export class ManagedTunnelLimits extends Context.Service<
   }
 >()("t3code-relay/environments/ManagedTunnelLimits") {}
 
-const make = Effect.gen(function* () {
+const make = Effect.fnUntraced(function* (defaultLimit: number) {
   const db = yield* RelayDb.RelayDb;
   const t3Chat = yield* T3ChatAccounts.T3ChatAccounts;
 
@@ -170,7 +170,7 @@ const make = Effect.gen(function* () {
           );
 
         const override = yield* loadOverride(input.userId);
-        const baseMaxTunnels = override ?? DEFAULT_MANAGED_TUNNEL_LIMIT;
+        const baseMaxTunnels = override ?? defaultLimit;
 
         const pendingCutoff = DateTime.formatIso(
           DateTime.subtract(yield* DateTime.now, {
@@ -233,4 +233,7 @@ const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(ManagedTunnelLimits, make);
+export const layerWithDefault = (defaultLimit: number) =>
+  Layer.effect(ManagedTunnelLimits, make(defaultLimit));
+
+export const layer = layerWithDefault(DEFAULT_MANAGED_TUNNEL_LIMIT);

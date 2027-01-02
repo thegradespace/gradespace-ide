@@ -193,6 +193,9 @@ const layerFcmOff = Layer.succeed(FcmDeliveryQueueSender.FcmDeliveryQueueSender,
   }),
 });
 
+// Every computer the owner adds holds a tunnel, and they pay for their own Cloudflare account.
+const OWNER_TUNNEL_LIMIT = 25;
+
 // The Worker's limiter is a Cloudflare binding; here the only publishers are the owner's own hosts.
 const layerPublishRateLimiterOff = Layer.succeed(
   AgentActivityPublisher.AgentActivityPublishRateLimiter,
@@ -294,7 +297,7 @@ const layerRuntime = (options: NodeRelayOptions) =>
         EnvironmentLinks.layer,
         ManagedEndpointAllocations.layer,
         ManagedEndpointConnectorTokens.layer,
-        ManagedTunnelLimits.layer,
+        ManagedTunnelLimits.layerWithDefault(OWNER_TUNNEL_LIMIT),
       ),
     ),
     Layer.provideMerge(Layer.mergeAll(layerConnectProofRateLimiterOff, layerSharedCacheOff)),
