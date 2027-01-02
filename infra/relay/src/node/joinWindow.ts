@@ -1,18 +1,11 @@
-import {
-  pairingCode,
-  type PairingComputer,
-} from "@t3tools/shared/computerPairing";
+import { pairingCode, type PairingComputer } from "@t3tools/shared/computerPairing";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Result from "effect/Result";
 
 /**
- * The owner relay's "Add a computer" window. Asking to join needs no credential, so the relay
- * takes requests only while the owner has a window open, and only a few of them.
- *
- * Kept in memory: the owner relay is one process, and a restart only means opening the window
- * again. The relay carries these messages but is not trusted with them. Both computers work out
- * the code themselves and check each other's signed terms; the checks here only drop bad requests
- * early.
+ * Asking to join needs no credential, so the relay takes a few requests only while the owner has a
+ * window open. It is not trusted with them: both computers work out the code and check each other's
+ * signed terms, so the checks here only drop bad requests early. In memory: a restart closes it.
  */
 
 export const JOIN_WINDOW_MS = 10 * 60_000;

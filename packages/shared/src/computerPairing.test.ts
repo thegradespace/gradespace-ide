@@ -53,8 +53,16 @@ describe("computerPairing", () => {
   });
 
   it("signs every direction and its access, in any order", () => {
-    const there = { controller: "env-mac", controlled: "env-pc", access: "approval-required" } as const;
-    const back = { controller: "env-pc", controlled: "env-mac", access: "approval-required" } as const;
+    const there = {
+      controller: "env-mac",
+      controlled: "env-pc",
+      access: "approval-required",
+    } as const;
+    const back = {
+      controller: "env-pc",
+      controlled: "env-mac",
+      access: "approval-required",
+    } as const;
     const terms = (grants: Parameters<typeof pairingTermsPayload>[0]["grants"]) =>
       pairingTermsPayload({ sessionId: "session-1", code: "ABCD-EFGH", grants });
     expect(terms([there, back])).toBe(terms([back, there]));
