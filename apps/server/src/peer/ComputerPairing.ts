@@ -345,7 +345,9 @@ const make = Effect.gen(function* () {
           }
           yield* allowOther(request.joining, agreed);
           yield* askWindow({ action: "close" }).pipe(Effect.ignore);
-          return yield* finish(request.joining, progress.joiningUrl, agreed);
+          return yield* finish(request.joining, progress.joiningUrl, agreed).pipe(
+            Effect.onError(() => grants.withdraw(agreed.sessionId)),
+          );
         }
       }
       yield* Effect.sleep(POLL);
@@ -405,7 +407,9 @@ const make = Effect.gen(function* () {
     yield* Effect.addFinalizer((exit) =>
       Exit.isSuccess(exit)
         ? Effect.void
-        : askRelay({ action: "withdraw", sessionId }).pipe(Effect.ignore),
+        : grants
+            .withdraw(sessionId)
+            .pipe(Effect.andThen(askRelay({ action: "withdraw", sessionId })), Effect.ignore),
     );
 
     // Either computer may be first, so wait for the other one to start listening.
@@ -490,7 +494,6 @@ const make = Effect.gen(function* () {
           ? Effect.succeed(answer.entry.progress)
           : stop(answer.reason === "tunnel-limit" ? "tunnel-limit" : "link-failed"),
       ),
-      Effect.tapError(() => grants.withdraw(sessionId)),
     );
     if (linked.stage !== "linked") return yield* stop("link-failed");
     yield* finish(other, linked.approvingUrl, agreed);

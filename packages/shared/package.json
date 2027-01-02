@@ -85,6 +85,7 @@
     "./desktopBootstrapToken": "./src/desktopBootstrapToken.ts",
     "./desktopReadinessProof": "./src/desktopReadinessProof.ts",
     "./dpopCommon": "./src/dpopCommon.ts",
+    "./linkProof": "./src/linkProof.ts",
     "./telemetryId": "./src/telemetryId.ts",
     "./fileContentRevision": "./src/fileContentRevision.ts",
     "./telemetryScrub": "./src/telemetryScrub.ts",

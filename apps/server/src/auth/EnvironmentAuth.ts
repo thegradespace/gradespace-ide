@@ -33,6 +33,7 @@ import {
 } from "@t3tools/contracts/environmentHttp";
 import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
@@ -51,6 +52,11 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerConfig from "../config.ts";
 import * as EnvironmentAuthPolicy from "./EnvironmentAuthPolicy.ts";
 import { arrivesFromLoopback } from "./utils.ts";
+import {
+  LINK_PROOF_HEADER,
+  LINK_PROOF_WINDOW_MS,
+  verifyLinkProof,
+} from "@t3tools/shared/linkProof";
 import * as PairingGrantStore from "./PairingGrantStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
@@ -92,7 +98,7 @@ export interface IssuedBearerSession {
 }
 
 // MCP client tokens are restricted to /mcp; HTTP API and WebSocket RPC would bypass their access cap.
-const MCP_CLIENT_SUBJECT = "mcp-client";
+const { MCP_CLIENT_SUBJECT } = SessionStore;
 const MCP_CLIENT_SESSION_TTL = Duration.days(30);
 // A session that renews on use moves back out to its full lifetime when a call finds it this
 // far short, so a used one never expires and a busy one writes at most once per step.
@@ -698,6 +704,8 @@ export class EnvironmentAuth extends Context.Service<
       readonly label: string;
       readonly access: AuthMcpClientAccess;
       readonly peerLink: boolean;
+      /** Binds the session to one computer's key: every request must then prove it. */
+      readonly proofKeyThumbprint?: string | undefined;
       readonly client: AuthClientMetadata;
       /**
        * `otherSessionRevocationCount` read before the sign-in was approved. The session is
@@ -720,10 +728,24 @@ export class EnvironmentAuth extends Context.Service<
       code: string,
       access: AuthMcpClientAccess,
       peerLink?: boolean,
+      /** The key the sign-in proved. A code issued to one computer's key needs it. */
+      provenKey?: string,
     ) => Effect.Effect<
-      AuthMcpClientAccess,
+      {
+        readonly access: AuthMcpClientAccess;
+        /** The key the code was issued to, which its session is then bound to. */
+        readonly proofKeyThumbprint?: string;
+      },
       ServerAuthMcpApprovalCodeError | ServerAuthInternalError
     >;
+    /**
+     * The key that proved it sent exactly this request with `credential`, or undefined when the
+     * request has no proof or a bad one. The nonce is for a caller that must refuse a replay.
+     */
+    readonly linkProofKey: (
+      request: HttpServerRequest.HttpServerRequest,
+      credential: string,
+    ) => Effect.Effect<{ readonly thumbprint: string; readonly nonce: string } | undefined>;
   }
 >()("t3/auth/EnvironmentAuth") {}
 
@@ -897,6 +919,7 @@ export const ArrivedThroughProxy = Context.Reference<
 /** @public */
 export const make = Effect.gen(function* () {
   const arrivedThroughProxy = yield* ArrivedThroughProxy;
+  const environmentIdentity = yield* ServerEnvironment.ServerEnvironmentIdentity;
   const policy = yield* EnvironmentAuthPolicy.EnvironmentAuthPolicy;
   const bootstrapCredentials = yield* PairingGrantStore.PairingGrantStore;
   const sessions = yield* SessionStore.SessionStore;
@@ -1126,7 +1149,7 @@ export const make = Effect.gen(function* () {
 
   type ResolvedBootstrapGrant = Pick<
     PairingGrantStore.BootstrapGrant,
-    "scopes" | "subject" | "label"
+    "proofKeyThumbprint" | "scopes" | "subject" | "label"
   > & {
     readonly method: PairingGrantStore.BootstrapGrant["method"] | "reusable-dev-token";
   };
@@ -1768,6 +1791,64 @@ export const make = Effect.gen(function* () {
     return current.value;
   });
 
+  const linkProofKey: EnvironmentAuth["Service"]["linkProofKey"] = Effect.fn(
+    "EnvironmentAuth.linkProofKey",
+  )(
+    function* (request, credential) {
+      const proof = request.headers[LINK_PROOF_HEADER];
+      if (proof === undefined) return undefined;
+      const body = yield* request.method === "GET" ? Effect.succeed("") : request.text;
+      const now = yield* Clock.currentTimeMillis;
+      const { pathname, search } = new URL(request.originalUrl, "http://here");
+      const verified = verifyLinkProof(
+        proof,
+        {
+          audience: yield* environmentIdentity.getEnvironmentId,
+          method: request.method,
+          target: `${pathname}${search}`,
+          credential,
+          headers: request.headers,
+          body,
+        },
+        now,
+      );
+      if (!verified.ok) {
+        yield* Effect.logWarning(
+          verified.reason === "clock"
+            ? "Refused a linked computer: its clock and this one's are minutes apart."
+            : "Refused a linked computer: it did not prove its key.",
+        );
+        return undefined;
+      }
+      return verified;
+    },
+    Effect.orElseSucceed(() => undefined),
+  );
+  // An open stream checks its session again with the request that started it.
+  const provenRequests = new WeakSet<HttpServerRequest.HttpServerRequest>();
+  const usedProofs = new Map<string, number>();
+  /** Whether the computer with key `thumbprint` sent this request, now and only once. */
+  const sentBy = Effect.fnUntraced(function* (
+    thumbprint: string,
+    request: HttpServerRequest.HttpServerRequest,
+    token: string,
+  ) {
+    if (provenRequests.has(request)) return true;
+    const proof = yield* linkProofKey(request, token);
+    if (proof?.thumbprint !== thumbprint) return false;
+    const now = yield* Clock.currentTimeMillis;
+    for (const [used, until] of usedProofs) {
+      if (until > now) break;
+      usedProofs.delete(used);
+    }
+    const use = `${thumbprint}:${proof.nonce}`;
+    if (usedProofs.has(use)) return false;
+    // A proof from a clock that runs ahead stays valid for up to two windows.
+    usedProofs.set(use, now + 2 * LINK_PROOF_WINDOW_MS);
+    provenRequests.add(request);
+    return true;
+  });
+
   const authenticateMcpClient: EnvironmentAuth["Service"]["authenticateMcpClient"] = (request) => {
     const token = parseBearerToken(request);
     if (token === null) return Effect.fail(new ServerAuthMissingCredentialError({}));
@@ -1778,6 +1859,14 @@ export const make = Effect.gen(function* () {
           if (session.subject !== MCP_CLIENT_SUBJECT || session.method !== "bearer-access-token") {
             return yield* new ServerAuthInvalidCredentialError({
               diagnostic: "Only MCP client sessions are accepted here.",
+            });
+          }
+          if (
+            session.proofKeyThumbprint !== undefined &&
+            !(yield* sentBy(session.proofKeyThumbprint, request, token))
+          ) {
+            return yield* new ServerAuthInvalidCredentialError({
+              diagnostic: "The link's session belongs to another computer's key.",
             });
           }
           const access = session.scopes.includes(AuthOrchestrationOperateScope)
@@ -1831,6 +1920,9 @@ export const make = Effect.gen(function* () {
         ttl: MCP_CLIENT_SESSION_TTL,
         ...(input.access === "read-only" ? {} : { runtimeModeCeiling: input.access }),
         peerLink: input.peerLink,
+        ...(input.proofKeyThumbprint === undefined
+          ? {}
+          : { proofKeyThumbprint: input.proofKeyThumbprint }),
         client: { ...input.client, label: input.label, deviceType: "bot" },
       })
       .pipe(
@@ -1852,8 +1944,10 @@ export const make = Effect.gen(function* () {
     code,
     access,
     peerLink = false,
+    provenKey,
   ) =>
     resolveBootstrapGrant(code.trim(), {
+      ...(provenKey === undefined ? {} : { proofKeyThumbprint: provenKey }),
       requiredScopes: mcpClientScopes(access),
       allowedSubject: `${peerLink ? PEER_LINK_PAIRING_SUBJECT_PREFIX : MCP_APPROVAL_SUBJECT_PREFIX}${access}`,
     }).pipe(
@@ -1868,7 +1962,12 @@ export const make = Effect.gen(function* () {
       Effect.flatMap((grant) =>
         grant.method !== "one-time-token" && grant.method !== "reusable-dev-token"
           ? Effect.fail(new ServerAuthMcpApprovalCodeError({ reason: "not_a_pairing_code" }))
-          : Effect.succeed(mcpApprovalLevel(grant.subject) ?? access),
+          : Effect.succeed({
+              access: mcpApprovalLevel(grant.subject) ?? access,
+              ...(grant.proofKeyThumbprint === undefined
+                ? {}
+                : { proofKeyThumbprint: grant.proofKeyThumbprint }),
+            }),
       ),
       Effect.withSpan("EnvironmentAuth.consumeMcpApprovalCode"),
     );
@@ -1913,6 +2012,7 @@ export const make = Effect.gen(function* () {
     otherSessionRevocationCount: Ref.get(otherSessionRevocations),
     issueMcpClientSession,
     consumeMcpApprovalCode,
+    linkProofKey,
   });
 });
 

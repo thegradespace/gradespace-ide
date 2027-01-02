@@ -200,6 +200,8 @@ interface PendingCode {
   readonly codeChallenge: string;
   readonly resource: string;
   readonly access: AuthMcpClientAccess;
+  /** The linking computer's key, when its link code was issued to one. */
+  readonly proofKeyThumbprint: string | undefined;
   readonly approvedAtRevocationCount: number;
   readonly expiresAtMs: number;
 }
@@ -452,6 +454,7 @@ const make = Effect.gen(function* () {
     authorization: AuthorizationRequest,
     access: AuthMcpClientAccess,
     approvedAtRevocationCount: number,
+    proofKeyThumbprint: string | undefined,
   ) {
     const now = yield* Clock.currentTimeMillis;
     const code = Buffer.from(yield* random.randomBytes(32)).toString("base64url");
@@ -465,6 +468,7 @@ const make = Effect.gen(function* () {
         codeChallenge: authorization.codeChallenge,
         resource: authorization.resource,
         access,
+        proofKeyThumbprint,
         approvedAtRevocationCount,
         expiresAtMs: now + AUTHORIZATION_CODE_TTL_MS,
       });
@@ -482,6 +486,7 @@ const make = Effect.gen(function* () {
     // it lands before the check or after the code is handed out.
     const approvedAtRevocationCount = yield* environmentAuth.otherSessionRevocationCount;
     let access = decision.access;
+    let proofKeyThumbprint: string | undefined;
     if (decision._tag === "pairing-code") {
       // An approval code is for one app's sign-in, never for linking another environment.
       if (input.authorization.client.peerLink && parseMcpApprovalCode(decision.code)) {
@@ -489,8 +494,12 @@ const make = Effect.gen(function* () {
           description: "Linking needs a plain pairing code, not an app approval code.",
         });
       }
-      access = yield* environmentAuth
-        .consumeMcpApprovalCode(decision.code, decision.access, input.authorization.client.peerLink)
+      const { peerLink } = input.authorization.client;
+      const provenKey = peerLink
+        ? yield* environmentAuth.linkProofKey(input.request, decision.code)
+        : undefined;
+      const spent = yield* environmentAuth
+        .consumeMcpApprovalCode(decision.code, decision.access, peerLink, provenKey?.thumbprint)
         .pipe(
           Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (cause) =>
             Effect.logError("MCP approval code check failed.", { cause }).pipe(
@@ -504,6 +513,8 @@ const make = Effect.gen(function* () {
             ),
           ),
         );
+      access = spent.access;
+      proofKeyThumbprint = spent.proofKeyThumbprint;
     } else {
       const session = yield* approvingSession(input.request, input.authorization);
       if (
@@ -516,7 +527,12 @@ const make = Effect.gen(function* () {
         });
       }
     }
-    const code = yield* mintCode(input.authorization, access, approvedAtRevocationCount);
+    const code = yield* mintCode(
+      input.authorization,
+      access,
+      approvedAtRevocationCount,
+      proofKeyThumbprint,
+    );
     yield* Effect.logInfo("Approved an MCP client sign-in.", {
       client: input.authorization.client.name,
       access,
@@ -581,6 +597,7 @@ const make = Effect.gen(function* () {
           label: pending.clientName,
           access: pending.access,
           peerLink: pending.peerLink,
+          proofKeyThumbprint: pending.proofKeyThumbprint,
           client: deriveAuthClientMetadata({ request }),
           approvedAtRevocationCount: pending.approvedAtRevocationCount,
         })

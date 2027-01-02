@@ -176,10 +176,24 @@ function readRemoteAddressFromSource(source: unknown): string | undefined {
 const isLoopbackIpAddress = (address: string): boolean =>
   (NodeNet.isIPv4(address) && address.startsWith("127.")) || address === "::1";
 
-/** Counts an address it cannot read as loopback, for callers that trust only direct connections. */
+/** The address of this computer the connection came in on. */
+function readLocalAddressFromSource(source: unknown): string | undefined {
+  const { socket } = (source ?? {}) as { readonly socket?: { readonly localAddress?: string } };
+  return normalizeIpAddress(socket?.localAddress);
+}
+
+/**
+ * Whether a program on this computer made the connection, as a tunnel or proxy does, over loopback
+ * or this computer's own network address. Counts an address it cannot read, for callers that trust
+ * only direct connections.
+ */
 export const arrivesFromLoopback = (request: HttpServerRequest.HttpServerRequest): boolean => {
   const peer = readRemoteAddressFromSource(request.source);
-  return peer === undefined || isLoopbackIpAddress(peer);
+  return (
+    peer === undefined ||
+    isLoopbackIpAddress(peer) ||
+    peer === readLocalAddressFromSource(request.source)
+  );
 };
 
 // A loopback peer is a local reverse proxy (Tailscale Serve); trust only the entry it appended.

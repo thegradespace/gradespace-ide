@@ -3,7 +3,7 @@ import { pairingCommitment } from "@t3tools/shared/computerPairing";
 import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 import { describe, expect, it } from "vite-plus/test";
 
-import { JOIN_WINDOW_MS, makeJoinWindow, MAX_JOIN_REQUESTS } from "./joinWindow.ts";
+import { JOIN_WINDOW_MS, makeJoinWindow, networkOf, MAX_JOIN_REQUESTS } from "./joinWindow.ts";
 
 const random = (fill: string) => `${fill.repeat(42)}A`;
 const computer = (name: string) => ({
@@ -105,6 +105,13 @@ describe("makeJoinWindow", () => {
     expect(window.ask(request("b"), "cafe").ok).toBe(true);
     expect(window.ask(request("c"), "cafe")).toEqual({ ok: false, reason: "full" });
     expect(window.ask(request("d"), "home").ok).toBe(true);
+  });
+
+  it("counts every address one IPv6 customer can use as one network", () => {
+    expect(networkOf("2001:DB8:1:2:aaaa::1")).toBe(networkOf("2001:db8:1:2:bbbb:cccc:dddd:1"));
+    expect(networkOf("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(networkOf("2001:db8:1:3::1")).not.toBe(networkOf("2001:db8:1:2::1"));
+    expect(networkOf("203.0.113.7")).toBe("203.0.113.7");
   });
 
   it("answers only the computer that opened it", () => {
