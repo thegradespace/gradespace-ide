@@ -152,7 +152,7 @@ export function LinkedEnvironmentsSettings({
               <LinkSeveralEnvironmentsAction environmentId={environmentId} />
             ) : null}
             <LinkEnvironmentAction environmentId={environmentId} />
-            <AddComputerAction environmentId={environmentId} />
+            {environmentLabel === null ? null : <AddComputerAction environmentId={environmentId} />}
           </div>
         ) : null
       }

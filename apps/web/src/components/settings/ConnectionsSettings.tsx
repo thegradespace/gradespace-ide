@@ -54,6 +54,7 @@ import { ConnectDeviceApprovalSettings } from "./ConnectDeviceApprovalSettings";
 import { EnvironmentIconMenu } from "./EnvironmentIconPicker";
 import { RenameEnvironmentDialog } from "./RenameEnvironmentDialog";
 import { EnvironmentsMap } from "./EnvironmentsMap";
+import { AddComputerAction } from "./AddComputer";
 import { LinkedEnvironmentsSettings } from "./LinkedEnvironmentsSettings";
 import { type AddEnvironmentPrefill, addEnvironmentPrefillAtom } from "~/state/linkedThreadView";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -317,6 +318,10 @@ function ConnectionsSettingsContent({
   const { environments } = useEnvironments();
   const primaryEnvironment = usePrimaryEnvironment();
   const peerLinkHosts = usePeerLinkHosts();
+  // The machine this app runs on, which can also give the last yes. The list offers the others.
+  const addComputerFrom =
+    peerLinkHosts.find((host) => host.entry.target._tag === "PrimaryConnectionTarget") ??
+    peerLinkHosts[0];
   const removeEnvironment = useAtomCommand(environmentCatalog.remove, { reportFailure: false });
   const setEnvironmentEnabled = useAtomCommand(environmentCatalog.setEnabled, {
     reportFailure: false,
@@ -1670,6 +1675,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             {savedServerUpdateTargets.length > 0 ? (
               <ServerUpdatesAction targets={savedServerUpdateTargets} variant="ghost-muted" />
             ) : null}
+            {addComputerFrom === undefined ? null : (
+              <AddComputerAction environmentId={addComputerFrom.environmentId} />
+            )}
             {/* Actions on several machines at once, such as linking several, go here. */}
             <AddEnvironmentDialog
               key={addPrefill?.environmentId ?? "any"}
