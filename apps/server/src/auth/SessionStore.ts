@@ -81,6 +81,8 @@ export type SessionCredentialChange =
   | {
       readonly type: "clientRemoved";
       readonly sessionId: AuthSessionId;
+      /** The client gave up its own session, as a link made again does with its old one. */
+      readonly byItself?: true;
     };
 
 export class MalformedSessionTokenError extends Schema.TaggedError<MalformedSessionTokenError>()(
@@ -478,6 +480,7 @@ export class SessionStore extends Context.Service<
     ) => Effect.Effect<void, SessionCredentialVerificationError>;
     readonly revoke: (
       sessionId: AuthSessionId,
+      options?: { readonly byItself: true },
     ) => Effect.Effect<boolean, SessionCredentialInternalError>;
     readonly revokeAllExcept: (
       sessionId: AuthSessionId,
@@ -623,10 +626,11 @@ const make = Effect.gen(function* () {
       clientSession,
     }).pipe(Effect.asVoid);
 
-  const emitRemoved = (sessionId: AuthSessionId) =>
+  const emitRemoved = (sessionId: AuthSessionId, options?: { readonly byItself: true }) =>
     PubSub.publish(changesPubSub, {
       type: "clientRemoved",
       sessionId,
+      ...options,
     }).pipe(Effect.asVoid);
 
   const loadActiveSession = Effect.fn("SessionStore.loadActiveSession")(function* (
@@ -807,7 +811,7 @@ const make = Effect.gen(function* () {
           }
           return next;
         });
-        yield* Effect.forEach(replacedSessionIds, emitRemoved, {
+        yield* Effect.forEach(replacedSessionIds, (id) => emitRemoved(id), {
           concurrency: "unbounded",
           discard: true,
         });
@@ -1224,7 +1228,7 @@ const make = Effect.gen(function* () {
   );
 
   const revoke: SessionStore["Service"]["revoke"] = Effect.fn("SessionStore.revoke")(
-    function* (sessionId) {
+    function* (sessionId, options) {
       const revokedAt = yield* DateTime.now;
       const revoked = yield* authSessions
         .revoke({
@@ -1238,7 +1242,7 @@ const make = Effect.gen(function* () {
           next.delete(sessionId);
           return next;
         });
-        yield* emitRemoved(sessionId);
+        yield* emitRemoved(sessionId, options);
       }
       return revoked;
     },
@@ -1261,7 +1265,7 @@ const make = Effect.gen(function* () {
       for (const revokedSessionId of revokedSessionIds) next.delete(revokedSessionId);
       return next;
     });
-    yield* Effect.forEach(revokedSessionIds, emitRemoved, { discard: true });
+    yield* Effect.forEach(revokedSessionIds, (id) => emitRemoved(id), { discard: true });
     return revokedSessionIds.length;
   });
 

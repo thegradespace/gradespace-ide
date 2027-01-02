@@ -655,6 +655,7 @@ export class EnvironmentAuth extends Context.Service<
     >;
     readonly revokeSession: (
       sessionId: AuthSessionId,
+      options?: { readonly byItself: true },
     ) => Effect.Effect<boolean, ServerAuthInternalError>;
     readonly listClientSessions: (
       currentSessionId: AuthSessionId,
@@ -1516,8 +1517,8 @@ export const make = Effect.gen(function* () {
       Effect.withSpan("EnvironmentAuth.listSessions"),
     );
 
-  const revokeSession: EnvironmentAuth["Service"]["revokeSession"] = (sessionId) =>
-    sessions.revoke(sessionId).pipe(
+  const revokeSession: EnvironmentAuth["Service"]["revokeSession"] = (sessionId, options) =>
+    sessions.revoke(sessionId, options).pipe(
       connectTrustLock.withPermits(1),
       Effect.mapError((cause) => new ServerAuthSessionRevocationError({ cause })),
       Effect.withSpan("EnvironmentAuth.revokeSession"),
@@ -1818,7 +1819,7 @@ export const make = Effect.gen(function* () {
     ) {
       return false;
     }
-    return yield* revokeSession(session.value.sessionId);
+    return yield* revokeSession(session.value.sessionId, { byItself: true });
   });
 
   const issueMcpClientSession: EnvironmentAuth["Service"]["issueMcpClientSession"] = (input) => {
