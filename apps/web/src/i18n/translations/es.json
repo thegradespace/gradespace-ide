@@ -4406,6 +4406,7 @@
   "0ac51e6ec3f1752f": "Lo recibido no coincide con el otro equipo, así que se ha detenido. No se ha compartido nada. Vuelve a intentarlo.",
   "dfcd1d40d82fb293": "No se pudieron vincular los equipos. Comprueba que Gradespace IDE esté abierto en los dos y vuelve a intentarlo.",
   "615aae57c2f672b8": "Cancelar",
+  "14460e1203342458": [["computer"], " (el otro ordenador)"],
   "395046877d1f6520": ["Los agentes de ", ["from"], " pueden trabajar en ", ["to"]],
   "6ce97ba29c4551e7": "Añadir un equipo",
   "754fcc671caecf38": "Esta versión de Gradespace IDE no puede añadir equipos de esta forma.",
