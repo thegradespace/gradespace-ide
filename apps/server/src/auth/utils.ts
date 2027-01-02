@@ -198,6 +198,21 @@ function isForwarded(request: HttpServerRequest.HttpServerRequest): boolean {
   );
 }
 
+/**
+ * Whether the request comes from an app on this computer. A tunnel or proxy here also connects over
+ * loopback, but each marks what it carries, and its callers cannot take the mark off.
+ */
+export const isSameComputerRequest = (request: HttpServerRequest.HttpServerRequest): boolean => {
+  const peer = readRemoteAddressFromSource(request.source);
+  return (
+    peer !== undefined &&
+    isLoopbackIpAddress(peer) &&
+    !isForwarded(request) &&
+    request.headers["cf-ray"] === undefined &&
+    request.headers["cf-connecting-ip"] === undefined
+  );
+};
+
 export function isDirectRouteRequest(request: HttpServerRequest.HttpServerRequest): boolean {
   // Cloudflare tunnels can look like loopback even with no forwarded address.
   if (request.headers["cf-ray"] !== undefined) return false;

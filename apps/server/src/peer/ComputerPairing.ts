@@ -113,7 +113,11 @@ export class ComputerPairing extends Context.Service<
   ComputerPairing,
   {
     readonly changes: Stream.Stream<ComputerPairingState>;
-    readonly act: (action: ComputerPairingAction) => Effect.Effect<void, ComputerPairingError>;
+    readonly act: (
+      action: ComputerPairingAction,
+      /** Whether the app asking runs on this computer. */
+      from: { readonly here: boolean },
+    ) => Effect.Effect<void, ComputerPairingError>;
   }
 >()("t3/peer/ComputerPairing") {}
 
@@ -553,7 +557,16 @@ const make = Effect.gen(function* () {
 
   const act: ComputerPairing["Service"]["act"] = Effect.fn("ComputerPairing.act")(function* (
     action,
+    from,
   ) {
+    const letsOthersIn =
+      action.action === "allow" ||
+      (action.action === "approve" && action.reverseAccess !== undefined);
+    if (letsOthersIn && !from.here) {
+      return yield* new ComputerPairingError({
+        message: "Only someone at this computer can let another one use it. Finish there.",
+      });
+    }
     switch (action.action) {
       case "listen":
       case "ask": {

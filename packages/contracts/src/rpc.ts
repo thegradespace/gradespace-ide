@@ -25,7 +25,7 @@ import {
 import {
   ComputerPairingAction,
   ComputerPairingError,
-  ComputerPairingState,
+  ComputerPairingView,
 } from "./computerPairing.ts";
 import {
   PeerLink,
@@ -1361,7 +1361,7 @@ const WsComputerPairingActRpc = Rpc.make(WS_METHODS.computerPairingAct, {
 /** "Add a computer" as it goes; starts with where it is now. */
 const WsComputerPairingSubscribeRpc = Rpc.make(WS_METHODS.computerPairingSubscribe, {
   payload: Schema.Struct({}),
-  success: ComputerPairingState,
+  success: ComputerPairingView,
   error: EnvironmentAuthorizationError,
   stream: true,
 });

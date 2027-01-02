@@ -12,6 +12,7 @@ import { useMessages } from "../../i18n/messages.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { environmentSession } from "../../state/server.ts";
+import { AddComputerRow } from "./AddComputerScreen.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { Note, SettingsPage, ToggleRow } from "./controls.tsx";
@@ -94,6 +95,12 @@ export function EnvironmentScreen() {
             navigation.push("Access");
           }}
         />
+        {connected ? (
+          <AddComputerRow
+            environmentId={environmentId}
+            onPress={() => navigation.push("AddComputer", { environmentId })}
+          />
+        ) : null}
       </GroupedSection>
       {connected ? <SharedThreadsSection environmentId={environmentId} /> : null}
       {outdated ? (

@@ -630,14 +630,10 @@ export function missingMachineNotes(
   return [
     ...[...names].map((name) =>
       resolve(
-        msg`${{ name }} can work here, but agents here cannot work on ${{ name }} yet. On ${{ name }}, choose Settings → Sharing & access → Clients → Create link, then use Another address here.`,
+        msg`${{ name }} can work here, but agents here cannot work on ${{ name }} yet. Use Add a computer to link it the other way too.`,
       ),
     ),
-    resolve(
-      msg(
-        "Another machine not listed? It appears once this app has connected to it, or when both are on Gradespace Connect.",
-      ),
-    ),
+    resolve(msg("Another machine not listed? Use Add a computer.")),
   ];
 }
 

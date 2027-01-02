@@ -1,3 +1,5 @@
+import { AddComputerRow } from "../settings/AddComputerScreen.tsx";
+import { openAppLink } from "../../navigation/rootNavigation.ts";
 import { missingMachineNotes } from "@t3tools/client-runtime/access-matrix";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -493,6 +495,20 @@ function LinkRequestSheet(props: {
         </GroupedSection>
       ) : null}
       {pickMachine ? missing.map((note) => <RequestNote key={note}>{note}</RequestNote>) : null}
+      {pickMachine ? (
+        <GroupedSection>
+          <AddComputerRow
+            environmentId={props.environmentId}
+            onPress={() => {
+              props.onClose();
+              openAppLink({
+                kind: "settings",
+                screen: { name: "AddComputer", environmentId: props.environmentId },
+              });
+            }}
+          />
+        </GroupedSection>
+      ) : null}
       {needsAddress && item.url === undefined ? (
         <View layout={{ gap: 8 }}>
           <RequestField

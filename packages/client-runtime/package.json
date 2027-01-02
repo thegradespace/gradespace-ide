@@ -100,6 +100,7 @@
     "./environments-map": "./src/environmentsMap.ts",
     "./link-batch": "./src/linkBatch.ts",
     "./link-request": "./src/linkRequest.ts",
+    "./computer-pairing": "./src/computerPairing.ts",
     "./scheduled-task-destination": "./src/scheduledTaskDestination.ts",
     "./linked-thread": "./src/linkedThread.ts",
     "./side-thread": "./src/sideThread.ts",
