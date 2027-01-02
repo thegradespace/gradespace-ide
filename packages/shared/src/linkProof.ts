@@ -6,6 +6,7 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
+import { isPrivateNetworkHost } from "./hostClassification.ts";
 import { hostKeyThumbprint } from "./hostRequest.ts";
 
 /**
@@ -46,6 +47,8 @@ const Proof = Schema.fromJsonString(
     key: Schema.String.check(Schema.isMaxLength(1_024)),
     at: Schema.Number,
     nonce: Schema.String.check(Schema.isMinLength(16), Schema.isMaxLength(64)),
+    /** The address the sender used, so whoever passes it on by another way cannot hide that. */
+    origin: Schema.String.check(Schema.isMaxLength(512)),
     signature: Schema.String.check(Schema.isMaxLength(128)),
   }),
 );
@@ -56,7 +59,12 @@ const hash = (value: string) => Base64Url.encode(sha256(encoder.encode(value)));
 
 const signedBytes = (
   request: LinkProofRequest,
-  signed: { readonly key: string; readonly at: number; readonly nonce: string },
+  signed: {
+    readonly key: string;
+    readonly at: number;
+    readonly nonce: string;
+    readonly origin: string;
+  },
 ) =>
   encoder.encode(
     JSON.stringify([
@@ -64,6 +72,7 @@ const signedBytes = (
       hostKeyThumbprint(signed.key),
       signed.at,
       signed.nonce,
+      signed.origin,
       request.audience,
       request.method.toUpperCase(),
       request.target,
@@ -99,11 +108,12 @@ export function signLinkProof(
     readonly publicKey: string;
     readonly nowMs: number;
     readonly nonce: string;
+    readonly origin: string;
   },
 ): string | null {
   const seed = rawKey(by.privateKey, PKCS8_PREFIX);
   if (seed === null) return null;
-  const signed = { key: by.publicKey.trim(), at: by.nowMs, nonce: by.nonce };
+  const signed = { key: by.publicKey.trim(), at: by.nowMs, nonce: by.nonce, origin: by.origin };
   const signature = Base64Url.encode(ed25519.sign(signedBytes(request, signed), seed));
   return Base64Url.encode(JSON.stringify({ ...signed, signature }));
 }
@@ -117,7 +127,12 @@ export function verifyLinkProof(
   request: LinkProofRequest,
   nowMs: number,
 ):
-  | { readonly ok: true; readonly thumbprint: string; readonly nonce: string }
+  | {
+      readonly ok: true;
+      readonly thumbprint: string;
+      readonly nonce: string;
+      readonly origin: string;
+    }
   | { readonly ok: false; readonly reason: "missing" | "invalid" | "clock" } {
   if (proof === undefined) return { ok: false, reason: "missing" };
   const json = Base64Url.decodeString(proof);
@@ -140,5 +155,15 @@ export function verifyLinkProof(
   }
   return Math.abs(nowMs - signed.at) > LINK_PROOF_WINDOW_MS
     ? { ok: false, reason: "clock" }
-    : { ok: true, thumbprint, nonce: signed.nonce };
+    : { ok: true, thumbprint, nonce: signed.nonce, origin: signed.origin };
 }
+
+/**
+ * Whether a link's address reaches the other computer with nothing in between that could read it.
+ * Both ends ask: the sender to pick an address, the receiver before it allows Full access.
+ */
+export const isDirectLinkOrigin = (origin: string): boolean => {
+  if (!URL.canParse(origin)) return false;
+  const { protocol, hostname } = new URL(origin);
+  return protocol === "http:" && isPrivateNetworkHost(hostname);
+};

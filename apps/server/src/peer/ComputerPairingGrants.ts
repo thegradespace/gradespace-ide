@@ -73,6 +73,7 @@ export class ComputerPairingGrants extends Context.Service<
       controller: Grant["controller"],
       access: ConnectLinkAccess,
     ) => Effect.Effect<void>;
+    /** Ends the controller's chance to link, and the access it has if it already did. */
     readonly withdraw: (sessionId: string) => Effect.Effect<void>;
     /** Answers a controller's signed request with a one-time link code, signed in turn. */
     readonly answerCodeRequest: (
@@ -145,13 +146,16 @@ const make = Effect.gen(function* () {
       return [current.get(sessionId), next];
     });
     if (held === undefined || held.pairingLinkId === null) return;
-    yield* auth
-      .revokePairingLink(held.pairingLinkId)
-      .pipe(
-        Effect.catch((cause) =>
-          Effect.logWarning("Could not withdraw an added computer's link code", { cause }),
-        ),
-      );
+    const thumbprint = hostKeyThumbprint(held.controller.publicKey);
+    yield* auth.revokePairingLink(held.pairingLinkId).pipe(
+      Effect.flatMap((unspent) =>
+        // Spent, so the other computer is already in with a session bound to its key.
+        unspent || thumbprint === null ? Effect.void : auth.revokeConnectDevice(thumbprint),
+      ),
+      Effect.catch((cause) =>
+        Effect.logWarning("Could not withdraw an added computer's access", { cause }),
+      ),
+    );
   });
 
   // One at a time, so at most one code is ever unspent.
@@ -182,7 +186,6 @@ const make = Effect.gen(function* () {
       const thumbprint = hostKeyThumbprint(grant.controller.publicKey);
       const last = (yield* Ref.get(grants)).get(sessionId)?.pairingLinkId ?? null;
       if (thumbprint === null || (last !== null && !(yield* auth.revokePairingLink(last)))) {
-        yield* withdraw(sessionId);
         return yield* refused;
       }
       const issued = yield* auth.issuePairingCredential(

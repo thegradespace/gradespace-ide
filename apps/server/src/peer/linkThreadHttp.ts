@@ -21,6 +21,7 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as SessionStore from "../auth/SessionStore.ts";
 import { eventStreamResponse } from "../eventStreamResponse.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
@@ -28,7 +29,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import { subscribeOrchestrationV2Thread } from "../ws.ts";
 import { linkedSnapshotHash } from "./linkedSnapshotHash.ts";
 
-/** How soon an open stream ends after its link is revoked here. */
+/** How often an open stream renews its link, and notices when it may no longer be read. */
 const ACCESS_RECHECK_INTERVAL = Duration.seconds(30);
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -50,6 +51,7 @@ const admitLink = Effect.gen(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   if (request.headers.origin !== undefined) return refusal(403, "origin_not_allowed");
   const auth = yield* EnvironmentAuth.EnvironmentAuth;
+  const sessions = yield* SessionStore.SessionStore;
   const settings = yield* ServerSettings.ServerSettingsService;
   // Verifying renews the link's session, as each `/mcp` call does.
   const verify = auth.authenticateMcpClient(request).pipe(Effect.option);
@@ -78,6 +80,8 @@ const admitLink = Effect.gen(function* () {
         schedule: Schedule.spaced(ACCESS_RECHECK_INTERVAL),
         until: (current) => current._tag === "None",
       }),
+      // Removing the computer ends what it reads at once.
+      Effect.raceFirst(Effect.ignore(sessions.awaitInvalidation(client.value.sessionId))),
     ),
   };
 });

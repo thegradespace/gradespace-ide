@@ -357,14 +357,20 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
   // Auth runs once per request, so a response that streams on ends when the outside client's
   // session is revoked or expires. `events/stream` ends itself first with
   // `notifications/events/terminated`, which cutting the body here would lose.
-  const endWithSession = (
+  const endWithSession = Effect.fnUntraced(function* (
     response: HttpServerResponse.HttpServerResponse,
     request: HttpServerRequest.HttpServerRequest,
     client: McpInvocationContext.McpClientCaller | undefined,
-  ) => {
+  ) {
     const body = response.body;
     if (client === undefined || Option.isNone(sessions) || body._tag !== "Stream") return response;
-    if (request.headers["mcp-method"] === "events/stream") return response;
+    // The header alone is the caller's word, and would let any call outlive its session.
+    if (request.headers["mcp-method"] === "events/stream") {
+      const message = yield* Effect.orElseSucceed(request.json, () => undefined);
+      if (Predicate.isReadonlyObject(message) && message.method === "events/stream") {
+        return response;
+      }
+    }
     const invalidated = sessions.value
       .awaitInvalidation(AuthSessionId.make(client.sessionId))
       .pipe(Effect.ignore);
@@ -376,7 +382,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
         body.contentLength,
       ),
     );
-  };
+  });
   const lookupScope = yield* Effect.scope;
   // Every request reads it, and a remote added mid-thread shows the tools within a minute.
   const forgeOfThread = yield* Cache.make({
@@ -508,7 +514,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     return yield* httpEffect.pipe(
       Effect.provideService(McpInvocationContext.McpInvocationContext, admitted),
       Effect.map(normalizeMcpHttpResponse),
-      Effect.map((response) => endWithSession(response, request, admitted.client)),
+      Effect.flatMap((response) => endWithSession(response, request, admitted.client)),
       Effect.map((response) =>
         linkExpiresAt === undefined
           ? response

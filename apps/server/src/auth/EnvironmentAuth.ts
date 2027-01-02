@@ -53,6 +53,7 @@ import * as ServerConfig from "../config.ts";
 import * as EnvironmentAuthPolicy from "./EnvironmentAuthPolicy.ts";
 import { arrivesFromLoopback } from "./utils.ts";
 import {
+  isDirectLinkOrigin,
   LINK_PROOF_HEADER,
   LINK_PROOF_WINDOW_MS,
   verifyLinkProof,
@@ -694,9 +695,13 @@ export class EnvironmentAuth extends Context.Service<
     readonly authenticateMcpClient: (
       request: HttpServerRequest.HttpServerRequest,
     ) => Effect.Effect<McpClientSession, ServerAuthCredentialError | ServerAuthInternalError>;
-    /** Ends the MCP client session `token` belongs to. False when it is no live MCP client token. */
+    /**
+     * Ends the MCP client session `token` belongs to. False when it is no live MCP client token, or
+     * is a link's and `request` does not prove it comes from the linked computer.
+     */
     readonly revokeMcpClientToken: (
       token: string,
+      request: HttpServerRequest.HttpServerRequest,
     ) => Effect.Effect<boolean, ServerAuthInternalError>;
     /** How many times "revoke all others" has run since this server started. */
     readonly otherSessionRevocationCount: Effect.Effect<number>;
@@ -745,7 +750,9 @@ export class EnvironmentAuth extends Context.Service<
     readonly linkProofKey: (
       request: HttpServerRequest.HttpServerRequest,
       credential: string,
-    ) => Effect.Effect<{ readonly thumbprint: string; readonly nonce: string } | undefined>;
+    ) => Effect.Effect<
+      { readonly thumbprint: string; readonly nonce: string; readonly origin: string } | undefined
+    >;
   }
 >()("t3/auth/EnvironmentAuth") {}
 
@@ -1825,28 +1832,29 @@ export const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => undefined),
   );
   // An open stream checks its session again with the request that started it.
-  const provenRequests = new WeakSet<HttpServerRequest.HttpServerRequest>();
+  const provenRequests = new WeakMap<HttpServerRequest.HttpServerRequest, string>();
   const usedProofs = new Map<string, number>();
-  /** Whether the computer with key `thumbprint` sent this request, now and only once. */
+  /** The address the computer with key `thumbprint` sent this request to, now and only once. */
   const sentBy = Effect.fnUntraced(function* (
     thumbprint: string,
     request: HttpServerRequest.HttpServerRequest,
     token: string,
   ) {
-    if (provenRequests.has(request)) return true;
+    const known = provenRequests.get(request);
+    if (known !== undefined) return known;
     const proof = yield* linkProofKey(request, token);
-    if (proof?.thumbprint !== thumbprint) return false;
+    if (proof?.thumbprint !== thumbprint) return undefined;
     const now = yield* Clock.currentTimeMillis;
     for (const [used, until] of usedProofs) {
       if (until > now) break;
       usedProofs.delete(used);
     }
     const use = `${thumbprint}:${proof.nonce}`;
-    if (usedProofs.has(use)) return false;
+    if (usedProofs.has(use)) return undefined;
     // A proof from a clock that runs ahead stays valid for up to two windows.
     usedProofs.set(use, now + 2 * LINK_PROOF_WINDOW_MS);
-    provenRequests.add(request);
-    return true;
+    provenRequests.set(request, proof.origin);
+    return proof.origin;
   });
 
   const authenticateMcpClient: EnvironmentAuth["Service"]["authenticateMcpClient"] = (request) => {
@@ -1861,10 +1869,11 @@ export const make = Effect.gen(function* () {
               diagnostic: "Only MCP client sessions are accepted here.",
             });
           }
-          if (
-            session.proofKeyThumbprint !== undefined &&
-            !(yield* sentBy(session.proofKeyThumbprint, request, token))
-          ) {
+          const sentTo =
+            session.proofKeyThumbprint === undefined
+              ? undefined
+              : yield* sentBy(session.proofKeyThumbprint, request, token);
+          if (session.proofKeyThumbprint !== undefined && sentTo === undefined) {
             return yield* new ServerAuthInvalidCredentialError({
               diagnostic: "The link's session belongs to another computer's key.",
             });
@@ -1877,7 +1886,11 @@ export const make = Effect.gen(function* () {
             sessionId: session.sessionId,
             label: session.client.label ?? "MCP client",
             access:
-              peerLink && access !== "read-only" && arrivedThroughProxy(request)
+              peerLink &&
+              access !== "read-only" &&
+              // Another computer's tunnel can pass a request on here from its own network address.
+              (arrivedThroughProxy(request) ||
+                (sentTo !== undefined && !isDirectLinkOrigin(sentTo)))
                 ? "approval-required"
                 : access,
             peerLink,
@@ -1895,7 +1908,7 @@ export const make = Effect.gen(function* () {
 
   const revokeMcpClientToken: EnvironmentAuth["Service"]["revokeMcpClientToken"] = Effect.fn(
     "EnvironmentAuth.revokeMcpClientToken",
-  )(function* (token) {
+  )(function* (token, request) {
     const session = yield* sessions.verify(token).pipe(
       Effect.asSome,
       Effect.catchIf(SessionStore.isSessionCredentialInvalidError, () => Effect.succeedNone),
@@ -1908,6 +1921,8 @@ export const make = Effect.gen(function* () {
     ) {
       return false;
     }
+    const key = session.value.proofKeyThumbprint;
+    if (key !== undefined && (yield* sentBy(key, request, token)) === undefined) return false;
     return yield* revokeSession(session.value.sessionId, { byItself: true });
   });
 

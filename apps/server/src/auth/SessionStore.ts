@@ -485,10 +485,16 @@ export class SessionStore extends Context.Service<
     readonly revokeAllExcept: (
       sessionId: AuthSessionId,
     ) => Effect.Effect<number, SessionCredentialInternalError>;
-    /** Every session, ended ones too, bound to the same key as this one, and this one itself. */
+    /**
+     * Every session, ended ones too, bound to the same key as this one, and this one itself.
+     * `keyGone` when it has a key and none of them is live, so its computer has no way in left.
+     */
     readonly sessionsSharingKeyOf: (
       sessionId: AuthSessionId,
-    ) => Effect.Effect<ReadonlySet<AuthSessionId>, ProofKeySessionsError>;
+    ) => Effect.Effect<
+      { readonly sessionIds: ReadonlySet<AuthSessionId>; readonly keyGone: boolean },
+      ProofKeySessionsError
+    >;
     readonly proofKeyThumbprintOf: (
       sessionId: AuthSessionId,
     ) => Effect.Effect<Option.Option<string>, SessionCredentialInternalError>;
@@ -1263,8 +1269,12 @@ const make = Effect.gen(function* () {
       .pipe(Effect.mapError((cause) => new ProofKeySessionsError({ operation: "lookup", cause })));
 
   const sessionsSharingKeyOf: SessionStore["Service"]["sessionsSharingKeyOf"] = (sessionId) =>
-    authSessions.listSharingProofKey({ sessionId }).pipe(
-      Effect.map((others) => new Set([sessionId, ...others])),
+    DateTime.now.pipe(
+      Effect.flatMap((now) => authSessions.listSharingProofKey({ sessionId, now })),
+      Effect.map((sharing) => ({
+        sessionIds: new Set([sessionId, ...sharing.map((other) => other.sessionId)]),
+        keyGone: sharing.length > 0 && !sharing.some(({ live }) => live),
+      })),
       Effect.mapError((cause) => new ProofKeySessionsError({ operation: "lookup", cause })),
     );
 

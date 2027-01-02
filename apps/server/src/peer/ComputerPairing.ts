@@ -58,6 +58,8 @@ import * as PeerLinks from "./PeerLinks.ts";
 
 const POLL = "1500 millis";
 const ASK_FOR = "10 minutes";
+/** More than the relay shows at once. */
+const MAX_ASKING = 10;
 const RELAY_TIMEOUT = "15 seconds";
 // A name asked for before it exists is remembered as missing, so give a new one a moment.
 const NEW_ADDRESS_DELAY = "5 seconds";
@@ -311,8 +313,12 @@ const make = Effect.gen(function* () {
     while (true) {
       const answer = yield* steadily(askWindow({ action: "list" }));
       if (!answer.ok || answer.closesInMs === null) return yield* stop("timed-out");
-      for (const entry of answer.entries) yield* meet(me, entry);
-      const open = new Map(answer.entries.map((entry) => [entry.sessionId, entry]));
+      const open = new Map(
+        answer.entries.slice(0, MAX_ASKING).map((entry) => [entry.sessionId, entry]),
+      );
+      // The relay picks the list, so it must not decide how much is kept here either.
+      for (const sessionId of seen.keys()) if (!open.has(sessionId)) seen.delete(sessionId);
+      for (const entry of open.values()) yield* meet(me, entry);
       if (approval === null) {
         yield* set({
           stage: "listening",
@@ -343,9 +349,11 @@ const make = Effect.gen(function* () {
           if (!(yield* grants.termsSignedBy(request.joining, progress.acceptance, terms))) {
             return yield* stop("not-genuine");
           }
-          yield* allowOther(request.joining, agreed);
-          yield* askWindow({ action: "close" }).pipe(Effect.ignore);
-          return yield* finish(request.joining, progress.joiningUrl, agreed).pipe(
+          const { joining } = request;
+          const { joiningUrl } = progress;
+          return yield* allowOther(joining, agreed).pipe(
+            Effect.andThen(askWindow({ action: "close" }).pipe(Effect.ignore)),
+            Effect.andThen(finish(joining, joiningUrl, agreed)),
             Effect.onError(() => grants.withdraw(agreed.sessionId)),
           );
         }
