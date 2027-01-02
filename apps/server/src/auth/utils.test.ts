@@ -2,7 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   deriveAuthClientMetadata,
+  arrivesFromLoopback,
   isDirectRouteRequest,
+  isSameComputerRequest,
   isTailscalePeerRequest,
   resolveSessionCookieName,
 } from "./utils.ts";
@@ -29,6 +31,49 @@ describe("deriveAuthClientMetadata", () => {
       } as never,
     });
     expect(direct.ipAddress).toBe("192.168.1.20");
+  });
+});
+
+describe("who is at this computer", () => {
+  it.each([
+    { route: "an app here", peer: "127.0.0.1", headers: {}, here: true, proxied: true },
+    { route: "an app here over IPv6", peer: "::1", headers: {}, here: true, proxied: true },
+    {
+      route: "a Cloudflare tunnel",
+      peer: "127.0.0.1",
+      headers: { "cf-ray": "8f0-LHR" },
+      here: false,
+      proxied: true,
+    },
+    {
+      route: "Tailscale Serve",
+      peer: "127.0.0.1",
+      headers: { "x-forwarded-for": "100.101.102.103" },
+      here: false,
+      proxied: true,
+    },
+    {
+      route: "a tunnel sent to this computer's LAN address",
+      peer: "::ffff:192.168.1.5",
+      headers: {},
+      here: false,
+      proxied: true,
+    },
+    {
+      route: "another computer on the LAN",
+      peer: "192.168.1.20",
+      headers: {},
+      here: false,
+      proxied: false,
+    },
+    { route: "an unreadable address", peer: undefined, headers: {}, here: false, proxied: true },
+  ])("$route", ({ peer, headers, here, proxied }) => {
+    const request = {
+      headers,
+      source: { socket: { remoteAddress: peer, localAddress: "192.168.1.5" } },
+    } as never;
+    expect(isSameComputerRequest(request)).toBe(here);
+    expect(arrivesFromLoopback(request)).toBe(proxied);
   });
 });
 
