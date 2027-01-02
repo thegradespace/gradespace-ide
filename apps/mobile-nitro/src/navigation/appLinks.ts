@@ -89,6 +89,7 @@ export type SettingsLinkScreen =
   | { readonly name: "Settings" }
   | { readonly name: "Environments" }
   | { readonly name: "Environment"; readonly environmentId: string }
+  | { readonly name: "AddComputer"; readonly environmentId: string }
   | {
       readonly name: "AccessClient";
       readonly clientKey: string;
@@ -109,6 +110,7 @@ export type SettingsLinkScreen =
         | "AccessPermissions"
         | "AccessClient"
         | "PairingLink"
+        | "AddComputer"
         | "AddEnvironment"
         | "ServerSettings"
         | "ProviderEnvironments"

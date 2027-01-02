@@ -33,6 +33,7 @@ import { type EnvironmentThreadShell, threadRuntimeIsActive } from "./models.ts"
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
+  createEnvironmentRpcSubscriptionAtomFamily,
   followStreamInEnvironment,
 } from "./runtime.ts";
 
@@ -148,6 +149,19 @@ export function createPeerLinkEnvironmentAtoms<R, E>(
     linkInBatch: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:peer-links:link-in-batch",
       tag: WS_METHODS.peerLinksLink,
+    }),
+    /** "Add a computer" as `environmentId` sees it, streamed while a view reads it. */
+    addComputer: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:peer-links:add-computer",
+      tag: WS_METHODS.computerPairingSubscribe,
+      idleTtlMs: 0,
+    }),
+    addComputerStep: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:peer-links:add-computer-step",
+      tag: WS_METHODS.computerPairingAct,
+      // `cancel` is also how a finished one is closed, and it may have made a link.
+      onSuccess: ({ environmentId, input }, registry) =>
+        input.action === "cancel" ? refreshLinks(registry, environmentId) : Effect.void,
     }),
     unlink: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:peer-links:unlink",

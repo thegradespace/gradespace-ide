@@ -25,6 +25,7 @@ import {
 } from "./AboutScreens.tsx";
 import { AccessClientScreen } from "./AccessClientScreen.tsx";
 import { AccessPermissionsScreen, AccessScreen } from "./AccessScreen.tsx";
+import { AddComputerScreen } from "./AddComputerScreen.tsx";
 import { AddEnvironmentScreen } from "./AddEnvironmentScreen.tsx";
 import { AppearanceScreen } from "./AppearanceScreen.tsx";
 import { ArchiveScreen } from "./ArchiveScreen.tsx";
@@ -168,6 +169,11 @@ export function SettingsTab() {
         name="PairingLink"
         component={PairingLinkScreen}
         options={{ title: m(msg("New pairing link")) }}
+      />
+      <SettingsStack.Screen
+        name="AddComputer"
+        component={AddComputerScreen}
+        options={{ title: m(msg("Add a computer")) }}
       />
       <SettingsStack.Screen
         name="AddEnvironment"

@@ -366,7 +366,11 @@ import * as VcsProjectConfig from "./vcs/VcsProjectConfig.ts";
 import * as PairingGrantStore from "./auth/PairingGrantStore.ts";
 import * as SessionStore from "./auth/SessionStore.ts";
 import { failEnvironmentAuthInvalid, failEnvironmentInternal } from "./auth/http.ts";
-import { isDirectRouteRequest, isTailscalePeerRequest } from "./auth/utils.ts";
+import {
+  isDirectRouteRequest,
+  isSameComputerRequest,
+  isTailscalePeerRequest,
+} from "./auth/utils.ts";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import { isNetworkPath } from "@t3tools/shared/path";
 import * as RelayClient from "@t3tools/shared/relayClient";
@@ -3483,6 +3487,7 @@ const layerWsRpc = (
   clientDevice?: MessageDevice,
   /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
+  onThisComputer = false,
 ) =>
   Layer.mergeAll(
     layerServerConfigWsRpc({
@@ -4492,8 +4497,10 @@ const layerWsRpc = (
           [WS_METHODS.peerLinksNames]: (_input) =>
             peerLinks.names.pipe(Effect.map((links) => ({ links }))),
           [WS_METHODS.peerLinksLink]: (input) => peerLinks.link(input),
-          [WS_METHODS.computerPairingAct]: (input) => computerPairing.act(input),
-          [WS_METHODS.computerPairingSubscribe]: (_input) => computerPairing.changes,
+          [WS_METHODS.computerPairingAct]: (input) =>
+            computerPairing.act(input, { here: onThisComputer }),
+          [WS_METHODS.computerPairingSubscribe]: (_input) =>
+            computerPairing.changes.pipe(Stream.map((state) => ({ state, here: onThisComputer }))),
           [WS_METHODS.peerLinksUnlink]: ({ environmentId }) => peerLinks.unlink(environmentId),
           [WS_METHODS.peerLinksSubscribeThread]: (input) => peerThreadRelay.subscribe(input),
           [WS_METHODS.peerLinksThreadHistoryPage]: (input) =>
@@ -5282,6 +5289,7 @@ export interface WsConnectionContext {
   readonly settingsClient: ServerSettings.SettingsClient;
   readonly clientDevice: MessageDevice | undefined;
   readonly directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"] | undefined;
+  readonly onThisComputer: boolean;
   readonly middleware: Layer.Layer<RpcScopeAuthorization | RpcInstrumentation.RpcInstrumentation>;
 }
 
@@ -5367,6 +5375,7 @@ export const makeWsRoute = <E, R>(
               ...(isTailscalePeerRequest(request) ? { tailscalePeer: true as const } : {}),
             }
           : undefined,
+        onThisComputer: isSameComputerRequest(request),
         middleware,
       };
       const rpcWebSocketHttpEffect = yield* Effect.gen(function* () {
@@ -5448,6 +5457,7 @@ export const layer = Layer.unwrap(
                   connection.settingsClient,
                   connection.clientDevice,
                   connection.directFileAttachments,
+                  connection.onThisComputer,
                 ),
               ),
             ).pipe(

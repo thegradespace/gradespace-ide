@@ -63,6 +63,7 @@ import {
 import { Input } from "../ui/input";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
+import { AddComputerAction } from "./AddComputer";
 import { LinkAccessPicker } from "./LinkAccessPicker";
 import { LinkAddressWarning, LinkMachineSelect, LinkPairingWait } from "./LinkMachineSelect";
 import { LinkSeveralEnvironmentsAction } from "./LinkSeveralEnvironments";
@@ -151,6 +152,7 @@ export function LinkedEnvironmentsSettings({
               <LinkSeveralEnvironmentsAction environmentId={environmentId} />
             ) : null}
             <LinkEnvironmentAction environmentId={environmentId} />
+            <AddComputerAction environmentId={environmentId} />
           </div>
         ) : null
       }

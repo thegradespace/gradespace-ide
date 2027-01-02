@@ -13,6 +13,7 @@ import { useRemoteConnections } from "../../state/use-remote-environment-registr
 import { LocalEnvironmentList } from "./LocalEnvironmentList";
 import { PullRequestRoutingSettings } from "./PullRequestRoutingSettings";
 import { LinkedEnvironmentsSection } from "./LinkedEnvironmentsSection";
+import { AddComputerAction } from "./AddComputer";
 import { LinkSeveralEnvironmentsAction } from "./LinkSeveralEnvironments";
 
 export function ConnectionsRouteScreen() {
@@ -126,6 +127,10 @@ export function ConnectionsRouteScreen() {
           .map((environment) => (
             <Fragment key={environment.environmentId}>
               <LinkedEnvironmentsSection
+                environmentId={environment.environmentId}
+                environmentLabel={environment.environmentLabel}
+              />
+              <AddComputerAction
                 environmentId={environment.environmentId}
                 environmentLabel={environment.environmentLabel}
               />

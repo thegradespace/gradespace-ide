@@ -202,8 +202,8 @@ const pair = Effect.fn(function* (
   const pc = yield* computer("pc", http);
   keys.set("mac", mac.publicKey);
   grantsAt.set("mac.test", mac.grants).set("pc.test", pc.grants);
-  yield* mac.act({ action: "listen" });
-  yield* pc.act({ action: "ask" });
+  yield* mac.act({ action: "listen" }, { here: true });
+  yield* pc.act({ action: "ask" }, { here: true });
   return { mac, pc };
 });
 
@@ -224,12 +224,15 @@ it.effect("adds a computer once both people's screens agree, in the direction th
     const request = yield* mac.shows(requestShown);
     expect(yield* pc.shows(codeCompared)).toBe(request.code);
 
-    yield* mac.act({
-      action: "approve",
-      sessionId: request.sessionId,
-      code: request.code,
-      access: "approval-required",
-    });
+    yield* mac.act(
+      {
+        action: "approve",
+        sessionId: request.sessionId,
+        code: request.code,
+        access: "approval-required",
+      },
+      { here: true },
+    );
     const question = yield* pc.shows(at("confirming"));
     expect(question).toMatchObject({
       label: "mac",
@@ -240,7 +243,11 @@ it.effect("adds a computer once both people's screens agree, in the direction th
     yield* TestClock.adjust("20 seconds");
     expect(mac.linked).toEqual([]);
 
-    yield* pc.act({ action: "allow", code: request.code });
+    const fromAPhone = yield* pc
+      .act({ action: "allow", code: request.code }, { here: false })
+      .pipe(Effect.flip);
+    expect(fromAPhone.message).toContain("Only someone at this computer");
+    yield* pc.act({ action: "allow", code: request.code }, { here: true });
     yield* mac.shows(at("added"));
     yield* pc.shows(at("added"));
     expect(pc.linked).toEqual([]);
@@ -280,7 +287,7 @@ it.effect("stops when the relay widens what was approved", () =>
       return { ...answer, entry: { ...answer.entry, progress } };
     });
     const { sessionId, code } = yield* mac.shows(requestShown);
-    yield* mac.act({ action: "approve", sessionId, code, access: "read-only" });
+    yield* mac.act({ action: "approve", sessionId, code, access: "read-only" }, { here: true });
     expect(yield* pc.shows(failure)).toBe("not-genuine");
   }).pipe(Effect.scoped),
 );
@@ -307,7 +314,10 @@ it.effect("does not take the relay's word that the PC said yes", () =>
         : answer;
     });
     const { sessionId, code } = yield* mac.shows(requestShown);
-    yield* mac.act({ action: "approve", sessionId, code, access: "approval-required" });
+    yield* mac.act(
+      { action: "approve", sessionId, code, access: "approval-required" },
+      { here: true },
+    );
     expect(yield* mac.shows(failure)).toBe("not-genuine");
     expect([...mac.linked, ...pc.linked]).toEqual([]);
   }).pipe(Effect.scoped),
@@ -318,7 +328,7 @@ it.effect("refuses a yes for a code other than the one on screen", () =>
     const { mac } = yield* pair();
     const { sessionId } = yield* mac.shows(requestShown);
     const refused = yield* mac
-      .act({ action: "approve", sessionId, code: "0000-0000", access: "read-only" })
+      .act({ action: "approve", sessionId, code: "0000-0000", access: "read-only" }, { here: true })
       .pipe(Effect.flip);
     expect(refused._tag).toBe("ComputerPairingError");
   }).pipe(Effect.scoped),

@@ -77,6 +77,13 @@ export const ComputerPairingState = Schema.Union([
 ]);
 export type ComputerPairingState = typeof ComputerPairingState.Type;
 
+export const ComputerPairingView = Schema.Struct({
+  state: ComputerPairingState,
+  /** Whether the app asking runs on this computer. Only there may anyone let another computer in. */
+  here: Schema.Boolean,
+});
+export type ComputerPairingView = typeof ComputerPairingView.Type;
+
 export const ComputerPairingAction = Schema.Union([
   /** On a computer already on Connect: wait for another to ask. */
   Schema.Struct({ action: Schema.Literal("listen") }),
@@ -89,11 +96,11 @@ export const ComputerPairingAction = Schema.Union([
     code: Schema.String,
     /** What agents here may do there. */
     access: ConnectLinkAccess,
-    /** What agents there may do here; absent for nothing. */
+    /** What agents there may do here; absent for nothing. Only from an app on this computer. */
     reverseAccess: Schema.optionalKey(ConnectLinkAccess),
   }),
   Schema.Struct({ action: Schema.Literal("reject"), sessionId: Schema.String }),
-  /** The last yes, on the computer being added. */
+  /** The last yes, only from an app on the computer being added. */
   Schema.Struct({ action: Schema.Literal("allow"), code: Schema.String }),
   /** Stops whatever is under way, and clears a finished one. */
   Schema.Struct({ action: Schema.Literal("cancel") }),

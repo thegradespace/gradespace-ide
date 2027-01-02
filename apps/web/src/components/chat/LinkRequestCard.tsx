@@ -42,6 +42,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { accessEnvironmentsAtom } from "../settings/accessEnvironments";
+import { AddComputerAction } from "../settings/AddComputer";
 import { LinkAccessPicker } from "../settings/LinkAccessPicker";
 import {
   LinkAddressWarning,
@@ -605,6 +606,7 @@ function MachinePicker(props: {
           {note}
         </p>
       ))}
+      <AddComputerAction environmentId={props.environmentId} />
     </div>
   );
 }

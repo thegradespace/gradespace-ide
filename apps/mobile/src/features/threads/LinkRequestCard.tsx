@@ -44,6 +44,7 @@ import {
   useEnvironmentScopeDenied,
   usePreparedConnection,
 } from "../../state/session";
+import { AddComputerAction } from "../connection/AddComputer";
 import { useRetryEnvironment } from "../connection/useRetryEnvironment";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
@@ -417,6 +418,12 @@ function LinkRequestSheet(props: {
               </Text>
             ))
           : null}
+        {pickMachine && accessHere !== undefined ? (
+          <AddComputerAction
+            environmentId={props.environmentId}
+            environmentLabel={accessHere.label}
+          />
+        ) : null}
         {needsAddress && item.url === undefined ? (
           <View className="gap-2">
             <TextInput
