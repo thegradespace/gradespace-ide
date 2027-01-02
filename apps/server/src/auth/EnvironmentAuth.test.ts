@@ -42,7 +42,7 @@ const layerEnvironmentAuth = (overrides?: Partial<ServerConfig.ServerConfig["Ser
     Layer.provide(ManagedPolicy.layerTest()),
     Layer.provideMerge(SqlitePersistence.layerMemory),
     Layer.provide(ServerSecretStore.layer),
-    Layer.provide(ServerEnvironment.layerIdentity),
+    Layer.provideMerge(ServerEnvironment.layerIdentity),
     Layer.provide(layerServerConfig(overrides)),
   );
 
@@ -711,7 +711,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
 
         expect(
           yield* serverAuth.consumeMcpApprovalCode(pairing.credential, "approval-required", true),
-        ).toBe("approval-required");
+        ).toEqual({ access: "approval-required" });
       }).pipe(Effect.provide(layerEnvironmentAuth())),
     );
 

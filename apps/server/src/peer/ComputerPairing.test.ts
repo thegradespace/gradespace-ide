@@ -8,6 +8,7 @@ import {
 } from "@t3tools/contracts/computerJoin";
 import type { ComputerPairingState } from "@t3tools/contracts/computerPairing";
 import type { PeerLinkCreateInput } from "@t3tools/contracts/peerLink";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -105,7 +106,7 @@ const computer = Effect.fn(function* (
           ),
         ),
       ),
-      Layer.provideMerge(layerEnvironmentAuth(`gs-pairing-${id}-`)),
+      Layer.provideMerge(layerEnvironmentAuth(`gs-pairing-${id}-`, descriptor.environmentId)),
       Layer.fresh,
     ),
   );
@@ -259,6 +260,16 @@ it.effect("adds a computer once both people's screens agree, in the direction th
     expect(
       (yield* pc.auth.consumeMcpApprovalCode(code, "full-access", true).pipe(Effect.flip))._tag,
     ).toBe("ServerAuthMcpApprovalCodeError");
+    // The code is the Mac's alone, and once it is spent the PC gives out no more.
+    const spend = (key?: string) =>
+      pc.auth.consumeMcpApprovalCode(code, "approval-required", true, key);
+    const asks = (nonce: string) =>
+      mac.grants
+        .signCodeRequest(descriptorOf("env-pc", "pc").environmentId, request.sessionId, nonce)
+        .pipe(Effect.flatMap(pc.grants.answerCodeRequest));
+    expect((yield* spend().pipe(Effect.flip))._tag).toBe("ServerAuthMcpApprovalCodeError");
+    yield* spend(hostKeyThumbprint(mac.publicKey)!);
+    expect((yield* asks("again").pipe(Effect.flip))._tag).toBe("ComputerPairingRefused");
   }).pipe(Effect.scoped),
 );
 

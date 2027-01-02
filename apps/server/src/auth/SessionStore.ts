@@ -485,6 +485,10 @@ export class SessionStore extends Context.Service<
     readonly revokeAllExcept: (
       sessionId: AuthSessionId,
     ) => Effect.Effect<number, SessionCredentialInternalError>;
+    /** Every session, ended ones too, bound to the same key as this one, and this one itself. */
+    readonly sessionsSharingKeyOf: (
+      sessionId: AuthSessionId,
+    ) => Effect.Effect<ReadonlySet<AuthSessionId>, ProofKeySessionsError>;
     readonly proofKeyThumbprintOf: (
       sessionId: AuthSessionId,
     ) => Effect.Effect<Option.Option<string>, SessionCredentialInternalError>;
@@ -562,6 +566,9 @@ function toClientMetadata(record: {
     ...(record.browser ? { browser: record.browser } : {}),
   };
 }
+
+/** A linked computer or outside agent. Its key, if any, is not a device's, so lists leave it out. */
+export const MCP_CLIENT_SUBJECT = "mcp-client";
 
 function toAuthClientSession(input: Omit<AuthClientSession, "current">): AuthClientSession {
   return {
@@ -658,7 +665,7 @@ const make = Effect.gen(function* () {
         expiresAt: row.value.expiresAt,
         lastConnectedAt: row.value.lastConnectedAt,
         connected,
-        ...(row.value.proofKeyThumbprint
+        ...(row.value.proofKeyThumbprint && row.value.subject !== MCP_CLIENT_SUBJECT
           ? { proofKeyThumbprint: row.value.proofKeyThumbprint }
           : {}),
       }),
@@ -1220,7 +1227,9 @@ const make = Effect.gen(function* () {
           expiresAt: row.expiresAt,
           lastConnectedAt: row.lastConnectedAt,
           connected: connectedSessions.has(row.sessionId),
-          ...(row.proofKeyThumbprint ? { proofKeyThumbprint: row.proofKeyThumbprint } : {}),
+          ...(row.proofKeyThumbprint && row.subject !== MCP_CLIENT_SUBJECT
+            ? { proofKeyThumbprint: row.proofKeyThumbprint }
+            : {}),
         }),
       );
     },
@@ -1252,6 +1261,12 @@ const make = Effect.gen(function* () {
     authSessions
       .getProofKeyThumbprint({ sessionId })
       .pipe(Effect.mapError((cause) => new ProofKeySessionsError({ operation: "lookup", cause })));
+
+  const sessionsSharingKeyOf: SessionStore["Service"]["sessionsSharingKeyOf"] = (sessionId) =>
+    authSessions.listSharingProofKey({ sessionId }).pipe(
+      Effect.map((others) => new Set([sessionId, ...others])),
+      Effect.mapError((cause) => new ProofKeySessionsError({ operation: "lookup", cause })),
+    );
 
   const revokeByProofKey: SessionStore["Service"]["revokeByProofKey"] = Effect.fn(
     "SessionStore.revokeByProofKey",
@@ -1401,6 +1416,7 @@ const make = Effect.gen(function* () {
     },
     revoke,
     revokeAllExcept,
+    sessionsSharingKeyOf,
     proofKeyThumbprintOf,
     revokeByProofKey,
     markConnected,

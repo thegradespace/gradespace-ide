@@ -62,7 +62,7 @@ export const descriptorOf = (
 });
 
 /** An environment's own sessions and pairing links, on a database and secret store of its own. */
-export const layerEnvironmentAuth = (prefix: string) =>
+export const layerEnvironmentAuth = (prefix: string, environmentId?: EnvironmentId) =>
   EnvironmentAuth.layer.pipe(
     // Peers here are served on 127.0.0.1, where a tunnel's requests would come from.
     Layer.provide(Layer.succeed(EnvironmentAuth.ArrivedThroughProxy, () => false)),
@@ -70,7 +70,13 @@ export const layerEnvironmentAuth = (prefix: string) =>
     Layer.provideMerge(ServerSettings.layerTest()),
     Layer.provide(Sqlite.layerMemory),
     Layer.provideMerge(ServerSecretStore.layer),
-    Layer.provideMerge(ServerEnvironment.layerIdentity),
+    Layer.provideMerge(
+      environmentId === undefined
+        ? ServerEnvironment.layerIdentity
+        : Layer.succeed(ServerEnvironment.ServerEnvironmentIdentity, {
+            getEnvironmentId: Effect.succeed(environmentId),
+          }),
+    ),
     Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix })),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
     Layer.fresh,
@@ -99,7 +105,9 @@ export const servePeer = <E, R, E2 = never, R2 = never>(
       getEnvironmentId: Ref.get(descriptor).pipe(Effect.map((current) => current.environmentId)),
       getDescriptor: Ref.get(descriptor),
     });
-    const authContext = yield* Layer.build(layerEnvironmentAuth("t3-peer-link-peer-"));
+    const authContext = yield* Layer.build(
+      layerEnvironmentAuth("t3-peer-link-peer-", initial.environmentId),
+    );
     const layerRecordBearers = HttpRouter.middleware(
       (httpEffect) =>
         Effect.gen(function* () {

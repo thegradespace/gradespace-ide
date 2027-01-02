@@ -11,6 +11,8 @@ import * as ThreadManagementService from "../orchestration-v2/ThreadManagementSe
 import * as LinkedWorkStop from "./LinkedWorkStop.ts";
 
 const removed = AuthSessionId.make("removed");
+/** The same computer's link before it linked again. */
+const earlier = AuthSessionId.make("earlier");
 const origin = (sessionId: string) => ({ sessionId, label: "TG-01" });
 
 it.effect("stops only a removed computer's work, queued messages before the running turn", () =>
@@ -26,7 +28,7 @@ it.effect("stops only a removed computer's work, queued messages before the runn
       thread("mine"),
       thread("other-link", origin("still-linked")),
       thread("taken-over", { ...origin(removed), adopted: true }),
-      thread("theirs", origin(removed)),
+      thread("theirs", origin(earlier)),
     ];
     yield* Layer.build(
       LinkedWorkStop.layer.pipe(
@@ -37,6 +39,7 @@ it.effect("stops only a removed computer's work, queued messages before the runn
               cookieName: "",
               legacyCookieName: undefined,
               streamChanges: Stream.fromPubSub(changes),
+              sessionsSharingKeyOf: (id) => Effect.succeed(new Set([id, earlier])),
             }),
             // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Running turns of a real orchestrator need a provider.
             Layer.mock(ThreadManagementService.ThreadManagementService, {

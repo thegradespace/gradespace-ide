@@ -28,7 +28,7 @@ import * as RelayConfiguration from "../Config.ts";
 import * as EnvironmentCredentials from "../environments/EnvironmentCredentials.ts";
 import * as EnvironmentLinker from "../environments/EnvironmentLinker.ts";
 import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
-import { makeJoinWindow } from "./joinWindow.ts";
+import { makeJoinWindow, networkOf } from "./joinWindow.ts";
 
 const LINK_REQUEST = {
   notificationsEnabled: true,
@@ -216,7 +216,7 @@ export const layer = Layer.unwrap(
         const request = yield* HttpServerRequest.HttpServerRequest;
         const action = yield* HttpServerRequest.schemaBodyJson(JoinAction).pipe(Effect.option);
         if (Option.isNone(action)) return badRequest;
-        const network = request.headers["cf-connecting-ip"] ?? "unknown";
+        const network = networkOf(request.headers["cf-connecting-ip"]);
         return yield* join(action.value, network).pipe(
           Effect.map(json),
           Effect.orElseSucceed(() => unavailable),

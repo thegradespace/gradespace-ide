@@ -13,6 +13,8 @@ import {
 import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
+import { LINK_PROOF_HEADER } from "@t3tools/shared/linkProof";
 import { expect, it } from "@effect/vitest";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -26,6 +28,8 @@ import * as TestClock from "effect/testing/TestClock";
 import * as Toolkit from "effect/ai/Toolkit";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import { getOrCreateEnvironmentKeyPairFromSecretStore } from "../cloud/environmentKeys.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
@@ -68,6 +72,9 @@ const makeLaptop = Effect.gen(function* () {
   );
   return {
     links: Context.get(linking, PeerLinks.PeerLinks),
+    keyPair: getOrCreateEnvironmentKeyPairFromSecretStore(
+      Context.get(linking, ServerSecretStore.ServerSecretStore),
+    ).pipe(Effect.provide(NodeCrypto.layer)),
     settings: Context.get(linking, ServerSettings.ServerSettingsService),
     pairing: Context.get(pairing, PeerClientPairing.PeerClientPairing),
     /** A client paired with the laptop, such as a phone. */
@@ -226,6 +233,61 @@ it.effect("only a full-access link's own session reaches the box's pairing route
       expect(yield* b.auth.listPairingLinks()).toEqual([]);
 
       expect(yield* askBox(b, linkToken)).toBe(200);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+it.effect("a link made for one computer's key is no use to whoever reads its traffic", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveBox();
+      const a = yield* makeLaptop;
+      const stranger = yield* makeLaptop;
+      yield* stranger.keyPair;
+      const thumbprint = hostKeyThumbprint((yield* a.keyPair).publicKey)!;
+      const code = yield* b.auth.issuePairingCredential(
+        { access: "full-access", purpose: "peer-link" },
+        thumbprint,
+      );
+      const link = {
+        url: b.url,
+        pairingCode: code.credential,
+        access: "full-access" as const,
+      };
+      expect((yield* stranger.links.link(link).pipe(Effect.flip)).reason).toBe("pairing_rejected");
+      yield* a.links.link(link);
+
+      // The laptop itself goes on as before.
+      const phone = yield* a.client(AuthStandardClientScopes);
+      expect((yield* a.pairing.request({ environmentId: box.environmentId }, phone)).type).toBe(
+        "credential",
+      );
+
+      const resolved = yield* a.links.resolve(box.environmentId);
+      expect(yield* askBox(b, resolved.token)).toBe(401);
+      // A proof taken from one request fits no other, and not the same one twice.
+      const route = `${b.url}/api/peer-link/client-pairing`;
+      const body = (clientLabel: string) =>
+        HttpBody.text(
+          JSON.stringify({ scopes: AuthStandardClientScopes, clientLabel }),
+          "application/json",
+        );
+      const signed = yield* resolved.sign(
+        HttpClientRequest.post(route).pipe(HttpClientRequest.setBody(body("Phone"))),
+      );
+      const send = (request: HttpClientRequest.HttpClientRequest) =>
+        HttpClient.execute(request).pipe(
+          Effect.map((response) => response.status),
+          Effect.provide(FetchHttpClient.layer),
+        );
+      const changed = HttpClientRequest.setBody(signed, body("Stranger's phone"));
+      expect(signed.headers[LINK_PROOF_HEADER]).toBeDefined();
+      expect(yield* send(changed)).toBe(401);
+      expect(yield* send(HttpClientRequest.setHeader(signed, "t3-mode-limit", "full-access"))).toBe(
+        401,
+      );
+      expect(yield* send(signed)).toBe(200);
+      expect(yield* send(signed)).toBe(401);
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );

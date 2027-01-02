@@ -1,4 +1,4 @@
-import { type AuthSessionId, CommandId } from "@t3tools/contracts/baseSchemas";
+import { AuthSessionId, CommandId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
@@ -8,10 +8,16 @@ import * as ThreadManagementService from "../orchestration-v2/ThreadManagementSe
 
 /** Stops what a linked computer's agents still run or have queued here. */
 const stopWorkOf = Effect.fn("LinkedWorkStop.stopWorkOf")(function* (sessionId: AuthSessionId) {
+  const sessions = yield* SessionStore.SessionStore;
+  // Linking again ends the old session but not its work, which still names it.
+  const theirSessions = yield* sessions.sessionsSharingKeyOf(sessionId);
   const threads = yield* ThreadManagementService.ThreadManagementService;
   const working = yield* threads.getShellSnapshot({ activityCandidatesOnly: true });
   const theirs = working.threads.filter(
-    ({ linkOrigin }) => linkOrigin?.sessionId === sessionId && linkOrigin.adopted !== true,
+    ({ linkOrigin }) =>
+      linkOrigin !== undefined &&
+      linkOrigin.adopted !== true &&
+      theirSessions.has(AuthSessionId.make(linkOrigin.sessionId)),
   );
   yield* Effect.forEach(
     theirs,

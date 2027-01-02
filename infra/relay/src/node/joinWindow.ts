@@ -46,6 +46,20 @@ const grantsFit = (grants: ReadonlyArray<JoinGrant>, one: string, other: string)
       (controller === one && controlled === other) || (controller === other && controlled === one),
   );
 
+/** Who shares one connection: an IPv4 address, or the /64 a single IPv6 customer can move within. */
+export const networkOf = (address: string | undefined): string => {
+  if (address === undefined) return "unknown";
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [head = "", tail] = address.split("::");
+  const groups = (part: string | undefined) => (part ? part.split(":") : []);
+  const [front, back] = [groups(head), groups(tail)];
+  const zeros = Array.from({ length: Math.max(0, 8 - front.length - back.length) }, () => "0");
+  return [...front, ...zeros, ...back]
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/u, "").toLowerCase())
+    .join(":");
+};
+
 /** One owner's window. The approver's methods take the computer its credential belongs to. */
 export function makeJoinWindow(now: () => number) {
   let current: OpenWindow | null = null;

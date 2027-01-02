@@ -32,12 +32,14 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Redacted from "effect/Redacted";
+import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 import * as NodeNet from "node:net";
@@ -47,8 +49,10 @@ import {
   isTailnetHost,
 } from "@t3tools/shared/hostClassification";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { LINK_PROOF_HEADER, signLinkProof } from "@t3tools/shared/linkProof";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import { readEnvironmentKeyPair } from "../cloud/environmentKeys.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PeerNameLookup from "./PeerNameLookup.ts";
@@ -97,6 +101,10 @@ export interface ResolvedPeerLink {
   /** The first address that answered as this peer. */
   readonly url: string;
   readonly token: string;
+  /** Adds the link's token to a request to `url`, and proof that this computer sends it. */
+  readonly sign: (
+    request: HttpClientRequest.HttpClientRequest,
+  ) => Effect.Effect<HttpClientRequest.HttpClientRequest>;
   /** What the peer said it can do when it answered. */
   readonly capabilities: ExecutionEnvironmentCapabilities;
 }
@@ -348,6 +356,57 @@ const make = Effect.gen(function* () {
     ),
   );
 
+  // The server makes its key as it starts, so once found it is kept.
+  const ownKeyPair = yield* Ref.make(
+    Option.none<{ readonly privateKey: string; readonly publicKey: string }>(),
+  );
+  /**
+   * Proves to `audience` that this computer sends the request. One whose own key cannot be read
+   * sends none, which only a link bound to that key refuses.
+   */
+  const prove = Effect.fnUntraced(
+    function* (
+      request: HttpClientRequest.HttpClientRequest,
+      audience: EnvironmentId,
+      credential: string,
+    ) {
+      let keys = yield* Ref.get(ownKeyPair);
+      if (Option.isNone(keys)) {
+        keys = yield* readEnvironmentKeyPair(secrets);
+        yield* Ref.set(ownKeyPair, keys);
+      }
+      if (Option.isNone(keys)) return request;
+      const { pathname, search } = new URL(request.url, "http://peer");
+      const proof = signLinkProof(
+        {
+          audience,
+          method: request.method,
+          target: `${pathname}${search}`,
+          credential,
+          headers: request.headers,
+          body:
+            request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "",
+        },
+        {
+          ...keys.value,
+          nowMs: yield* Clock.currentTimeMillis,
+          nonce: Base64Url.encode(yield* random.randomBytes(16)),
+        },
+      );
+      return proof === null
+        ? request
+        : HttpClientRequest.setHeader(request, LINK_PROOF_HEADER, proof);
+    },
+    (effect, request) =>
+      effect.pipe(
+        Effect.catch((cause) =>
+          Effect.logWarning("Could not sign a request to a linked computer", { cause }).pipe(
+            Effect.as(request),
+          ),
+        ),
+      ),
+  );
+
   const clientFor = (origin: string) =>
     HttpApiClient.make(PeerHttpApi, { baseUrl: origin }).pipe(
       Effect.provideService(HttpClient.HttpClient, peerHttpClient),
@@ -410,8 +469,20 @@ const make = Effect.gen(function* () {
 
   /** Signs in to the peer's `/mcp` with a pairing code: register, decide, exchange. */
   const signIn = Effect.fn("PeerLinks.signIn")(
-    function* (origin: string, input: PeerLinkCreateInput, clientName: string) {
-      const client = yield* clientFor(origin);
+    function* (
+      origin: string,
+      peerId: EnvironmentId,
+      input: PeerLinkCreateInput,
+      clientName: string,
+    ) {
+      const client = yield* HttpApiClient.make(PeerHttpApi, { baseUrl: origin }).pipe(
+        Effect.provideService(
+          HttpClient.HttpClient,
+          HttpClient.mapRequestEffect(peerHttpClient, (request) =>
+            prove(request, peerId, input.pairingCode),
+          ),
+        ),
+      );
       // Only the peer's own refusals are rejections. A dropped connection or
       // an answer this version cannot read is classified below.
       const registered = yield* client.mcpOAuth
@@ -679,7 +750,12 @@ const make = Effect.gen(function* () {
         message: `${peer.label} runs a GS version that cannot keep a linked agent's limits. Update it, then link again.`,
       });
     }
-    const issued = yield* signIn(primary, input, `${LINK_CLIENT_NAME_PREFIX}${self.label}`);
+    const issued = yield* signIn(
+      primary,
+      peer.environmentId,
+      input,
+      `${LINK_CLIENT_NAME_PREFIX}${self.label}`,
+    );
     const now = yield* DateTime.now;
     const linked: PeerLink = {
       environmentId: peer.environmentId,
@@ -973,10 +1049,13 @@ const make = Effect.gen(function* () {
           message: `${link.label} runs a GS version that cannot keep a linked agent's limits. Update it, then link again.`,
         });
       }
+      const token = new TextDecoder().decode(stored.value);
       return {
         link: yield* withLabel(link, peer.label),
         url,
-        token: new TextDecoder().decode(stored.value),
+        token,
+        sign: (request) =>
+          prove(HttpClientRequest.bearerToken(request, token), environmentId, token),
         capabilities: peer.capabilities,
       };
     },

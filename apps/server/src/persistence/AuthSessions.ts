@@ -143,6 +143,10 @@ export class AuthSessionRepository extends Context.Service<
     readonly getProofKeyThumbprint: (
       input: GetAuthSessionByIdInput,
     ) => Effect.Effect<Option.Option<string>, AuthSessionRepositoryError>;
+    /** Sessions bound to the same key as this one, ended ones too. None without a key. */
+    readonly listSharingProofKey: (
+      input: GetAuthSessionByIdInput,
+    ) => Effect.Effect<ReadonlyArray<AuthSessionId>, AuthSessionRepositoryError>;
     readonly revokeByProofKey: (
       input: RevokeAuthSessionsByProofKeyInput,
     ) => Effect.Effect<ReadonlyArray<AuthSessionId>, AuthSessionRepositoryError>;
@@ -395,6 +399,19 @@ export const make = Effect.gen(function* () {
       `,
   });
 
+  const sharingProofKeyRows = SqlSchema.findAll({
+    Request: GetAuthSessionByIdInput,
+    Result: Schema.Struct({ sessionId: AuthSessionId }),
+    execute: ({ sessionId }) =>
+      sql`
+        SELECT session_id AS "sessionId"
+        FROM auth_sessions
+        WHERE proof_key_thumbprint = (
+          SELECT proof_key_thumbprint FROM auth_sessions WHERE session_id = ${sessionId}
+        )
+      `,
+  });
+
   const revokeByProofKeyRows = SqlSchema.findAll({
     Request: RevokeAuthSessionsByProofKeyInput,
     Result: Schema.Struct({ sessionId: AuthSessionId }),
@@ -581,6 +598,19 @@ export const make = Effect.gen(function* () {
       Effect.map((rows) => Option.fromNullishOr(rows[0]?.proofKeyThumbprint)),
     );
 
+  const listSharingProofKey: AuthSessionRepository["Service"]["listSharingProofKey"] = (input) =>
+    sharingProofKeyRows(input).pipe(
+      NodeSqliteClient.readOnly,
+      Effect.mapError(
+        toPersistenceSqlOrDecodeError(
+          "AuthSessionRepository.listSharingProofKey:query",
+          "AuthSessionRepository.listSharingProofKey:decodeRows",
+          { sessionId: input.sessionId },
+        ),
+      ),
+      Effect.map((rows) => rows.map((row) => row.sessionId)),
+    );
+
   const revokeByProofKey: AuthSessionRepository["Service"]["revokeByProofKey"] = (input) =>
     revokeByProofKeyRows(input).pipe(
       Effect.mapError(
@@ -603,6 +633,7 @@ export const make = Effect.gen(function* () {
     revokeAllExcept,
     setLastConnectedAt,
     getProofKeyThumbprint,
+    listSharingProofKey,
     revokeByProofKey,
   } satisfies AuthSessionRepository["Service"];
 });

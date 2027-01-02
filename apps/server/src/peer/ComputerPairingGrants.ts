@@ -8,6 +8,8 @@ import * as Jws from "effect/jose/Jws";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 import { importRelayPublicKey } from "@t3tools/shared/relayJwt";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
@@ -51,6 +53,8 @@ interface Grant {
   readonly access: ConnectLinkAccess;
   readonly expiresAt: number;
   readonly nonces: ReadonlySet<string>;
+  /** The link code given out last. Once it is spent the controller is linked and gets no more. */
+  readonly pairingLinkId: string | null;
 }
 
 /**
@@ -63,7 +67,7 @@ export class ComputerPairingGrants extends Context.Service<
   {
     readonly signTerms: (to: EnvironmentId, terms: string) => Effect.Effect<string>;
     readonly termsSignedBy: (from: Party, signed: string, terms: string) => Effect.Effect<boolean>;
-    /** Lets `controller` fetch a link code here, for a user who said yes on this computer. */
+    /** Lets `controller` fetch a link code here until it is linked, for a user who said yes here. */
     readonly allow: (
       sessionId: string,
       controller: Grant["controller"],
@@ -132,6 +136,26 @@ const make = Effect.gen(function* () {
     Effect.mapError(() => refused),
   );
 
+  const withdraw: ComputerPairingGrants["Service"]["withdraw"] = Effect.fn(
+    "ComputerPairingGrants.withdraw",
+  )(function* (sessionId) {
+    const held = yield* Ref.modify(grants, (current) => {
+      const next = new Map(current);
+      next.delete(sessionId);
+      return [current.get(sessionId), next];
+    });
+    if (held === undefined || held.pairingLinkId === null) return;
+    yield* auth
+      .revokePairingLink(held.pairingLinkId)
+      .pipe(
+        Effect.catch((cause) =>
+          Effect.logWarning("Could not withdraw an added computer's link code", { cause }),
+        ),
+      );
+  });
+
+  // One at a time, so at most one code is ever unspent.
+  const answering = yield* Semaphore.make(1);
   const answerCodeRequest: ComputerPairingGrants["Service"]["answerCodeRequest"] = Effect.fn(
     "ComputerPairingGrants.answerCodeRequest",
   )(function* (signed) {
@@ -155,18 +179,37 @@ const make = Effect.gen(function* () {
         return [true, new Map(current).set(sessionId, { ...held, nonces })] as const;
       });
       if (!fresh) return yield* refused;
-      const issued = yield* auth.issuePairingCredential({
-        access: grant.access,
-        purpose: "peer-link",
-        label: `Link · ${grant.controller.label}`,
+      const thumbprint = hostKeyThumbprint(grant.controller.publicKey);
+      const last = (yield* Ref.get(grants)).get(sessionId)?.pairingLinkId ?? null;
+      if (thumbprint === null || (last !== null && !(yield* auth.revokePairingLink(last)))) {
+        yield* withdraw(sessionId);
+        return yield* refused;
+      }
+      const issued = yield* auth.issuePairingCredential(
+        {
+          access: grant.access,
+          purpose: "peer-link",
+          label: `Link · ${grant.controller.label}`,
+        },
+        thumbprint,
+      );
+      const kept = yield* Ref.modify(grants, (current) => {
+        const held = current.get(sessionId);
+        return held === undefined
+          ? [false, current]
+          : [true, new Map(current).set(sessionId, { ...held, pairingLinkId: issued.id })];
       });
+      if (!kept) {
+        yield* auth.revokePairingLink(issued.id);
+        return yield* refused;
+      }
       return yield* sign(CODE_ANSWER_TYP, grant.controller.environmentId, {
         nonce: claims.nonce,
         pairingCode: issued.credential,
       });
     }
     return yield* refused;
-  });
+  }, answering.withPermits(1));
 
   return ComputerPairingGrants.of({
     signTerms: Effect.fn("ComputerPairingGrants.signTerms")((to, terms) =>
@@ -181,16 +224,16 @@ const make = Effect.gen(function* () {
     allow: Effect.fn("ComputerPairingGrants.allow")(function* (sessionId, controller, access) {
       const expiresAt = (yield* Clock.currentTimeMillis) + GRANT_TTL_MS;
       yield* Ref.update(grants, (current) =>
-        new Map(current).set(sessionId, { controller, access, expiresAt, nonces: new Set() }),
+        new Map(current).set(sessionId, {
+          controller,
+          access,
+          expiresAt,
+          nonces: new Set(),
+          pairingLinkId: null,
+        }),
       );
     }),
-    withdraw: Effect.fn("ComputerPairingGrants.withdraw")((sessionId) =>
-      Ref.update(grants, (current) => {
-        const next = new Map(current);
-        next.delete(sessionId);
-        return next;
-      }),
-    ),
+    withdraw,
     answerCodeRequest,
     signCodeRequest: Effect.fn("ComputerPairingGrants.signCodeRequest")((to, sessionId, nonce) =>
       sign(CODE_REQUEST_TYP, to, { sessionId, nonce }),
