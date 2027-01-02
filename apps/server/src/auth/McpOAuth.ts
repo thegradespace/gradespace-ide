@@ -514,7 +514,8 @@ const make = Effect.gen(function* () {
           ),
         );
       access = spent.access;
-      proofKeyThumbprint = spent.proofKeyThumbprint;
+      // A link signed in with any code belongs to the key that proved it, if the sender has one.
+      proofKeyThumbprint = spent.proofKeyThumbprint ?? provenKey?.thumbprint;
     } else {
       const session = yield* approvingSession(input.request, input.authorization);
       if (

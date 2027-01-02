@@ -270,6 +270,17 @@ it.effect("adds a computer once both people's screens agree, in the direction th
     expect((yield* spend().pipe(Effect.flip))._tag).toBe("ServerAuthMcpApprovalCodeError");
     yield* spend(hostKeyThumbprint(mac.publicKey)!);
     expect((yield* asks("again").pipe(Effect.flip))._tag).toBe("ComputerPairingRefused");
+    // Giving up at this point also ends the session the Mac already has.
+    yield* pc.auth.issueMcpClientSession({
+      label: "mac",
+      access: "approval-required",
+      peerLink: true,
+      proofKeyThumbprint: hostKeyThumbprint(mac.publicKey)!,
+      client: { deviceType: "bot" },
+    });
+    expect(yield* pc.auth.listSessions()).toHaveLength(1);
+    yield* pc.grants.withdraw(request.sessionId);
+    expect(yield* pc.auth.listSessions()).toEqual([]);
   }).pipe(Effect.scoped),
 );
 

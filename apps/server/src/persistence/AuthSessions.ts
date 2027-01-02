@@ -70,6 +70,12 @@ export const GetAuthSessionByIdInput = Schema.Struct({
 });
 export type GetAuthSessionByIdInput = typeof GetAuthSessionByIdInput.Type;
 
+export const ListSharingProofKeyInput = Schema.Struct({
+  sessionId: AuthSessionId,
+  now: Schema.DateTimeUtcFromString,
+});
+export type ListSharingProofKeyInput = typeof ListSharingProofKeyInput.Type;
+
 export const ListActiveAuthSessionsInput = Schema.Struct({
   now: Schema.DateTimeUtcFromString,
   connectedSessionIds: Schema.optionalKey(Schema.Array(AuthSessionId)),
@@ -145,8 +151,11 @@ export class AuthSessionRepository extends Context.Service<
     ) => Effect.Effect<Option.Option<string>, AuthSessionRepositoryError>;
     /** Sessions bound to the same key as this one, ended ones too. None without a key. */
     readonly listSharingProofKey: (
-      input: GetAuthSessionByIdInput,
-    ) => Effect.Effect<ReadonlyArray<AuthSessionId>, AuthSessionRepositoryError>;
+      input: ListSharingProofKeyInput,
+    ) => Effect.Effect<
+      ReadonlyArray<{ readonly sessionId: AuthSessionId; readonly live: boolean }>,
+      AuthSessionRepositoryError
+    >;
     readonly revokeByProofKey: (
       input: RevokeAuthSessionsByProofKeyInput,
     ) => Effect.Effect<ReadonlyArray<AuthSessionId>, AuthSessionRepositoryError>;
@@ -400,11 +409,13 @@ export const make = Effect.gen(function* () {
   });
 
   const sharingProofKeyRows = SqlSchema.findAll({
-    Request: GetAuthSessionByIdInput,
-    Result: Schema.Struct({ sessionId: AuthSessionId }),
-    execute: ({ sessionId }) =>
+    Request: ListSharingProofKeyInput,
+    Result: Schema.Struct({ sessionId: AuthSessionId, live: Schema.BooleanFromBit }),
+    execute: ({ sessionId, now }) =>
       sql`
-        SELECT session_id AS "sessionId"
+        SELECT
+          session_id AS "sessionId",
+          (revoked_at IS NULL AND expires_at > ${now}) AS "live"
         FROM auth_sessions
         WHERE proof_key_thumbprint = (
           SELECT proof_key_thumbprint FROM auth_sessions WHERE session_id = ${sessionId}
@@ -608,7 +619,6 @@ export const make = Effect.gen(function* () {
           { sessionId: input.sessionId },
         ),
       ),
-      Effect.map((rows) => rows.map((row) => row.sessionId)),
     );
 
   const revokeByProofKey: AuthSessionRepository["Service"]["revokeByProofKey"] = (input) =>

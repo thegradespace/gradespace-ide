@@ -224,13 +224,13 @@ export const layerWithLinkState = <E = never>(
             return yield* oauth.exchangeCode({ request, urls: yield* requestUrls, token: payload });
           }),
         )
-        .handle("revoke", ({ payload }) =>
+        .handle("revoke", ({ payload, request }) =>
           Effect.gen(function* () {
             yield* noStore;
             // RFC 7009 §2.2: an unknown or already revoked token gets the same 200 as a revoked one.
             if (payload.token === undefined) return;
             yield* environmentAuth
-              .revokeMcpClientToken(Redacted.value(payload.token))
+              .revokeMcpClientToken(Redacted.value(payload.token), request)
               .pipe(Effect.orDie);
           }),
         );

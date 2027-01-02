@@ -288,6 +288,23 @@ it.effect("a link made for one computer's key is no use to whoever reads its tra
       );
       expect(yield* send(signed)).toBe(200);
       expect(yield* send(signed)).toBe(401);
+      // Sent to a tunnel and passed on over the network, it still does not count as direct.
+      const tunnelled = yield* resolved.sign(
+        HttpClientRequest.post("https://box.tunnel.test/api/peer-link/client-pairing").pipe(
+          HttpClientRequest.setBody(body("Phone")),
+        ),
+      );
+      expect(yield* send(HttpClientRequest.setUrl(tunnelled, route))).toBe(403);
+
+      // Nor can a reader of the traffic end the link. The laptop can.
+      yield* send(
+        HttpClientRequest.post(`${b.url}/oauth/mcp/revoke`).pipe(
+          HttpClientRequest.bodyUrlParams({ token: resolved.token }),
+        ),
+      );
+      expect(yield* b.auth.listSessions()).toHaveLength(1);
+      expect(yield* a.links.unlink(box.environmentId)).toEqual({ removed: true, endedThere: true });
+      expect(yield* b.auth.listSessions()).toHaveLength(0);
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );

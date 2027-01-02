@@ -43,13 +43,9 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 import * as NodeNet from "node:net";
-import {
-  isLocalLoopbackHost,
-  isPrivateNetworkHost,
-  isTailnetHost,
-} from "@t3tools/shared/hostClassification";
+import { isLocalLoopbackHost, isTailnetHost } from "@t3tools/shared/hostClassification";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { LINK_PROOF_HEADER, signLinkProof } from "@t3tools/shared/linkProof";
+import { isDirectLinkOrigin, LINK_PROOF_HEADER, signLinkProof } from "@t3tools/shared/linkProof";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { readEnvironmentKeyPair } from "../cloud/environmentKeys.ts";
@@ -369,6 +365,7 @@ const make = Effect.gen(function* () {
       request: HttpClientRequest.HttpClientRequest,
       audience: EnvironmentId,
       credential: string,
+      address: string,
     ) {
       let keys = yield* Ref.get(ownKeyPair);
       if (Option.isNone(keys)) {
@@ -376,7 +373,7 @@ const make = Effect.gen(function* () {
         yield* Ref.set(ownKeyPair, keys);
       }
       if (Option.isNone(keys)) return request;
-      const { pathname, search } = new URL(request.url, "http://peer");
+      const { origin, pathname, search } = new URL(request.url, address);
       const proof = signLinkProof(
         {
           audience,
@@ -391,6 +388,7 @@ const make = Effect.gen(function* () {
           ...keys.value,
           nowMs: yield* Clock.currentTimeMillis,
           nonce: Base64Url.encode(yield* random.randomBytes(16)),
+          origin,
         },
       );
       return proof === null
@@ -479,7 +477,7 @@ const make = Effect.gen(function* () {
         Effect.provideService(
           HttpClient.HttpClient,
           HttpClient.mapRequestEffect(peerHttpClient, (request) =>
-            prove(request, peerId, input.pairingCode),
+            prove(request, peerId, input.pairingCode, origin),
           ),
         ),
       );
@@ -920,7 +918,16 @@ const make = Effect.gen(function* () {
           // An address can change hands after linking; only the linked peer may see the token.
           answersAs(url, environmentId).pipe(
             Effect.flatMap(Effect.fromOption),
-            Effect.andThen(clientFor(url)),
+            Effect.andThen(
+              HttpApiClient.make(PeerHttpApi, { baseUrl: url }).pipe(
+                Effect.provideService(
+                  HttpClient.HttpClient,
+                  HttpClient.mapRequestEffect(peerHttpClient, (request) =>
+                    prove(request, environmentId, token, url),
+                  ),
+                ),
+              ),
+            ),
             Effect.flatMap((client) =>
               client.mcpOAuth
                 .revoke({ payload: { token: Redacted.make(token) } })
@@ -1027,12 +1034,7 @@ const make = Effect.gen(function* () {
             ).pipe(Effect.option);
       // The peer holds work that arrives through a proxy on it (a tunnel, Tailscale Serve) to "ask
       // for approval", so a link allowed more goes there only when no direct address answers.
-      const direct = isConnectLinkAccess(link.access)
-        ? []
-        : link.urls.filter((url) => {
-            const { protocol, hostname } = new URL(url);
-            return protocol === "http:" && isPrivateNetworkHost(hostname);
-          });
+      const direct = isConnectLinkAccess(link.access) ? [] : link.urls.filter(isDirectLinkOrigin);
       const directly = yield* firstAnswer(direct);
       const answered = Option.isSome(directly)
         ? directly
@@ -1055,7 +1057,7 @@ const make = Effect.gen(function* () {
         url,
         token,
         sign: (request) =>
-          prove(HttpClientRequest.bearerToken(request, token), environmentId, token),
+          prove(HttpClientRequest.bearerToken(request, token), environmentId, token, url),
         capabilities: peer.capabilities,
       };
     },
