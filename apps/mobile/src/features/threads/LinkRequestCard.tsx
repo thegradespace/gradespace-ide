@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { missingMachineNotes } from "@t3tools/client-runtime/access-matrix";
 import {
   ANOTHER_ADDRESS,
   type LinkableMachine,
@@ -46,6 +47,7 @@ import {
 import { useRetryEnvironment } from "../connection/useRetryEnvironment";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
+import { accessEnvironmentsAtom } from "../settings/access/accessClients";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { Button } from "../../components/ui/Button";
 import { Sheet } from "../../components/ui/Sheet";
@@ -219,6 +221,14 @@ function LinkRequestSheet(props: {
   const pickMachine = picksMachine(item);
   const listed = useLinkableMachines(props.environmentId, true);
   const machines = useMemo(() => rankMachinesByHint(listed, item.hint), [listed, item.hint]);
+  const accessHere = useAtomValue(accessEnvironmentsAtom).find(
+    (environment) => environment.environmentId === props.environmentId,
+  );
+  const [openedAt] = useState(() => Date.now());
+  const missing = missingMachineNotes(
+    { lists: accessHere?.lists ?? null, listed: machines, nowMs: openedAt },
+    m,
+  );
   const [choice, setChoice] = useState<string | null>(null);
   const [address, setAddress] = useState(item.url ?? "");
   const [access, setAccess] = useState<AuthMcpClientAccess>(() => linkRequestDefaultAccess(item));
@@ -400,6 +410,13 @@ function LinkRequestSheet(props: {
             />
           </SettingsSection>
         ) : null}
+        {pickMachine
+          ? missing.map((note) => (
+              <Text key={note} className="font-sans text-xs text-foreground-muted">
+                {note}
+              </Text>
+            ))
+          : null}
         {needsAddress && item.url === undefined ? (
           <View className="gap-2">
             <TextInput

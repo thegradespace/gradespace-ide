@@ -525,7 +525,7 @@ export function buildAccessClientRows(
       places.every(({ sessions }) => !sessions.some(canOperate));
     const marks = [
       ...(linked !== null
-        ? [resolve(msg("Linked machine"))]
+        ? [resolve(msg("Linked machine: its agents can work here"))]
         : kind === "sessions" && places.length > 1
           ? [sessionCount(places.length, resolve)]
           : []),
@@ -602,6 +602,43 @@ function linkedMachineName(
     LINKED_MACHINE_PREFIX.test(label)
     ? label.replace(LINKED_MACHINE_PREFIX, "").trim() || null
     : null;
+}
+
+/**
+ * What a machine picker says about machines missing from `listed`: those whose agents can work in
+ * this environment while it has no way to theirs, then why any other is missing. Links are
+ * one-way, so the first kind looks linked in Sharing & access. Names only, never something to
+ * pick: an outside agent can sign in under any machine's name.
+ */
+export function missingMachineNotes(
+  input: {
+    readonly lists: Pick<EnvironmentAccessLists, "clientSessions"> | null;
+    readonly listed: ReadonlyArray<{ readonly label: string }>;
+    readonly nowMs: number;
+  },
+  resolve: M,
+): ReadonlyArray<string> {
+  const listed = new Set(input.listed.map(({ label }) => label));
+  const names = new Set(
+    (input.lists?.clientSessions ?? []).flatMap((session) => {
+      const name = linkedMachineName(session);
+      return name === null || listed.has(name) || Date.parse(session.expiresAt) <= input.nowMs
+        ? []
+        : [name];
+    }),
+  );
+  return [
+    ...[...names].map((name) =>
+      resolve(
+        msg`${{ name }} can work here, but agents here cannot work on ${{ name }} yet. On ${{ name }}, choose Settings → Sharing & access → Clients → Create link, then use Another address here.`,
+      ),
+    ),
+    resolve(
+      msg(
+        "Another machine not listed? It appears once this app has connected to it, or when both are on Gradespace Connect.",
+      ),
+    ),
+  ];
 }
 
 const linkedMachine = (kind: AccessClientRow["kind"], places: ReadonlyArray<AccessPlace>) =>

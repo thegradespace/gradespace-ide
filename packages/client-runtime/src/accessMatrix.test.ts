@@ -20,6 +20,7 @@ import {
   createAccessEnvironmentsAtom,
   deviceRevocation,
   deviceRevocationFailure,
+  missingMachineNotes,
   otherClientsRevocationCopy,
   otherClientsTargets,
   revokeDevice,
@@ -296,5 +297,38 @@ describe("access clients", () => {
     expect(deviceRevocation(ipad, environments, OWN)?.targets.map(({ label }) => label)).toEqual([
       "mac",
     ]);
+  });
+});
+
+describe("missingMachineNotes", () => {
+  const linkedFrom = (id: string, name: string, expiresAt = "2026-12-30T00:00:00Z") =>
+    session(id, undefined, {
+      subject: "mcp-client",
+      client: { label: `Gradespace IDE · ${name}`, deviceType: "bot" },
+      expiresAt: DateTime.makeUnsafe(expiresAt),
+    });
+  const notes = (clientSessions: AuthClientSession[], listed: string[]) =>
+    missingMachineNotes(
+      {
+        lists: environmentAccessLists({ pairingLinks: [], clientSessions }),
+        listed: listed.map((label) => ({ label })),
+        nowMs: NOW,
+      },
+      mSource,
+    );
+
+  it("names a machine that can work here but is not in the list", () => {
+    const [first, ...rest] = notes([linkedFrom("a", "TG-01"), linkedFrom("b", "TG-01")], ["Pro"]);
+    expect(first).toContain("TG-01 can work here");
+    expect(rest).toHaveLength(1);
+  });
+
+  it("leaves out listed machines, ended links and other clients", () => {
+    const sessions = [
+      linkedFrom("a", "Pro"),
+      linkedFrom("b", "Old PC", "2026-12-01T00:00:00Z"),
+      session("c"),
+    ];
+    expect(notes(sessions, ["Pro"])).toHaveLength(1);
   });
 });
