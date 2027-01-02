@@ -62,7 +62,7 @@ export function SettingsAccessClientRouteScreen({
   return (
     <AccessPage
       title={row?.kind === "link" ? gt`Pairing link` : (name ?? gt`Client`)}
-      subtitle={row != null && row.machine !== null ? gt`Linked machine` : null}
+      subtitle={row != null && row.machine !== null ? gt`Linked machine: its agents can work here` : null}
     >
       {row === undefined ? (
         <Text className="px-2 text-base text-foreground-muted">

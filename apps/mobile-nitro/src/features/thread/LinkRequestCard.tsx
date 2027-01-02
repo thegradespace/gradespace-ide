@@ -1,3 +1,4 @@
+import { missingMachineNotes } from "@t3tools/client-runtime/access-matrix";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
@@ -53,6 +54,7 @@ import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
+import { accessEnvironmentsAtom } from "../settings/accessClients.ts";
 import { reconnectEnvironment } from "../settings/EnvironmentRows.tsx";
 import {
   Card,
@@ -287,6 +289,14 @@ function LinkRequestSheet(props: {
   const { item } = props;
   const pickMachine = picksMachine(item);
   const machines = rankMachinesByHint(useLinkableMachines(props.environmentId), item.hint);
+  const accessHere = useAtomValue(accessEnvironmentsAtom).find(
+    (environment) => environment.environmentId === props.environmentId,
+  );
+  const [openedAt] = useState(() => Date.now());
+  const missing = missingMachineNotes(
+    { lists: accessHere?.lists ?? null, listed: machines, nowMs: openedAt },
+    m,
+  );
   const [choice, setChoice] = useState<string | null>(null);
   const [address, setAddress] = useState(item.url ?? "");
   const [access, setAccess] = useState<AuthMcpClientAccess>(() => linkRequestDefaultAccess(item));
@@ -482,6 +492,7 @@ function LinkRequestSheet(props: {
           ]}
         </GroupedSection>
       ) : null}
+      {pickMachine ? missing.map((note) => <RequestNote key={note}>{note}</RequestNote>) : null}
       {needsAddress && item.url === undefined ? (
         <View layout={{ gap: 8 }}>
           <RequestField

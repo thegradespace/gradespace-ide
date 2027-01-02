@@ -1,5 +1,6 @@
 import * as Function from "effect/Function";
 import { useAtomValue } from "@effect/atom-react";
+import { missingMachineNotes } from "@t3tools/client-runtime/access-matrix";
 import {
   ANOTHER_ADDRESS,
   type LinkableMachine,
@@ -40,6 +41,7 @@ import { peerLinkEnvironment, useLinkableMachines } from "../../state/peerLinks"
 import { useAtomCommand } from "../../state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { accessEnvironmentsAtom } from "../settings/accessEnvironments";
 import { LinkAccessPicker } from "../settings/LinkAccessPicker";
 import {
   LinkAddressWarning,
@@ -389,6 +391,7 @@ function LinkRequestDialog(props: {
               <>
                 {pickMachine ? (
                   <MachinePicker
+                    environmentId={props.environmentId}
                     machines={machines}
                     value={selected}
                     disabled={busy}
@@ -546,13 +549,23 @@ function LinkRequestDialog(props: {
 
 /** The user's other machines, best match for the agent's hint first, then an address. */
 function MachinePicker(props: {
+  readonly environmentId: EnvironmentId;
   readonly machines: ReadonlyArray<LinkableMachine>;
   readonly value: string | null;
   readonly disabled: boolean;
   readonly onChange: (value: string) => void;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const labelId = useId();
+  const access = useAtomValue(accessEnvironmentsAtom).find(
+    (environment) => environment.environmentId === props.environmentId,
+  );
+  const [openedAt] = useState(() => Date.now());
+  const notes = missingMachineNotes(
+    { lists: access?.lists ?? null, listed: props.machines, nowMs: openedAt },
+    messages,
+  );
   return (
     <div className="space-y-2">
       <span id={labelId} className="block text-xs font-medium">
@@ -587,6 +600,11 @@ function MachinePicker(props: {
           </span>
         </label>
       </RadioGroup>
+      {notes.map((note) => (
+        <p key={note} dir="auto" className="text-xs text-muted-foreground">
+          {note}
+        </p>
+      ))}
     </div>
   );
 }
