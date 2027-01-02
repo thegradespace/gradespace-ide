@@ -58,7 +58,11 @@ export function AccessClientScreen() {
   return (
     <AccessPage
       title={row?.kind === "link" ? m(msg("Pairing link")) : (name ?? m(msg("Client")))}
-      subtitle={row != null && row.machine !== null ? m(msg("Linked machine: its agents can work here")) : undefined}
+      subtitle={
+        row != null && row.machine !== null
+          ? m(msg("Linked machine: its agents can work here"))
+          : undefined
+      }
     >
       {row === undefined ? (
         <Note>

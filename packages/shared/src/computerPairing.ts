@@ -6,16 +6,9 @@ import * as Result from "effect/Result";
 import { verificationCode } from "./hostRequest.ts";
 
 /**
- * Shared math for adding a computer with a matching code. The relay only carries these messages:
- *
- * 1. The joining computer sends its identity and a commitment to a secret nonce.
- * 2. The approving computer answers with its own identity and nonce.
- * 3. The joining computer reveals its nonce, and the approver checks it against the commitment.
- *
- * Both then show the same code. Neither side, nor a relay that swaps a key, can choose its
- * nonce after seeing the other's, so it cannot search for values that make two codes match.
- * The code covers who the two computers are. What one may do on the other is signed separately
- * (`pairingTermsPayload`) with the keys the code confirmed.
+ * The joining computer commits to its nonce before it sees the approver's, so neither side, nor a
+ * relay that swaps a key, can search for values that make two codes match. The code covers only who
+ * the two computers are; what one may do on the other is signed over `pairingTermsPayload`.
  */
 
 const NONCE_BYTES = 32;
@@ -59,12 +52,7 @@ export function pairingCommitment(input: {
 }): string {
   const { sessionId, joining, joiningNonce } = input;
   return Base64Url.encode(
-    digest("commitment", [
-      sessionId,
-      joining.environmentId,
-      joining.keyThumbprint,
-      joiningNonce,
-    ]),
+    digest("commitment", [sessionId, joining.environmentId, joining.keyThumbprint, joiningNonce]),
   );
 }
 
@@ -113,7 +101,7 @@ export function pairingTermsPayload(input: {
 }): string {
   const grants = input.grants
     .map(({ controller, controlled, access }) => [controller, controlled, access] as const)
-    .toSorted((left, right) => {
+    .sort((left, right) => {
       const [a, b] = [left.join("\n"), right.join("\n")];
       return a < b ? -1 : a > b ? 1 : 0;
     });
