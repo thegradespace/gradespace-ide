@@ -614,11 +614,24 @@ const make = Effect.gen(function* () {
   }, lock.withPermits(1));
 
   yield* setIdle;
-  // GS Connect can be turned on or off between two visits to the screen.
+  // GS Connect can come up, or be turned on or off, before or while someone looks at the screen.
+  const recheckIdle = Effect.gen(function* () {
+    const linked = yield* onConnect;
+    yield* SubscriptionRef.updateSome(state, (current) =>
+      current.stage === "idle" && current.onConnect !== linked
+        ? Option.some({ ...current, onConnect: linked })
+        : Option.none(),
+    );
+  });
   const changes = Stream.unwrap(
-    SubscriptionRef.get(state).pipe(
-      Effect.flatMap(({ stage }) => (stage === "idle" ? setIdle : Effect.void)),
-      Effect.as(SubscriptionRef.changes(state)),
+    recheckIdle.pipe(
+      Effect.as(
+        SubscriptionRef.changes(state).pipe(
+          Stream.merge(
+            Stream.fromEffectRepeat(recheckIdle.pipe(Effect.delay("3 seconds"))).pipe(Stream.drain),
+          ),
+        ),
+      ),
     ),
   );
   return ComputerPairing.of({ changes, act });
