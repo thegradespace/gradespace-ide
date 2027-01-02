@@ -23,6 +23,11 @@ import {
   McpAppUpdateModelContextInput,
 } from "./mcpApps.ts";
 import {
+  ComputerPairingAction,
+  ComputerPairingError,
+  ComputerPairingState,
+} from "./computerPairing.ts";
+import {
   PeerLink,
   PeerLinkClientPairingInput,
   PeerLinkLinkPairingInput,
@@ -734,6 +739,8 @@ export const WS_METHODS = {
   threadHandoffAdopt: "threadHandoff.adopt",
   peerLinksLink: "peerLinks.link",
   peerLinksUnlink: "peerLinks.unlink",
+  computerPairingAct: "computerPairing.act",
+  computerPairingSubscribe: "computerPairing.subscribe",
   peerLinksAnswerRequest: "peerLinks.answerRequest",
   peerLinksSubscribeThread: "peerLinks.subscribeThread",
   peerLinksThreadHistoryPage: "peerLinks.threadHistoryPage",
@@ -1344,6 +1351,19 @@ const WsPeerLinksLinkRpc = Rpc.make(WS_METHODS.peerLinksLink, {
   payload: PeerLinkCreateInput,
   success: PeerLink,
   error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
+});
+
+const WsComputerPairingActRpc = Rpc.make(WS_METHODS.computerPairingAct, {
+  payload: ComputerPairingAction,
+  error: Schema.Union([ComputerPairingError, EnvironmentAuthorizationError]),
+});
+
+/** "Add a computer" as it goes; starts with where it is now. */
+const WsComputerPairingSubscribeRpc = Rpc.make(WS_METHODS.computerPairingSubscribe, {
+  payload: Schema.Struct({}),
+  success: ComputerPairingState,
+  error: EnvironmentAuthorizationError,
+  stream: true,
 });
 
 const WsPeerLinksUnlinkRpc = Rpc.make(WS_METHODS.peerLinksUnlink, {
@@ -3132,6 +3152,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsThreadHandoffAdoptRpc,
   WsPeerLinksLinkRpc,
   WsPeerLinksUnlinkRpc,
+  WsComputerPairingActRpc,
+  WsComputerPairingSubscribeRpc,
   WsPeerLinksAnswerRequestRpc,
   WsPeerLinksSubscribeThreadRpc,
   WsPeerLinksThreadHistoryPageRpc,

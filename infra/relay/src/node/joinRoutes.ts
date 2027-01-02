@@ -11,6 +11,7 @@ import {
   RelayEnvironmentLinkProofPayload,
   type RelayEnvironmentLinkResponse,
 } from "@t3tools/contracts/relay";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 import { decodeRelayJwt } from "@t3tools/shared/relayJwt";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -35,6 +36,12 @@ const LINK_REQUEST = {
   managedTunnelsEnabled: true,
 } as const;
 const LINK_CHALLENGE_SECONDS = 5 * 60;
+
+// A PEM has more than one spelling.
+const sameKey = (one: string, other: string) => {
+  const thumbprint = hostKeyThumbprint(one);
+  return thumbprint !== null && thumbprint === hostKeyThumbprint(other);
+};
 
 const decodeProof = Schema.decodeUnknownEffect(RelayEnvironmentLinkProofPayload);
 
@@ -67,7 +74,9 @@ export const layer = Layer.unwrap(
         .getForUser({ userId, environmentId })
         .pipe(
           Effect.map((link) =>
-            link?.environmentPublicKey === publicKey ? link.endpoint.httpBaseUrl : null,
+            link !== null && sameKey(link.environmentPublicKey, publicKey)
+              ? link.endpoint.httpBaseUrl
+              : null,
           ),
         );
 
@@ -103,7 +112,7 @@ export const layer = Layer.unwrap(
         if (
           Option.isNone(claims) ||
           claims.value.environmentId !== entry.joining.environmentId ||
-          claims.value.environmentPublicKey !== entry.joining.publicKey
+          !sameKey(claims.value.environmentPublicKey, entry.joining.publicKey)
         ) {
           return { ok: false, reason: "invalid" } as const;
         }

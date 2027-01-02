@@ -50,6 +50,7 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerConfig from "../config.ts";
 import * as EnvironmentAuthPolicy from "./EnvironmentAuthPolicy.ts";
+import { arrivesFromLoopback } from "./utils.ts";
 import * as PairingGrantStore from "./PairingGrantStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
@@ -883,8 +884,18 @@ function isBrowserOriginAllowed(
   );
 }
 
+/**
+ * Whether a linked computer's request came through something on this machine that could have read
+ * it: a tunnel delivers from loopback, a direct connection never does. Headers are not asked,
+ * since a tunnel's operator writes those. Tests serve their peers on loopback, so they replace it.
+ */
+export const ArrivedThroughProxy = Context.Reference<
+  (request: HttpServerRequest.HttpServerRequest) => boolean
+>("t3/auth/EnvironmentAuth/ArrivedThroughProxy", { defaultValue: () => arrivesFromLoopback });
+
 /** @public */
 export const make = Effect.gen(function* () {
+  const arrivedThroughProxy = yield* ArrivedThroughProxy;
   const policy = yield* EnvironmentAuthPolicy.EnvironmentAuthPolicy;
   const bootstrapCredentials = yield* PairingGrantStore.PairingGrantStore;
   const sessions = yield* SessionStore.SessionStore;
@@ -1768,13 +1779,18 @@ export const make = Effect.gen(function* () {
               diagnostic: "Only MCP client sessions are accepted here.",
             });
           }
+          const access = session.scopes.includes(AuthOrchestrationOperateScope)
+            ? (session.runtimeModeCeiling ?? "approval-required")
+            : "read-only";
+          const peerLink = session.peerLink === true;
           const client = {
             sessionId: session.sessionId,
             label: session.client.label ?? "MCP client",
-            access: session.scopes.includes(AuthOrchestrationOperateScope)
-              ? (session.runtimeModeCeiling ?? "approval-required")
-              : "read-only",
-            peerLink: session.peerLink === true,
+            access:
+              peerLink && access !== "read-only" && arrivedThroughProxy(request)
+                ? "approval-required"
+                : access,
+            peerLink,
           } satisfies McpClientSession;
           if (session.peerLink !== true || session.expiresAt === undefined) return client;
           return {
