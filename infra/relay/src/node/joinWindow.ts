@@ -1,6 +1,12 @@
+import type {
+  JoinComputer,
+  JoinEntry,
+  JoinGrant,
+  JoinProgress,
+  JoinRefusal,
+} from "@t3tools/contracts/computerJoin";
 import { pairingCode, type PairingComputer } from "@t3tools/shared/computerPairing";
-import * as Base64Url from "effect/encoding/Base64Url";
-import * as Result from "effect/Result";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 
 /**
  * Asking to join needs no credential, so the relay takes a few requests only while the owner has a
@@ -10,59 +16,37 @@ import * as Result from "effect/Result";
 
 export const JOIN_WINDOW_MS = 10 * 60_000;
 export const MAX_JOIN_REQUESTS = 5;
-const SESSION_ID_BYTES = 32;
+/** Leaves room for the owner's own computer when another network fills its share. */
+export const MAX_JOIN_REQUESTS_PER_NETWORK = 2;
 
-export interface JoinRequest {
-  /** Random, chosen by the joining computer. Knowing it is what lets that computer follow up. */
-  readonly sessionId: string;
-  readonly joining: PairingComputer;
-  /** What the computer calls itself. Unverified: only the code says which computer it is. */
-  readonly label: string;
-  readonly os: string;
-  readonly commitment: string;
-}
-
-/** What each side has sent so far. A later stage always holds the earlier ones' messages. */
-export type JoinProgress =
-  | { readonly stage: "asked" }
-  | { readonly stage: "answered"; readonly approvingNonce: string }
-  | { readonly stage: "revealed"; readonly approvingNonce: string; readonly joiningNonce: string }
-  | {
-      readonly stage: "approved" | "accepted";
-      readonly approvingNonce: string;
-      readonly joiningNonce: string;
-      /** The approver's signature over the terms, and the terms, for the joining computer to check. */
-      readonly approval: string;
-      /** The joining computer's signature over the same terms: the last yes, given on it. */
-      readonly acceptance?: string;
-    };
-
-export interface JoinEntry {
-  readonly request: JoinRequest;
-  readonly progress: JoinProgress;
-}
-
-export type JoinRefusal = "closed" | "full" | "invalid" | "unknown" | "out-of-order";
 export type JoinResult =
-  | { readonly ok: true; readonly entry: JoinEntry; readonly approving: PairingComputer }
+  | { readonly ok: true; readonly entry: JoinEntry; readonly approving: JoinComputer }
   | { readonly ok: false; readonly reason: JoinRefusal };
 
 interface OpenWindow {
-  readonly approving: PairingComputer;
+  readonly approving: JoinComputer;
   readonly closesAt: number;
-  readonly entries: Map<string, JoinEntry>;
+  readonly entries: Map<string, { readonly entry: JoinEntry; readonly network: string }>;
   /** The request the owner approved. Nobody else can ask or be approved after it. */
   approved: string | null;
 }
 
 const refuse = (reason: JoinRefusal): JoinResult => ({ ok: false, reason });
 
-const isSessionId = (value: string) => {
-  const decoded = Base64Url.decode(value);
-  return Result.isSuccess(decoded) && decoded.success.length === SESSION_ID_BYTES;
+const identity = ({ environmentId, publicKey }: JoinComputer): PairingComputer | null => {
+  const keyThumbprint = hostKeyThumbprint(publicKey);
+  return keyThumbprint === null ? null : { environmentId, keyThumbprint };
 };
 
-/** One owner's window. Callers check the owner's credential for the methods under "Owner". */
+/** Terms may only name the two computers, each controlling the other at most once. */
+const grantsFit = (grants: ReadonlyArray<JoinGrant>, one: string, other: string) =>
+  new Set(grants.map((grant) => grant.controller)).size === grants.length &&
+  grants.every(
+    ({ controller, controlled }) =>
+      (controller === one && controlled === other) || (controller === other && controlled === one),
+  );
+
+/** One owner's window. The approver's methods take the computer its credential belongs to. */
 export function makeJoinWindow(now: () => number) {
   let current: OpenWindow | null = null;
 
@@ -70,97 +54,148 @@ export function makeJoinWindow(now: () => number) {
     if (current !== null && current.closesAt <= now()) current = null;
     return current;
   };
+  const openedBy = (approver: string) => {
+    const window = live();
+    return window?.approving.environmentId === approver ? window : null;
+  };
 
   /** Moves a request on, but only from the one stage that step follows. */
-  const advance = (
+  const advance = <Stage extends JoinProgress["stage"]>(
+    window: OpenWindow | null,
     sessionId: string,
-    from: JoinProgress["stage"],
-    next: (entry: JoinEntry, window: OpenWindow) => JoinProgress | null,
+    from: Stage,
+    next: (
+      progress: Extract<JoinProgress, { readonly stage: Stage }>,
+      entry: JoinEntry,
+      window: OpenWindow,
+    ) => JoinProgress | null,
   ): JoinResult => {
-    const window = live();
     if (window === null) return refuse("closed");
-    const entry = window.entries.get(sessionId);
-    if (entry === undefined) return refuse("unknown");
+    const held = window.entries.get(sessionId);
+    if (held === undefined) return refuse("unknown");
+    const { entry } = held;
     if (entry.progress.stage !== from) return refuse("out-of-order");
-    const progress = next(entry, window);
+    const progress = next(
+      entry.progress as Extract<JoinProgress, { readonly stage: Stage }>,
+      entry,
+      window,
+    );
     if (progress === null) {
       window.entries.delete(sessionId);
       return refuse("invalid");
     }
-    const moved = { request: entry.request, progress };
-    window.entries.set(sessionId, moved);
+    const moved = { ...entry, progress };
+    window.entries.set(sessionId, { ...held, entry: moved });
     return { ok: true, entry: moved, approving: window.approving };
   };
 
   return {
-    // Owner
+    // The approving computer
 
     /** Opens a new window for the computer that will approve, dropping any earlier one. */
-    open: (approving: PairingComputer): { readonly closesAt: number } => {
+    open: (approving: JoinComputer) => {
       current = { approving, closesAt: now() + JOIN_WINDOW_MS, entries: new Map(), approved: null };
-      return { closesAt: current.closesAt };
     },
-    close: () => {
-      current = null;
+    close: (approver: string) => {
+      if (openedBy(approver) !== null) current = null;
     },
-    list: (): ReadonlyArray<JoinEntry> => [...(live()?.entries.values() ?? [])],
-    answer: (sessionId: string, approvingNonce: string) =>
-      advance(sessionId, "asked", () => ({ stage: "answered", approvingNonce })),
-    reject: (sessionId: string) => {
-      live()?.entries.delete(sessionId);
+    list: (approver: string) => {
+      const window = openedBy(approver);
+      return {
+        closesInMs: window === null ? null : window.closesAt - now(),
+        entries: [...(window?.entries.values() ?? [])].map(({ entry }) => entry),
+      };
     },
-    approve: (sessionId: string, approval: string): JoinResult => {
-      const moved = advance(sessionId, "revealed", ({ progress }) =>
-        progress.stage === "revealed" ? { ...progress, stage: "approved", approval } : null,
+    answer: (approver: string, sessionId: string, approvingNonce: string) =>
+      advance(openedBy(approver), sessionId, "asked", () => ({
+        stage: "answered",
+        approvingNonce,
+      })),
+    reject: (approver: string, sessionId: string) => {
+      openedBy(approver)?.entries.delete(sessionId);
+    },
+    approve: (
+      approver: string,
+      sessionId: string,
+      approval: { readonly grants: ReadonlyArray<JoinGrant>; readonly approval: string },
+    ): JoinResult => {
+      const window = openedBy(approver);
+      const moved = advance(window, sessionId, "revealed", (progress, entry) =>
+        grantsFit(approval.grants, approver, entry.joining.environmentId)
+          ? { ...progress, ...approval, stage: "approved" }
+          : null,
       );
-      if (moved.ok && current !== null) {
-        current.approved = sessionId;
-        for (const other of current.entries.keys()) {
-          if (other !== sessionId) current.entries.delete(other);
+      if (moved.ok && window !== null) {
+        window.approved = sessionId;
+        for (const other of window.entries.keys()) {
+          if (other !== sessionId) window.entries.delete(other);
         }
       }
       return moved;
     },
 
-    // Joining computer
+    // The joining computer
 
-    ask: (request: JoinRequest): JoinResult => {
+    ask: (
+      request: Pick<JoinEntry, "sessionId" | "joining" | "commitment">,
+      network: string,
+    ): JoinResult => {
       const window = live();
       if (window === null || window.approved !== null) return refuse("closed");
-      if (!isSessionId(request.sessionId) || window.entries.has(request.sessionId)) {
+      if (identity(request.joining) === null || window.entries.has(request.sessionId)) {
         return refuse("invalid");
       }
-      if (window.entries.size >= MAX_JOIN_REQUESTS) return refuse("full");
-      const entry: JoinEntry = { request, progress: { stage: "asked" } };
-      window.entries.set(request.sessionId, entry);
+      const sameNetwork = [...window.entries.values()].filter((held) => held.network === network);
+      if (
+        window.entries.size >= MAX_JOIN_REQUESTS ||
+        sameNetwork.length >= MAX_JOIN_REQUESTS_PER_NETWORK
+      ) {
+        return refuse("full");
+      }
+      const entry: JoinEntry = { ...request, progress: { stage: "asked" } };
+      window.entries.set(request.sessionId, { entry, network });
       return { ok: true, entry, approving: window.approving };
     },
     /** One try: a nonce that is not the one committed to ends the request. */
     reveal: (sessionId: string, joiningNonce: string) =>
-      advance(sessionId, "answered", ({ request, progress }, window) =>
-        progress.stage === "answered" &&
-        pairingCode({
+      advance(live(), sessionId, "answered", ({ approvingNonce }, entry, { approving }) => {
+        const [joiningId, approvingId] = [identity(entry.joining), identity(approving)];
+        if (joiningId === null || approvingId === null) return null;
+        const code = pairingCode({
           sessionId,
-          joining: request.joining,
+          joining: joiningId,
           joiningNonce,
-          commitment: request.commitment,
-          approving: window.approving,
-          approvingNonce: progress.approvingNonce,
-        }) !== null
-          ? { stage: "revealed", approvingNonce: progress.approvingNonce, joiningNonce }
-          : null,
-      ),
+          commitment: entry.commitment,
+          approving: approvingId,
+          approvingNonce,
+        });
+        return code === null ? null : { stage: "revealed", approvingNonce, joiningNonce };
+      }),
     accept: (sessionId: string, acceptance: string) =>
-      advance(sessionId, "approved", ({ progress }) =>
-        progress.stage === "approved" ? { ...progress, stage: "accepted", acceptance } : null,
-      ),
+      advance(live(), sessionId, "approved", (progress) => ({
+        ...progress,
+        stage: "accepted",
+        acceptance,
+      })),
+    linked: (
+      sessionId: string,
+      urls: { readonly joiningUrl: string; readonly approvingUrl: string },
+    ) =>
+      advance(live(), sessionId, "accepted", (progress) => ({
+        ...progress,
+        ...urls,
+        stage: "linked",
+      })),
+    withdraw: (sessionId: string) => {
+      live()?.entries.delete(sessionId);
+    },
     follow: (sessionId: string): JoinResult => {
       const window = live();
       if (window === null) return refuse("closed");
-      const entry = window.entries.get(sessionId);
-      return entry === undefined
+      const held = window.entries.get(sessionId);
+      return held === undefined
         ? refuse("unknown")
-        : { ok: true, entry, approving: window.approving };
+        : { ok: true, entry: held.entry, approving: window.approving };
     },
   };
 }

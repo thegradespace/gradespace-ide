@@ -1,22 +1,43 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { pairingCommitment } from "@t3tools/shared/computerPairing";
+import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import { JOIN_WINDOW_MS, makeJoinWindow, MAX_JOIN_REQUESTS } from "./joinWindow.ts";
 
 const random = (fill: string) => `${fill.repeat(42)}A`;
-const approving = { environmentId: "env-mac", keyThumbprint: "key-mac" };
+const computer = (name: string) => ({
+  environmentId: EnvironmentId.make(`env-${name}`),
+  publicKey: `-----BEGIN PUBLIC KEY-----\n${btoa(`key-${name}`)}\n-----END PUBLIC KEY-----`,
+  label: name,
+  os: "Windows 11",
+});
+const approving = computer("mac");
+const MAC = approving.environmentId;
 const joiningNonce = random("N");
 const request = (fill = "S") => {
   const sessionId = random(fill);
-  const joining = { environmentId: `env-${fill}`, keyThumbprint: `key-${fill}` };
+  const joining = computer(fill);
+  const keyThumbprint = hostKeyThumbprint(joining.publicKey)!;
   return {
     sessionId,
     joining,
-    label: "TG-01",
-    os: "Windows 11",
-    commitment: pairingCommitment({ sessionId, joining, joiningNonce }),
+    commitment: pairingCommitment({
+      sessionId,
+      joining: { environmentId: joining.environmentId, keyThumbprint },
+      joiningNonce,
+    }),
   };
 };
+const grant = (controller: EnvironmentId, controlled: EnvironmentId) => ({
+  controller,
+  controlled,
+  access: "approval-required" as const,
+});
+const signed = (fill = "S") => ({
+  grants: [grant(MAC, computer(fill).environmentId)],
+  approval: "signed",
+});
 const setup = () => {
   const clock = { now: 0 };
   return { clock, window: makeJoinWindow(() => clock.now) };
@@ -25,12 +46,12 @@ const setup = () => {
 describe("makeJoinWindow", () => {
   it("takes requests only while the owner has it open", () => {
     const { clock, window } = setup();
-    expect(window.ask(request())).toEqual({ ok: false, reason: "closed" });
+    expect(window.ask(request(), "home")).toEqual({ ok: false, reason: "closed" });
     window.open(approving);
-    expect(window.ask(request()).ok).toBe(true);
+    expect(window.ask(request(), "home").ok).toBe(true);
     clock.now = JOIN_WINDOW_MS;
-    expect(window.list()).toEqual([]);
-    expect(window.ask(request("T"))).toEqual({ ok: false, reason: "closed" });
+    expect(window.list(MAC).entries).toEqual([]);
+    expect(window.ask(request("T"), "home")).toEqual({ ok: false, reason: "closed" });
     expect(window.follow(request().sessionId)).toEqual({ ok: false, reason: "closed" });
   });
 
@@ -38,15 +59,15 @@ describe("makeJoinWindow", () => {
     const { window } = setup();
     window.open(approving);
     const { sessionId } = request();
-    window.ask(request());
+    window.ask(request(), "home");
     expect(window.reveal(sessionId, joiningNonce)).toMatchObject({ reason: "out-of-order" });
-    expect(window.approve(sessionId, "signed")).toMatchObject({ reason: "out-of-order" });
-    expect(window.answer(sessionId, random("M")).ok).toBe(true);
+    expect(window.approve(MAC, sessionId, signed())).toMatchObject({ reason: "out-of-order" });
+    expect(window.answer(MAC, sessionId, random("M")).ok).toBe(true);
     // The approver cannot pick another nonce once the joining computer may have revealed its own.
-    expect(window.answer(sessionId, random("O"))).toMatchObject({ reason: "out-of-order" });
+    expect(window.answer(MAC, sessionId, random("O"))).toMatchObject({ reason: "out-of-order" });
     expect(window.reveal(sessionId, joiningNonce).ok).toBe(true);
     expect(window.accept(sessionId, "signed")).toMatchObject({ reason: "out-of-order" });
-    expect(window.approve(sessionId, "signed").ok).toBe(true);
+    expect(window.approve(MAC, sessionId, signed()).ok).toBe(true);
     expect(window.accept(sessionId, "signed back")).toMatchObject({
       ok: true,
       entry: { progress: { stage: "accepted", approval: "signed", acceptance: "signed back" } },
@@ -57,8 +78,8 @@ describe("makeJoinWindow", () => {
     const { window } = setup();
     window.open(approving);
     const { sessionId } = request();
-    window.ask(request());
-    window.answer(sessionId, random("M"));
+    window.ask(request(), "home");
+    window.answer(MAC, sessionId, random("M"));
     expect(window.reveal(sessionId, random("X"))).toEqual({ ok: false, reason: "invalid" });
     expect(window.reveal(sessionId, joiningNonce)).toEqual({ ok: false, reason: "unknown" });
   });
@@ -67,21 +88,46 @@ describe("makeJoinWindow", () => {
     const { window } = setup();
     window.open(approving);
     const fills = ["a", "b", "c", "d", "e"].slice(0, MAX_JOIN_REQUESTS);
-    for (const fill of fills) expect(window.ask(request(fill)).ok).toBe(true);
-    expect(window.ask(request("f"))).toEqual({ ok: false, reason: "full" });
+    for (const fill of fills) expect(window.ask(request(fill), fill).ok).toBe(true);
+    expect(window.ask(request("f"), "home")).toEqual({ ok: false, reason: "full" });
     const { sessionId } = request("a");
-    window.answer(sessionId, random("M"));
+    window.answer(MAC, sessionId, random("M"));
     window.reveal(sessionId, joiningNonce);
-    window.approve(sessionId, "signed");
-    expect(window.list().map((entry) => entry.request.sessionId)).toEqual([sessionId]);
-    expect(window.ask(request("g"))).toEqual({ ok: false, reason: "closed" });
+    window.approve(MAC, sessionId, signed("a"));
+    expect(window.list(MAC).entries.map((entry) => entry.sessionId)).toEqual([sessionId]);
+    expect(window.ask(request("g"), "home")).toEqual({ ok: false, reason: "closed" });
   });
 
-  it("refuses a guessable or repeated session", () => {
+  it("keeps one network from taking every place", () => {
     const { window } = setup();
     window.open(approving);
-    expect(window.ask({ ...request(), sessionId: "1" })).toEqual({ ok: false, reason: "invalid" });
-    window.ask(request());
-    expect(window.ask(request())).toEqual({ ok: false, reason: "invalid" });
+    expect(window.ask(request("a"), "cafe").ok).toBe(true);
+    expect(window.ask(request("b"), "cafe").ok).toBe(true);
+    expect(window.ask(request("c"), "cafe")).toEqual({ ok: false, reason: "full" });
+    expect(window.ask(request("d"), "home").ok).toBe(true);
+  });
+
+  it("answers only the computer that opened it", () => {
+    const { window } = setup();
+    window.open(approving);
+    window.ask(request(), "home");
+    const { sessionId } = request();
+    expect(window.list("env-other")).toEqual({ closesInMs: null, entries: [] });
+    expect(window.answer("env-other", sessionId, random("M"))).toMatchObject({ reason: "closed" });
+    window.close("env-other");
+    expect(window.list(MAC).entries).toHaveLength(1);
+  });
+
+  it("refuses terms that name a third computer", () => {
+    const { window } = setup();
+    window.open(approving);
+    const { sessionId } = request();
+    window.ask(request(), "home");
+    window.answer(MAC, sessionId, random("M"));
+    window.reveal(sessionId, joiningNonce);
+    const grants = [grant(computer("other").environmentId, request().joining.environmentId)];
+    expect(window.approve(MAC, sessionId, { grants, approval: "signed" })).toMatchObject({
+      reason: "invalid",
+    });
   });
 });

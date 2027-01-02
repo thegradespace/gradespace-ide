@@ -71,6 +71,7 @@ import * as T3ChatAccounts from "../t3chat/T3ChatAccounts.ts";
 import * as WebCrypto from "../WebCrypto.ts";
 import * as CloudflareTunnels from "./CloudflareTunnels.ts";
 import * as DeliveryWorker from "./DeliveryWorker.ts";
+import * as JoinRoutes from "./joinRoutes.ts";
 
 export interface NodeRelayOptions {
   readonly configuration: RelayConfiguration.RelayConfiguration["Service"];
@@ -417,7 +418,11 @@ export const makeHttpEffect = Effect.fn("relay.node.makeHttpEffect")(function* (
         RelayHttpApi.layerCors,
       ]),
     ),
-    Layer.merge(layerCapabilitiesRoute(options), RelayHttpApi.layerNotFoundRoute),
+    Layer.mergeAll(
+      layerCapabilitiesRoute(options),
+      JoinRoutes.layer.pipe(Layer.provide(Layer.succeedContext(runtime))),
+      RelayHttpApi.layerNotFoundRoute,
+    ),
   ).pipe(
     HttpRouter.toHttpEffect,
     Effect.provideService(HttpRouter.RouterConfig, RELAY_HTTP_ROUTER_CONFIG),
