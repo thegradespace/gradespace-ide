@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useAtomValue } from "@effect/atom-react";
 import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +12,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
 
 import { SettingsScreen } from "./components/SettingsScreen";
+import { AddComputerAction } from "../connection/AddComputer";
 import { CloudEnvironmentRows } from "../connection/CloudEnvironmentRows";
+import { LinkedEnvironmentsSection } from "../connection/LinkedEnvironmentsSection";
 import { LocalEnvironmentList } from "../connection/LocalEnvironmentList";
 import { PullRequestRoutingSettings } from "../connection/PullRequestRoutingSettings";
 import { splitEnvironmentSections } from "../connection/environmentSections";
@@ -206,6 +208,20 @@ export function SettingsEnvironmentsRouteScreen() {
               }
             : {})}
         />
+        {connectedEnvironments
+          .filter((environment) => environment.connectionState === "connected")
+          .map(({ environmentId, environmentLabel }) => (
+            <Fragment key={environmentId}>
+              <LinkedEnvironmentsSection
+                environmentId={environmentId}
+                environmentLabel={environmentLabel}
+              />
+              <AddComputerAction
+                environmentId={environmentId}
+                environmentLabel={environmentLabel}
+              />
+            </Fragment>
+          ))}
         <PullRequestRoutingSettings />
       </ScrollView>
     </SettingsScreen>
