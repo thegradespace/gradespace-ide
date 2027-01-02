@@ -1,10 +1,32 @@
-# Gradespace Connect owner token
+# Gradespace Connect
 
-Gradespace Connect lets your computers and phone reach each other without Tailscale. Your relay's owner token is the key: anyone holding it can reach your linked computers, so keep it private.
+Gradespace Connect lets your computers and phone reach each other without Tailscale.
 
-## Link a computer
+## Add a computer
 
-On each computer that should be reachable, run this once, then restart Gradespace IDE:
+Use this to add another computer and let your agents work on it. You need one computer already on Gradespace Connect. The new one needs Gradespace IDE and nothing else: no token, pairing code or Tailscale.
+
+1. On the new computer, open **Settings → Environments** and choose **Add a computer**, then **Add this computer**.
+2. On a computer you already use, open **Settings → Environments** and choose **Add a computer**, then **Add another computer**. The new one appears by itself.
+3. Check that both computers show the same code. If they differ, cancel.
+4. Choose what agents may do, and allow it on both computers.
+
+By default only the computer you already use can start work on the new one. Turn on the two-way choice to allow both directions.
+
+You can start this from your phone for a computer the phone is connected to. The last yes has to be given at the new computer itself, so nobody can add it from far away.
+
+- **Agents ask first.** Over Gradespace Connect, agents on another computer cannot have Full access. It still works over your home network or a direct Tailscale address.
+- **If it does not connect,** check that the clocks on both computers are right. They must agree to within five minutes.
+
+To cut off a computer you added this way, open **Settings → Sharing & access** on the computer it could reach and revoke it there. Its access ends and any work it started there stops. If you linked both ways, do the same on the other computer.
+
+## The owner token
+
+Your first computer, your phone, and seeing every computer in the desktop app all use your relay's owner token. Anyone holding it can reach your linked computers, so keep it private.
+
+## Link the first computer
+
+Run this once on your first computer, then restart Gradespace IDE:
 
 ```sh
 gs connect link
@@ -29,9 +51,11 @@ Paste the same token under **Settings → Notifications**.
 
 ## Revoking access
 
-Changing the relay's owner token is the only way to cut off a device or computer. When the relay restarts with a new token it signs everything out: every phone is removed and every computer is unlinked.
+To cut off one computer you added with **Add a computer**, revoke it as described above. This does nothing to a computer or phone that also holds the owner token.
+
+Changing the relay's owner token is the only way to cut off anything that holds it. When the relay restarts with a new token it signs everything out: every phone is removed and every computer is unlinked.
 
 Afterwards, set everything up again with the new token:
 
-- On each computer, run `GRADESPACE_CONNECT_OWNER_TOKEN=<new token> gs connect link`, then restart Gradespace IDE.
+- On your first computer, run `GRADESPACE_CONNECT_OWNER_TOKEN=<new token> gs connect link`, then restart Gradespace IDE. Add the others again with **Add a computer**.
 - In the desktop app and on your phone, paste the new token where the old one was.

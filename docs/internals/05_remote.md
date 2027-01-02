@@ -39,6 +39,21 @@ side lists and revokes it in Sharing & access like any other session, and owns i
   layout command still runs only with a person's approval of its text, and for an agent only from
   a thread in Full access, both checked in
   [`TaskFolders`](../../apps/server/src/workspace/TaskFolders.ts) at every run.
+- **Add a computer needs a yes at both ends, the last one at the computer being added.** The relay
+  carries the exchange but is not trusted with it: each side commits to its key before seeing the
+  other's nonce, so a relay that swaps a key shows the two people different codes. The final consent
+  must come from a client on that machine, which is why a request that came through a proxy or
+  tunnel cannot give it ([`ComputerPairing`](../../apps/server/src/peer/ComputerPairing.ts)). No MCP
+  tool starts or approves a pairing: an agent that could would be granting itself another machine.
+- **A link is bound to a key because a tunnel can read it.** Cloudflare terminates TLS, so a bearer
+  token alone could be copied from the traffic. A new link's session belongs to the calling
+  environment's key, and every request on it is signed
+  ([`linkProof`](../../packages/shared/src/linkProof.ts)). A link whose caller is too old to sign
+  stays a plain bearer. Signing stops reuse and forgery, not reading, and replies are not signed:
+  a hostile tunnel can still show the calling agents false answers.
+- **Full access needs a direct route, and the source address alone cannot show one.** Another
+  computer's tunnel can pass a request on over the local network. So the signature also covers the
+  address the caller used, and the receiving side caps anything but a direct one.
 - **Namespace idempotency keys.** All callers on the linking side share one session on the receiving
   side, so idempotency keys must be hashed with the caller's namespace before forwarding.
 - **Clients read linked threads as standard thread streams.**
